@@ -118,7 +118,9 @@ function setupPplManagementSheets() {
         ["9. Private team/player tabs contain mobile numbers and father's names. Share only with trusted organisers."],
         ["10. Public team directory shows confirmed team/player names only; mobile numbers and father's names stay private."],
         ["11. Do not edit Team ID, Player ID or the Player Team ID. New team registrations should use the portal."],
-        ["12. Never enter a Supabase service_role/secret key. The connector uses the publishable key and your organiser login."]
+        ["12. Roster minimums: Cricket 11 players, Volleyball 6 players and Shooting Ball 7 players. Every Cricket player must have a valid mobile number; mobile is optional for the other two sports."],
+        ["13. Do not delete players or change a team's sport if the final roster would fall below its minimum or leave a Cricket player without a mobile number."],
+        ["14. Never enter a Supabase service_role/secret key. The connector uses the publishable key and your organiser login."]
       ];
       sh.getRange(1,1,rows.length,1).setValues(rows);
       sh.setColumnWidth(1,1050);
