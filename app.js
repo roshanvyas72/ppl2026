@@ -61,11 +61,50 @@ function showMessage(selector, message, isError = false) {
   el.classList.toggle("error", isError);
 }
 
+function minimumPlayersForSport(sport) {
+  return ({ Cricket: 11, Volleyball: 6, "Shooting Ball": 7 })[sport] || 0;
+}
+
+function updateRosterMobileRequirements() {
+  const registrationSport = $("#sport")?.value || "";
+  const editSport = $("#captainEditForm")?.dataset.sport || "";
+  document.querySelectorAll("#players .player-row, #captainEditPlayers .player-row").forEach((row) => {
+    const input = row.querySelector(".pmobile, .edit-pmobile");
+    if (!input) return;
+    const isEdit = row.classList.contains("captain-edit-player-row");
+    const sport = isEdit ? editSport : registrationSport;
+    const required = sport === "Cricket";
+    input.required = required;
+    input.placeholder = required ? "Required for Cricket" : "Optional";
+    if (input.parentElement.firstChild?.nodeType === Node.TEXT_NODE) {
+      input.parentElement.firstChild.nodeValue = required ? "Mobile number (required)" : "Mobile (optional)";
+    }
+  });
+
+  const registrationHelp = $("#rosterHelp");
+  if (registrationHelp) {
+    registrationHelp.textContent = registrationSport
+      ? "Minimum " + minimumPlayersForSport(registrationSport) + " players. " +
+        (registrationSport === "Cricket" ? "Every player must have a valid mobile number." : "Player mobile numbers are optional.")
+      : "Minimums: Cricket 11, Volleyball 6 and Shooting Ball 7 players. Player mobile is mandatory for Cricket and optional for the other sports.";
+  }
+  const editHelp = $("#captainEditRosterHelp");
+  if (editHelp) {
+    editHelp.textContent = editSport
+      ? "Minimum " + minimumPlayersForSport(editSport) + " players. " +
+        (editSport === "Cricket" ? "Every player must have a valid mobile number." : "Player mobile numbers are optional.")
+      : "Minimums: Cricket 11, Volleyball 6 and Shooting Ball 7 players. Cricket requires every player's mobile number.";
+  }
+}
+
 document.addEventListener("click", (event) => {
   const trigger = event.target.closest("[data-view]");
   if (!trigger) return;
   event.preventDefault();
-  if (trigger.dataset.sport) $("#sport").value = trigger.dataset.sport;
+  if (trigger.dataset.sport) {
+    $("#sport").value = trigger.dataset.sport;
+    updateRosterMobileRequirements();
+  }
   setView(trigger.dataset.view);
 });
 
@@ -102,10 +141,11 @@ function addPlayerRow(player = {}) {
   remove.addEventListener("click", () => row.remove());
   row.append(remove);
   $("#players").append(row);
+  updateRosterMobileRequirements();
 }
 
 function getPlayersFromForm() {
-  return $(".player-row").map((row) => ({
+  return $("#players .player-row").map((row) => ({
     name: row.querySelector(".pname").value.trim(),
     father_name: row.querySelector(".pfather").value.trim(),
     village: row.querySelector(".pvillage").value.trim(),
@@ -144,6 +184,7 @@ function addCaptainEditPlayerRow(player = {}) {
   remove.addEventListener("click",()=>row.remove());
   row.append(remove);
   $("#captainEditPlayers").append(row);
+  updateRosterMobileRequirements();
 }
 
 async function loadCaptainEditTeam() {
@@ -167,6 +208,7 @@ async function loadCaptainEditTeam() {
     const result=typeof data==="string"?JSON.parse(data):data;
     const team=result.team;
     $("#captainEditSport").textContent=team.sport;
+    $("#captainEditForm").dataset.sport=team.sport;
     $("#captainEditTeamName").value=team.team_name||"";
     $("#captainEditVillage").value=team.village||"";
     $("#captainEditCaptainName").value=team.captain_name||"";
@@ -174,7 +216,9 @@ async function loadCaptainEditTeam() {
     $("#captainEditPlayers").replaceChildren();
     (result.players||[]).forEach(player=>addCaptainEditPlayerRow(player));
     if (!result.players?.length) addCaptainEditPlayerRow();
+    updateRosterMobileRequirements();
     $("#captainEditForm").hidden=false;
+    updateRosterMobileRequirements();
     showMessage("#captainEditLookupMsg","Team loaded. Current status: "+team.status+". Review your details and save your changes.");
   } catch(error) {
     showMessage("#captainEditLookupMsg",error.message||"Could not load this team.",true);
@@ -199,8 +243,23 @@ async function saveCaptainEdit(event) {
     village:row.querySelector(".edit-pvillage").value.trim(),
     mobile:row.querySelector(".edit-pmobile").value.trim()
   }));
+  const editSport=$("#captainEditForm").dataset.sport || "";
+  const editMinimum=minimumPlayersForSport(editSport);
+  if (players.length < editMinimum) {
+    showMessage("#captainEditLookupMsg",editSport+" requires at least "+editMinimum+" players. Add more players before saving.",true);
+    return;
+  }
   if (!players.length || players.some(p=>!p.name||!p.father_name||!p.village)) {
-    showMessage("#captainEditLookupMsg","Keep at least one player and complete every player's name, father's name and village.",true);
+    showMessage("#captainEditLookupMsg","Complete every player's name, father's name and village.",true);
+    return;
+  }
+  if (editSport === "Cricket" && players.some(p=>!/^\d{10,15}$/.test(p.mobile.replace(/\D/g,"")))) {
+    showMessage("#captainEditLookupMsg","Cricket requires a valid mobile number for every player (10 to 15 digits).",true);
+    return;
+  }
+  const invalidEditMobile=players.find(p=>p.mobile && !/^\d{10,15}$/.test(p.mobile.replace(/\D/g,"")));
+  if (invalidEditMobile) {
+    showMessage("#captainEditLookupMsg","Enter a valid 10 to 15 digit mobile number for each player, or leave it blank for this sport.",true);
     return;
   }
   const mobiles=players.map(p=>p.mobile).filter(Boolean).map(p=>p.replace(/\D/g,""));
@@ -318,8 +377,23 @@ async function submitTeam(event) {
     return;
   }
   const players = getPlayersFromForm();
-  if (!players.length || players.some((player) => !player.name || !player.father_name || !player.village)) {
-    showMessage("#regMsg", "Add at least one player and complete each player's name, father's name and village.", true);
+  const sport = $("#sport").value;
+  const minimumPlayers = minimumPlayersForSport(sport);
+  if (players.length < minimumPlayers) {
+    showMessage("#regMsg", sport + " requires at least " + minimumPlayers + " players. Add more players before submitting.", true);
+    return;
+  }
+  if (players.some((player) => !player.name || !player.father_name || !player.village)) {
+    showMessage("#regMsg", "Complete every player's name, father's name and village.", true);
+    return;
+  }
+  if (sport === "Cricket" && players.some((p) => !/^\d{10,15}$/.test(p.mobile.replace(/\D/g, "")))) {
+    showMessage("#regMsg", "Cricket requires a valid mobile number for every player (10 to 15 digits).", true);
+    return;
+  }
+  const invalidPlayerMobile = players.find((p) => p.mobile && !/^\d{10,15}$/.test(p.mobile.replace(/\D/g, "")));
+  if (invalidPlayerMobile) {
+    showMessage("#regMsg", "Enter a valid 10 to 15 digit mobile number for each player, or leave it blank for this sport.", true);
     return;
   }
   const mobileNumbers = players.map((p) => p.mobile).filter(Boolean).map((p) => p.replace(/\D/g, ""));
@@ -328,7 +402,7 @@ async function submitTeam(event) {
     return;
   }
   const team = {
-    sport: $("#sport").value,
+    sport: sport,
     team_name: $("#teamName").value.trim(),
     village: $("#village").value.trim(),
     captain_name: $("#captainName").value.trim(),
@@ -539,7 +613,8 @@ async function deleteTeam(teamId) {
 
 $("#adminLoginForm").addEventListener("submit", adminLogin);
 $("#adminLogout").addEventListener("click", async () => { if (supabaseClient) await supabaseClient.auth.signOut(); setView("home"); });
-$("#teamForm").addEventListener("reset", () => { setTimeout(() => { $("#players").replaceChildren(); addPlayerRow(); }, 0); });
+$("#teamForm").addEventListener("reset", () => { setTimeout(() => { $("#players").replaceChildren(); addPlayerRow(); updateRosterMobileRequirements(); }, 0); });
+$("#sport").addEventListener("change", updateRosterMobileRequirements);
 $("#teamForm").addEventListener("submit", submitTeam);
 
 $("#loadCaptainEdit").addEventListener("click",loadCaptainEditTeam);
