@@ -4,6 +4,12 @@ Portal: https://roshanvyas72.github.io/ppl2026/
 Repository: https://github.com/roshanvyas72/ppl2026  
 Backend: Supabase PostgreSQL and Auth.
 
+## Portal languages
+
+- The public portal opens in Hindi by default.
+- Visitors can switch between Hindi and English using the language button in the top navigation.
+- The selected language is remembered in that browser. Team names, player names, village names and organiser-entered announcements remain as entered.
+
 ## Public team and player transparency
 
 - Public Teams has separate Cricket, Volleyball and Shooting Ball tabs.
