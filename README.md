@@ -59,7 +59,7 @@ Tabs:
 
 The spreadsheet is a private management interface to the live database, not a disconnected copy. Refreshing replaces sheet contents with current server data, so apply pending edits before refreshing. Deleting a team also deletes linked player rows and duplicate flags.
 
-The workbook contains private mobile numbers and fathers' names. Share it only with trusted organisers. The Apps Script stores Supabase access/refresh tokens in the bound script's Properties and refreshes them when needed. Never use a service-role/secret key.
+The workbook contains private mobile numbers and fathers' names. Share it only with trusted organisers. The Apps Script stores Supabase access/refresh tokens in the your Google account's User Properties and refreshes them when needed. Never use a service-role/secret key.
 
 ## Before wide public launch
 
