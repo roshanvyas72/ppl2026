@@ -24,3 +24,7 @@ input,select{width:100%;border:1px solid #d7e0e9;background:white;border-radius:
 .admin-login{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 .admin-login summary{cursor:pointer;color:var(--muted);font-weight:700}
 .admin-login form{padding-top:8px}
+
+.admin-login{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
+.admin-login summary{cursor:pointer;font-weight:700;color:var(--muted)}
+.admin-login form{padding-top:8px}
