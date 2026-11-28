@@ -11,9 +11,13 @@ Backend: Supabase PostgreSQL and Auth.
 - Public views do not expose captain/player mobile numbers or fathers' names.
 - Pending and rejected registrations remain private.
 
-## Captain registration
+## Captain registration and self-service editing
 
 Captains can submit teams without OTP or an account. The captain's mobile is collected as contact information and is not independently verified. New registrations begin as Pending. Player duplicate screening runs across all three sports, with potential matches kept in the organiser-only review queue.
+
+After the captain-edit migration is applied, every new registration receives a private 48-character edit code once. The captain must save both the displayed registration reference and edit code. The pair lets the captain reload private team details, add/correct/remove players, and update team/captain contact details without an account or OTP. Only the SHA-256 hash of the edit code is stored in Supabase.
+
+Edits to a confirmed team automatically return it to Pending for organiser review. Rejected teams must contact the organisers. Existing teams registered before the edit-code migration do not receive edit codes retroactively; organisers can update those records from the Admin panel or private spreadsheet. A lost edit code cannot be recovered by public users; the organiser must assist.
 
 ## Supabase setup
 
@@ -29,7 +33,7 @@ It creates:
 - `ppl_admin_sheet_export()`, an administrator-checked export of private team/player and tournament content records.
 - `ppl_admin_sheet_apply()`, an administrator-checked batch add/update/delete function for tournament content and update/delete function for existing teams/players.
 
-These RPCs use the signed-in organiser's Supabase session. A service-role/secret key is not required or permitted in the frontend or spreadsheet.
+The spreadsheet RPCs use the signed-in organiser's Supabase session. Captain edit RPCs use the one-time private registration reference/edit-code pair. A service-role/secret key is not required or permitted in the frontend or spreadsheet.
 
 ## Organiser panel
 
