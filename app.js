@@ -2,6 +2,8 @@
 // Never put a Supabase service_role key in this file.
 const SUPABASE_URL = "YOUR_SUPABASE_URL";
 const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+// Public Telegram bot username only (without @). Never put the bot token here.
+const TELEGRAM_BOT_USERNAME = "SET_YOUR_PPL_BOT_USERNAME";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -10,6 +12,7 @@ let currentSession = null;
 let verifiedPhone = null;
 let pendingTeam = null;
 let isAdmin = false;
+let pendingTelegramChallenge = null;
 
 const backendReady = () =>
   SUPABASE_URL.startsWith("https://") &&
@@ -118,58 +121,113 @@ async function sendOtp() {
   const button = $("#sendOtp");
   const phone = normalisePhone($("#phone").value);
   if (!supabaseClient) {
-    showMessage("#authMsg", "Live registration is not configured yet. The portal is currently a preview.", true);
+    showMessage("#authMsg", "Supabase is not connected yet. The portal is currently a preview.", true);
+    return;
+  }
+  if (TELEGRAM_BOT_USERNAME === "SET_YOUR_PPL_BOT_USERNAME") {
+    showMessage("#authMsg", "The PPL Telegram bot username has not been configured yet.", true);
     return;
   }
   if (!phone) {
-    showMessage("#authMsg", "Enter a valid 10-digit Indian mobile number or an international number with country code.", true);
+    showMessage("#authMsg", "Enter a valid 10-digit Indian mobile number.", true);
     return;
   }
-  setBusy(button, true, "Sending OTP…");
+  setBusy(button, true, "Preparing secure verification…");
   try {
-    const { error } = await supabaseClient.auth.signInWithOtp({ phone });
+    if (!currentSession) {
+      const { data, error } = await supabaseClient.auth.signInAnonymously();
+      if (error) throw error;
+      currentSession = data.session;
+    }
+    const { data, error } = await supabaseClient.rpc("ppl_create_telegram_challenge", { p_phone: phone });
     if (error) throw error;
+    const challenge = typeof data === "string" ? JSON.parse(data) : data;
+    if (!challenge?.token) throw new Error("A verification link could not be created. Please try again.");
+    pendingTelegramChallenge = { phone, expiresAt: challenge.expires_at };
     $("#phone").value = phone;
-    $("#otpArea").hidden = false;
-    showMessage("#authMsg", "OTP sent. Enter the code received on your mobile.");
-    $("#otp").focus();
+    $("#telegramLink").href = "https://t.me/" + TELEGRAM_BOT_USERNAME + "?start=" + encodeURIComponent(challenge.token);
+    $("#telegramStep").hidden = false;
+    showMessage("#authMsg", "Your one-time verification link is ready. Open Telegram and share your own phone number.");
   } catch (error) {
-    showMessage("#authMsg", error.message || "Unable to send OTP. Please try again.", true);
+    showMessage("#authMsg", error.message || "Unable to start Telegram verification.", true);
   } finally {
     setBusy(button, false);
   }
 }
 
-async function verifyOtp() {
-  const button = $("#verifyOtp");
-  const phone = normalisePhone($("#phone").value);
-  const token = $("#otp").value.trim();
-  if (!phone || !/^\d{4,8}$/.test(token)) {
-    showMessage("#authMsg", "Enter the mobile number and the OTP received by SMS.", true);
+async function verifyTelegram() {
+  const button = $("#checkTelegram");
+  if (!supabaseClient || !currentSession) {
+    showMessage("#authMsg", "Start mobile verification again.", true);
     return;
   }
-  setBusy(button, true, "Verifying…");
+  setBusy(button, true, "Checking Telegram…");
   try {
-    const { data, error } = await supabaseClient.auth.verifyOtp({ phone, token, type: "sms" });
+    const { data, error } = await supabaseClient.rpc("ppl_check_telegram_verification");
     if (error) throw error;
-    currentSession = data.session;
-    verifiedPhone = data.user?.phone || phone;
+    const result = typeof data === "string" ? JSON.parse(data) : data;
+    if (!result?.verified || !result?.phone) {
+      showMessage("#authMsg", "Verification has not arrived yet. In Telegram, tap Start and then Share My Phone Number. Return here and check again.");
+      return;
+    }
+    verifiedPhone = result.phone;
+    showMessage("#authMsg", "Mobile number verified successfully.");
     await afterLogin();
   } catch (error) {
-    showMessage("#authMsg", error.message || "OTP verification failed.", true);
+    showMessage("#authMsg", error.message || "Unable to check verification status.", true);
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+async function adminLogin(event) {
+  event.preventDefault();
+  if (!supabaseClient) {
+    showMessage("#adminLoginMsg", "Supabase is not configured yet.", true);
+    return;
+  }
+  const button = $("#adminLoginForm").querySelector('[type="submit"]');
+  setBusy(button, true, "Signing in…");
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: $("#adminEmail").value.trim(),
+      password: $("#adminPassword").value
+    });
+    if (error) throw error;
+    currentSession = data.session;
+    verifiedPhone = null;
+    await afterLogin();
+    if (!isAdmin) throw new Error("This account is not registered as a PPL administrator.");
+  } catch (error) {
+    showMessage("#adminLoginMsg", error.message || "Organiser sign-in failed.", true);
   } finally {
     setBusy(button, false);
   }
 }
 
 async function afterLogin() {
-  if (!currentSession || !verifiedPhone) return;
+  if (!currentSession) return;
+  await checkAdminAccess();
+  if (isAdmin) {
+    $("#authPanel").hidden = true;
+    $("#regForm").hidden = true;
+    $("#setupNotice").hidden = true;
+    setView("admin");
+    return;
+  }
+  if (!verifiedPhone) {
+    try {
+      const { data } = await supabaseClient.rpc("ppl_check_telegram_verification");
+      const result = typeof data === "string" ? JSON.parse(data) : data;
+      if (result?.verified) verifiedPhone = result.phone;
+    } catch (_) { /* No verification yet. */ }
+  }
+  if (!verifiedPhone) return;
   $("#authPanel").hidden = true;
   $("#regForm").hidden = false;
   $("#setupNotice").hidden = true;
   $("#verifiedPhone").textContent = verifiedPhone;
   if (!$("#players").children.length) addPlayerRow();
-  await checkAdminAccess();
 }
 
 async function checkAdminAccess() {
@@ -203,8 +261,9 @@ async function logout() {
   $("#regForm").hidden = true;
   $("#authPanel").hidden = false;
   $("#setupNotice").hidden = !supabaseClient;
-  $("#otpArea").hidden = true;
-  $("#otp").value = "";
+  $("#telegramStep").hidden = true;
+  $("#phone").value = "";
+  pendingTelegramChallenge = null;
   removeAdminNav();
   setView("home");
 }
@@ -393,7 +452,8 @@ async function updateTeamStatus(teamId, status) {
 }
 
 $("#sendOtp").addEventListener("click", sendOtp);
-$("#verifyOtp").addEventListener("click", verifyOtp);
+$("#checkTelegram").addEventListener("click", verifyTelegram);
+$("#adminLoginForm").addEventListener("submit", adminLogin);
 $("#logout").addEventListener("click", logout);
 $("#teamForm").addEventListener("submit", submitTeam);
 $("#teamSearch").addEventListener("input", () => {
@@ -415,20 +475,20 @@ $("#duplicateQueue").addEventListener("click", (event) => {
 if (supabaseClient) {
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     currentSession = session;
-    verifiedPhone = session?.user?.phone || null;
-    if (verifiedPhone) {
-      // Defer backend work out of the auth callback to avoid nested auth calls.
+    verifiedPhone = null;
+    if (session) {
+      // Defer Supabase RPC work out of the auth callback.
       setTimeout(() => afterLogin(), 0);
     } else {
       $("#authPanel").hidden = false;
       $("#regForm").hidden = true;
+      $("#setupNotice").hidden = false;
       removeAdminNav();
     }
   });
   supabaseClient.auth.getSession().then(({ data }) => {
     currentSession = data.session;
-    verifiedPhone = data.session?.user?.phone || null;
-    if (verifiedPhone) afterLogin();
+    if (currentSession) afterLogin();
     loadPublicData();
   });
 } else {
