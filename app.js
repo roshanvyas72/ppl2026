@@ -2,17 +2,13 @@
 // Never put a Supabase service_role key in this file.
 const SUPABASE_URL = "YOUR_SUPABASE_URL";
 const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-// Public Telegram bot username only (without @). Never put the bot token here.
-const TELEGRAM_BOT_USERNAME = "SET_YOUR_PPL_BOT_USERNAME";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 let supabaseClient = null;
 let currentSession = null;
-let verifiedPhone = null;
 let pendingTeam = null;
 let isAdmin = false;
-let pendingTelegramChallenge = null;
 
 const backendReady = () =>
   SUPABASE_URL.startsWith("https://") &&
@@ -50,11 +46,9 @@ function setBusy(button, busy, busyText = "Please wait…") {
 }
 
 function normalisePhone(raw) {
-  const value = String(raw || "").trim();
-  if (value.startsWith("+")) return value.replace(/[^+\d]/g, "");
-  const digits = value.replace(/\D/g, "");
+  const digits = String(raw || "").replace(/\D/g, "");
   if (digits.length === 10) return "+91" + digits;
-  if (digits.startsWith("91") && digits.length === 12) return "+" + digits;
+  if (digits.length === 12 && digits.startsWith("91")) return "+" + digits;
   return "";
 }
 
@@ -117,69 +111,6 @@ function getPlayersFromForm() {
   }));
 }
 
-async function sendOtp() {
-  const button = $("#sendOtp");
-  const phone = normalisePhone($("#phone").value);
-  if (!supabaseClient) {
-    showMessage("#authMsg", "Supabase is not connected yet. The portal is currently a preview.", true);
-    return;
-  }
-  if (TELEGRAM_BOT_USERNAME === "SET_YOUR_PPL_BOT_USERNAME") {
-    showMessage("#authMsg", "The PPL Telegram bot username has not been configured yet.", true);
-    return;
-  }
-  if (!phone) {
-    showMessage("#authMsg", "Enter a valid 10-digit Indian mobile number.", true);
-    return;
-  }
-  setBusy(button, true, "Preparing secure verification…");
-  try {
-    if (!currentSession) {
-      const { data, error } = await supabaseClient.auth.signInAnonymously();
-      if (error) throw error;
-      currentSession = data.session;
-    }
-    const { data, error } = await supabaseClient.rpc("ppl_create_telegram_challenge", { p_phone: phone });
-    if (error) throw error;
-    const challenge = typeof data === "string" ? JSON.parse(data) : data;
-    if (!challenge?.token) throw new Error("A verification link could not be created. Please try again.");
-    pendingTelegramChallenge = { phone, expiresAt: challenge.expires_at };
-    $("#phone").value = phone;
-    $("#telegramLink").href = "https://t.me/" + TELEGRAM_BOT_USERNAME + "?start=" + encodeURIComponent(challenge.token);
-    $("#telegramStep").hidden = false;
-    showMessage("#authMsg", "Your one-time verification link is ready. Open Telegram and share your own phone number.");
-  } catch (error) {
-    showMessage("#authMsg", error.message || "Unable to start Telegram verification.", true);
-  } finally {
-    setBusy(button, false);
-  }
-}
-
-async function verifyTelegram() {
-  const button = $("#checkTelegram");
-  if (!supabaseClient || !currentSession) {
-    showMessage("#authMsg", "Start mobile verification again.", true);
-    return;
-  }
-  setBusy(button, true, "Checking Telegram…");
-  try {
-    const { data, error } = await supabaseClient.rpc("ppl_check_telegram_verification");
-    if (error) throw error;
-    const result = typeof data === "string" ? JSON.parse(data) : data;
-    if (!result?.verified || !result?.phone) {
-      showMessage("#authMsg", "Verification has not arrived yet. In Telegram, tap Start and then Share My Phone Number. Return here and check again.");
-      return;
-    }
-    verifiedPhone = result.phone;
-    showMessage("#authMsg", "Mobile number verified successfully.");
-    await afterLogin();
-  } catch (error) {
-    showMessage("#authMsg", error.message || "Unable to check verification status.", true);
-  } finally {
-    setBusy(button, false);
-  }
-}
-
 async function adminLogin(event) {
   event.preventDefault();
   if (!supabaseClient) {
@@ -195,39 +126,15 @@ async function adminLogin(event) {
     });
     if (error) throw error;
     currentSession = data.session;
-    verifiedPhone = null;
-    await afterLogin();
+    await checkAdminAccess();
     if (!isAdmin) throw new Error("This account is not registered as a PPL administrator.");
+    showMessage("#adminLoginMsg", "Organiser signed in.");
+    setView("admin");
   } catch (error) {
     showMessage("#adminLoginMsg", error.message || "Organiser sign-in failed.", true);
   } finally {
     setBusy(button, false);
   }
-}
-
-async function afterLogin() {
-  if (!currentSession) return;
-  await checkAdminAccess();
-  if (isAdmin) {
-    $("#authPanel").hidden = true;
-    $("#regForm").hidden = true;
-    $("#setupNotice").hidden = true;
-    setView("admin");
-    return;
-  }
-  if (!verifiedPhone) {
-    try {
-      const { data } = await supabaseClient.rpc("ppl_check_telegram_verification");
-      const result = typeof data === "string" ? JSON.parse(data) : data;
-      if (result?.verified) verifiedPhone = result.phone;
-    } catch (_) { /* No verification yet. */ }
-  }
-  if (!verifiedPhone) return;
-  $("#authPanel").hidden = true;
-  $("#regForm").hidden = false;
-  $("#setupNotice").hidden = true;
-  $("#verifiedPhone").textContent = verifiedPhone;
-  if (!$("#players").children.length) addPlayerRow();
 }
 
 async function checkAdminAccess() {
@@ -254,30 +161,16 @@ function removeAdminNav() {
   isAdmin = false;
 }
 
-async function logout() {
-  // Keep an anonymous captain session so the verified phone remains linked
-  // to the same auth user if the captain returns to register another sport.
-  if (currentSession?.user?.is_anonymous) {
-    setView("home");
-    return;
-  }
-  if (supabaseClient) await supabaseClient.auth.signOut();
-  currentSession = null;
-  verifiedPhone = null;
-  $("#regForm").hidden = true;
-  $("#authPanel").hidden = false;
-  $("#setupNotice").hidden = !supabaseClient;
-  $("#telegramStep").hidden = true;
-  $("#phone").value = "";
-  pendingTelegramChallenge = null;
-  removeAdminNav();
-  setView("home");
-}
-
 async function submitTeam(event) {
   event.preventDefault();
-  if (!supabaseClient || !currentSession || !verifiedPhone) {
-    showMessage("#regMsg", "Verify your captain mobile number before submitting.", true);
+  if (!supabaseClient) {
+    showMessage("#regMsg", "Supabase is not connected yet. Registration is currently a preview.", true);
+    return;
+  }
+  const captainPhone = normalisePhone($("#captainPhone").value);
+  if (!captainPhone) {
+    showMessage("#regMsg", "Enter a valid 10-digit Indian mobile number.", true);
+    $("#captainPhone").focus();
     return;
   }
   const players = getPlayersFromForm();
@@ -290,40 +183,41 @@ async function submitTeam(event) {
     showMessage("#regMsg", "A mobile number is repeated within this team. Check the player entries.", true);
     return;
   }
-  pendingTeam = {
+  const team = {
     sport: $("#sport").value,
     team_name: $("#teamName").value.trim(),
     village: $("#village").value.trim(),
     captain_name: $("#captainName").value.trim(),
+    captain_phone: captainPhone,
     players
   };
-  if (!pendingTeam.sport || !pendingTeam.team_name || !pendingTeam.village || !pendingTeam.captain_name) {
+  if (!team.sport || !team.team_name || !team.village || !team.captain_name) {
     showMessage("#regMsg", "Complete all team details before submission.", true);
     return;
   }
   const button = $("#teamForm").querySelector('[type="submit"]');
   setBusy(button, true, "Checking and submitting…");
-  showMessage("#regMsg", "Securely checking player records across all sports…");
+  showMessage("#regMsg", "Checking player records across all three sports…");
   try {
-    // Duplicate screening runs inside the database transaction. Detailed matches are not disclosed to captains.
+    // Public registration: captain mobile is collected but is not ownership-verified.
     const { data, error } = await supabaseClient.rpc("ppl_submit_team", {
-      p_sport: pendingTeam.sport,
-      p_team_name: pendingTeam.team_name,
-      p_village: pendingTeam.village,
-      p_captain_name: pendingTeam.captain_name,
-      p_players: pendingTeam.players
+      p_sport: team.sport,
+      p_team_name: team.team_name,
+      p_village: team.village,
+      p_captain_name: team.captain_name,
+      p_captain_phone: team.captain_phone,
+      p_players: team.players
     });
     if (error) throw error;
     const result = typeof data === "string" ? JSON.parse(data) : data;
     const code = result?.registration_code || result?.team_id || "submitted";
     const duplicateText = result?.duplicate_review
-      ? " Potential duplicate details have been flagged for organiser review."
-      : " Your details have been submitted for organiser verification.";
-    showMessage("#regMsg", "Registration received. ID: " + code + "." + duplicateText);
+      ? " Potential duplicate player details have been flagged for organiser review."
+      : " Your registration is awaiting organiser review.";
+    showMessage("#regMsg", "Registration received. Reference: " + code + "." + duplicateText);
     $("#teamForm").reset();
     $("#players").replaceChildren();
     addPlayerRow();
-    pendingTeam = null;
     await loadPublicData();
   } catch (error) {
     showMessage("#regMsg", error.message || "Registration could not be submitted. Please contact the organisers.", true);
@@ -457,10 +351,9 @@ async function updateTeamStatus(teamId, status) {
   await loadPublicData();
 }
 
-$("#sendOtp").addEventListener("click", sendOtp);
-$("#checkTelegram").addEventListener("click", verifyTelegram);
 $("#adminLoginForm").addEventListener("submit", adminLogin);
-$("#logout").addEventListener("click", logout);
+$("#adminLogout").addEventListener("click", async () => { if (supabaseClient) await supabaseClient.auth.signOut(); setView("home"); });
+$("#teamForm").addEventListener("reset", () => { setTimeout(() => { $("#players").replaceChildren(); addPlayerRow(); }, 0); });
 $("#teamForm").addEventListener("submit", submitTeam);
 $("#teamSearch").addEventListener("input", () => {
   if (supabaseClient) loadPublicData();
@@ -479,22 +372,22 @@ $("#duplicateQueue").addEventListener("click", (event) => {
 });
 
 if (supabaseClient) {
+  $("#setupNotice").hidden = true;
+  if (!$("#players").children.length) addPlayerRow();
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     currentSession = session;
-    verifiedPhone = null;
     if (session) {
-      // Defer Supabase RPC work out of the auth callback.
-      setTimeout(() => afterLogin(), 0);
+      setTimeout(async () => {
+        await checkAdminAccess();
+        if (isAdmin) setView("admin");
+      }, 0);
     } else {
-      $("#authPanel").hidden = false;
-      $("#regForm").hidden = true;
-      $("#setupNotice").hidden = false;
       removeAdminNav();
     }
   });
-  supabaseClient.auth.getSession().then(({ data }) => {
+  supabaseClient.auth.getSession().then(async ({ data }) => {
     currentSession = data.session;
-    if (currentSession) afterLogin();
+    if (currentSession) await checkAdminAccess();
     loadPublicData();
   });
 } else {
