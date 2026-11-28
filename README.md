@@ -25,7 +25,7 @@ Because the original schema has already been run in your PPL 2026 project:
 2. Copy and execute the complete migration file:
    supabase/migrations/20261128_public_captain_registration_no_otp.sql
 3. Do not run the old Telegram migration.
-4. In Project Settings → API, copy the Project URL and public anon/publishable key.
+4. In Project Settings → API, copy the Project URL and the public anon/publishable key.
 5. Open app.js in the GitHub repository and replace YOUR_SUPABASE_URL and YOUR_SUPABASE_ANON_KEY.
 
 The migration makes captain registration callable by the public anon role, while private tables remain inaccessible directly. The RPC returns only a registration reference and duplicate-review flag.
