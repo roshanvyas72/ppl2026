@@ -127,6 +127,7 @@ const LANGUAGE_TEXT = {
     registrationReferenceLabel:"पंजीकरण संदर्भ", privateEditCodeLabel:"निजी एडिट कोड",
     loadMyTeam:"मेरी टीम खोलें", sportPrefix:"खेल:", confirmedEditNotice:"। पुष्टि की गई टीम में बदलाव करने पर आयोजक की समीक्षा तक स्थिति लंबित हो जाएगी।",
     captainEditRosterDefault:"न्यूनतम खिलाड़ी: क्रिकेट 11, वॉलीबॉल 6 और शूटिंग बॉल 7। क्रिकेट में प्रत्येक खिलाड़ी का मोबाइल नंबर आवश्यक है।",
+    noSportRosterHelp:"न्यूनतम खिलाड़ी: क्रिकेट 11, वॉलीबॉल 6 और शूटिंग बॉल 7। क्रिकेट में प्रत्येक खिलाड़ी का मोबाइल नंबर अनिवार्य है।",
     saveTeamChanges:"टीम में बदलाव सुरक्षित करें", restrictedAccess:"सीमित पहुँच",
     organiserLoginIntro:"यह अनुभाग केवल अधिकृत PPL आयोजकों के लिए है।", adminEmailLabel:"एडमिन ईमेल",
     passwordLabel:"पासवर्ड", signIn:"लॉगिन करें", backToPortal:"पोर्टल पर वापस जाएँ",
@@ -223,6 +224,7 @@ const LANGUAGE_TEXT = {
     registrationReferenceLabel:"Registration reference", privateEditCodeLabel:"Private edit code",
     loadMyTeam:"Load my team", sportPrefix:"Sport:", confirmedEditNotice:". Changes to a confirmed team go back to Pending until an organiser reviews them.",
     captainEditRosterDefault:"Minimums: Cricket 11, Volleyball 6 and Shooting Ball 7 players. Cricket requires every player's mobile number.",
+    noSportRosterHelp:"Minimums: Cricket 11, Volleyball 6 and Shooting Ball 7 players. Every Cricket player must provide a mobile number.",
     saveTeamChanges:"Save team changes", restrictedAccess:"RESTRICTED ACCESS",
     organiserLoginIntro:"This area is for authorised PPL tournament organisers only.", adminEmailLabel:"Admin email",
     passwordLabel:"Password", signIn:"Sign in", backToPortal:"Back to portal",
@@ -496,9 +498,17 @@ function applyLanguage(language) {
 
   updateRosterMobileRequirements();
   renderTeams();
-  if (supabaseClient && isAdmin) {
-    loadAdmin();
-    loadDuplicateQueue();
+  if (supabaseClient) {
+    loadPublicData();
+    if (isAdmin) {
+      loadAdmin();
+      loadDuplicateQueue();
+    }
+  } else {
+    $("#announcements").innerHTML = '<p class="muted">' + escapeHtml(t("announcementsFallback")) + '</p>';
+    $("#fixtureList").innerHTML = '<p class="muted">' + escapeHtml(t("fixturesFallback")) + '</p>';
+    $("#resultList").innerHTML = '<p class="muted">' + escapeHtml(t("resultsFallback")) + '</p>';
+    $("#teamList").innerHTML = '<p class="muted">' + escapeHtml(t("previewMode")) + '</p>';
   }
 }
 
@@ -613,7 +623,7 @@ async function loadCaptainEditTeam() {
     if(error) throw error;
     const result=typeof data==="string"?JSON.parse(data):data;
     const team=result.team;
-    $("#captainEditSport").textContent=team.sport;
+    $("#captainEditSport").textContent=displaySport(team.sport);
     $("#captainEditForm").dataset.sport=team.sport;
     $("#captainEditTeamName").value=team.team_name||"";
     $("#captainEditVillage").value=team.village||"";
