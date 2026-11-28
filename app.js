@@ -843,7 +843,7 @@ async function loadPublicData() {
     $("#countShootingBall").textContent = publicTeams.filter((t) => t.sport === "Shooting Ball").length;
     renderTeams();
   } catch (error) {
-    $("#teamList").textContent = "Team and player directory is temporarily unavailable. Please try again later.";
+    $("#teamList").textContent = t("directoryUnavailable");
     console.error("Public directory:", error);
   }
 
@@ -854,19 +854,19 @@ async function loadPublicData() {
   ]);
   $("#announcements").innerHTML = announcements.data?.length ? announcements.data.map((item) =>
     '<article class="teamcard"><div><strong>' + escapeHtml(item.title) + '</strong><p>' + escapeHtml(item.body) + '</p></div></article>'
-  ).join("") : '<p class="muted">No published announcements yet.</p>';
+  ).join("") : '<p class="muted">' + t("noAnnouncements") + '</p>';
   $("#fixtureList").innerHTML = fixtures.data?.length ? fixtures.data.map((item) =>
-    '<article class="teamcard"><div><strong>' + escapeHtml(item.sport) + ' • ' + escapeHtml(item.round_name || "Match") +
+    '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(item.round_name || t("match")) +
     '</strong><p>' + escapeHtml(item.team_a || "TBD") + ' vs ' + escapeHtml(item.team_b || "TBD") +
-    '</p><small>' + escapeHtml(item.match_date ? new Date(item.match_date).toLocaleString() : "Date to be announced") +
-    ' • ' + escapeHtml(item.venue || "Venue to be announced") + '</small></div></article>'
-  ).join("") : '<p class="muted">No published fixtures yet.</p>';
+    '</p><small>' + escapeHtml(item.match_date ? new Date(item.match_date).toLocaleString(currentLanguage === "hi" ? "hi-IN" : "en-IN") : t("toBeAnnounced")) +
+    ' • ' + escapeHtml(item.venue || t("toBeAnnounced")) + '</small></div></article>'
+  ).join("") : '<p class="muted">' + t("noFixtures") + '</p>';
   $("#resultList").innerHTML = results.data?.length ? results.data.map((item) =>
-    '<article class="teamcard"><div><strong>' + escapeHtml(item.sport) + '</strong><p>' +
+    '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + '</strong><p>' +
     escapeHtml(item.team_a || "Team A") + ' ' + escapeHtml(item.score_a || "") + ' vs ' +
     escapeHtml(item.team_b || "Team B") + ' ' + escapeHtml(item.score_b || "") +
     '</p><small>' + escapeHtml(item.result_text || "") + '</small></div></article>'
-  ).join("") : '<p class="muted">No published results yet.</p>';
+  ).join("") : '<p class="muted">' + t("noResults") + '</p>';
 }
 
 function renderTeams() {
@@ -877,8 +877,8 @@ function renderTeams() {
   });
   const filtered = publicTeams.filter((team) => team.sport === activePublicSport);
   if (!filtered.length) {
-    $("#teamList").innerHTML = '<div class="empty-directory"><strong>No confirmed ' + escapeHtml(activePublicSport) +
-      ' teams yet.</strong><p class="muted">Confirmed team and player rosters will appear here.</p></div>';
+    $("#teamList").innerHTML = '<div class="empty-directory"><strong>' + escapeHtml(t("noConfirmedTeams",{sport:displaySport(activePublicSport)})) +
+      '</strong><p class="muted">' + escapeHtml(t("confirmedTeamsAppear")) + '</p></div>';
     return;
   }
   $("#teamList").innerHTML = filtered.map((team) => {
@@ -887,10 +887,10 @@ function renderTeams() {
       ? '<ol class="public-player-list">' + roster.map((player) =>
           '<li><span>' + escapeHtml(player.name) + '</span><small>' + escapeHtml(player.village || "") + '</small></li>'
         ).join("") + '</ol>'
-      : '<p class="muted smalltext">Player list not added yet.</p>';
+      : '<p class="muted smalltext">' + escapeHtml(t("playerListPending")) + '</p>';
     return '<article class="public-team-card"><div class="public-team-heading"><div><h3>' + escapeHtml(team.team_name) +
-      '</h3><p>' + escapeHtml(team.village) + ' • Captain: ' + escapeHtml(team.captain_name) +
-      '</p></div><span class="tag confirmed">Confirmed</span></div><div class="public-roster"><div class="roster-title">Players <span>' +
+      '</h3><p>' + escapeHtml(team.village) + ' • ' + escapeHtml(t("captain")) + ': ' + escapeHtml(team.captain_name) +
+      '</p></div><span class="tag confirmed">' + escapeHtml(t("confirmed")) + '</span></div><div class="public-roster"><div class="roster-title">' + escapeHtml(t("players")) + ' <span>' +
       roster.length + '</span></div>' + playerList + '</div></article>';
   }).join("");
 }
@@ -905,16 +905,16 @@ async function loadAdmin() {
     return;
   }
   $("#adminList").innerHTML = (data || []).map((team) =>
-    '<article class="admincard"><div><strong>' + escapeHtml(team.team_name) + ' • ' + escapeHtml(team.sport) +
+    '<article class="admincard"><div><strong>' + escapeHtml(team.team_name) + ' • ' + escapeHtml(displaySport(team.sport)) +
     '</strong><p>' + escapeHtml(team.captain_name) + ' • ' + escapeHtml(team.captain_phone) + ' • ' +
-    escapeHtml(team.village) + '</p><small>' + escapeHtml(team.player_count) + ' players' +
-    (team.duplicate_review ? ' • ⚠ Duplicate review flagged' : '') + '</small></div><div><span class="tag ' +
-    escapeHtml(String(team.status).toLowerCase()) + '">' + escapeHtml(team.status) + '</span><div>' +
-    (team.status !== "Confirmed" ? '<button class="small outline" data-status="Confirmed" data-id="' + escapeHtml(team.id) + '">Confirm</button> ' : '') +
-    (team.status !== "Rejected" ? '<button class="small outline" data-status="Rejected" data-id="' + escapeHtml(team.id) + '">Reject</button> ' : '') +
-    '<button class="small danger-button" data-delete-team="' + escapeHtml(team.id) + '">Delete</button>' +
+    escapeHtml(team.village) + '</p><small>' + escapeHtml(t("teamPlayersCount",{count:team.player_count})) +
+    (team.duplicate_review ? escapeHtml(t("duplicateReviewFlag")) : '') + '</small></div><div><span class="tag ' +
+    escapeHtml(String(team.status).toLowerCase()) + '">' + escapeHtml(displayStatus(team.status)) + '</span><div>' +
+    (team.status !== "Confirmed" ? '<button class="small outline" data-status="Confirmed" data-id="' + escapeHtml(team.id) + '">' + escapeHtml(t("confirm")) + '</button> ' : '') +
+    (team.status !== "Rejected" ? '<button class="small outline" data-status="Rejected" data-id="' + escapeHtml(team.id) + '">' + escapeHtml(t("reject")) + '</button> ' : '') +
+    '<button class="small danger-button" data-delete-team="' + escapeHtml(team.id) + '">' + escapeHtml(t("delete")) + '</button>' +
     '</div></div></article>'
-  ).join("") || "<p>No registrations found for this filter.</p>";
+  ).join("") || '<p>' + escapeHtml(t("noRegistrations")) + '</p>';
 }
 
 async function loadDuplicateQueue() {
