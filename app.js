@@ -7,7 +7,6 @@ const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 let supabaseClient = null;
 let currentSession = null;
-let pendingTeam = null;
 let isAdmin = false;
 
 const backendReady = () =>
