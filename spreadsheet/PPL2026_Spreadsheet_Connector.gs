@@ -35,6 +35,9 @@ const PPL_PLAYER_SHEETS = {
   "Volleyball": "Volleyball Players",
   "Shooting Ball": "Shooting Ball Players"
 };
+const PPL_FIXTURE_HEADERS = ["Action","Fixture ID","Sport","Round Name","Team A","Team B","Match Date","Venue","Published"];
+const PPL_RESULT_HEADERS = ["Action","Result ID","Sport","Team A","Team B","Score A","Score B","Result Text","Match Date","Published"];
+const PPL_ANNOUNCEMENT_HEADERS = ["Action","Announcement ID","Title","Body","Published","Created At"];
 
 function onOpen() {
   SpreadsheetApp.getUi()
@@ -58,9 +61,12 @@ function setupPplManagementSheets() {
   );
   if (answer !== ui.Button.YES) return;
   const specs = [
-    {name:"Dashboard", headers:["Sport","Teams","Confirmed","Pending","Rejected","Players"]},
+    {name:"Dashboard", headers:["Sport","Teams","Confirmed","Pending","Rejected","Players","Fixtures","Results"]},
     ...PPL_SPORTS.map(s => ({name:PPL_TEAM_SHEETS[s], headers:PPL_TEAM_HEADERS})),
     ...PPL_SPORTS.map(s => ({name:PPL_PLAYER_SHEETS[s], headers:PPL_PLAYER_HEADERS})),
+    {name:"Fixtures",headers:PPL_FIXTURE_HEADERS},
+    {name:"Results",headers:PPL_RESULT_HEADERS},
+    {name:"Announcements",headers:PPL_ANNOUNCEMENT_HEADERS},
     {name:"Instructions", headers:["PPL 2026 — Spreadsheet controls"]}
   ];
 
@@ -68,48 +74,50 @@ function setupPplManagementSheets() {
     const sh = ss.getSheetByName(spec.name) || ss.insertSheet(spec.name);
     sh.clear();
     if (spec.name === "Dashboard") {
-      sh.getRange("A1:F1").merge();
+      sh.getRange("A1:H1").merge();
       sh.getRange("A1").setValue("PPL 2026 — ORGANISER DASHBOARD");
-      sh.getRange("A3:F3").setValues([spec.headers]);
+      sh.getRange("A3:H3").setValues([spec.headers]);
       sh.getRange("A4:A6").setValues(PPL_SPORTS.map(s => [s]));
       PPL_SPORTS.forEach((sport, i) => {
-        const row = i + 4;
-        const ts = "'" + PPL_TEAM_SHEETS[sport].replace(/'/g,"''") + "'";
-        const ps = "'" + PPL_PLAYER_SHEETS[sport].replace(/'/g,"''") + "'";
-        sh.getRange(row,2,1,5).setFormulas([[
-          "=COUNTA("+ts+"!D2:D1000)",
+        const row=i+4, ts="'"+PPL_TEAM_SHEETS[sport]+"'", ps="'"+PPL_PLAYER_SHEETS[sport]+"'";
+        sh.getRange(row,2,1,7).setFormulas([[
+          '=COUNTIF('+ts+'!D2:D1000,"<>")',
           '=COUNTIF('+ts+'!H2:H1000,"Confirmed")',
           '=COUNTIF('+ts+'!H2:H1000,"Pending")',
           '=COUNTIF('+ts+'!H2:H1000,"Rejected")',
-          "=COUNTA("+ps+"!F2:F1000)"
+          '=COUNTIF('+ps+'!F2:F1000,"<>")',
+          '=COUNTIF(Fixtures!C2:C1000,"'+sport+'")',
+          '=COUNTIF(Results!C2:C1000,"'+sport+'")'
         ]]);
       });
       sh.getRange("A8").setValue("TOTAL");
-      sh.getRange("B8:F8").setFormulas([["=SUM(B4:B6)","=SUM(C4:C6)","=SUM(D4:D6)","=SUM(E4:E6)","=SUM(F4:F6)"]]);
-      sh.getRange("A10:F11").merge();
-      sh.getRange("A10").setValue("These are live workbook counts from the sport-wise tabs. Use PPL Admin → Refresh from portal to load the latest database records.");
-      sh.getRange("A10:F11").setWrap(true);
+      sh.getRange("B8:H8").setFormulas([["=SUM(B4:B6)","=SUM(C4:C6)","=SUM(D4:D6)","=SUM(E4:E6)","=SUM(F4:F6)","=SUM(G4:G6)","=SUM(H4:H6)"]]);
+      sh.getRange("A10").setValue("Published announcements");
+      sh.getRange("B10").setFormula('=COUNTIFS(Announcements!E2:E1000,TRUE,Announcements!C2:C1000,"<>")');
+      sh.getRange("A11:H12").merge();
+      sh.getRange("A11").setValue("Live workbook counts from the sport-wise tabs and tournament content tabs. Use PPL Admin → Refresh from portal for current database records.");
+      sh.getRange("A11:H12").setWrap(true);
       sh.setFrozenRows(3);
-      sh.setColumnWidths(1,6,145);
+      sh.setColumnWidths(1,8,140);
       sh.setColumnWidth(1,170);
-      sh.getRange("A1:F1").setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setFontSize(16);
-      sh.getRange("A3:F3").setBackground("#1f4e78").setFontColor("#ffffff").setFontWeight("bold");
-      sh.getRange("A8:F8").setBackground("#e8eef5").setFontWeight("bold");
+      sh.getRange("A1:H1").setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setFontSize(16);
+      sh.getRange("A3:H3").setBackground("#1f4e78").setFontColor("#ffffff").setFontWeight("bold");
+      sh.getRange("A8:H8").setBackground("#e8eef5").setFontWeight("bold");
     } else if (spec.name === "Instructions") {
       const rows = [
         ["PPL 2026 — ORGANISER SPREADSHEET"],
         ["This workbook connects to the SAME Supabase database used by the PPL website."],
         ["1. Use PPL Admin → Connect organiser account. Sign in with your Supabase organiser email/password."],
-        ["2. Use PPL Admin → Refresh from portal to download the latest teams and players."],
-        ["3. Edit the required cells. In the Action column choose UPDATE to save an edit."],
-        ["4. To delete a team or player, choose DELETE in its Action column, then Apply changes to portal."],
-        ["5. Apply changes is the write operation. The website/dashboard reads the updated database after the next refresh."],
-        ["6. Refresh from portal replaces workbook data with the current database state. Apply edits before refreshing."],
-        ["7. Team deletion also deletes its linked player and duplicate-flag rows. This cannot be undone."],
-        ["8. Private tabs contain phone numbers and father's names. Share this workbook only with trusted organisers."],
-        ["9. Public website directory shows confirmed team/player names only. Mobile numbers and father's names stay private."],
-        ["10. Do not edit Team ID, Player ID or Player Team ID. These are database references."],
-        ["11. This workbook supports updating/deleting existing records. New team registrations should be submitted through the portal."],
+        ["2. Use PPL Admin → Refresh from portal to download the latest database records."],
+        ["3. For an existing team/player, edit the row and choose UPDATE in its Action column."],
+        ["4. To remove a team/player, choose DELETE. Team deletion also removes linked players and duplicate flags."],
+        ["5. On Fixtures, Results and Announcements, choose ADD, UPDATE or DELETE in the Action column."],
+        ["6. Set Published to TRUE to show fixtures/results/announcements publicly; FALSE keeps them private."],
+        ["7. Run PPL Admin → Apply changes to portal to write marked rows to the live database."],
+        ["8. Refresh from portal replaces sheet contents with current database data. Apply pending edits first."],
+        ["9. Private team/player tabs contain mobile numbers and father's names. Share only with trusted organisers."],
+        ["10. Public team directory shows confirmed team/player names only; mobile numbers and father's names stay private."],
+        ["11. Do not edit Team ID, Player ID or the Player Team ID. New team registrations should use the portal."],
         ["12. Never enter a Supabase service_role/secret key. The connector uses the publishable key and your organiser login."]
       ];
       sh.getRange(1,1,rows.length,1).setValues(rows);
@@ -121,17 +129,24 @@ function setupPplManagementSheets() {
       sh.getRange(1,1,1,spec.headers.length).setValues([spec.headers]);
       sh.setFrozenRows(1);
       sh.getRange(1,1,1,spec.headers.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold");
+      const isContent=["Fixtures","Results","Announcements"].includes(spec.name);
+      const actions=isContent?["ADD","UPDATE","DELETE"]:["UPDATE","DELETE"];
       sh.getRange(2,1,999,1).setDataValidation(
-        SpreadsheetApp.newDataValidation().requireValueInList(["UPDATE","DELETE"], true).setAllowInvalid(false).build()
+        SpreadsheetApp.newDataValidation().requireValueInList(actions,true).setAllowInvalid(false).build()
       );
       sh.getRange(2,1,999,spec.headers.length).setWrap(true);
       sh.setRowHeight(1,34);
-      const widths = spec.name.endsWith("Teams")
-        ? [100,260,130,220,170,200,150,110,120,170,100]
-        : [100,260,260,220,130,220,220,170,150,170];
+      const widths=spec.name.endsWith("Teams")?[100,260,130,220,170,200,150,110,120,170,100]
+        :spec.name.endsWith("Players")?[100,260,260,220,130,220,220,170,150,170]
+        :spec.name==="Fixtures"?[100,260,130,180,200,200,190,200,100]
+        :spec.name==="Results"?[100,260,130,200,200,130,130,260,190,100]
+        :spec.name==="Announcements"?[100,260,260,500,100,190]:[];
       widths.forEach((w,i)=>sh.setColumnWidth(i+1,w));
-      sh.getRange(2,2,999,1).setNumberFormat("@");
-      if (spec.name.endsWith("Players")) sh.getRange(2,3,999,1).setNumberFormat("@");
+      if(spec.name.endsWith("Teams")) sh.getRange(2,2,999,1).setNumberFormat("@");
+      if(spec.name.endsWith("Players")) sh.getRange(2,2,999,2).setNumberFormat("@");
+      if(spec.name==="Fixtures") sh.getRange("I2:I1000").insertCheckboxes();
+      if(spec.name==="Results") sh.getRange("J2:J1000").insertCheckboxes();
+      if(spec.name==="Announcements") sh.getRange("E2:E1000").insertCheckboxes();
     }
   });
   ss.setActiveSheet(ss.getSheetByName("Dashboard"));
@@ -168,98 +183,113 @@ function connectPplAdminFromDialog(email, password) {
 
 function refreshPplData() {
   setupPplSheetsIfMissing_();
-  const data = pplRpc_("ppl_admin_sheet_export", {});
-  const teams = data.teams || [];
-  const players = data.players || [];
-  PPL_SPORTS.forEach(sport => {
-    const teamRows = teams.filter(t=>t.sport===sport).map(t=>[
+  const data=pplRpc_("ppl_admin_sheet_export",{});
+  const teams=data.teams||[], players=data.players||[];
+  PPL_SPORTS.forEach(sport=>{
+    const teamRows=teams.filter(t=>t.sport===sport).map(t=>[
       "",String(t.id),t.sport,t.team_name,t.village,t.captain_name,t.captain_phone,
-      t.status,Boolean(t.duplicate_review),t.created_at ? new Date(t.created_at) : "",Number(t.player_count||0)
+      t.status,Boolean(t.duplicate_review),t.created_at?new Date(t.created_at):"",Number(t.player_count||0)
     ]);
-    const playerRows = players.filter(p=>p.sport===sport).map(p=>[
+    const playerRows=players.filter(p=>p.sport===sport).map(p=>[
       "",String(p.id),String(p.team_id),p.team_name,p.sport,p.name,p.father_name,p.village,p.mobile||"",
-      p.created_at ? new Date(p.created_at) : ""
+      p.created_at?new Date(p.created_at):""
     ]);
-    pplReplaceData_(PPL_TEAM_SHEETS[sport], PPL_TEAM_HEADERS, teamRows);
-    pplReplaceData_(PPL_PLAYER_SHEETS[sport], PPL_PLAYER_HEADERS, playerRows);
+    pplReplaceData_(PPL_TEAM_SHEETS[sport],PPL_TEAM_HEADERS,teamRows,false);
+    pplReplaceData_(PPL_PLAYER_SHEETS[sport],PPL_PLAYER_HEADERS,playerRows,false);
   });
+  const fixtures=data.fixtures||[], results=data.results||[], announcements=data.announcements||[];
+  pplReplaceData_("Fixtures",PPL_FIXTURE_HEADERS,fixtures.map(x=>[
+    "",String(x.id),x.sport,x.round_name||"",x.team_a||"",x.team_b||"",x.match_date?new Date(x.match_date):"",x.venue||"",Boolean(x.published)
+  ]),true);
+  pplReplaceData_("Results",PPL_RESULT_HEADERS,results.map(x=>[
+    "",String(x.id),x.sport,x.team_a||"",x.team_b||"",x.score_a||"",x.score_b||"",x.result_text||"",
+    x.match_date?new Date(x.match_date):"",Boolean(x.published)
+  ]),true);
+  pplReplaceData_("Announcements",PPL_ANNOUNCEMENT_HEADERS,announcements.map(x=>[
+    "",String(x.id),x.title,x.body,Boolean(x.published),x.created_at?new Date(x.created_at):""
+  ]),true);
   SpreadsheetApp.flush();
-  SpreadsheetApp.getUi().alert("Refresh complete.\nTeams: " + teams.length + "\nPlayers: " + players.length + "\n\nThe workbook now reflects the current Supabase database.");
+  SpreadsheetApp.getUi().alert("Refresh complete.\nTeams: "+teams.length+"\nPlayers: "+players.length+
+    "\nFixtures: "+fixtures.length+"\nResults: "+results.length+"\nAnnouncements: "+announcements.length+
+    "\n\nThe workbook now reflects the current Supabase database.");
 }
 
 function applyPplChanges() {
-  const ui = SpreadsheetApp.getUi();
+  const ui=SpreadsheetApp.getUi();
   setupPplSheetsIfMissing_();
-  const teamChanges = [];
-  const playerChanges = [];
-  const deletingTeamIds = new Set();
+  const teamChanges=[], playerChanges=[], fixtureChanges=[], resultChanges=[], announcementChanges=[];
+  const deletingTeamIds=new Set();
 
-  PPL_SPORTS.forEach(sport => {
-    const teamSheet = SpreadsheetApp.getActive().getSheetByName(PPL_TEAM_SHEETS[sport]);
-    const teamValues = pplRows_(teamSheet);
-    teamValues.forEach(row => {
-      const action = String(row[0]||"").trim().toUpperCase();
-      if (!action) return;
-      if (!["UPDATE","DELETE"].includes(action)) throw new Error("Invalid team Action: use UPDATE or DELETE.");
-      const id = String(row[1]||"").trim();
-      if (!id) throw new Error("Team ID missing on " + PPL_TEAM_SHEETS[sport] + ".");
-      const entry = {id:id, action:action};
-      if (action==="UPDATE") Object.assign(entry,{
-        sport:String(row[2]||"").trim(),
-        team_name:String(row[3]||"").trim(),
-        village:String(row[4]||"").trim(),
-        captain_name:String(row[5]||"").trim(),
-        captain_phone:String(row[6]||"").trim(),
-        status:String(row[7]||"").trim()
-      });
-      teamChanges.push(entry);
-      if (action==="DELETE") deletingTeamIds.add(id);
+  PPL_SPORTS.forEach(sport=>{
+    pplRows_(SpreadsheetApp.getActive().getSheetByName(PPL_TEAM_SHEETS[sport])).forEach(row=>{
+      const action=String(row[0]||"").trim().toUpperCase(); if(!action) return;
+      if(!["UPDATE","DELETE"].includes(action)) throw new Error("Team Action must be UPDATE or DELETE.");
+      const id=String(row[1]||"").trim(); if(!id) throw new Error("Team ID missing on "+PPL_TEAM_SHEETS[sport]+".");
+      const item={id:id,action:action};
+      if(action==="UPDATE") Object.assign(item,{sport:String(row[2]||"").trim(),team_name:String(row[3]||"").trim(),
+        village:String(row[4]||"").trim(),captain_name:String(row[5]||"").trim(),
+        captain_phone:String(row[6]||"").trim(),status:String(row[7]||"").trim()});
+      teamChanges.push(item); if(action==="DELETE") deletingTeamIds.add(id);
     });
 
-    const playerSheet = SpreadsheetApp.getActive().getSheetByName(PPL_PLAYER_SHEETS[sport]);
-    const playerValues = pplRows_(playerSheet);
-    playerValues.forEach(row => {
-      const action = String(row[0]||"").trim().toUpperCase();
-      if (!action) return;
-      if (!["UPDATE","DELETE"].includes(action)) throw new Error("Invalid player Action: use UPDATE or DELETE.");
-      const id = String(row[1]||"").trim();
-      const teamId = String(row[2]||"").trim();
-      if (!id) throw new Error("Player ID missing on " + PPL_PLAYER_SHEETS[sport] + ".");
-      if (deletingTeamIds.has(teamId)) return; // Parent deletion cascades to its roster.
-      const entry = {id:id, action:action};
-      if (action==="UPDATE") Object.assign(entry,{
-        name:String(row[5]||"").trim(),
-        father_name:String(row[6]||"").trim(),
-        village:String(row[7]||"").trim(),
-        mobile:String(row[8]||"").trim()
-      });
-      playerChanges.push(entry);
+    pplRows_(SpreadsheetApp.getActive().getSheetByName(PPL_PLAYER_SHEETS[sport])).forEach(row=>{
+      const action=String(row[0]||"").trim().toUpperCase(); if(!action) return;
+      if(!["UPDATE","DELETE"].includes(action)) throw new Error("Player Action must be UPDATE or DELETE.");
+      const id=String(row[1]||"").trim(), teamId=String(row[2]||"").trim();
+      if(!id) throw new Error("Player ID missing on "+PPL_PLAYER_SHEETS[sport]+".");
+      if(deletingTeamIds.has(teamId)) return;
+      const item={id:id,action:action};
+      if(action==="UPDATE") Object.assign(item,{name:String(row[5]||"").trim(),father_name:String(row[6]||"").trim(),
+        village:String(row[7]||"").trim(),mobile:String(row[8]||"").trim()});
+      playerChanges.push(item);
     });
   });
 
-  if (!teamChanges.length && !playerChanges.length) {
-    ui.alert("No changes marked. Set Action to UPDATE or DELETE on the rows you want to apply.");
-    return;
-  }
+  pplRows_(SpreadsheetApp.getActive().getSheetByName("Fixtures")).forEach(row=>{
+    const action=String(row[0]||"").trim().toUpperCase(); if(!action) return;
+    const id=String(row[1]||"").trim();
+    if(!["ADD","UPDATE","DELETE"].includes(action)) throw new Error("Invalid Fixture Action.");
+    if(action!=="ADD"&&!id) throw new Error("Fixture ID required.");
+    fixtureChanges.push({id:id||null,action:action,sport:String(row[2]||"").trim(),round_name:String(row[3]||"").trim(),
+      team_a:String(row[4]||"").trim(),team_b:String(row[5]||"").trim(),match_date:pplDateValue_(row[6]),
+      venue:String(row[7]||"").trim(),published:row[8]===true||String(row[8]).toUpperCase()==="TRUE"});
+  });
+  pplRows_(SpreadsheetApp.getActive().getSheetByName("Results")).forEach(row=>{
+    const action=String(row[0]||"").trim().toUpperCase(); if(!action) return;
+    const id=String(row[1]||"").trim();
+    if(!["ADD","UPDATE","DELETE"].includes(action)) throw new Error("Invalid Result Action.");
+    if(action!=="ADD"&&!id) throw new Error("Result ID required.");
+    resultChanges.push({id:id||null,action:action,sport:String(row[2]||"").trim(),team_a:String(row[3]||"").trim(),
+      team_b:String(row[4]||"").trim(),score_a:String(row[5]||"").trim(),score_b:String(row[6]||"").trim(),
+      result_text:String(row[7]||"").trim(),match_date:pplDateValue_(row[8]),
+      published:row[9]===true||String(row[9]).toUpperCase()==="TRUE"});
+  });
+  pplRows_(SpreadsheetApp.getActive().getSheetByName("Announcements")).forEach(row=>{
+    const action=String(row[0]||"").trim().toUpperCase(); if(!action) return;
+    const id=String(row[1]||"").trim();
+    if(!["ADD","UPDATE","DELETE"].includes(action)) throw new Error("Invalid Announcement Action.");
+    if(action!=="ADD"&&!id) throw new Error("Announcement ID required.");
+    announcementChanges.push({id:id||null,action:action,title:String(row[2]||"").trim(),
+      body:String(row[3]||"").trim(),published:row[4]===true||String(row[4]).toUpperCase()==="TRUE"});
+  });
 
-  const deletes = teamChanges.filter(x=>x.action==="DELETE").length +
-    playerChanges.filter(x=>x.action==="DELETE").length;
-  const answer = ui.alert(
-    "Apply spreadsheet changes?",
-    "Updates: " + (teamChanges.length+playerChanges.length-deletes) +
-    "\nDeletions: " + deletes +
-    "\n\nThese changes will be written to the live PPL database. Team deletions also remove linked players and duplicate flags. This cannot be undone.",
-    ui.ButtonSet.YES_NO
-  );
-  if (answer !== ui.Button.YES) return;
+  const allChanges=teamChanges.length+playerChanges.length+fixtureChanges.length+resultChanges.length+announcementChanges.length;
+  if(!allChanges){ui.alert("No changes marked. Use UPDATE/DELETE for teams and players, or ADD/UPDATE/DELETE for fixtures, results and announcements.");return;}
+  const deletes=[...teamChanges,...playerChanges,...fixtureChanges,...resultChanges,...announcementChanges].filter(x=>x.action==="DELETE").length;
+  const answer=ui.alert("Apply spreadsheet changes?",
+    "Marked rows: "+allChanges+"\nDeletions: "+deletes+
+    "\n\nThese changes will be written to the live PPL database. Team deletion also removes linked players and duplicate flags. This cannot be undone.",
+    ui.ButtonSet.YES_NO);
+  if(answer!==ui.Button.YES)return;
 
-  const result = pplRpc_("ppl_admin_sheet_apply", {
-    p_team_changes:teamChanges,
-    p_player_changes:playerChanges
+  const result=pplRpc_("ppl_admin_sheet_apply",{
+    p_team_changes:teamChanges,p_player_changes:playerChanges,p_fixture_changes:fixtureChanges,
+    p_result_changes:resultChanges,p_announcement_changes:announcementChanges
   });
   refreshPplData();
-  ui.alert("Changes applied to the live portal.\nTeams updated/deleted: " + Number(result.teams_changed||0) +
-    "\nPlayers updated/deleted: " + Number(result.players_changed||0));
+  ui.alert("Changes applied to the live portal.\nTeams: "+Number(result.teams_changed||0)+
+    "\nPlayers: "+Number(result.players_changed||0)+"\nFixtures: "+Number(result.fixtures_changed||0)+
+    "\nResults: "+Number(result.results_changed||0)+"\nAnnouncements: "+Number(result.announcements_changed||0));
 }
 
 function setupPplSheetsIfMissing_() {
@@ -267,12 +297,13 @@ function setupPplSheetsIfMissing_() {
   if (!ss.getSheetByName("Dashboard") || !ss.getSheetByName("Cricket Teams") ||
       !ss.getSheetByName("Cricket Players") || !ss.getSheetByName("Volleyball Teams") ||
       !ss.getSheetByName("Volleyball Players") || !ss.getSheetByName("Shooting Ball Teams") ||
-      !ss.getSheetByName("Shooting Ball Players")) {
+      !ss.getSheetByName("Shooting Ball Players") || !ss.getSheetByName("Fixtures") ||
+      !ss.getSheetByName("Results") || !ss.getSheetByName("Announcements")) {
     setupPplManagementSheets();
   }
 }
 
-function pplReplaceData_(sheetName, headers, rows) {
+function pplReplaceData_(sheetName, headers, rows, allowAdd) {
   const sh = SpreadsheetApp.getActive().getSheetByName(sheetName);
   sh.clearContents();
   sh.getRange(1,1,1,headers.length).setValues([headers]);
@@ -280,7 +311,7 @@ function pplReplaceData_(sheetName, headers, rows) {
   sh.setFrozenRows(1);
   sh.getRange(1,1,1,headers.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold");
   sh.getRange(2,1,Math.max(1,sh.getMaxRows()-1),1).setDataValidation(
-    SpreadsheetApp.newDataValidation().requireValueInList(["UPDATE","DELETE"],true).setAllowInvalid(false).build()
+    SpreadsheetApp.newDataValidation().requireValueInList(allowAdd?["ADD","UPDATE","DELETE"]:["UPDATE","DELETE"],true).setAllowInvalid(false).build()
   );
 }
 
@@ -288,6 +319,11 @@ function pplRows_(sheet) {
   const last = sheet.getLastRow();
   if (last < 2) return [];
   return sheet.getRange(2,1,last-1,sheet.getLastColumn()).getValues();
+}
+function pplDateValue_(value) {
+  if(!value)return null;
+  if(value instanceof Date && !isNaN(value.getTime()))return value.toISOString();
+  return String(value).trim()||null;
 }
 
 function pplRpc_(name, payload) {
