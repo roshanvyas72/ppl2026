@@ -8,6 +8,9 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 let supabaseClient = null;
 let currentSession = null;
 let isAdmin = false;
+let publicTeams = [];
+let publicPlayers = [];
+let activePublicSport = "Cricket";
 
 const backendReady = () =>
   SUPABASE_URL.startsWith("https://") &&
@@ -228,17 +231,25 @@ async function submitTeam(event) {
 async function loadPublicData() {
   if (!supabaseClient) return;
   try {
-    const { data: teams, error } = await supabaseClient.from("ppl_public_teams").select("*").order("created_at", { ascending: false });
-    if (error) throw error;
-    const safeTeams = teams || [];
-    $("#statTeams").textContent = safeTeams.length;
-    $("#statCricket").textContent = safeTeams.filter((t) => t.sport === "Cricket").length;
-    $("#statVolley").textContent = safeTeams.filter((t) => t.sport === "Volleyball").length;
-    $("#statShoot").textContent = safeTeams.filter((t) => t.sport === "Shooting Ball").length;
-    renderTeams(safeTeams);
+    const [teamResult, playerResult] = await Promise.all([
+      supabaseClient.from("ppl_public_teams").select("*").order("created_at", { ascending: false }),
+      supabaseClient.from("ppl_public_players").select("team_id,name,village").order("name")
+    ]);
+    if (teamResult.error) throw teamResult.error;
+    if (playerResult.error) throw playerResult.error;
+    publicTeams = teamResult.data || [];
+    publicPlayers = playerResult.data || [];
+    $("#statTeams").textContent = publicTeams.length;
+    $("#statCricket").textContent = publicTeams.filter((t) => t.sport === "Cricket").length;
+    $("#statVolley").textContent = publicTeams.filter((t) => t.sport === "Volleyball").length;
+    $("#statShoot").textContent = publicTeams.filter((t) => t.sport === "Shooting Ball").length;
+    $("#countCricket").textContent = publicTeams.filter((t) => t.sport === "Cricket").length;
+    $("#countVolleyball").textContent = publicTeams.filter((t) => t.sport === "Volleyball").length;
+    $("#countShootingBall").textContent = publicTeams.filter((t) => t.sport === "Shooting Ball").length;
+    renderTeams();
   } catch (error) {
-    $("#teamList").textContent = "Team directory is temporarily unavailable.";
-    console.error("Public teams:", error);
+    $("#teamList").textContent = "Team and player directory is temporarily unavailable. Please try again later.";
+    console.error("Public directory:", error);
   }
 
   const [announcements, fixtures, results] = await Promise.all([
@@ -269,18 +280,30 @@ async function loadPublicData() {
   }
 }
 
-function renderTeams(teams) {
-  const query = ($("#teamSearch").value || "").toLowerCase();
-  const sport = $("#teamFilter").value;
-  const filtered = teams.filter((team) =>
-    (!sport || team.sport === sport) &&
-    (!query || [team.team_name, team.captain_name, team.village, team.sport].join(" ").toLowerCase().includes(query))
-  );
-  $("#teamList").innerHTML = filtered.length ? filtered.map((team) =>
-    '<article class="teamcard"><div><h3>' + escapeHtml(team.team_name) + '</h3><p class="muted">' +
-    escapeHtml(team.sport) + ' • ' + escapeHtml(team.village) + ' • ' + escapeHtml(team.captain_name) +
-    '</p></div><span class="tag confirmed">Confirmed</span></article>'
-  ).join("") : "<p>No confirmed teams match your search.</p>";
+function renderTeams() {
+  $$("#publicSportTabs [data-public-sport]").forEach((button) => {
+    const selected = button.dataset.publicSport === activePublicSport;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-selected", selected ? "true" : "false");
+  });
+  const filtered = publicTeams.filter((team) => team.sport === activePublicSport);
+  if (!filtered.length) {
+    $("#teamList").innerHTML = '<div class="empty-directory"><strong>No confirmed ' + escapeHtml(activePublicSport) +
+      ' teams yet.</strong><p class="muted">Confirmed team and player rosters will appear here.</p></div>';
+    return;
+  }
+  $("#teamList").innerHTML = filtered.map((team) => {
+    const roster = publicPlayers.filter((player) => player.team_id === team.id);
+    const playerList = roster.length
+      ? '<ol class="public-player-list">' + roster.map((player) =>
+          '<li><span>' + escapeHtml(player.name) + '</span><small>' + escapeHtml(player.village || "") + '</small></li>'
+        ).join("") + '</ol>'
+      : '<p class="muted smalltext">Player list not added yet.</p>';
+    return '<article class="public-team-card"><div class="public-team-heading"><div><h3>' + escapeHtml(team.team_name) +
+      '</h3><p>' + escapeHtml(team.village) + ' • Captain: ' + escapeHtml(team.captain_name) +
+      '</p></div><span class="tag confirmed">Confirmed</span></div><div class="public-roster"><div class="roster-title">Players <span>' +
+      roster.length + '</span></div>' + playerList + '</div></article>';
+  }).join("");
 }
 
 async function loadAdmin() {
@@ -299,7 +322,8 @@ async function loadAdmin() {
     (team.duplicate_review ? ' • ⚠ Duplicate review flagged' : '') + '</small></div><div><span class="tag ' +
     escapeHtml(String(team.status).toLowerCase()) + '">' + escapeHtml(team.status) + '</span><div>' +
     (team.status !== "Confirmed" ? '<button class="small outline" data-status="Confirmed" data-id="' + escapeHtml(team.id) + '">Confirm</button> ' : '') +
-    (team.status !== "Rejected" ? '<button class="small outline" data-status="Rejected" data-id="' + escapeHtml(team.id) + '">Reject</button>' : '') +
+    (team.status !== "Rejected" ? '<button class="small outline" data-status="Rejected" data-id="' + escapeHtml(team.id) + '">Reject</button> ' : '') +
+    '<button class="small danger-button" data-delete-team="' + escapeHtml(team.id) + '">Delete</button>' +
     '</div></div></article>'
   ).join("") || "<p>No registrations found for this filter.</p>";
 }
@@ -350,18 +374,41 @@ async function updateTeamStatus(teamId, status) {
   await loadPublicData();
 }
 
+async function deleteTeam(teamId) {
+  if (!isAdmin) return;
+  const confirmed = window.confirm("Permanently delete this team registration and its player entries? This cannot be undone.");
+  if (!confirmed) return;
+  const { error } = await supabaseClient.rpc("ppl_admin_sheet_apply", {
+    p_team_changes: [{ id: teamId, action: "DELETE" }],
+    p_player_changes: []
+  });
+  if (error) {
+    alert("The team could not be deleted: " + error.message);
+    return;
+  }
+  await loadAdmin();
+  await loadDuplicateQueue();
+  await loadPublicData();
+  alert("Team registration and its linked player rows have been deleted.");
+}
+
 $("#adminLoginForm").addEventListener("submit", adminLogin);
 $("#adminLogout").addEventListener("click", async () => { if (supabaseClient) await supabaseClient.auth.signOut(); setView("home"); });
 $("#teamForm").addEventListener("reset", () => { setTimeout(() => { $("#players").replaceChildren(); addPlayerRow(); }, 0); });
 $("#teamForm").addEventListener("submit", submitTeam);
-$("#teamSearch").addEventListener("input", () => {
-  if (supabaseClient) loadPublicData();
-});
-$("#teamFilter").addEventListener("change", () => {
-  if (supabaseClient) loadPublicData();
+$("#publicSportTabs").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-public-sport]");
+  if (!button) return;
+  activePublicSport = button.dataset.publicSport;
+  renderTeams();
 });
 $("#adminStatus").addEventListener("change", loadAdmin);
 $("#adminList").addEventListener("click", (event) => {
+  const deleteButton = event.target.closest("[data-delete-team]");
+  if (deleteButton && isAdmin) {
+    deleteTeam(deleteButton.dataset.deleteTeam);
+    return;
+  }
   const button = event.target.closest("[data-status]");
   if (button && isAdmin) updateTeamStatus(button.dataset.id, button.dataset.status);
 });
