@@ -33,4 +33,4 @@ Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Su
 
 Changes are written to the same Supabase tables read by the public portal. Do not refresh before applying pending edits, because refresh replaces local sheet contents with the current database state.
 
-The workbook is private and contains phone numbers and fathers' names. Share only with trusted organisers. The script stores the organiser's session tokens in Apps Script Properties. Never put a Supabase service_role/secret key in the workbook or script.
+The workbook is private and contains phone numbers and fathers' names. Share only with trusted organisers. The script stores the organiser's session tokens in per-user Apps Script Properties. Never put a Supabase service_role/secret key in the workbook or script.
