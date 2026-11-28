@@ -145,7 +145,7 @@ function addPlayerRow(player = {}) {
 }
 
 function getPlayersFromForm() {
-  return $("#players .player-row").map((row) => ({
+  return $$("#players .player-row").map((row) => ({
     name: row.querySelector(".pname").value.trim(),
     father_name: row.querySelector(".pfather").value.trim(),
     village: row.querySelector(".pvillage").value.trim(),
@@ -236,7 +236,7 @@ async function saveCaptainEdit(event) {
     $("#captainEditPhone").focus();
     return;
   }
-  const players=$("#captainEditPlayers .captain-edit-player-row").map(row=>({
+  const players=$$("#captainEditPlayers .captain-edit-player-row").map(row=>({
     id:row.dataset.playerId||null,
     name:row.querySelector(".edit-pname").value.trim(),
     father_name:row.querySelector(".edit-pfather").value.trim(),
