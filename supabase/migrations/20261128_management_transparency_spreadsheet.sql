@@ -68,6 +68,9 @@ $$;
 revoke all on function public.ppl_admin_sheet_export() from public, anon;
 grant execute on function public.ppl_admin_sheet_export() to authenticated;
 
+-- Remove the earlier two-argument version from an interim migration draft, if present.
+drop function if exists public.ppl_admin_sheet_apply(jsonb,jsonb);
+
 create or replace function public.ppl_admin_sheet_apply(
   p_team_changes jsonb default '[]'::jsonb,
   p_player_changes jsonb default '[]'::jsonb,
