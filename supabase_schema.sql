@@ -376,6 +376,6 @@ end;
 $$;
 grant execute on function public.ppl_admin_set_status(uuid, text) to authenticated;
 
--- First administrator: after verifying their own phone once, obtain the UUID from
--- Supabase Authentication > Users and run this manually as the project owner:
+-- First administrator: create an email/password user, obtain its UUID from
+-- Supabase Authentication > Users, and run this manually as the project owner:
 -- insert into public.ppl_admins(user_id) values ('YOUR-AUTH-USER-UUID');
