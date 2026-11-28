@@ -75,25 +75,25 @@ function updateRosterMobileRequirements() {
     const sport = isEdit ? editSport : registrationSport;
     const required = sport === "Cricket";
     input.required = required;
-    input.placeholder = required ? "Required for Cricket" : "Optional";
+    input.placeholder = required ? t("playerMobileRequired") : t("playerMobileOptionalLabel");
     if (input.parentElement.firstChild?.nodeType === Node.TEXT_NODE) {
-      input.parentElement.firstChild.nodeValue = required ? "Mobile number (required)" : "Mobile (optional)";
+      input.parentElement.firstChild.nodeValue = (required ? t("playerMobileRequired") : t("playerMobileOptionalLabel")) + " ";
     }
   });
 
   const registrationHelp = $("#rosterHelp");
   if (registrationHelp) {
     registrationHelp.textContent = registrationSport
-      ? "Minimum " + minimumPlayersForSport(registrationSport) + " players. " +
-        (registrationSport === "Cricket" ? "Every player must have a valid mobile number." : "Player mobile numbers are optional.")
-      : "Minimums: Cricket 11, Volleyball 6 and Shooting Ball 7 players. Player mobile is mandatory for Cricket and optional for the other sports.";
+      ? t("minPlayers",{count:minimumPlayersForSport(registrationSport)}) + " " +
+        (registrationSport === "Cricket" ? t("cricketEveryMobile") : t("playerMobileOptional"))
+      : t("noSportRosterHelp");
   }
   const editHelp = $("#captainEditRosterHelp");
   if (editHelp) {
     editHelp.textContent = editSport
-      ? "Minimum " + minimumPlayersForSport(editSport) + " players. " +
-        (editSport === "Cricket" ? "Every player must have a valid mobile number." : "Player mobile numbers are optional.")
-      : "Minimums: Cricket 11, Volleyball 6 and Shooting Ball 7 players. Cricket requires every player's mobile number.";
+      ? t("minPlayers",{count:minimumPlayersForSport(editSport)}) + " " +
+        (editSport === "Cricket" ? t("cricketEveryMobile") : t("playerMobileOptional"))
+      : t("captainEditRosterDefault");
   }
 }
 
@@ -397,15 +397,15 @@ function applyLanguage(language) {
   const heroTitle = $("#home .hero h1");
   if (heroTitle) heroTitle.innerHTML = t("heroTitleHtml");
 
-  const registrationLabels = $("#teamForm label");
+  const registrationLabels = $$("#teamForm label");
   ["captainMobileLabel","sportLabel","teamNameLabel","villageLabel","captainNameLabel"].forEach((key,index) =>
     setLeadingLabel(registrationLabels[index],t(key))
   );
-  const editLookupLabels = $(".captain-edit-body > label");
+  const editLookupLabels = $$(".captain-edit-body > label");
   ["registrationReferenceLabel","privateEditCodeLabel"].forEach((key,index) => setLeadingLabel(editLookupLabels[index],t(key)));
-  const editLabels = $("#captainEditForm > label");
+  const editLabels = $$("#captainEditForm > label");
   ["teamNameLabel","villageLabel","captainNameLabel","captainMobileLabel"].forEach((key,index) => setLeadingLabel(editLabels[index],t(key)));
-  const loginLabels = $("#adminLoginForm label");
+  const loginLabels = $$("#adminLoginForm label");
   ["adminEmailLabel","passwordLabel"].forEach((key,index) => setLeadingLabel(loginLabels[index],t(key)));
 
   const sportOptions = $("#sport")?.options || [];
@@ -473,14 +473,14 @@ function addPlayerRow(player = {}) {
   const row = document.createElement("div");
   row.className = "player-row";
   const fields = [
-    ["Player name", "name", "pname", true],
-    ["Father's name", "father_name", "pfather", true],
-    ["Village", "village", "pvillage", true],
-    ["Mobile (optional)", "mobile", "pmobile", false]
+    ["playerName", "name", "pname", true],
+    ["fatherName", "father_name", "pfather", true],
+    ["playerVillage", "village", "pvillage", true],
+    ["playerMobileOptionalLabel", "mobile", "pmobile", false]
   ];
-  for (const [label, key, className, required] of fields) {
+  for (const [labelKey, key, className, required] of fields) {
     const wrapper = document.createElement("label");
-    wrapper.textContent = label;
+    wrapper.append(document.createTextNode(t(labelKey) + " "));
     const input = document.createElement("input");
     input.className = className;
     input.value = player[key] || "";
@@ -493,8 +493,8 @@ function addPlayerRow(player = {}) {
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "remove";
-  remove.title = "Remove player";
-  remove.setAttribute("aria-label", "Remove player");
+  remove.title = t("removePlayer");
+  remove.setAttribute("aria-label", t("removePlayer"));
   remove.textContent = "×";
   remove.addEventListener("click", () => row.remove());
   row.append(remove);
@@ -516,14 +516,14 @@ function addCaptainEditPlayerRow(player = {}) {
   row.className = "player-row captain-edit-player-row";
   row.dataset.playerId = player.id || "";
   const fields = [
-    ["Player name","name","edit-pname",true],
-    ["Father's name","father_name","edit-pfather",true],
-    ["Village","village","edit-pvillage",true],
-    ["Mobile (optional)","mobile","edit-pmobile",false]
+    ["playerName","name","edit-pname",true],
+    ["fatherName","father_name","edit-pfather",true],
+    ["playerVillage","village","edit-pvillage",true],
+    ["playerMobileOptionalLabel","mobile","edit-pmobile",false]
   ];
-  for (const [label,key,className,required] of fields) {
+  for (const [labelKey,key,className,required] of fields) {
     const wrapper = document.createElement("label");
-    wrapper.textContent = label;
+    wrapper.append(document.createTextNode(t(labelKey) + " "));
     const input = document.createElement("input");
     input.className = className;
     input.value = player[key] || "";
@@ -537,8 +537,8 @@ function addCaptainEditPlayerRow(player = {}) {
   remove.type = "button";
   remove.className = "remove";
   remove.textContent = "×";
-  remove.title = "Remove player";
-  remove.setAttribute("aria-label","Remove player");
+  remove.title = t("removePlayer");
+  remove.setAttribute("aria-label",t("removePlayer"));
   remove.addEventListener("click",()=>row.remove());
   row.append(remove);
   $("#captainEditPlayers").append(row);
