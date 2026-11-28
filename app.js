@@ -312,6 +312,11 @@ function displaySport(sport) {
   return key ? t(key) : sport;
 }
 
+function displayStatus(status) {
+  const key = ({Pending:"statusPending",Confirmed:"statusConfirmed",Rejected:"statusRejected"})[status];
+  return key ? t(key) : status;
+}
+
 function setLeadingLabel(label, text) {
   if (!label) return;
   const node = [...label.childNodes].find(child => child.nodeType === Node.TEXT_NODE);
@@ -393,6 +398,19 @@ function applyLanguage(language) {
     const element = $(selector);
     if (element) element.textContent = t(key);
   });
+  const homeHeadings = $$("#home .section-head");
+  if (homeHeadings[0]) {
+    const eyebrow = homeHeadings[0].querySelector(".eyebrow");
+    const heading = homeHeadings[0].querySelector("h2");
+    if (eyebrow) eyebrow.textContent = t("sectionTournament");
+    if (heading) heading.textContent = t("sectionOurSports");
+  }
+  if (homeHeadings[1]) {
+    const eyebrow = homeHeadings[1].querySelector(".eyebrow");
+    const heading = homeHeadings[1].querySelector("h2");
+    if (eyebrow) eyebrow.textContent = t("sectionLatest");
+    if (heading) heading.textContent = t("sectionUpdates");
+  }
 
   const heroTitle = $("#home .hero h1");
   if (heroTitle) heroTitle.innerHTML = t("heroTitleHtml");
@@ -551,11 +569,11 @@ async function loadCaptainEditTeam() {
   const registrationCode=$("#captainEditRef").value.trim().toUpperCase();
   const editCode=$("#captainEditCode").value.trim().toLowerCase();
   if (!registrationCode || !editCode) {
-    showMessage("#captainEditLookupMsg","Enter both your registration reference and private edit code.",true);
+    showMessage("#captainEditLookupMsg",t("needRegistrationAndCode"),true);
     return;
   }
-  setBusy(button,true,"Loading team…");
-  showMessage("#captainEditLookupMsg","Checking your private edit code…");
+  setBusy(button,true,t("loadingTeam"));
+  showMessage("#captainEditLookupMsg",t("checkingEditCode"));
   $("#captainEditForm").hidden=true;
   try {
     const {data,error}=await supabaseClient.rpc("ppl_captain_edit_load",{
@@ -577,9 +595,9 @@ async function loadCaptainEditTeam() {
     updateRosterMobileRequirements();
     $("#captainEditForm").hidden=false;
     updateRosterMobileRequirements();
-    showMessage("#captainEditLookupMsg","Team loaded. Current status: "+team.status+". Review your details and save your changes.");
+    showMessage("#captainEditLookupMsg",t("loadedTeam",{status:displayStatus(team.status)}));
   } catch(error) {
-    showMessage("#captainEditLookupMsg",error.message||"Could not load this team.",true);
+    showMessage("#captainEditLookupMsg",error.message||t("loadFailed"),true);
   } finally {
     setBusy(button,false);
   }
@@ -590,7 +608,7 @@ async function saveCaptainEdit(event) {
   if (!supabaseClient) return;
   const phone=normalisePhone($("#captainEditPhone").value);
   if (!phone) {
-    showMessage("#captainEditLookupMsg","Enter a valid 10-digit Indian captain mobile number.",true);
+    showMessage("#captainEditLookupMsg",t("enterCaptainMobile"),true);
     $("#captainEditPhone").focus();
     return;
   }
@@ -604,30 +622,30 @@ async function saveCaptainEdit(event) {
   const editSport=$("#captainEditForm").dataset.sport || "";
   const editMinimum=minimumPlayersForSport(editSport);
   if (players.length < editMinimum) {
-    showMessage("#captainEditLookupMsg",editSport+" requires at least "+editMinimum+" players. Add more players before saving.",true);
+    showMessage("#captainEditLookupMsg",t("editMinimumError",{sport:displaySport(editSport),count:editMinimum}),true);
     return;
   }
   if (!players.length || players.some(p=>!p.name||!p.father_name||!p.village)) {
-    showMessage("#captainEditLookupMsg","Complete every player's name, father's name and village.",true);
+    showMessage("#captainEditLookupMsg",t("completePlayerFields"),true);
     return;
   }
   if (editSport === "Cricket" && players.some(p=>!/^\d{10,15}$/.test(p.mobile.replace(/\D/g,"")))) {
-    showMessage("#captainEditLookupMsg","Cricket requires a valid mobile number for every player (10 to 15 digits).",true);
+    showMessage("#captainEditLookupMsg",t("cricketMobileError"),true);
     return;
   }
   const invalidEditMobile=players.find(p=>p.mobile && !/^\d{10,15}$/.test(p.mobile.replace(/\D/g,"")));
   if (invalidEditMobile) {
-    showMessage("#captainEditLookupMsg","Enter a valid 10 to 15 digit mobile number for each player, or leave it blank for this sport.",true);
+    showMessage("#captainEditLookupMsg",t("invalidPlayerMobile"),true);
     return;
   }
   const mobiles=players.map(p=>p.mobile).filter(Boolean).map(p=>p.replace(/\D/g,""));
   if (new Set(mobiles).size!==mobiles.length) {
-    showMessage("#captainEditLookupMsg","A player mobile number is repeated within this team. Please check the roster.",true);
+    showMessage("#captainEditLookupMsg",t("repeatedMobile"),true);
     return;
   }
   const button=$("#captainEditForm").querySelector('[type="submit"]');
-  setBusy(button,true,"Saving changes…");
-  showMessage("#captainEditLookupMsg","Updating team and rechecking player duplicates…");
+  setBusy(button,true,t("savingChanges"));
+  showMessage("#captainEditLookupMsg",t("checkingDuplicates"));
   try {
     const {data,error}=await supabaseClient.rpc("ppl_captain_edit_team",{
       p_registration_code:$("#captainEditRef").value.trim().toUpperCase(),
@@ -642,15 +660,11 @@ async function saveCaptainEdit(event) {
     });
     if(error) throw error;
     const result=typeof data==="string"?JSON.parse(data):data;
-    const duplicateText=result.duplicate_review
-      ? " Potential duplicate players have been flagged for organiser review."
-      : "";
-    showMessage("#captainEditLookupMsg",
-      "Changes saved successfully. "+result.player_count+" players are now on the roster. Status: "+result.status+
-      ". An organiser must review the updated team before it is confirmed."+duplicateText);
+    const duplicateText = result.duplicate_review ? t("duplicateFlagNotice") : "";
+    showMessage("#captainEditLookupMsg",t("changesSaved",{count:result.player_count,status:displayStatus(result.status)})+duplicateText);
     await loadPublicData();
   } catch(error) {
-    showMessage("#captainEditLookupMsg",error.message||"Team changes could not be saved.",true);
+    showMessage("#captainEditLookupMsg",error.message||t("loadFailed"),true);
   } finally {
     setBusy(button,false);
   }
@@ -661,14 +675,14 @@ async function copyCaptainEditCode() {
   if (!code) return;
   try {
     await navigator.clipboard.writeText(code);
-    $("#copyEditCode").textContent="Copied";
+    $("#copyEditCode").textContent=t("copied");
   } catch(_) {
     const range=document.createRange();
     range.selectNodeContents($("#newEditCode"));
     const selection=window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    showMessage("#regMsg","Select and copy the highlighted private edit code. Save it securely.");
+    showMessage("#regMsg",t("selectCopyCode"));
   }
 }
 
