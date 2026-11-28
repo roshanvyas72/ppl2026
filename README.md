@@ -11,6 +11,13 @@ Backend: Supabase PostgreSQL and Auth.
 - Public views do not expose captain/player mobile numbers or fathers' names.
 - Pending and rejected registrations remain private.
 
+## Team roster requirements
+
+- Cricket: minimum 11 players; every player must have a valid mobile number.
+- Volleyball: minimum 6 players; player mobile numbers are optional.
+- Shooting Ball: minimum 7 players; player mobile numbers are optional.
+- The portal validates these rules during registration and captain edits. Deferred database checks also enforce them for organiser and spreadsheet changes. A change that would leave a roster below its minimum or a Cricket player without a valid mobile number is rejected.
+
 ## Captain registration and self-service editing
 
 Captains can submit teams without OTP or an account. The captain's mobile is collected as contact information and is not independently verified. New registrations begin as Pending. Player duplicate screening runs across all three sports, with potential matches kept in the organiser-only review queue.
@@ -28,6 +35,7 @@ Run these migrations in Supabase SQL Editor, in this order:
 1. `supabase/migrations/20261128_management_transparency_spreadsheet.sql`
 2. `supabase/migrations/20261128_fix_audit_team_delete_fk.sql` — preserves audit entries and detaches their team reference when a team is permanently deleted.
 3. `supabase/migrations/20261128_captain_team_edit_code.sql` — issues private edit codes for new registrations and enables captain self-service edits.
+4. `supabase/migrations/20261128_sport_roster_requirements.sql` — enforces sport-specific minimum player counts and mandatory Cricket player mobile numbers.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names and villages only.
@@ -70,6 +78,6 @@ The workbook contains private mobile numbers and fathers' names. Share it only w
 ## Before wide public launch
 
 - Add CAPTCHA and request-rate controls to the public no-OTP form.
-- Confirm official roster and eligibility rules for each sport.
+- Confirm any additional eligibility rules and squad maximums beyond the minimum roster rules above.
 - Test registrations and cross-sport duplicate cases.
 - Configure backups and prepare a privacy notice/support contact.
