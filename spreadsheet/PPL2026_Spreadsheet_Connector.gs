@@ -44,13 +44,19 @@ function onOpen() {
     .addSeparator()
     .addItem("Apply changes to portal", "applyPplChanges")
     .addSeparator()
-    .addItem("Rebuild workbook tabs", "setupPplManagementSheets")
+    .addItem("Rebuild workbook tabs (clears sheet data)", "setupPplManagementSheets")
     .addToUi();
 }
 
 function setupPplManagementSheets() {
   const ss = SpreadsheetApp.getActive();
   const ui = SpreadsheetApp.getUi();
+  const answer = ui.alert(
+    "Rebuild PPL workbook tabs?",
+    "This clears the current contents of all PPL management tabs before recreating the structure. Refresh from portal first if you need to preserve current records.",
+    ui.ButtonSet.YES_NO
+  );
+  if (answer !== ui.Button.YES) return;
   const specs = [
     {name:"Dashboard", headers:["Sport","Teams","Confirmed","Pending","Rejected","Players"]},
     ...PPL_SPORTS.map(s => ({name:PPL_TEAM_SHEETS[s], headers:PPL_TEAM_HEADERS})),
