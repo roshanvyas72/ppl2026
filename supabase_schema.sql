@@ -74,6 +74,19 @@ create table if not exists public.ppl_audit (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.ppl_duplicate_flags (
+  id uuid primary key default gen_random_uuid(),
+  registration_team_id uuid not null references public.ppl_teams(id) on delete cascade,
+  submitted_player_id uuid not null references public.ppl_players(id) on delete cascade,
+  matched_player_id uuid references public.ppl_players(id) on delete set null,
+  reason text not null,
+  resolution text not null default 'Pending'
+    check (resolution in ('Pending','Cleared','Confirmed Duplicate')),
+  reviewed_by uuid references auth.users(id),
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
 alter table public.ppl_admins enable row level security;
 alter table public.ppl_teams enable row level security;
 alter table public.ppl_players enable row level security;
@@ -81,9 +94,10 @@ alter table public.ppl_announcements enable row level security;
 alter table public.ppl_fixtures enable row level security;
 alter table public.ppl_results enable row level security;
 alter table public.ppl_audit enable row level security;
+alter table public.ppl_duplicate_flags enable row level security;
 
 -- No direct access to private registration/roster tables from browser clients.
-revoke all on public.ppl_admins, public.ppl_teams, public.ppl_players, public.ppl_audit from anon, authenticated;
+revoke all on public.ppl_admins, public.ppl_teams, public.ppl_players, public.ppl_audit, public.ppl_duplicate_flags from anon, authenticated;
 revoke all on public.ppl_announcements, public.ppl_fixtures, public.ppl_results from anon, authenticated;
 grant select on public.ppl_announcements, public.ppl_fixtures, public.ppl_results to anon, authenticated;
 
@@ -138,6 +152,9 @@ declare
   v_name text;
   v_father text;
   v_village text;
+  v_matched_player_id uuid;
+  v_submitted_player_id uuid;
+  v_match_reason text;
 begin
   if v_uid is null then raise exception 'Verify your mobile number before registering.'; end if;
   select u.phone into v_phone from auth.users u where u.id = v_uid;
@@ -169,43 +186,78 @@ begin
       raise exception 'Enter a valid player mobile number or leave it blank.';
     end if;
 
-    if exists (
-      select 1
+    v_matched_player_id := null;
+    v_match_reason := null;
+
+    select p.id,
+      case
+        when v_mobile <> '' and regexp_replace(coalesce(p.mobile,''), '\D', '', 'g') = v_mobile
+          then 'Same mobile number'
+        when lower(trim(p.name)) = lower(v_name)
+          and lower(trim(p.father_name)) = lower(v_father)
+          and lower(trim(p.village)) = lower(v_village)
+          then 'Exact name, father name and village'
+        else 'Similar name and father name in same village'
+      end
+    into v_matched_player_id, v_match_reason
+    from public.ppl_players p
+    join public.ppl_teams t on t.id = p.team_id
+    where t.status <> 'Rejected'
+      and (
+        (v_mobile <> '' and regexp_replace(coalesce(p.mobile,''), '\D', '', 'g') = v_mobile)
+        or (
+          lower(trim(p.name)) = lower(v_name)
+          and lower(trim(p.father_name)) = lower(v_father)
+          and lower(trim(p.village)) = lower(v_village)
+        )
+        or (
+          extensions.similarity(lower(p.name), lower(v_name)) >= 0.72
+          and extensions.similarity(lower(p.father_name), lower(v_father)) >= 0.72
+          and lower(trim(p.village)) = lower(v_village)
+        )
+      )
+    order by
+      case
+        when v_mobile <> '' and regexp_replace(coalesce(p.mobile,''), '\D', '', 'g') = v_mobile then 1
+        when lower(trim(p.name)) = lower(v_name)
+          and lower(trim(p.father_name)) = lower(v_father)
+          and lower(trim(p.village)) = lower(v_village) then 2
+        else 3
+      end,
+      p.created_at desc
+    limit 1;
+
+    -- Repeated identities inside one submitted team are also flagged.
+    if v_matched_player_id is null then
+      select p.id into v_matched_player_id
       from public.ppl_players p
-      join public.ppl_teams t on t.id = p.team_id
-      where t.status <> 'Rejected'
+      where p.team_id = v_team_id
         and (
           (v_mobile <> '' and regexp_replace(coalesce(p.mobile,''), '\D', '', 'g') = v_mobile)
-          or (
-            lower(trim(p.name)) = lower(v_name)
+          or (lower(trim(p.name)) = lower(v_name)
             and lower(trim(p.father_name)) = lower(v_father)
-            and lower(trim(p.village)) = lower(v_village)
-          )
-          or (
-            extensions.similarity(lower(p.name), lower(v_name)) >= 0.72
-            and extensions.similarity(lower(p.father_name), lower(v_father)) >= 0.72
-            and lower(trim(p.village)) = lower(v_village)
-          )
+            and lower(trim(p.village)) = lower(v_village))
         )
-    ) then
-      v_duplicate := true;
+      order by p.created_at
+      limit 1;
+      if v_matched_player_id is not null then
+        v_match_reason := 'Repeated identity within this submitted roster';
+      end if;
     end if;
 
-    -- Also catches repeated identities within the roster currently being submitted.
-    if exists (
-      select 1 from public.ppl_players p
-      where p.team_id = v_team_id and (
-        (v_mobile <> '' and regexp_replace(coalesce(p.mobile,''), '\D', '', 'g') = v_mobile)
-        or (lower(trim(p.name)) = lower(v_name)
-          and lower(trim(p.father_name)) = lower(v_father)
-          and lower(trim(p.village)) = lower(v_village))
-      )
-    ) then
-      v_duplicate := true;
-    end if;
+    if v_matched_player_id is not null then v_duplicate := true; end if;
 
     insert into public.ppl_players(team_id, name, father_name, village, mobile)
-    values (v_team_id, v_name, v_father, v_village, nullif(v_mobile,''));
+    values (v_team_id, v_name, v_father, v_village, nullif(v_mobile,''))
+    returning id into v_submitted_player_id;
+
+    if v_matched_player_id is not null then
+      insert into public.ppl_duplicate_flags(
+        registration_team_id, submitted_player_id, matched_player_id, reason
+      ) values (
+        v_team_id, v_submitted_player_id, v_matched_player_id, v_match_reason
+      );
+    end if;
   end loop;
 
   update public.ppl_teams set duplicate_review = v_duplicate where id = v_team_id;
@@ -218,6 +270,62 @@ begin
 end;
 $$;
 grant execute on function public.ppl_submit_team(text, text, text, text, jsonb) to authenticated;
+
+create or replace function public.ppl_admin_duplicate_flags(p_team_id uuid default null)
+returns table(
+  flag_id uuid, team_id uuid, team_name text, sport text,
+  submitted_name text, submitted_father_name text, submitted_village text, submitted_mobile text,
+  matched_name text, matched_father_name text, matched_village text, matched_mobile text,
+  matched_team_name text, reason text, created_at timestamptz
+)
+language plpgsql security definer
+set search_path = public
+as $
+begin
+  if not public.ppl_is_admin() then raise exception 'Administrator access required.'; end if;
+  return query
+    select f.id, t.id, t.team_name, t.sport,
+      sp.name, sp.father_name, sp.village, sp.mobile,
+      mp.name, mp.father_name, mp.village, mp.mobile,
+      mt.team_name, f.reason, f.created_at
+    from public.ppl_duplicate_flags f
+    join public.ppl_teams t on t.id = f.registration_team_id
+    join public.ppl_players sp on sp.id = f.submitted_player_id
+    left join public.ppl_players mp on mp.id = f.matched_player_id
+    left join public.ppl_teams mt on mt.id = mp.team_id
+    where f.resolution = 'Pending'
+      and (p_team_id is null or f.registration_team_id = p_team_id)
+    order by f.created_at desc;
+end;
+$;
+grant execute on function public.ppl_admin_duplicate_flags(uuid) to authenticated;
+
+create or replace function public.ppl_admin_resolve_duplicate(p_flag_id uuid, p_resolution text)
+returns void
+language plpgsql security definer
+set search_path = public
+as $
+declare v_team_id uuid;
+begin
+  if not public.ppl_is_admin() then raise exception 'Administrator access required.'; end if;
+  if p_resolution not in ('Cleared','Confirmed Duplicate') then raise exception 'Invalid duplicate resolution.'; end if;
+  update public.ppl_duplicate_flags
+    set resolution = p_resolution, reviewed_by = auth.uid(), reviewed_at = now()
+    where id = p_flag_id and resolution = 'Pending'
+    returning registration_team_id into v_team_id;
+  if v_team_id is null then raise exception 'Pending duplicate case not found.'; end if;
+  if p_resolution = 'Cleared' and not exists (
+    select 1 from public.ppl_duplicate_flags
+    where registration_team_id = v_team_id and resolution = 'Pending'
+  ) then
+    update public.ppl_teams set duplicate_review = false where id = v_team_id;
+  end if;
+  insert into public.ppl_audit(admin_user, action, team_id, details)
+  values (auth.uid(), 'duplicate_review_resolved', v_team_id,
+    jsonb_build_object('flag_id', p_flag_id, 'resolution', p_resolution));
+end;
+$;
+grant execute on function public.ppl_admin_resolve_duplicate(uuid, text) to authenticated;
 
 create or replace function public.ppl_admin_registrations(p_status text default null)
 returns table(
