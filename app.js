@@ -97,6 +97,364 @@ function updateRosterMobileRequirements() {
   }
 }
 
+
+const LANGUAGE_TEXT = {
+  hi: {
+    brandSubtitle:"सामुदायिक खेल प्रतियोगिता", navHome:"मुख्य पृष्ठ", navTeams:"टीमें",
+    navFixtures:"मैच कार्यक्रम", navResults:"परिणाम", organiserLogin:"आयोजक लॉगिन",
+    registerTeam:"टीम पंजीकृत करें", heroEyebrow:"लाकड़वास • सामुदायिक खेल",
+    heroTitleHtml:"मिलकर खेलें।<br><em>मिलकर आगे बढ़ें।</em>",
+    heroDescription:"PPL 2026 टीम पंजीकरण, प्रतियोगिता की सूचनाओं, मैच कार्यक्रम और परिणामों के लिए एक ही पोर्टल।",
+    statRegisteredTeams:"पंजीकृत टीमें", sportCricket:"क्रिकेट", sportVolleyball:"वॉलीबॉल",
+    sportShootingBall:"शूटिंग बॉल", sectionTournament:"प्रतियोगिता", sectionOurSports:"हमारे खेल",
+    cricketRule:"कम से कम 11 खिलाड़ी • प्रत्येक खिलाड़ी का मोबाइल नंबर अनिवार्य",
+    volleyballRule:"कम से कम 6 खिलाड़ी • खिलाड़ी का मोबाइल नंबर वैकल्पिक",
+    shootingRule:"कम से कम 7 खिलाड़ी • खिलाड़ी का मोबाइल नंबर वैकल्पिक",
+    sectionLatest:"ताज़ा जानकारी", sectionUpdates:"प्रतियोगिता की सूचनाएँ",
+    announcementsFallback:"प्रतियोगिता की सूचनाएँ यहाँ दिखाई देंगी।",
+    teamEntry:"टीम पंजीकरण", teamRegistration:"टीम का पंजीकरण",
+    registrationIntro:"पंजीकरण के लिए OTP या खाता आवश्यक नहीं है। जमा करने के बाद निजी एडिट कोड सुरक्षित रखें, ताकि बाद में खिलाड़ी जोड़ सकें या टीम की जानकारी सुधार सकें।",
+    setupPending:"पंजीकरण सेटअप बाकी है",
+    setupPendingHelp:"app.js में Supabase प्रोजेक्ट URL और पब्लिक की जोड़ें तथा no-OTP डेटाबेस माइग्रेशन चलाएँ। बैकएंड कनेक्ट होने तक पंजीकरण उपलब्ध नहीं होगा।",
+    captainMobileLabel:"कप्तान का मोबाइल नंबर (भारत)", captainMobileHelp:"यह नंबर प्रतियोगिता से जुड़े संपर्क के लिए लिया जा रहा है। SMS या WhatsApp से सत्यापन नहीं होगा।",
+    sportLabel:"खेल", selectSport:"खेल चुनें", teamNameLabel:"टीम का नाम", villageLabel:"गाँव",
+    captainNameLabel:"कप्तान / टीम समन्वयक का नाम", playersHeading:"खिलाड़ी", addPlayer:"+ खिलाड़ी जोड़ें",
+    submitTeam:"जाँचें और टीम जमा करें", saveEditDetails:"टीम में बदलाव के लिए ये विवरण सुरक्षित रखें",
+    registrationReference:"पंजीकरण संदर्भ:", privateEditCode:"निजी एडिट कोड:", copyCode:"कोड कॉपी करें",
+    editCodeHelp:"इस कोड को निजी रखें। भविष्य में टीम में बदलाव के लिए दोनों विवरण आवश्यक हैं। यह कोड केवल एक बार दिखाया जाएगा।",
+    alreadyRegistered:"पहले से पंजीकृत हैं? टीम में बदलाव करें या खिलाड़ी जोड़ें",
+    editLookupIntro:"टीम पहली बार जमा करते समय मिला पंजीकरण संदर्भ और निजी एडिट कोड दर्ज करें।",
+    registrationReferenceLabel:"पंजीकरण संदर्भ", privateEditCodeLabel:"निजी एडिट कोड",
+    loadMyTeam:"मेरी टीम खोलें", sportPrefix:"खेल:", confirmedEditNotice:"। पुष्टि की गई टीम में बदलाव करने पर आयोजक की समीक्षा तक स्थिति लंबित हो जाएगी।",
+    captainEditRosterDefault:"न्यूनतम खिलाड़ी: क्रिकेट 11, वॉलीबॉल 6 और शूटिंग बॉल 7। क्रिकेट में प्रत्येक खिलाड़ी का मोबाइल नंबर आवश्यक है।",
+    saveTeamChanges:"टीम में बदलाव सुरक्षित करें", restrictedAccess:"सीमित पहुँच",
+    organiserLoginIntro:"यह अनुभाग केवल अधिकृत PPL आयोजकों के लिए है।", adminEmailLabel:"एडमिन ईमेल",
+    passwordLabel:"पासवर्ड", signIn:"लॉगिन करें", backToPortal:"पोर्टल पर वापस जाएँ",
+    directoryEyebrow:"टीम सूची", registeredTeams:"पंजीकृत टीमें",
+    directoryIntro:"सार्वजनिक टीम सूची। किसी भी व्यक्ति का मोबाइल नंबर यहाँ प्रदर्शित नहीं किया जाता।",
+    directoryPrivacy:"खेल के अनुसार पुष्टि की गई टीमों और खिलाड़ियों की सूची देखें। खिलाड़ियों और कप्तानों के मोबाइल नंबर तथा निजी पहचान संबंधी जानकारी सार्वजनिक नहीं की जाती।",
+    matchDay:"मैच दिवस", fixturesTitle:"मैच कार्यक्रम", fixturesFallback:"मैच कार्यक्रम यहाँ प्रकाशित किए जाएँगे。",
+    liveScores:"लाइव स्कोर", resultsTitle:"परिणाम और अंक तालिका", resultsFallback:"मैच परिणाम यहाँ प्रकाशित किए जाएँगे。",
+    adminPanel:"आयोजक पैनल", adminIntro:"पंजीकरण की समीक्षा करें, पुष्टि करें, अस्वीकार करें या हटाएँ। निजी प्रबंधन स्प्रेडशीट से भी इन्हीं रिकॉर्ड में बदलाव किया जा सकता है।",
+    allStatuses:"सभी स्थितियाँ", statusPending:"लंबित", statusConfirmed:"पुष्ट", statusRejected:"अस्वीकृत",
+    duplicatePlayers:"संभावित डुप्लिकेट खिलाड़ी", duplicatePrivacy:"इन पहचान विवरणों को केवल आयोजक देख सकते हैं।",
+    noDuplicateCases:"कोई डुप्लिकेट मामला उपलब्ध नहीं है।", organiserSignOut:"आयोजक लॉगआउट",
+    footerSubtitle:"सामुदायिक खेल • लाकड़वास", footerSupport:"पंजीकरण सहायता के लिए प्रतियोगिता आयोजकों से संपर्क करें।",
+    duplicateModalIntro:"ये प्रविष्टियाँ पहले से मौजूद खिलाड़ी रिकॉर्ड से मेल खा सकती हैं। पुष्टि से पहले आयोजक को इनकी समीक्षा करनी चाहिए।",
+    submitForReview:"आयोजक की समीक्षा के लिए जमा करें",
+    captainMobileDynamic:"कप्तान का मोबाइल नंबर (भारत)", minPlayers:"कम से कम {count} खिलाड़ी आवश्यक हैं।",
+    cricketEveryMobile:"क्रिकेट में प्रत्येक खिलाड़ी का वैध मोबाइल नंबर अनिवार्य है।",
+    playerMobileOptional:"अन्य खेलों में खिलाड़ी का मोबाइल नंबर वैकल्पिक है।",
+    playerName:"खिलाड़ी का नाम", fatherName:"पिता का नाम", playerVillage:"गाँव",
+    playerMobileRequired:"मोबाइल नंबर (अनिवार्य)", playerMobileOptionalLabel:"मोबाइल नंबर (वैकल्पिक)",
+    removePlayer:"खिलाड़ी हटाएँ", loadingTeam:"टीम लोड हो रही है…",
+    checkingEditCode:"निजी एडिट कोड की जाँच हो रही है…",
+    needRegistrationAndCode:"पंजीकरण संदर्भ और निजी एडिट कोड दोनों दर्ज करें।",
+    loadedTeam:"टीम खुल गई है। वर्तमान स्थिति: {status}। विवरण जाँचें और बदलाव सुरक्षित करें।",
+    loadFailed:"टीम नहीं खुल सकी।", enterCaptainMobile:"कप्तान का वैध 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
+    editMinimumError:"{sport} में कम से कम {count} खिलाड़ी आवश्यक हैं। सुरक्षित करने से पहले और खिलाड़ी जोड़ें।",
+    completePlayerFields:"हर खिलाड़ी का नाम, पिता का नाम और गाँव भरें।",
+    cricketMobileError:"क्रिकेट में हर खिलाड़ी का वैध मोबाइल नंबर (10 से 15 अंक) अनिवार्य है।",
+    invalidPlayerMobile:"प्रत्येक खिलाड़ी के लिए 10 से 15 अंकों का वैध मोबाइल नंबर दर्ज करें, या अन्य खेलों के लिए खाली छोड़ें।",
+    repeatedMobile:"इस टीम में एक मोबाइल नंबर दोहराया गया है। कृपया जाँचें।",
+    savingChanges:"बदलाव सुरक्षित हो रहे हैं…", checkingDuplicates:"टीम अपडेट हो रही है और डुप्लिकेट जाँचे जा रहे हैं…",
+    changesSaved:"बदलाव सुरक्षित हो गए। अब टीम में {count} खिलाड़ी हैं। स्थिति: {status}। पुष्टि से पहले आयोजक टीम की समीक्षा करेंगे।",
+    duplicateFlagNotice:" संभावित डुप्लिकेट खिलाड़ियों को आयोजक की समीक्षा के लिए चिह्नित किया गया है।",
+    copied:"कॉपी हो गया", selectCopyCode:"निजी एडिट कोड चुनकर कॉपी करें और सुरक्षित रखें।",
+    supabaseNotConfigured:"Supabase सेटअप नहीं है।", signingIn:"लॉगिन हो रहा है…",
+    notAdmin:"यह खाता PPL आयोजक के रूप में अधिकृत नहीं है।", organiserSignedIn:"आयोजक लॉगिन सफल रहा।",
+    admin:"आयोजक", supabaseNotConnected:"Supabase कनेक्ट नहीं है। फिलहाल पंजीकरण केवल प्रीव्यू है।",
+    enterValidCaptainPhone:"वैध 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
+    registrationMinimumError:"{sport} में कम से कम {count} खिलाड़ी आवश्यक हैं। जमा करने से पहले और खिलाड़ी जोड़ें।",
+    completeAllPlayerDetails:"हर खिलाड़ी का नाम, पिता का नाम और गाँव भरें।",
+    cricketRegistrationMobile:"क्रिकेट में प्रत्येक खिलाड़ी का वैध मोबाइल नंबर (10 से 15 अंक) अनिवार्य है।",
+    invalidMobileFormat:"हर दर्ज मोबाइल नंबर 10 से 15 अंकों का होना चाहिए। अन्य खेलों में इसे खाली छोड़ सकते हैं।",
+    repeatedPlayerMobile:"इस टीम में एक मोबाइल नंबर दोहराया गया है। खिलाड़ी विवरण जाँचें।",
+    completeTeamDetails:"जमा करने से पहले टीम की सभी जानकारी भरें।",
+    checkingSubmit:"जाँच और पंजीकरण जारी है…", checkingPlayerRecords:"तीनों खेलों में खिलाड़ी रिकॉर्ड की जाँच हो रही है…",
+    registrationReceived:"पंजीकरण प्राप्त हुआ। संदर्भ: {code}।",
+    duplicatePending:" संभावित डुप्लिकेट खिलाड़ी विवरण आयोजक की समीक्षा के लिए चिह्नित किए गए हैं।",
+    awaitingReview:" पंजीकरण आयोजक की समीक्षा की प्रतीक्षा में है।",
+    missingEditCode:"पंजीकरण प्राप्त हुआ, लेकिन निजी एडिट कोड नहीं मिला। स्वयं बदलाव करने से पहले आयोजकों से संपर्क करें।",
+    directoryUnavailable:"टीम और खिलाड़ी सूची अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।",
+    noAnnouncements:"अभी कोई नई सूचना प्रकाशित नहीं हुई है।", noFixtures:"अभी कोई मैच कार्यक्रम प्रकाशित नहीं हुआ है।",
+    noResults:"अभी कोई परिणाम प्रकाशित नहीं हुआ है।", match:"मैच", toBeAnnounced:"जल्द घोषित किया जाएगा",
+    captain:"कप्तान", confirmed:"पुष्ट", players:"खिलाड़ी", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
+    noConfirmedTeams:"अभी तक कोई पुष्टि की गई {sport} टीम नहीं है।",
+    confirmedTeamsAppear:"पुष्टि की गई टीमों और खिलाड़ियों की सूची यहाँ दिखाई देगी।",
+    teamPlayersCount:"{count} खिलाड़ी", duplicateReviewFlag:" • ⚠ डुप्लिकेट समीक्षा आवश्यक",
+    confirm:"पुष्टि करें", reject:"अस्वीकार करें", delete:"हटाएँ",
+    noRegistrations:"इस फ़िल्टर के लिए कोई पंजीकरण नहीं मिला।",
+    submittedIdentity:"जमा की गई खिलाड़ी जानकारी", possibleMatch:"संभावित पुराना रिकॉर्ड:",
+    noMobileProvided:"मोबाइल नंबर नहीं दिया गया", unavailable:"उपलब्ध नहीं",
+    noMobileOnRecord:"रिकॉर्ड में मोबाइल नंबर नहीं है", previousTeam:"पहली टीम",
+    teamLabel:"टीम:", markDifferent:"अलग खिलाड़ी के रूप में चिह्नित करें",
+    confirmDuplicate:"डुप्लिकेट की पुष्टि करें", noPendingDuplicates:"कोई लंबित डुप्लिकेट मामला नहीं है।",
+    deleteTeamConfirm:"क्या आप इस टीम और इसके सभी खिलाड़ियों का पंजीकरण स्थायी रूप से हटाना चाहते हैं? यह वापस नहीं किया जा सकेगा।",
+    deleteTeamFailed:"टीम हटाई नहीं जा सकी: ", teamDeleted:"टीम पंजीकरण और उससे जुड़े खिलाड़ी रिकॉर्ड हटा दिए गए।",
+    teamDeleteSuccess:"टीम और उससे जुड़े खिलाड़ी रिकॉर्ड हटा दिए गए।",
+    statusConfirmedAlert:"टीम की स्थिति अपडेट हो गई।", previewMode:"प्रीव्यू मोड: पुष्टि की गई टीमों को देखने और पंजीकरण सक्रिय करने के लिए Supabase कनेक्ट करें।"
+  },
+  en: {
+    brandSubtitle:"Community Sports Tournament", navHome:"Overview", navTeams:"Teams",
+    navFixtures:"Fixtures", navResults:"Results", organiserLogin:"Organiser Login",
+    registerTeam:"Register Team", heroEyebrow:"LAKDWAS • COMMUNITY SPORTS",
+    heroTitleHtml:"Play together.<br><em>Celebrate together.</em>",
+    heroDescription:"One portal for PPL 2026 team registration, tournament updates, fixtures and results.",
+    statRegisteredTeams:"Registered Teams", sportCricket:"Cricket", sportVolleyball:"Volleyball",
+    sportShootingBall:"Shooting Ball", sectionTournament:"TOURNAMENT", sectionOurSports:"Our sports",
+    cricketRule:"Minimum 11 players • Player mobile numbers required",
+    volleyballRule:"Minimum 6 players • Player mobile numbers optional",
+    shootingRule:"Minimum 7 players • Player mobile numbers optional",
+    sectionLatest:"LATEST", sectionUpdates:"Tournament updates",
+    announcementsFallback:"Announcements will appear here after the tournament database is connected.",
+    teamEntry:"TEAM ENTRY", teamRegistration:"Team registration",
+    registrationIntro:"No OTP or account is required. After submitting, save the private edit code to add missed players or correct team details later.",
+    setupPending:"Registration setup pending",
+    setupPendingHelp:"Connect the Supabase project URL and public anon key in app.js, then run the no-OTP database migration. Registration is disabled until the backend is connected.",
+    captainMobileLabel:"Captain's mobile number (India)", captainMobileHelp:"The number is collected for tournament communication. It is not verified by SMS or WhatsApp.",
+    sportLabel:"Sport", selectSport:"Select sport", teamNameLabel:"Team name", villageLabel:"Village",
+    captainNameLabel:"Captain / Team coordinator name", playersHeading:"Players", addPlayer:"+ Add player",
+    submitTeam:"Check & submit team", saveEditDetails:"Save your private team-edit details",
+    registrationReference:"Registration reference:", privateEditCode:"Private edit code:", copyCode:"Copy code",
+    editCodeHelp:"Keep this code private. You need both values to edit this team later. It will only be shown once.",
+    alreadyRegistered:"Already registered? Edit your team or add players",
+    editLookupIntro:"Enter the registration reference and private edit code received when the team was first submitted.",
+    registrationReferenceLabel:"Registration reference", privateEditCodeLabel:"Private edit code",
+    loadMyTeam:"Load my team", sportPrefix:"Sport:", confirmedEditNotice:". Changes to a confirmed team go back to Pending until an organiser reviews them.",
+    captainEditRosterDefault:"Minimums: Cricket 11, Volleyball 6 and Shooting Ball 7 players. Cricket requires every player's mobile number.",
+    saveTeamChanges:"Save team changes", restrictedAccess:"RESTRICTED ACCESS",
+    organiserLoginIntro:"This area is for authorised PPL tournament organisers only.", adminEmailLabel:"Admin email",
+    passwordLabel:"Password", signIn:"Sign in", backToPortal:"Back to portal",
+    directoryEyebrow:"DIRECTORY", registeredTeams:"Registered teams",
+    directoryIntro:"Public team directory. Personal mobile numbers are never displayed.",
+    directoryPrivacy:"Browse confirmed teams and player lists by sport. Player and captain mobile numbers and private identity-check details are not published.",
+    matchDay:"MATCH DAY", fixturesTitle:"Fixtures", fixturesFallback:"Fixtures will be published here.",
+    liveScores:"LIVE SCORES", resultsTitle:"Results & standings", resultsFallback:"Results will be published here.",
+    adminPanel:"Admin panel", adminIntro:"Review, confirm, reject or delete registrations. The private management spreadsheet can also update or delete the same database records.",
+    allStatuses:"All statuses", statusPending:"Pending", statusConfirmed:"Confirmed", statusRejected:"Rejected",
+    duplicatePlayers:"Potential duplicate players", duplicatePrivacy:"Only administrators can view these identity details.",
+    noDuplicateCases:"No duplicate cases loaded.", organiserSignOut:"Organiser sign out",
+    footerSubtitle:"Community sports • Lakdwas", footerSupport:"Contact tournament organisers for registration support.",
+    duplicateModalIntro:"These entries may match existing player records. An organiser should review them before approval.",
+    submitForReview:"Submit for organiser review",
+    captainMobileDynamic:"Captain's mobile number (India)", minPlayers:"At least {count} players are required.",
+    cricketEveryMobile:"Every Cricket player must have a valid mobile number.",
+    playerMobileOptional:"Player mobile numbers are optional for the other sports.",
+    playerName:"Player name", fatherName:"Father's name", playerVillage:"Village",
+    playerMobileRequired:"Mobile number (required)", playerMobileOptionalLabel:"Mobile (optional)",
+    removePlayer:"Remove player", loadingTeam:"Loading team…",
+    checkingEditCode:"Checking your private edit code…",
+    needRegistrationAndCode:"Enter both the registration reference and private edit code.",
+    loadedTeam:"Team loaded. Current status: {status}. Review your details and save your changes.",
+    loadFailed:"Could not load the team.", enterCaptainMobile:"Enter a valid 10-digit Indian captain mobile number.",
+    editMinimumError:"{sport} requires at least {count} players. Add more players before saving.",
+    completePlayerFields:"Complete every player's name, father's name and village.",
+    cricketMobileError:"Cricket requires a valid mobile number for every player (10 to 15 digits).",
+    invalidPlayerMobile:"Enter a valid 10 to 15 digit mobile number for each player, or leave it blank for this sport.",
+    repeatedMobile:"A player mobile number is repeated within this team. Please check the roster.",
+    savingChanges:"Saving changes…", checkingDuplicates:"Updating team and checking player duplicates…",
+    changesSaved:"Changes saved successfully. There are now {count} players on the roster. Status: {status}. An organiser must review the updated team before confirmation.",
+    duplicateFlagNotice:" Potential duplicate players have been flagged for organiser review.",
+    copied:"Copied", selectCopyCode:"Select and copy the private edit code. Save it securely.",
+    supabaseNotConfigured:"Supabase is not configured.", signingIn:"Signing in…",
+    notAdmin:"This account is not registered as a PPL administrator.", organiserSignedIn:"Organiser signed in.",
+    admin:"Admin", supabaseNotConnected:"Supabase is not connected. Registration is currently in preview mode.",
+    enterValidCaptainPhone:"Enter a valid 10-digit Indian mobile number.",
+    registrationMinimumError:"{sport} requires at least {count} players. Add more players before submitting.",
+    completeAllPlayerDetails:"Complete every player's name, father's name and village.",
+    cricketRegistrationMobile:"Cricket requires a valid mobile number for every player (10 to 15 digits).",
+    invalidMobileFormat:"Each entered mobile number must contain 10 to 15 digits. Leave it blank for other sports.",
+    repeatedPlayerMobile:"A mobile number is repeated within this team. Check the player entries.",
+    completeTeamDetails:"Complete all team details before submission.",
+    checkingSubmit:"Checking and submitting…", checkingPlayerRecords:"Checking player records across all three sports…",
+    registrationReceived:"Registration received. Reference: {code}.",
+    duplicatePending:" Potential duplicate player details have been flagged for organiser review.",
+    awaitingReview:" Your registration is awaiting organiser review.",
+    missingEditCode:"Registration received, but the private edit code was not returned. Contact the organisers before relying on self-service editing.",
+    directoryUnavailable:"Team and player directory is temporarily unavailable. Please try again later.",
+    noAnnouncements:"No published announcements yet.", noFixtures:"No published fixtures yet.",
+    noResults:"No published results yet.", match:"Match", toBeAnnounced:"To be announced",
+    captain:"Captain", confirmed:"Confirmed", players:"Players", playerListPending:"Player list not added yet.",
+    noConfirmedTeams:"No confirmed {sport} teams yet.",
+    confirmedTeamsAppear:"Confirmed team and player rosters will appear here.",
+    teamPlayersCount:"{count} players", duplicateReviewFlag:" • ⚠ Duplicate review flagged",
+    confirm:"Confirm", reject:"Reject", delete:"Delete", noRegistrations:"No registrations found for this filter.",
+    submittedIdentity:"submitted identity", possibleMatch:"Possible existing match:",
+    noMobileProvided:"No mobile provided", unavailable:"Unavailable",
+    noMobileOnRecord:"No mobile on record", previousTeam:"Previous team",
+    teamLabel:"Team:", markDifferent:"Mark as different players", confirmDuplicate:"Confirm duplicate",
+    noPendingDuplicates:"No pending duplicate cases.",
+    deleteTeamConfirm:"Permanently delete this team registration and its player entries? This cannot be undone.",
+    deleteTeamFailed:"The team could not be deleted: ", teamDeleted:"Team registration and its linked player rows have been deleted.",
+    teamDeleteSuccess:"Team and linked player records have been deleted.",
+    statusConfirmedAlert:"Team status updated.", previewMode:"Preview mode: connect Supabase to load confirmed teams and activate registration."
+  }
+};
+
+let currentLanguage = "hi";
+try {
+  currentLanguage = localStorage.getItem("ppl2026Language") === "en" ? "en" : "hi";
+} catch (_) {
+  currentLanguage = "hi";
+}
+
+function t(key, values = {}) {
+  let value = LANGUAGE_TEXT[currentLanguage]?.[key] ?? LANGUAGE_TEXT.en[key] ?? key;
+  Object.entries(values).forEach(([name, replacement]) => {
+    value = value.replaceAll("{" + name + "}", String(replacement));
+  });
+  return value;
+}
+
+function displaySport(sport) {
+  const key = ({Cricket:"sportCricket",Volleyball:"sportVolleyball","Shooting Ball":"sportShootingBall"})[sport];
+  return key ? t(key) : sport;
+}
+
+function setLeadingLabel(label, text) {
+  if (!label) return;
+  const node = [...label.childNodes].find(child => child.nodeType === Node.TEXT_NODE);
+  if (node) node.nodeValue = text + " ";
+}
+
+function applyLanguage(language) {
+  currentLanguage = language === "en" ? "en" : "hi";
+  document.documentElement.lang = currentLanguage;
+  try { localStorage.setItem("ppl2026Language", currentLanguage); } catch (_) {}
+
+  const staticText = [
+    [".brand small","brandSubtitle"],
+    ['#nav [data-view="home"]',"navHome"],
+    ['#nav [data-view="teams"]',"navTeams"],
+    ['#nav [data-view="fixtures"]',"navFixtures"],
+    ['#nav [data-view="results"]',"navResults"],
+    ['.topbar-actions [data-view="organiserLogin"]',"organiserLogin"],
+    ["#authBtn","registerTeam"],
+    ["#home .hero .eyebrow","heroEyebrow"],
+    ["#home .hero p","heroDescription"],
+    ["#home .stats article:nth-child(1) span","statRegisteredTeams"],
+    ["#home .stats article:nth-child(2) span","sportCricket"],
+    ["#home .stats article:nth-child(3) span","sportVolleyball"],
+    ["#home .stats article:nth-child(4) span","sportShootingBall"],
+    ["#home .section-head:nth-of-type(1) .eyebrow","sectionTournament"],
+    ["#home .section-head:nth-of-type(1) h2","sectionOurSports"],
+    ["#home .sport:nth-child(1) h3","sportCricket"],
+    ["#home .sport:nth-child(1) p","cricketRule"],
+    ["#home .sport:nth-child(2) h3","sportVolleyball"],
+    ["#home .sport:nth-child(2) p","volleyballRule"],
+    ["#home .sport:nth-child(3) h3","sportShootingBall"],
+    ["#home .sport:nth-child(3) p","shootingRule"],
+    ["#home .section-head:nth-of-type(2) .eyebrow","sectionLatest"],
+    ["#home .section-head:nth-of-type(2) h2","sectionUpdates"],
+    ["#register .page-head .eyebrow","teamEntry"],
+    ["#register .page-head h1","teamRegistration"],
+    ["#register .page-head p","registrationIntro"],
+    ["#setupNotice strong","setupPending"],
+    ["#setupNotice p","setupPendingHelp"],
+    ["#teamForm > .smalltext","captainMobileHelp"],
+    ["#teamForm .roster-head h3","playersHeading"],
+    ["#addPlayer","addPlayer"],
+    ['#teamForm button[type="submit"]',"submitTeam"],
+    ["#editCodeReceipt strong","saveEditDetails"],
+    ["#editCodeReceipt small","editCodeHelp"],
+    [".captain-edit summary","alreadyRegistered"],
+    [".captain-edit-body > p","editLookupIntro"],
+    ["#loadCaptainEdit","loadMyTeam"],
+    ["#captainEditForm .roster-head h3","playersHeading"],
+    ["#addCaptainEditPlayer","addPlayer"],
+    ['#captainEditForm button[type="submit"]',"saveTeamChanges"],
+    ["#organiserLogin .page-head .eyebrow","restrictedAccess"],
+    ["#organiserLogin .page-head h1","organiserLogin"],
+    ["#organiserLogin .page-head p","organiserLoginIntro"],
+    ['#adminLoginForm button[type="submit"]',"signIn"],
+    ['#organiserLogin [data-view="home"]',"backToPortal"],
+    ["#teams .page-head .eyebrow","directoryEyebrow"],
+    ["#teams .page-head h1","registeredTeams"],
+    ["#teams .page-head p","directoryIntro"],
+    ["#teams .directory-note","directoryPrivacy"],
+    ["#fixtures .page-head .eyebrow","matchDay"],
+    ["#fixtures .page-head h1","fixturesTitle"],
+    ["#results .page-head .eyebrow","liveScores"],
+    ["#results .page-head h1","resultsTitle"],
+    ["#admin .page-head .eyebrow","restrictedAccess"],
+    ["#admin .page-head h1","adminPanel"],
+    ["#admin .page-head p","adminIntro"],
+    ["#admin .section-head h2","duplicatePlayers"],
+    ["#admin .section-head p","duplicatePrivacy"],
+    ["#adminLogout","organiserSignOut"],
+    ["footer span","footerSubtitle"],
+    ["footer small","footerSupport"],
+    ["#modal h2","duplicatePlayers"],
+    ["#modal p","duplicateModalIntro"],
+    ["#submitAnyway","submitForReview"]
+  ];
+  staticText.forEach(([selector,key]) => {
+    const element = $(selector);
+    if (element) element.textContent = t(key);
+  });
+
+  const heroTitle = $("#home .hero h1");
+  if (heroTitle) heroTitle.innerHTML = t("heroTitleHtml");
+
+  const registrationLabels = $("#teamForm label");
+  ["captainMobileLabel","sportLabel","teamNameLabel","villageLabel","captainNameLabel"].forEach((key,index) =>
+    setLeadingLabel(registrationLabels[index],t(key))
+  );
+  const editLookupLabels = $(".captain-edit-body > label");
+  ["registrationReferenceLabel","privateEditCodeLabel"].forEach((key,index) => setLeadingLabel(editLookupLabels[index],t(key)));
+  const editLabels = $("#captainEditForm > label");
+  ["teamNameLabel","villageLabel","captainNameLabel","captainMobileLabel"].forEach((key,index) => setLeadingLabel(editLabels[index],t(key)));
+  const loginLabels = $("#adminLoginForm label");
+  ["adminEmailLabel","passwordLabel"].forEach((key,index) => setLeadingLabel(loginLabels[index],t(key)));
+
+  const sportOptions = $("#sport")?.options || [];
+  if (sportOptions.length) {
+    sportOptions[0].textContent = t("selectSport");
+    if (sportOptions[1]) sportOptions[1].textContent = t("sportCricket");
+    if (sportOptions[2]) sportOptions[2].textContent = t("sportVolleyball");
+    if (sportOptions[3]) sportOptions[3].textContent = t("sportShootingBall");
+  }
+  const statusOptions = $("#adminStatus")?.options || [];
+  if (statusOptions.length) {
+    statusOptions[0].textContent = t("allStatuses");
+    if (statusOptions[1]) statusOptions[1].textContent = t("statusPending");
+    if (statusOptions[2]) statusOptions[2].textContent = t("statusConfirmed");
+    if (statusOptions[3]) statusOptions[3].textContent = t("statusRejected");
+  }
+  const sportTabLabels = [
+    ["#publicSportTabs [data-public-sport='Cricket']","sportCricket","🏏 "],
+    ["#publicSportTabs [data-public-sport='Volleyball']","sportVolleyball","🏐 "],
+    ["#publicSportTabs [data-public-sport='Shooting Ball']","sportShootingBall","🎯 "]
+  ];
+  sportTabLabels.forEach(([selector,key,prefix]) => {
+    const button = $(selector);
+    if (button && button.firstChild?.nodeType === Node.TEXT_NODE) button.firstChild.nodeValue = prefix + t(key) + " ";
+  });
+
+  const receiptReference = $("#editCodeReceipt p:first-of-type");
+  if (receiptReference && receiptReference.firstChild?.nodeType === Node.TEXT_NODE) receiptReference.firstChild.nodeValue = t("registrationReference") + " ";
+  const receiptCode = $("#editCodeReceipt p:nth-of-type(2)");
+  if (receiptCode && receiptCode.firstChild?.nodeType === Node.TEXT_NODE) receiptCode.firstChild.nodeValue = t("privateEditCode") + " ";
+  const copyButton = $("#copyEditCode");
+  if (copyButton && copyButton.textContent !== t("copied")) copyButton.textContent = t("copyCode");
+
+  const languageButton = $("#languageToggle");
+  if (languageButton) {
+    languageButton.textContent = currentLanguage === "hi" ? "English" : "हिन्दी";
+    languageButton.setAttribute("aria-label", currentLanguage === "hi" ? "Switch to English" : "हिन्दी में बदलें");
+    languageButton.setAttribute("title", currentLanguage === "hi" ? "Switch to English" : "Switch to Hindi");
+  }
+
+  updateRosterMobileRequirements();
+  renderTeams();
+  if (supabaseClient && isAdmin) {
+    loadAdmin();
+    loadDuplicateQueue();
+  }
+}
+
+
 document.addEventListener("click", (event) => {
   const trigger = event.target.closest("[data-view]");
   if (!trigger) return;
