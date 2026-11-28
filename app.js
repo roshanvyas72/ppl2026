@@ -457,6 +457,36 @@ function applyLanguage(language) {
   const copyButton = $("#copyEditCode");
   if (copyButton && copyButton.textContent !== t("copied")) copyButton.textContent = t("copyCode");
 
+  const captainEditNote = $("#captainEditForm > p");
+  if (captainEditNote) {
+    captainEditNote.innerHTML = escapeHtml(t("sportPrefix")) + ' <strong id="captainEditSport">' +
+      escapeHtml(displaySport($("#captainEditForm").dataset.sport || "")) + '</strong>' +
+      escapeHtml(t("confirmedEditNotice"));
+  }
+  const editReferenceInput = $("#captainEditRef");
+  if (editReferenceInput) editReferenceInput.placeholder = "PPL26-XXXXXXXX";
+  const editCodeInput = $("#captainEditCode");
+  if (editCodeInput) editCodeInput.placeholder = currentLanguage === "hi" ? "48 अंकों का निजी कोड" : "48-character private code";
+
+  $$("#players .player-row, #captainEditPlayers .captain-edit-player-row").forEach(row => {
+    const labels = row.querySelectorAll("label");
+    ["playerName","fatherName","playerVillage"].forEach((key,index) => setLeadingLabel(labels[index],t(key)));
+    const remove = row.querySelector(".remove");
+    if (remove) {
+      remove.title = t("removePlayer");
+      remove.setAttribute("aria-label",t("removePlayer"));
+    }
+  });
+
+  const adminNavButton = $('#nav [data-view="admin"]');
+  if (adminNavButton) adminNavButton.textContent = t("admin");
+
+  document.title = currentLanguage === "hi" ? "PPL 2026 | सामुदायिक खेल प्रतियोगिता" : "PPL 2026 | Community Sports Tournament";
+  const description = document.querySelector('meta[name="description"]');
+  if (description) description.content = currentLanguage === "hi"
+    ? "PPL 2026 टीम पंजीकरण, मैच कार्यक्रम, परिणाम और प्रतियोगिता की सूचनाएँ।"
+    : "PPL 2026 team registration, fixtures, results and tournament updates.";
+
   const languageButton = $("#languageToggle");
   if (languageButton) {
     languageButton.textContent = currentLanguage === "hi" ? "English" : "हिन्दी";
@@ -1012,6 +1042,9 @@ $("#duplicateQueue").addEventListener("click", (event) => {
   if (button && isAdmin) resolveDuplicateFlag(button.dataset.flag, button.dataset.resolution);
 });
 
+$("#languageToggle").addEventListener("click", () => applyLanguage(currentLanguage === "hi" ? "en" : "hi"));
+applyLanguage(currentLanguage);
+
 if (!$("#players").children.length) addPlayerRow();
 
 if (supabaseClient) {
@@ -1034,7 +1067,7 @@ if (supabaseClient) {
   });
 } else {
   $("#setupNotice").hidden = false;
-  $("#teamList").innerHTML = "<p>Preview mode: connect Supabase to load confirmed teams and activate registration.</p>";
+  $("#teamList").innerHTML = '<p>' + escapeHtml(t("previewMode")) + '</p>';
   console.info("PPL 2026 is running in preview mode. Supabase configuration is required for live use.");
 }
 
