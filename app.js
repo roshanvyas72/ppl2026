@@ -371,9 +371,10 @@ $("#duplicateQueue").addEventListener("click", (event) => {
   if (button && isAdmin) resolveDuplicateFlag(button.dataset.flag, button.dataset.resolution);
 });
 
+if (!$("#players").children.length) addPlayerRow();
+
 if (supabaseClient) {
   $("#setupNotice").hidden = true;
-  if (!$("#players").children.length) addPlayerRow();
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     currentSession = session;
     if (session) {
