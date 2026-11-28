@@ -926,18 +926,18 @@ async function loadDuplicateQueue() {
   }
   const pending = data || [];
   $("#duplicateQueue").innerHTML = pending.length ? pending.map((item) =>
-    '<article class="duplicate"><strong>' + escapeHtml(item.submitted_name) + ' — submitted identity</strong>' +
+    '<article class="duplicate"><strong>' + escapeHtml(item.submitted_name) + ' — ' + escapeHtml(t("submittedIdentity")) + '</strong>' +
     '<p>' + escapeHtml(item.submitted_father_name) + ' • ' + escapeHtml(item.submitted_village) +
-    ' • ' + escapeHtml(item.submitted_mobile || "No mobile provided") + '</p>' +
-    '<p><strong>Possible existing match:</strong> ' + escapeHtml(item.matched_name || "Unavailable") +
+    ' • ' + escapeHtml(item.submitted_mobile || t("noMobileProvided")) + '</p>' +
+    '<p><strong>' + escapeHtml(t("possibleMatch")) + '</strong> ' + escapeHtml(item.matched_name || t("unavailable")) +
     ' — ' + escapeHtml(item.matched_father_name || "") + ' • ' + escapeHtml(item.matched_village || "") +
-    ' • ' + escapeHtml(item.matched_mobile || "No mobile on record") + '</p>' +
-    '<small>' + escapeHtml(item.sport) + ' • ' + escapeHtml(item.matched_team_name || "Previous team") +
-    ' • ' + escapeHtml(item.reason) + ' • Team: ' + escapeHtml(item.team_name) + '</small><div class="queue-actions">' +
-    '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Cleared">Mark as different players</button> ' +
-    '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Confirmed Duplicate">Confirm duplicate</button>' +
+    ' • ' + escapeHtml(item.matched_mobile || t("noMobileOnRecord")) + '</p>' +
+    '<small>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(item.matched_team_name || t("previousTeam")) +
+    ' • ' + escapeHtml(item.reason) + ' • ' + escapeHtml(t("teamLabel")) + ' ' + escapeHtml(item.team_name) + '</small><div class="queue-actions">' +
+    '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Cleared">' + escapeHtml(t("markDifferent")) + '</button> ' +
+    '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Confirmed Duplicate">' + escapeHtml(t("confirmDuplicate")) + '</button>' +
     '</div></article>'
-  ).join("") : "<p>No pending duplicate cases.</p>";
+  ).join("") : '<p>' + escapeHtml(t("noPendingDuplicates")) + '</p>';
 }
 
 async function resolveDuplicateFlag(flagId, resolution) {
@@ -965,20 +965,20 @@ async function updateTeamStatus(teamId, status) {
 
 async function deleteTeam(teamId) {
   if (!isAdmin) return;
-  const confirmed = window.confirm("Permanently delete this team registration and its player entries? This cannot be undone.");
+  const confirmed = window.confirm(t("deleteTeamConfirm"));
   if (!confirmed) return;
   const { error } = await supabaseClient.rpc("ppl_admin_sheet_apply", {
     p_team_changes: [{ id: teamId, action: "DELETE" }],
     p_player_changes: []
   });
   if (error) {
-    alert("The team could not be deleted: " + error.message);
+    alert(t("deleteTeamFailed") + error.message);
     return;
   }
   await loadAdmin();
   await loadDuplicateQueue();
   await loadPublicData();
-  alert("Team registration and its linked player rows have been deleted.");
+  alert(t("teamDeleted"));
 }
 
 $("#adminLoginForm").addEventListener("submit", adminLogin);
