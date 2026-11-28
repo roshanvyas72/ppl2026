@@ -280,7 +280,7 @@ returns table(
 )
 language plpgsql security definer
 set search_path = public
-as $
+as $$
 begin
   if not public.ppl_is_admin() then raise exception 'Administrator access required.'; end if;
   return query
@@ -297,14 +297,14 @@ begin
       and (p_team_id is null or f.registration_team_id = p_team_id)
     order by f.created_at desc;
 end;
-$;
+$$;
 grant execute on function public.ppl_admin_duplicate_flags(uuid) to authenticated;
 
 create or replace function public.ppl_admin_resolve_duplicate(p_flag_id uuid, p_resolution text)
 returns void
 language plpgsql security definer
 set search_path = public
-as $
+as $$
 declare v_team_id uuid;
 begin
   if not public.ppl_is_admin() then raise exception 'Administrator access required.'; end if;
@@ -324,7 +324,7 @@ begin
   values (auth.uid(), 'duplicate_review_resolved', v_team_id,
     jsonb_build_object('flag_id', p_flag_id, 'resolution', p_resolution));
 end;
-$;
+$$;
 grant execute on function public.ppl_admin_resolve_duplicate(uuid, text) to authenticated;
 
 create or replace function public.ppl_admin_registrations(p_status text default null)
