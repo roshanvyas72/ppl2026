@@ -105,12 +105,154 @@ function addPlayerRow(player = {}) {
 }
 
 function getPlayersFromForm() {
-  return $$(".player-row").map((row) => ({
+  return $(".player-row").map((row) => ({
     name: row.querySelector(".pname").value.trim(),
     father_name: row.querySelector(".pfather").value.trim(),
     village: row.querySelector(".pvillage").value.trim(),
     mobile: row.querySelector(".pmobile").value.trim()
   }));
+}
+
+function addCaptainEditPlayerRow(player = {}) {
+  const row = document.createElement("div");
+  row.className = "player-row captain-edit-player-row";
+  row.dataset.playerId = player.id || "";
+  const fields = [
+    ["Player name","name","edit-pname",true],
+    ["Father's name","father_name","edit-pfather",true],
+    ["Village","village","edit-pvillage",true],
+    ["Mobile (optional)","mobile","edit-pmobile",false]
+  ];
+  for (const [label,key,className,required] of fields) {
+    const wrapper = document.createElement("label");
+    wrapper.textContent = label;
+    const input = document.createElement("input");
+    input.className = className;
+    input.value = player[key] || "";
+    input.maxLength = key === "mobile" ? 16 : 100;
+    if (required) input.required = true;
+    if (key === "mobile") input.inputMode = "tel";
+    wrapper.append(input);
+    row.append(wrapper);
+  }
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "remove";
+  remove.textContent = "×";
+  remove.title = "Remove player";
+  remove.setAttribute("aria-label","Remove player");
+  remove.addEventListener("click",()=>row.remove());
+  row.append(remove);
+  $("#captainEditPlayers").append(row);
+}
+
+async function loadCaptainEditTeam() {
+  if (!supabaseClient) return;
+  const button=$("#loadCaptainEdit");
+  const registrationCode=$("#captainEditRef").value.trim().toUpperCase();
+  const editCode=$("#captainEditCode").value.trim().toLowerCase();
+  if (!registrationCode || !editCode) {
+    showMessage("#captainEditLookupMsg","Enter both your registration reference and private edit code.",true);
+    return;
+  }
+  setBusy(button,true,"Loading team…");
+  showMessage("#captainEditLookupMsg","Checking your private edit code…");
+  $("#captainEditForm").hidden=true;
+  try {
+    const {data,error}=await supabaseClient.rpc("ppl_captain_edit_load",{
+      p_registration_code:registrationCode,
+      p_edit_code:editCode
+    });
+    if(error) throw error;
+    const result=typeof data==="string"?JSON.parse(data):data;
+    const team=result.team;
+    $("#captainEditSport").textContent=team.sport;
+    $("#captainEditTeamName").value=team.team_name||"";
+    $("#captainEditVillage").value=team.village||"";
+    $("#captainEditCaptainName").value=team.captain_name||"";
+    $("#captainEditPhone").value=team.captain_phone||"";
+    $("#captainEditPlayers").replaceChildren();
+    (result.players||[]).forEach(player=>addCaptainEditPlayerRow(player));
+    if (!result.players?.length) addCaptainEditPlayerRow();
+    $("#captainEditForm").hidden=false;
+    showMessage("#captainEditLookupMsg","Team loaded. Current status: "+team.status+". Review your details and save your changes.");
+  } catch(error) {
+    showMessage("#captainEditLookupMsg",error.message||"Could not load this team.",true);
+  } finally {
+    setBusy(button,false);
+  }
+}
+
+async function saveCaptainEdit(event) {
+  event.preventDefault();
+  if (!supabaseClient) return;
+  const phone=normalisePhone($("#captainEditPhone").value);
+  if (!phone) {
+    showMessage("#captainEditLookupMsg","Enter a valid 10-digit Indian captain mobile number.",true);
+    $("#captainEditPhone").focus();
+    return;
+  }
+  const players=$("#captainEditPlayers .captain-edit-player-row").map(row=>({
+    id:row.dataset.playerId||null,
+    name:row.querySelector(".edit-pname").value.trim(),
+    father_name:row.querySelector(".edit-pfather").value.trim(),
+    village:row.querySelector(".edit-pvillage").value.trim(),
+    mobile:row.querySelector(".edit-pmobile").value.trim()
+  }));
+  if (!players.length || players.some(p=>!p.name||!p.father_name||!p.village)) {
+    showMessage("#captainEditLookupMsg","Keep at least one player and complete every player's name, father's name and village.",true);
+    return;
+  }
+  const mobiles=players.map(p=>p.mobile).filter(Boolean).map(p=>p.replace(/\D/g,""));
+  if (new Set(mobiles).size!==mobiles.length) {
+    showMessage("#captainEditLookupMsg","A player mobile number is repeated within this team. Please check the roster.",true);
+    return;
+  }
+  const button=$("#captainEditForm").querySelector('[type="submit"]');
+  setBusy(button,true,"Saving changes…");
+  showMessage("#captainEditLookupMsg","Updating team and rechecking player duplicates…");
+  try {
+    const {data,error}=await supabaseClient.rpc("ppl_captain_edit_team",{
+      p_registration_code:$("#captainEditRef").value.trim().toUpperCase(),
+      p_edit_code:$("#captainEditCode").value.trim().toLowerCase(),
+      p_team:{
+        team_name:$("#captainEditTeamName").value.trim(),
+        village:$("#captainEditVillage").value.trim(),
+        captain_name:$("#captainEditCaptainName").value.trim(),
+        captain_phone:phone
+      },
+      p_players:players
+    });
+    if(error) throw error;
+    const result=typeof data==="string"?JSON.parse(data):data;
+    const duplicateText=result.duplicate_review
+      ? " Potential duplicate players have been flagged for organiser review."
+      : "";
+    showMessage("#captainEditLookupMsg",
+      "Changes saved successfully. "+result.player_count+" players are now on the roster. Status: "+result.status+
+      ". An organiser must review the updated team before it is confirmed."+duplicateText);
+    await loadPublicData();
+  } catch(error) {
+    showMessage("#captainEditLookupMsg",error.message||"Team changes could not be saved.",true);
+  } finally {
+    setBusy(button,false);
+  }
+}
+
+async function copyCaptainEditCode() {
+  const code=$("#newEditCode").textContent;
+  if (!code) return;
+  try {
+    await navigator.clipboard.writeText(code);
+    $("#copyEditCode").textContent="Copied";
+  } catch(_) {
+    const range=document.createRange();
+    range.selectNodeContents($("#newEditCode"));
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    showMessage("#regMsg","Select and copy the highlighted private edit code. Save it securely.");
+  }
 }
 
 async function adminLogin(event) {
@@ -217,6 +359,15 @@ async function submitTeam(event) {
       ? " Potential duplicate player details have been flagged for organiser review."
       : " Your registration is awaiting organiser review.";
     showMessage("#regMsg", "Registration received. Reference: " + code + "." + duplicateText);
+    if (result?.edit_code) {
+      $("#editCodeReceipt").hidden = false;
+      $("#newRegistrationCode").textContent = code;
+      $("#newEditCode").textContent = result.edit_code;
+      $("#captainEditRef").value = code;
+      $("#captainEditCode").value = result.edit_code;
+    } else {
+      showMessage("#regMsg", "Registration received, but the private edit code was not returned. Please contact the organisers before relying on self-service editing.", true);
+    }
     $("#teamForm").reset();
     $("#players").replaceChildren();
     addPlayerRow();
@@ -390,6 +541,11 @@ $("#adminLoginForm").addEventListener("submit", adminLogin);
 $("#adminLogout").addEventListener("click", async () => { if (supabaseClient) await supabaseClient.auth.signOut(); setView("home"); });
 $("#teamForm").addEventListener("reset", () => { setTimeout(() => { $("#players").replaceChildren(); addPlayerRow(); }, 0); });
 $("#teamForm").addEventListener("submit", submitTeam);
+
+$("#loadCaptainEdit").addEventListener("click",loadCaptainEditTeam);
+$("#captainEditForm").addEventListener("submit",saveCaptainEdit);
+$("#addCaptainEditPlayer").addEventListener("click",()=>addCaptainEditPlayerRow());
+$("#copyEditCode").addEventListener("click",copyCaptainEditCode);
 $("#publicSportTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-public-sport]");
   if (!button) return;
