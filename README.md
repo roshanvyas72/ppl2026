@@ -1,67 +1,68 @@
 # PPL 2026 — Community Sports Tournament Portal
 
-Responsive portal for Cricket, Volleyball and Shooting Ball. Frontend: GitHub Pages. Backend: Supabase PostgreSQL and Auth.
+Portal: https://roshanvyas72.github.io/ppl2026/  
+Repository: https://github.com/roshanvyas72/ppl2026  
+Backend: Supabase PostgreSQL and Auth.
 
-## Captain registration: no OTP
+## Public team and player transparency
 
-Captains can submit a team directly. No SMS, WhatsApp, Telegram, email OTP, or captain account is required.
+- Public Teams has separate Cricket, Volleyball and Shooting Ball tabs.
+- Anyone can browse confirmed team names, villages, captain names and player name lists.
+- Public views do not expose captain/player mobile numbers or fathers' names.
+- Pending and rejected registrations remain private.
+- Private organiser sheets contain contact and identity fields and must not be shared publicly.
 
-- Captain enters their name and mobile number as contact information.
-- The mobile number is NOT independently verified. A captain can enter an incorrect or another person's number.
-- Captains enter sport, team name, village and player roster.
-- Player name, father's name and village are required. Player mobile is optional.
-- Server-side duplicate screening works across all three sports. It checks mobile (where provided), exact name + father's name + village, and a conservative fuzzy name/father match within the same village.
-- Potential duplicates are stored privately for organiser review. Captains do not see other participants' identity/contact details.
-- New registrations are Pending until organiser approval.
-- Only confirmed teams appear in the public team directory. Captain/player phone numbers are not published.
+## Captain registration
 
-Admin access remains protected by Supabase email/password authentication and the admin allowlist. No admin credentials or database secrets belong in GitHub.
+Captains can submit teams without OTP or an account. The captain's mobile is collected as contact information and is not independently verified. New registrations begin as Pending. Player duplicate screening is applied across all three sports, and potential matches stay in the organiser-only review queue.
 
-## 1. Existing Supabase project
+## Supabase setup
 
-Because the original schema has already been run in your PPL 2026 project:
+The original schema and no-OTP migration have already been applied to the PPL 2026 project.
 
-1. Open Supabase SQL Editor.
-2. Copy and execute the complete migration file:
-   supabase/migrations/20261128_public_captain_registration_no_otp.sql
-3. No SMS provider, Telegram bot, WhatsApp Business setup, or captain authentication is required.
-4. In Project Settings → API, copy the Project URL and the public anon/publishable key.
-5. Open app.js in the GitHub repository and replace YOUR_SUPABASE_URL and YOUR_SUPABASE_ANON_KEY.
+Run this additional migration ONCE in Supabase SQL Editor:
 
-The migration makes captain registration callable by the public anon role, while private tables remain inaccessible directly. The RPC returns only a registration reference and duplicate-review flag.
+`supabase/migrations/20261128_management_transparency_spreadsheet.sql`
 
-## 2. Create the first administrator
+It creates:
+- `ppl_public_players`, a public view showing confirmed player names and villages only.
+- `ppl_admin_sheet_export()`, an administrator-checked export of the full private team/player records.
+- `ppl_admin_sheet_apply()`, an administrator-checked batch update/delete function used by both the portal and Google Sheets.
 
-1. In Supabase Authentication → Users, create an administrator with email and password.
-2. Copy that user's UUID.
-3. Run this in SQL Editor, replacing the placeholder:
+These functions use the signed-in organiser's Supabase session. A service-role/secret key is not required or permitted in the frontend or spreadsheet.
 
-    insert into public.ppl_admins(user_id)
-    values ('YOUR-AUTH-USER-UUID');
+## Organiser panel
 
-4. Open Organiser login in the portal and sign in. The Admin tab appears only for an account on the server-side admin allowlist.
+Organiser login uses Supabase email/password authentication and the `ppl_admins` allowlist. The Admin panel supports Pending/Confirmed/Rejected status management, duplicate review, and permanent team deletion. Deleting a team cascades to its player entries and duplicate flags.
 
-Do not use captain registration as an admin account.
+## Private Google Sheets management
 
-## 3. Publish on GitHub Pages
+The workbook template is supplied separately as `PPL2026_Admin_Spreadsheet_Template.xlsx`. It has a Dashboard, separate Teams and Players tabs for each sport, and an Instructions tab.
 
-Repository: https://github.com/roshanvyas72/ppl2026
+The Google Apps Script connector is in:
+`spreadsheet/PPL2026_Spreadsheet_Connector.gs`
 
-GitHub Pages should use branch main and folder / (root). Expected site:
-https://roshanvyas72.github.io/ppl2026/
+Setup:
+1. Upload/open the XLSX template using Google Sheets and convert it to a native Google Sheet.
+2. In Google Sheets, open Extensions → Apps Script. Paste the complete connector file into `Code.gs` and Save.
+3. Reload the spreadsheet. Choose PPL Admin → Connect organiser account. Sign in using the same email/password used for the portal.
+4. Choose PPL Admin → Refresh from portal to load current records.
+5. Edit a team/player row, choose `UPDATE` in the Action column, and run PPL Admin → Apply changes to portal. For deletion, choose `DELETE`; the connector asks for confirmation before applying.
+6. The website reads the same Supabase data. After applying spreadsheet changes, refresh the portal to see the updated dashboard/directory.
 
-## 4. Tournament content
+Tabs:
+- Cricket Teams / Cricket Players
+- Volleyball Teams / Volleyball Players
+- Shooting Ball Teams / Shooting Ball Players
+- Dashboard / Instructions
 
-An authorised project administrator can publish announcements, fixtures and results by inserting rows into ppl_announcements, ppl_fixtures and ppl_results in Supabase SQL Editor and setting published = true. Sport values must be exactly Cricket, Volleyball or Shooting Ball.
+The spreadsheet is a private management interface to the live database, not a separate disconnected copy. Refreshing replaces sheet contents with current server data, so apply pending edits before refreshing. Team deletion also deletes linked roster rows and duplicate flags.
 
-## 5. Before public launch
+The workbook contains private mobile numbers and fathers' names. Share it only with trusted organisers. The Apps Script stores Supabase access/refresh tokens in the bound script's Properties and refreshes tokens when needed. Never use a service-role/secret key.
 
-- Confirm official roster limits and eligibility rules for each sport. The database currently has a technical ceiling of 40 players, not an official tournament rule.
-- Test one registration for each sport.
-- Test cross-sport duplicate cases: same mobile, exact name/father/village, spelling variation, and entries without mobile.
-- Confirm public users cannot read private team/player tables or use admin RPCs.
-- Confirm only confirmed teams appear publicly and no phone numbers are exposed.
-- Because captains are not verified, add CAPTCHA and request-rate controls before widely sharing the public registration link. This reduces automated spam but does not verify phone ownership.
-- Configure backups, restrict project administration, and prepare a privacy notice/support contact before collecting real participant data.
+## Before wide public launch
 
-This is an initial implementation, not a claim of production certification. Tournament-specific rules, privacy notice, support contact and full admin content-management workflows still need organiser approval.
+- Add CAPTCHA and request-rate controls to the public no-OTP form.
+- Confirm official roster and eligibility rules for each sport.
+- Test registrations and cross-sport duplicate cases.
+- Configure backups and prepare a privacy notice/support contact.
