@@ -349,7 +349,7 @@ function pplRpc_(name, payload) {
 }
 
 function pplGetAccessToken_() {
-  const props = PropertiesService.getScriptProperties();
+  const props = PropertiesService.getUserProperties();
   const token = props.getProperty("PPL_ACCESS_TOKEN");
   const expiry = Number(props.getProperty("PPL_TOKEN_EXPIRY")||0);
   if (!token) throw new Error("Not connected. Choose PPL Admin → Connect organiser account.");
@@ -358,7 +358,7 @@ function pplGetAccessToken_() {
 }
 
 function pplRefreshToken_() {
-  const props = PropertiesService.getScriptProperties();
+  const props = PropertiesService.getUserProperties();
   const refresh = props.getProperty("PPL_REFRESH_TOKEN");
   if (!refresh) throw new Error("Organiser session expired. Connect the organiser account again.");
   const response = pplFetch_(PPL_SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token",{
@@ -379,7 +379,7 @@ function pplRefreshToken_() {
 }
 
 function pplSaveTokens_(body) {
-  const props = PropertiesService.getScriptProperties();
+  const props = PropertiesService.getUserProperties();
   props.setProperty("PPL_ACCESS_TOKEN",body.access_token);
   if (body.refresh_token) props.setProperty("PPL_REFRESH_TOKEN",body.refresh_token);
   props.setProperty("PPL_TOKEN_EXPIRY",String(Date.now()+Number(body.expires_in||3600)*1000));
