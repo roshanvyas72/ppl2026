@@ -50,3 +50,13 @@ input,select{width:100%;border:1px solid #d7e0e9;background:white;border-radius:
 .danger-button{border-color:#fecaca;color:#991b1b;background:#fff7f7}
 @media(max-width:800px){.team-directory{grid-template-columns:1fr}}
 @media(max-width:480px){.sport-tab{flex:1;padding:10px 8px;font-size:13px}.public-player-list{grid-template-columns:1fr}}
+
+.edit-code-receipt{margin:18px 0;padding:16px;border:1px solid #a7d9ba;background:#f0fdf4;border-radius:14px;color:#14532d}
+.edit-code-receipt p{margin:9px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.edit-code-receipt code{display:inline-block;background:#dcfce7;padding:7px 10px;border-radius:8px;font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.edit-code-receipt small{display:block;line-height:1.5;color:#166534}
+.captain-edit{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.captain-edit summary{cursor:pointer;color:var(--ink);font-weight:800}
+.captain-edit-body{padding-top:8px}
+.captain-edit form{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.captain-edit-player-row{background:#f8fafc}
