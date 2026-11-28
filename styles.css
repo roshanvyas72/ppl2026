@@ -28,3 +28,25 @@ input,select{width:100%;border:1px solid #d7e0e9;background:white;border-radius:
 .admin-login{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
 .admin-login summary{cursor:pointer;font-weight:700;color:var(--muted)}
 .admin-login form{padding-top:8px}
+
+.sport-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.sport-tab{border:1px solid var(--line);background:white;color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:700}
+.sport-tab.active{background:var(--navy);border-color:var(--navy);color:white;box-shadow:0 6px 16px #10253f22}
+.sport-tab span{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 6px;margin-left:6px;border-radius:20px;background:#e8edf4;color:var(--ink);font-size:12px}
+.sport-tab.active span{background:#fbbf24;color:#10253f}
+.directory-note{font-size:13px;line-height:1.55;margin:12px 0 18px}
+.team-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.public-team-card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}
+.public-team-heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.public-team-heading h3{margin:0 0 6px;font-size:20px}
+.public-team-heading p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.public-roster{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.roster-title{display:flex;gap:8px;align-items:center;font-weight:800;font-size:13px;margin-bottom:8px}
+.roster-title span{background:#edf2f7;border-radius:20px;padding:2px 8px;font-size:11px}
+.public-player-list{margin:0;padding-left:24px;display:grid;grid-template-columns:1fr 1fr;gap:7px 20px}
+.public-player-list li{padding:3px 0;font-size:13px}
+.public-player-list li small{display:block;color:var(--muted);font-size:11px}
+.empty-directory{background:white;border:1px dashed #cbd5e1;border-radius:18px;padding:30px;text-align:center;grid-column:1/-1}
+.danger-button{border-color:#fecaca;color:#991b1b;background:#fff7f7}
+@media(max-width:800px){.team-directory{grid-template-columns:1fr}}
+@media(max-width:480px){.sport-tab{flex:1;padding:10px 8px;font-size:13px}.public-player-list{grid-template-columns:1fr}}
