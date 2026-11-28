@@ -71,7 +71,11 @@ set search_path = public
 as $$
 begin
   if tg_table_name = 'ppl_teams' then
-    perform public.ppl_assert_team_roster_rules(new.id);
+    if tg_op = 'INSERT'
+       or new.sport is distinct from old.sport
+       or (new.status = 'Confirmed' and old.status is distinct from new.status) then
+      perform public.ppl_assert_team_roster_rules(new.id);
+    end if;
   elsif tg_table_name = 'ppl_players' then
     if tg_op = 'DELETE' then
       perform public.ppl_assert_team_roster_rules(old.team_id);
