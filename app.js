@@ -181,6 +181,7 @@ const LANGUAGE_TEXT = {
     noAnnouncements:"अभी कोई नई सूचना प्रकाशित नहीं हुई है।", noFixtures:"अभी कोई मैच कार्यक्रम प्रकाशित नहीं हुआ है।",
     noResults:"अभी कोई परिणाम प्रकाशित नहीं हुआ है।", match:"मैच", toBeAnnounced:"जल्द घोषित किया जाएगा",
     captain:"कप्तान", confirmed:"पुष्ट", players:"खिलाड़ी", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
+    teamA:"टीम A", teamB:"टीम B", vs:"बनाम",
     noConfirmedTeams:"अभी तक कोई पुष्टि की गई {sport} टीम नहीं है।",
     confirmedTeamsAppear:"पुष्टि की गई टीमों और खिलाड़ियों की सूची यहाँ दिखाई देगी।",
     teamPlayersCount:"{count} खिलाड़ी", duplicateReviewFlag:" • ⚠ डुप्लिकेट समीक्षा आवश्यक",
@@ -278,6 +279,7 @@ const LANGUAGE_TEXT = {
     noAnnouncements:"No published announcements yet.", noFixtures:"No published fixtures yet.",
     noResults:"No published results yet.", match:"Match", toBeAnnounced:"To be announced",
     captain:"Captain", confirmed:"Confirmed", players:"Players", playerListPending:"Player list not added yet.",
+    teamA:"Team A", teamB:"Team B", vs:"vs",
     noConfirmedTeams:"No confirmed {sport} teams yet.",
     confirmedTeamsAppear:"Confirmed team and player rosters will appear here.",
     teamPlayersCount:"{count} players", duplicateReviewFlag:" • ⚠ Duplicate review flagged",
@@ -897,14 +899,14 @@ async function loadPublicData() {
   ).join("") : '<p class="muted">' + t("noAnnouncements") + '</p>';
   $("#fixtureList").innerHTML = fixtures.data?.length ? fixtures.data.map((item) =>
     '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(item.round_name || t("match")) +
-    '</strong><p>' + escapeHtml(item.team_a || "TBD") + ' vs ' + escapeHtml(item.team_b || "TBD") +
+    '</strong><p>' + escapeHtml(item.team_a || t("toBeAnnounced")) + ' ' + escapeHtml(t("vs")) + ' ' + escapeHtml(item.team_b || t("toBeAnnounced")) +
     '</p><small>' + escapeHtml(item.match_date ? new Date(item.match_date).toLocaleString(currentLanguage === "hi" ? "hi-IN" : "en-IN") : t("toBeAnnounced")) +
     ' • ' + escapeHtml(item.venue || t("toBeAnnounced")) + '</small></div></article>'
   ).join("") : '<p class="muted">' + t("noFixtures") + '</p>';
   $("#resultList").innerHTML = results.data?.length ? results.data.map((item) =>
     '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + '</strong><p>' +
-    escapeHtml(item.team_a || "Team A") + ' ' + escapeHtml(item.score_a || "") + ' vs ' +
-    escapeHtml(item.team_b || "Team B") + ' ' + escapeHtml(item.score_b || "") +
+    escapeHtml(item.team_a || t("teamA")) + ' ' + escapeHtml(item.score_a || "") + ' ' + escapeHtml(t("vs")) + ' ' +
+    escapeHtml(item.team_b || t("teamB")) + ' ' + escapeHtml(item.score_b || "") +
     '</p><small>' + escapeHtml(item.result_text || "") + '</small></div></article>'
   ).join("") : '<p class="muted">' + t("noResults") + '</p>';
 }
