@@ -188,6 +188,7 @@ async function checkAdminAccess() {
     $("#nav").append(button);
   }
   await loadAdmin();
+  await loadDuplicateQueue();
 }
 
 function removeAdminNav() {
@@ -345,6 +346,42 @@ async function loadAdmin() {
   ).join("") || "<p>No registrations found for this filter.</p>";
 }
 
+async function loadDuplicateQueue() {
+  if (!supabaseClient || !isAdmin) return;
+  const { data, error } = await supabaseClient.rpc("ppl_admin_duplicate_flags", { p_team_id: null });
+  if (error) {
+    $("#duplicateQueue").textContent = error.message;
+    return;
+  }
+  const pending = data || [];
+  $("#duplicateQueue").innerHTML = pending.length ? pending.map((item) =>
+    '<article class="duplicate"><strong>' + escapeHtml(item.submitted_name) + ' — submitted identity</strong>' +
+    '<p>' + escapeHtml(item.submitted_father_name) + ' • ' + escapeHtml(item.submitted_village) +
+    ' • ' + escapeHtml(item.submitted_mobile || "No mobile provided") + '</p>' +
+    '<p><strong>Possible existing match:</strong> ' + escapeHtml(item.matched_name || "Unavailable") +
+    ' — ' + escapeHtml(item.matched_father_name || "") + ' • ' + escapeHtml(item.matched_village || "") +
+    ' • ' + escapeHtml(item.matched_mobile || "No mobile on record") + '</p>' +
+    '<small>' + escapeHtml(item.sport) + ' • ' + escapeHtml(item.matched_team_name || "Previous team") +
+    ' • ' + escapeHtml(item.reason) + ' • Team: ' + escapeHtml(item.team_name) + '</small><div class="queue-actions">' +
+    '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Cleared">Mark as different players</button> ' +
+    '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Confirmed Duplicate">Confirm duplicate</button>' +
+    '</div></article>'
+  ).join("") : "<p>No pending duplicate cases.</p>";
+}
+
+async function resolveDuplicateFlag(flagId, resolution) {
+  const { error } = await supabaseClient.rpc("ppl_admin_resolve_duplicate", {
+    p_flag_id: flagId,
+    p_resolution: resolution
+  });
+  if (error) {
+    alert(error.message);
+    return;
+  }
+  await loadDuplicateQueue();
+  await loadAdmin();
+}
+
 async function updateTeamStatus(teamId, status) {
   const { error } = await supabaseClient.rpc("ppl_admin_set_status", { p_team_id: teamId, p_status: status });
   if (error) {
@@ -369,6 +406,10 @@ $("#adminStatus").addEventListener("change", loadAdmin);
 $("#adminList").addEventListener("click", (event) => {
   const button = event.target.closest("[data-status]");
   if (button && isAdmin) updateTeamStatus(button.dataset.id, button.dataset.status);
+});
+$("#duplicateQueue").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-flag]");
+  if (button && isAdmin) resolveDuplicateFlag(button.dataset.flag, button.dataset.resolution);
 });
 
 if (supabaseClient) {
