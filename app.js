@@ -1,7 +1,7 @@
 // PPL 2026 frontend. Set the Supabase project URL and public anon key below after backend setup.
 // Never put a Supabase service_role key in this file.
-const SUPABASE_URL = "YOUR_SUPABASE_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://jqmelxowahsrrgsdlbgg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_R_SAmF6j2QxhHo5bvZo11Q_RIjRpVOm";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
