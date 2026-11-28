@@ -27,6 +27,7 @@ Run these migrations in Supabase SQL Editor, in this order:
 
 1. `supabase/migrations/20261128_management_transparency_spreadsheet.sql`
 2. `supabase/migrations/20261128_fix_audit_team_delete_fk.sql` — preserves audit entries and detaches their team reference when a team is permanently deleted.
+3. `supabase/migrations/20261128_captain_team_edit_code.sql` — issues private edit codes for new registrations and enables captain self-service edits.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names and villages only.
