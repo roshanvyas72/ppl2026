@@ -104,6 +104,7 @@ const LANGUAGE_TEXT = {
     navFixtures:"मैच कार्यक्रम", navResults:"परिणाम", organiserLogin:"आयोजक लॉगिन",
     registerTeam:"टीम पंजीकृत करें", heroEyebrow:"लाकड़वास • सामुदायिक खेल",
     heroTitleHtml:"मिलकर खेलें।<br><em>मिलकर आगे बढ़ें।</em>",
+    artLabelHtml:"3 खेल<br><strong>1 समुदाय</strong>",
     heroDescription:"PPL 2026 टीम पंजीकरण, प्रतियोगिता की सूचनाओं, मैच कार्यक्रम और परिणामों के लिए एक ही पोर्टल।",
     statRegisteredTeams:"पंजीकृत टीमें", sportCricket:"क्रिकेट", sportVolleyball:"वॉलीबॉल",
     sportShootingBall:"शूटिंग बॉल", sectionTournament:"प्रतियोगिता", sectionOurSports:"हमारे खेल",
@@ -134,8 +135,8 @@ const LANGUAGE_TEXT = {
     directoryEyebrow:"टीम सूची", registeredTeams:"पंजीकृत टीमें",
     directoryIntro:"सार्वजनिक टीम सूची। किसी भी व्यक्ति का मोबाइल नंबर यहाँ प्रदर्शित नहीं किया जाता।",
     directoryPrivacy:"खेल के अनुसार पुष्टि की गई टीमों और खिलाड़ियों की सूची देखें। खिलाड़ियों और कप्तानों के मोबाइल नंबर तथा निजी पहचान संबंधी जानकारी सार्वजनिक नहीं की जाती।",
-    matchDay:"मैच दिवस", fixturesTitle:"मैच कार्यक्रम", fixturesFallback:"मैच कार्यक्रम यहाँ प्रकाशित किए जाएँगे。",
-    liveScores:"लाइव स्कोर", resultsTitle:"परिणाम और अंक तालिका", resultsFallback:"मैच परिणाम यहाँ प्रकाशित किए जाएँगे。",
+    matchDay:"मैच दिवस", fixturesTitle:"मैच कार्यक्रम", fixturesFallback:"मैच कार्यक्रम यहाँ प्रकाशित किए जाएँगे।",
+    liveScores:"लाइव स्कोर", resultsTitle:"परिणाम और अंक तालिका", resultsFallback:"मैच परिणाम यहाँ प्रकाशित किए जाएँगे।",
     adminPanel:"आयोजक पैनल", adminIntro:"पंजीकरण की समीक्षा करें, पुष्टि करें, अस्वीकार करें या हटाएँ। निजी प्रबंधन स्प्रेडशीट से भी इन्हीं रिकॉर्ड में बदलाव किया जा सकता है।",
     allStatuses:"सभी स्थितियाँ", statusPending:"लंबित", statusConfirmed:"पुष्ट", statusRejected:"अस्वीकृत",
     duplicatePlayers:"संभावित डुप्लिकेट खिलाड़ी", duplicatePrivacy:"इन पहचान विवरणों को केवल आयोजक देख सकते हैं।",
@@ -202,6 +203,7 @@ const LANGUAGE_TEXT = {
     navFixtures:"Fixtures", navResults:"Results", organiserLogin:"Organiser Login",
     registerTeam:"Register Team", heroEyebrow:"LAKDWAS • COMMUNITY SPORTS",
     heroTitleHtml:"Play together.<br><em>Celebrate together.</em>",
+    artLabelHtml:"3 SPORTS<br><strong>1 COMMUNITY</strong>",
     heroDescription:"One portal for PPL 2026 team registration, tournament updates, fixtures and results.",
     statRegisteredTeams:"Registered Teams", sportCricket:"Cricket", sportVolleyball:"Volleyball",
     sportShootingBall:"Shooting Ball", sectionTournament:"TOURNAMENT", sectionOurSports:"Our sports",
@@ -418,6 +420,8 @@ function applyLanguage(language) {
 
   const heroTitle = $("#home .hero h1");
   if (heroTitle) heroTitle.innerHTML = t("heroTitleHtml");
+  const artLabel = $("#home .art-label");
+  if (artLabel) artLabel.innerHTML = t("artLabelHtml");
 
   const registrationLabels = $$("#teamForm label");
   ["captainMobileLabel","sportLabel","teamNameLabel","villageLabel","captainNameLabel"].forEach((key,index) =>
