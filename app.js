@@ -255,6 +255,12 @@ function removeAdminNav() {
 }
 
 async function logout() {
+  // Keep an anonymous captain session so the verified phone remains linked
+  // to the same auth user if the captain returns to register another sport.
+  if (currentSession?.user?.is_anonymous) {
+    setView("home");
+    return;
+  }
   if (supabaseClient) await supabaseClient.auth.signOut();
   currentSession = null;
   verifiedPhone = null;
