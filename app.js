@@ -183,6 +183,10 @@ const LANGUAGE_TEXT = {
     noResults:"अभी कोई परिणाम प्रकाशित नहीं हुआ है।", match:"मैच", toBeAnnounced:"जल्द घोषित किया जाएगा",
     captain:"कप्तान", confirmed:"पुष्ट", players:"खिलाड़ी", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
     teamA:"टीम A", teamB:"टीम B", vs:"बनाम",
+    duplicateSameMobile:"एक ही मोबाइल नंबर",
+    duplicateExactIdentity:"नाम, पिता का नाम और गाँव एक जैसे",
+    duplicateSimilarIdentity:"एक ही गाँव में नाम और पिता के नाम मिलते-जुलते",
+    duplicateSameRoster:"इसी टीम की सूची में दोहराई गई पहचान",
     noConfirmedTeams:"अभी तक कोई पुष्टि की गई {sport} टीम नहीं है।",
     confirmedTeamsAppear:"पुष्टि की गई टीमों और खिलाड़ियों की सूची यहाँ दिखाई देगी।",
     teamPlayersCount:"{count} खिलाड़ी", duplicateReviewFlag:" • ⚠ डुप्लिकेट समीक्षा आवश्यक",
@@ -282,6 +286,10 @@ const LANGUAGE_TEXT = {
     noResults:"No published results yet.", match:"Match", toBeAnnounced:"To be announced",
     captain:"Captain", confirmed:"Confirmed", players:"Players", playerListPending:"Player list not added yet.",
     teamA:"Team A", teamB:"Team B", vs:"vs",
+    duplicateSameMobile:"Same mobile number",
+    duplicateExactIdentity:"Exact name, father name and village",
+    duplicateSimilarIdentity:"Similar name and father name in same village",
+    duplicateSameRoster:"Repeated identity within this submitted roster",
     noConfirmedTeams:"No confirmed {sport} teams yet.",
     confirmedTeamsAppear:"Confirmed team and player rosters will appear here.",
     teamPlayersCount:"{count} players", duplicateReviewFlag:" • ⚠ Duplicate review flagged",
@@ -321,6 +329,16 @@ function displaySport(sport) {
 function displayStatus(status) {
   const key = ({Pending:"statusPending",Confirmed:"statusConfirmed",Rejected:"statusRejected"})[status];
   return key ? t(key) : status;
+}
+
+function displayDuplicateReason(reason) {
+  const key = ({
+    "Same mobile number":"duplicateSameMobile",
+    "Exact name, father name and village":"duplicateExactIdentity",
+    "Similar name and father name in same village":"duplicateSimilarIdentity",
+    "Repeated identity within this submitted roster":"duplicateSameRoster"
+  })[reason];
+  return key ? t(key) : reason;
 }
 
 function setLeadingLabel(label, text) {
@@ -979,7 +997,7 @@ async function loadDuplicateQueue() {
     ' — ' + escapeHtml(item.matched_father_name || "") + ' • ' + escapeHtml(item.matched_village || "") +
     ' • ' + escapeHtml(item.matched_mobile || t("noMobileOnRecord")) + '</p>' +
     '<small>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(item.matched_team_name || t("previousTeam")) +
-    ' • ' + escapeHtml(item.reason) + ' • ' + escapeHtml(t("teamLabel")) + ' ' + escapeHtml(item.team_name) + '</small><div class="queue-actions">' +
+    ' • ' + escapeHtml(displayDuplicateReason(item.reason)) + ' • ' + escapeHtml(t("teamLabel")) + ' ' + escapeHtml(item.team_name) + '</small><div class="queue-actions">' +
     '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Cleared">' + escapeHtml(t("markDifferent")) + '</button> ' +
     '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Confirmed Duplicate">' + escapeHtml(t("confirmDuplicate")) + '</button>' +
     '</div></article>'
