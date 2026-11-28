@@ -1,7 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS") || "{}";
+const secretKeys = JSON.parse(secretKeysRaw);
+const serviceRoleKey = secretKeys.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN")!;
 const webhookSecret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET")!;
 const admin = createClient(supabaseUrl, serviceRoleKey, {
