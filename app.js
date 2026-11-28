@@ -689,11 +689,11 @@ async function copyCaptainEditCode() {
 async function adminLogin(event) {
   event.preventDefault();
   if (!supabaseClient) {
-    showMessage("#adminLoginMsg", "Supabase is not configured yet.", true);
+    showMessage("#adminLoginMsg", t("supabaseNotConfigured"), true);
     return;
   }
   const button = $("#adminLoginForm").querySelector('[type="submit"]');
-  setBusy(button, true, "Signing in…");
+  setBusy(button, true, t("signingIn"));
   try {
     const { data, error } = await supabaseClient.auth.signInWithPassword({
       email: $("#adminEmail").value.trim(),
@@ -702,8 +702,8 @@ async function adminLogin(event) {
     if (error) throw error;
     currentSession = data.session;
     await checkAdminAccess();
-    if (!isAdmin) throw new Error("This account is not registered as a PPL administrator.");
-    showMessage("#adminLoginMsg", "Organiser signed in.");
+    if (!isAdmin) throw new Error(t("notAdmin"));
+    showMessage("#adminLoginMsg", t("organiserSignedIn"));
     setView("admin");
   } catch (error) {
     showMessage("#adminLoginMsg", error.message || "Organiser sign-in failed.", true);
@@ -724,7 +724,7 @@ async function checkAdminAccess() {
     const button = document.createElement("button");
     button.className = "navbtn";
     button.dataset.view = "admin";
-    button.textContent = "Admin";
+    button.textContent = t("admin");
     $("#nav").append(button);
   }
   await loadAdmin();
@@ -739,12 +739,12 @@ function removeAdminNav() {
 async function submitTeam(event) {
   event.preventDefault();
   if (!supabaseClient) {
-    showMessage("#regMsg", "Supabase is not connected yet. Registration is currently a preview.", true);
+    showMessage("#regMsg", t("supabaseNotConnected"), true);
     return;
   }
   const captainPhone = normalisePhone($("#captainPhone").value);
   if (!captainPhone) {
-    showMessage("#regMsg", "Enter a valid 10-digit Indian mobile number.", true);
+    showMessage("#regMsg", t("enterValidCaptainPhone"), true);
     $("#captainPhone").focus();
     return;
   }
@@ -752,25 +752,25 @@ async function submitTeam(event) {
   const sport = $("#sport").value;
   const minimumPlayers = minimumPlayersForSport(sport);
   if (players.length < minimumPlayers) {
-    showMessage("#regMsg", sport + " requires at least " + minimumPlayers + " players. Add more players before submitting.", true);
+    showMessage("#regMsg", t("registrationMinimumError",{sport:displaySport(sport),count:minimumPlayers}), true);
     return;
   }
   if (players.some((player) => !player.name || !player.father_name || !player.village)) {
-    showMessage("#regMsg", "Complete every player's name, father's name and village.", true);
+    showMessage("#regMsg", t("completeAllPlayerDetails"), true);
     return;
   }
   if (sport === "Cricket" && players.some((p) => !/^\d{10,15}$/.test(p.mobile.replace(/\D/g, "")))) {
-    showMessage("#regMsg", "Cricket requires a valid mobile number for every player (10 to 15 digits).", true);
+    showMessage("#regMsg", t("cricketRegistrationMobile"), true);
     return;
   }
   const invalidPlayerMobile = players.find((p) => p.mobile && !/^\d{10,15}$/.test(p.mobile.replace(/\D/g, "")));
   if (invalidPlayerMobile) {
-    showMessage("#regMsg", "Enter a valid 10 to 15 digit mobile number for each player, or leave it blank for this sport.", true);
+    showMessage("#regMsg", t("invalidMobileFormat"), true);
     return;
   }
   const mobileNumbers = players.map((p) => p.mobile).filter(Boolean).map((p) => p.replace(/\D/g, ""));
   if (new Set(mobileNumbers).size !== mobileNumbers.length) {
-    showMessage("#regMsg", "A mobile number is repeated within this team. Check the player entries.", true);
+    showMessage("#regMsg", t("repeatedPlayerMobile"), true);
     return;
   }
   const team = {
@@ -782,12 +782,12 @@ async function submitTeam(event) {
     players
   };
   if (!team.sport || !team.team_name || !team.village || !team.captain_name) {
-    showMessage("#regMsg", "Complete all team details before submission.", true);
+    showMessage("#regMsg", t("completeTeamDetails"), true);
     return;
   }
   const button = $("#teamForm").querySelector('[type="submit"]');
-  setBusy(button, true, "Checking and submitting…");
-  showMessage("#regMsg", "Checking player records across all three sports…");
+  setBusy(button, true, t("checkingSubmit"));
+  showMessage("#regMsg", t("checkingPlayerRecords"));
   try {
     // Public registration: captain mobile is collected but is not ownership-verified.
     const { data, error } = await supabaseClient.rpc("ppl_submit_team", {
@@ -801,10 +801,8 @@ async function submitTeam(event) {
     if (error) throw error;
     const result = typeof data === "string" ? JSON.parse(data) : data;
     const code = result?.registration_code || result?.team_id || "submitted";
-    const duplicateText = result?.duplicate_review
-      ? " Potential duplicate player details have been flagged for organiser review."
-      : " Your registration is awaiting organiser review.";
-    showMessage("#regMsg", "Registration received. Reference: " + code + "." + duplicateText);
+    const duplicateText = result?.duplicate_review ? t("duplicatePending") : t("awaitingReview");
+    showMessage("#regMsg", t("registrationReceived",{code:code}) + duplicateText);
     if (result?.edit_code) {
       $("#editCodeReceipt").hidden = false;
       $("#newRegistrationCode").textContent = code;
@@ -812,7 +810,7 @@ async function submitTeam(event) {
       $("#captainEditRef").value = code;
       $("#captainEditCode").value = result.edit_code;
     } else {
-      showMessage("#regMsg", "Registration received, but the private edit code was not returned. Please contact the organisers before relying on self-service editing.", true);
+      showMessage("#regMsg", t("missingEditCode"), true);
     }
     $("#teamForm").reset();
     $("#players").replaceChildren();
