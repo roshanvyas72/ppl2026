@@ -19,9 +19,10 @@ Captains can submit teams without OTP or an account. The captain's mobile is col
 
 The original schema and no-OTP migration have already been applied to the PPL 2026 project.
 
-Run this additional migration ONCE in Supabase SQL Editor:
+Run these migrations in Supabase SQL Editor, in this order:
 
-`supabase/migrations/20261128_management_transparency_spreadsheet.sql`
+1. `supabase/migrations/20261128_management_transparency_spreadsheet.sql`
+2. `supabase/migrations/20261128_fix_audit_team_delete_fk.sql` — preserves audit entries and detaches their team reference when a team is permanently deleted.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names and villages only.
