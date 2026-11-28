@@ -257,27 +257,21 @@ async function loadPublicData() {
     supabaseClient.from("ppl_fixtures").select("sport,round_name,team_a,team_b,match_date,venue").eq("published", true).order("match_date"),
     supabaseClient.from("ppl_results").select("sport,team_a,team_b,score_a,score_b,result_text,match_date").eq("published", true).order("match_date", { ascending: false })
   ]);
-  if (announcements.data?.length) {
-    $("#announcements").innerHTML = announcements.data.map((item) =>
-      '<article class="teamcard"><div><strong>' + escapeHtml(item.title) + '</strong><p>' + escapeHtml(item.body) + '</p></div></article>'
-    ).join("");
-  }
-  if (fixtures.data?.length) {
-    $("#fixtureList").innerHTML = fixtures.data.map((item) =>
-      '<article class="teamcard"><div><strong>' + escapeHtml(item.sport) + ' • ' + escapeHtml(item.round_name || "Match") +
-      '</strong><p>' + escapeHtml(item.team_a || "TBD") + ' vs ' + escapeHtml(item.team_b || "TBD") +
-      '</p><small>' + escapeHtml(item.match_date ? new Date(item.match_date).toLocaleString() : "Date to be announced") +
-      ' • ' + escapeHtml(item.venue || "Venue to be announced") + '</small></div></article>'
-    ).join("");
-  }
-  if (results.data?.length) {
-    $("#resultList").innerHTML = results.data.map((item) =>
-      '<article class="teamcard"><div><strong>' + escapeHtml(item.sport) + '</strong><p>' +
-      escapeHtml(item.team_a || "Team A") + ' ' + escapeHtml(item.score_a || "") + ' vs ' +
-      escapeHtml(item.team_b || "Team B") + ' ' + escapeHtml(item.score_b || "") +
-      '</p><small>' + escapeHtml(item.result_text || "") + '</small></div></article>'
-    ).join("");
-  }
+  $("#announcements").innerHTML = announcements.data?.length ? announcements.data.map((item) =>
+    '<article class="teamcard"><div><strong>' + escapeHtml(item.title) + '</strong><p>' + escapeHtml(item.body) + '</p></div></article>'
+  ).join("") : '<p class="muted">No published announcements yet.</p>';
+  $("#fixtureList").innerHTML = fixtures.data?.length ? fixtures.data.map((item) =>
+    '<article class="teamcard"><div><strong>' + escapeHtml(item.sport) + ' • ' + escapeHtml(item.round_name || "Match") +
+    '</strong><p>' + escapeHtml(item.team_a || "TBD") + ' vs ' + escapeHtml(item.team_b || "TBD") +
+    '</p><small>' + escapeHtml(item.match_date ? new Date(item.match_date).toLocaleString() : "Date to be announced") +
+    ' • ' + escapeHtml(item.venue || "Venue to be announced") + '</small></div></article>'
+  ).join("") : '<p class="muted">No published fixtures yet.</p>';
+  $("#resultList").innerHTML = results.data?.length ? results.data.map((item) =>
+    '<article class="teamcard"><div><strong>' + escapeHtml(item.sport) + '</strong><p>' +
+    escapeHtml(item.team_a || "Team A") + ' ' + escapeHtml(item.score_a || "") + ' vs ' +
+    escapeHtml(item.team_b || "Team B") + ' ' + escapeHtml(item.score_b || "") +
+    '</p><small>' + escapeHtml(item.result_text || "") + '</small></div></article>'
+  ).join("") : '<p class="muted">No published results yet.</p>';
 }
 
 function renderTeams() {
