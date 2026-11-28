@@ -211,8 +211,8 @@ begin
           and lower(trim(p.village)) = lower(v_village)
         )
         or (
-          extensions.similarity(lower(p.name), lower(v_name)) >= 0.72
-          and extensions.similarity(lower(p.father_name), lower(v_father)) >= 0.72
+          similarity(lower(p.name), lower(v_name)) >= 0.72
+          and similarity(lower(p.father_name), lower(v_father)) >= 0.72
           and lower(trim(p.village)) = lower(v_village)
         )
       )
