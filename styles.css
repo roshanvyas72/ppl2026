@@ -19,3 +19,8 @@ input,select{width:100%;border:1px solid #d7e0e9;background:white;border-radius:
 .duplicate{border:1px solid #f2d08c;background:#fffbeb;padding:14px;border-radius:13px;margin:12px 0;line-height:1.5}
 .duplicate p{margin:7px 0;color:#634d20}.queue-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .error{color:#b91c1c}
+
+.telegram-link{display:block;text-align:center;text-decoration:none;margin-top:10px}
+.admin-login{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.admin-login summary{cursor:pointer;color:var(--muted);font-weight:700}
+.admin-login form{padding-top:8px}
