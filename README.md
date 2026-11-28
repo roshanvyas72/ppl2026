@@ -24,7 +24,7 @@ Because the original schema has already been run in your PPL 2026 project:
 1. Open Supabase SQL Editor.
 2. Copy and execute the complete migration file:
    supabase/migrations/20261128_public_captain_registration_no_otp.sql
-3. Do not run the old Telegram migration.
+3. No SMS provider, Telegram bot, WhatsApp Business setup, or captain authentication is required.
 4. In Project Settings → API, copy the Project URL and the public anon/publishable key.
 5. Open app.js in the GitHub repository and replace YOUR_SUPABASE_URL and YOUR_SUPABASE_ANON_KEY.
 
