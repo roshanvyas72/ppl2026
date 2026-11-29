@@ -70,7 +70,7 @@ function allowRequest(ip: string): boolean {
     return true;
   }
   existing.count += 1;
-  return existing.count <= 10;
+  return existing.count <= 60;
 }
 
 async function sha256(value: string): Promise<string> {
