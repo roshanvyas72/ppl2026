@@ -594,11 +594,18 @@ function buildPplKnockoutBrackets() {
     }
   }
   const fixtureSheet=ss.getSheetByName("Fixtures");
-  if(pplRows_(fixtureSheet).some(r=>String(r[3]||"").trim()===sport && String(r[2]||"").trim())) {
-    ui.alert("A bracket already exists for "+sport+". Delete its bracket rows (Match Key starts with "+(sport==="Cricket"?"CRI":sport==="Volleyball"?"VOL":"SHO")+"-) before rebuilding.");
+  const code=sport==="Cricket"?"CRI":sport==="Volleyball"?"VOL":"SHO";
+  const hasBracket=pplRows_(fixtureSheet).some(row=>{
+    const rowSport=String(row[3]||"").trim();
+    const key=String(row[2]||"").trim();
+    return rowSport===sport && (
+      key.startsWith(code+"-A-") || key.startsWith(code+"-B-") || key.startsWith(code+"-Final-")
+    );
+  });
+  if(hasBracket) {
+    ui.alert("A generated bracket already exists for "+sport+". Delete only that sport's generated bracket rows (Match Key begins "+code+"-A-, "+code+"-B- or "+code+"-Final-) before rebuilding.");
     return;
   }
-  const code=sport==="Cricket"?"CRI":sport==="Volleyball"?"VOL":"SHO";
   const generated=[], map=new Map();
   const addFixture=(group,round,matchNo,roundName,left,right,isBye)=>{
     const key=code+"-"+group+"-R"+String(round).padStart(2,"0")+"-M"+String(matchNo).padStart(2,"0")+(isBye?"B":"");
