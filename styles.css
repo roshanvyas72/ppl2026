@@ -286,3 +286,16 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
   .admin-translation-control{align-items:stretch}
   .admin-translation-control button{min-width:74px}
 }
+
+
+/* PPL Admin section tabs */
+.admin-tabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:18px 0 20px;padding:6px;border:1px solid var(--line);border-radius:13px;background:#edf2f7}
+.admin-tab{appearance:none;border:0;border-radius:9px;padding:11px 16px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:background .15s ease,color .15s ease,box-shadow .15s ease}
+.admin-tab:hover{background:rgba(255,255,255,.7);color:var(--navy)}
+.admin-tab.active{background:var(--navy);color:#fff;box-shadow:0 3px 9px rgba(16,37,63,.14)}
+.admin-tab:focus-visible{outline:3px solid rgba(37,99,235,.28);outline-offset:2px}
+.admin-tab-panel[hidden]{display:none!important}
+@media(max-width:600px){
+  .admin-tabs{display:grid;grid-template-columns:1fr;gap:5px}
+  .admin-tab{text-align:left;padding:12px 14px}
+}
