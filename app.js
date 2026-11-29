@@ -1207,28 +1207,43 @@ async function loadPublicData() {
 }
 
 function renderTeams() {
-  $$("#publicSportTabs [data-public-sport]").forEach((button) => {
+  $("#publicSportTabs [data-public-sport]").forEach((button) => {
     const selected = button.dataset.publicSport === activePublicSport;
     button.classList.toggle("active", selected);
     button.setAttribute("aria-selected", selected ? "true" : "false");
   });
+
   const filtered = publicTeams.filter((team) => team.sport === activePublicSport);
   if (!filtered.length) {
     $("#teamList").innerHTML = '<div class="empty-directory"><strong>' + escapeHtml(t("noConfirmedTeams",{sport:displaySport(activePublicSport)})) +
       '</strong><p class="muted">' + escapeHtml(t("confirmedTeamsAppear")) + '</p></div>';
     return;
   }
+
   $("#teamList").innerHTML = filtered.map((team) => {
     const roster = publicPlayers.filter((player) => player.team_id === team.id);
     const playerList = roster.length
-      ? '<ol class="public-player-list">' + roster.map((player) =>
-          '<li><span>' + escapeHtml(player.name) + '</span><small>' + escapeHtml(t("fatherLabel")) + ': ' + escapeHtml(player.father_name || "") + ' • ' + escapeHtml(player.village || "") + '</small></li>'
-        ).join("") + '</ol>'
+      ? '<div class="public-player-table"><div class="public-player-table-head" aria-hidden="true"><span>' +
+        escapeHtml(t("playerName")) + '</span><span>' + escapeHtml(t("fatherName")) + '</span><span>' +
+        escapeHtml(t("playerVillage")) + '</span></div><ol class="public-player-list">' +
+        roster.map((player, index) =>
+          '<li><span class="public-player-name"><span class="player-index">' + (index + 1) +
+          '</span>' + escapeHtml(player.name) + '</span><span class="public-player-detail" data-label="' +
+          escapeHtml(t("fatherName")) + '">' + escapeHtml(player.father_name || "—") +
+          '</span><span class="public-player-detail" data-label="' + escapeHtml(t("playerVillage")) +
+          '">' + escapeHtml(player.village || "—") + '</span></li>'
+        ).join("") + '</ol></div>'
       : '<p class="muted smalltext">' + escapeHtml(t("playerListPending")) + '</p>';
-    return '<article class="public-team-card"><div class="public-team-heading"><div><h3>' + escapeHtml(team.team_name) +
-      '</h3><p>' + escapeHtml(team.village) + ' • ' + escapeHtml(t("captain")) + ': ' + escapeHtml(team.captain_name) +
-      '</p></div><span class="tag confirmed">' + escapeHtml(t("confirmed")) + '</span></div><div class="public-roster"><div class="roster-title">' + escapeHtml(t("players")) + ' <span>' +
-      (roster.length + 1) + '</span></div>' + playerList + '</div></article>';
+
+    return '<article class="public-team-card"><div class="public-team-heading"><div class="public-team-heading-main">' +
+      '<span class="public-team-sport">' + escapeHtml(displaySport(team.sport)) + '</span><h3>' +
+      escapeHtml(team.team_name) + '</h3><div class="public-team-meta"><span><strong>' +
+      escapeHtml(t("playerVillage")) + ':</strong> ' + escapeHtml(team.village || "—") +
+      '</span><span><strong>' + escapeHtml(t("captain")) + ':</strong> ' +
+      escapeHtml(team.captain_name || "—") + '</span></div></div><span class="tag confirmed">' +
+      escapeHtml(t("confirmed")) + '</span></div><div class="public-roster"><div class="roster-title"><span>' +
+      escapeHtml(t("players")) + '</span><span class="roster-count">' + (roster.length + 1) +
+      '</span></div>' + playerList + '</div></article>';
   }).join("");
 }
 
