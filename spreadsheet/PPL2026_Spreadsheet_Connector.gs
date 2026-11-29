@@ -48,7 +48,6 @@ const PPL_RESULT_HEADERS = [
   "Action","Result ID","Match Key (do not edit)","Sport","Group","Round","Team A","Score A","Team B",
   "Score B","Winner","Result Text","Match Date","Ground","Published"
 ];
-const PPL_TOURNAMENT_SETUP_HEADERS = ["Sport","Team ID (do not edit)","Confirmed Team Name","Group","Seed","Include"];
 const PPL_ANNOUNCEMENT_HEADERS = ["Action","Announcement ID","Title","Body","Published","Created At"];
 
 function onOpen() {
@@ -56,7 +55,6 @@ function onOpen() {
     .createMenu("PPL Admin")
     .addItem("Connect organiser account", "connectPplAdmin")
     .addItem("Refresh from portal", "refreshPplData")
-    .addItem("Build knockout brackets", "buildPplKnockoutBrackets")
     .addSeparator()
     .addItem("Apply changes to portal", "applyPplChanges")
     .addSeparator()
@@ -78,7 +76,6 @@ function setupPplManagementSheets() {
     ...PPL_SPORTS.map(s => ({name:PPL_TEAM_SHEETS[s], headers:PPL_TEAM_HEADERS})),
     ...PPL_SPORTS.map(s => ({name:PPL_PLAYER_SHEETS[s], headers:PPL_PLAYER_HEADERS})),
     {name:"Captains",headers:PPL_CAPTAIN_HEADERS},
-    {name:"Tournament Setup",headers:PPL_TOURNAMENT_SETUP_HEADERS},
     {name:"Fixtures",headers:PPL_FIXTURE_HEADERS},
     {name:"Results",headers:PPL_RESULT_HEADERS},
     {name:"Announcements",headers:PPL_ANNOUNCEMENT_HEADERS},
@@ -126,15 +123,6 @@ function setupPplManagementSheets() {
       [190,190,155,160,180,150,260,130,420].forEach((w,i)=>sh.setColumnWidth(i+1,w));
       sh.getRange("D2:E1000").setNumberFormat("@");
       sh.getRange("I2:I1000").setWrap(true);
-    } else if (spec.name === "Tournament Setup") {
-      sh.getRange(1,1,1,spec.headers.length).setValues([spec.headers]);
-      sh.setFrozenRows(1);
-      sh.getRange(1,1,1,spec.headers.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
-      [130,250,260,100,80,90].forEach((w,i)=>sh.setColumnWidth(i+1,w));
-      sh.getRange("B2:B1000").setNumberFormat("@");
-      sh.getRange("D2:D1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
-      sh.getRange("E2:E1000").setNumberFormat("0");
-      sh.getRange("F2:F1000").insertCheckboxes();
     } else if (spec.name === "Instructions") {
       const rows = [
         ["PPL 2026 — ORGANISER SPREADSHEET"],
@@ -158,14 +146,15 @@ function setupPplManagementSheets() {
         ["17. Registration Ref is the team's short 8-character reference. Share this reference with the captain for team edits."],
         ["18. Security Key is the captain's 10-digit mobile number. It is shown in the Security Key / Mobile column; no separate random key is issued."],
         ["19. If the captain mobile number is changed in the portal or spreadsheet, the new number becomes the Security Key."],
-        ["20. Tournament Setup lists confirmed teams. Assign each team to Group A or B and set a unique seed within each group; Include must be TRUE."],
-        ["21. Choose PPL Admin → Build knockout brackets, select a sport, then review generated matches and BYE advances on Fixtures. Teams are paired by seed: 1 vs 2, 3 vs 4, and so on."],
-        ["22. Generated fixtures default to 1–3 January 2027. Match Date and Match Time are separate; time is optional until confirmed. The portal Schedule shows matches after a Date and Ground are entered, grouped by Date and then Ground."],
-        ["23. After a match, add/update its row on Results using the exact Match Key and enter scores plus the Winner. The winner advances automatically to its linked next match."],
-        ["24. There are NO cross-group semi-finals. The last two qualifiers in Group A play the Group A Semi-final; the last two qualifiers in Group B play the Group B Semi-final. The Group A winner and Group B winner meet in the Final."],
-        ["25. Tournament dates: 1, 2 and 3 January 2027. Group rounds default across Days 1–2; both group semi-finals and the final default to Day 3."],
+        ["20. Knockout opponents will be decided by the organisers after the draw/tie. Do not assign seeds or generate pairings from the registration list."],
+        ["21. Do NOT generate knockout brackets. After the draw/tie, add each match manually on Fixtures with Action=ADD, Sport, Group (A/B/Final), Round, Round Order, Match No, Team A and Team B. Enter the actual qualified team names in each slot."],
+        ["22. Match Date, Match Time and Ground are entered manually for each fixture. The public Schedule shows a fixture after its date and ground are entered, grouped by date and then ground."],
+        ["23. After a match, add/update its row on Results using the exact Match Key from Fixtures. Enter scores and the exact winning team name. Saving a result does NOT move a team into another fixture."],
+        ["24. Keep Group A and Group B separate: Group A qualifiers play only Group A knockout matches; Group B qualifiers play only Group B knockout matches. The two group winners meet in the Final. Use Group A, Group B and Final in the Fixture Group field so the public bracket displays correctly."],
+        ["25. Tournament dates are 1, 2 and 3 January 2027. Organisers assign the actual date and time to each manually entered match; no match schedule is generated automatically."],
         ["26. Volleyball grounds are Ground A and Ground B (dropdown). Shooting Ball uses Shootingball Ground Mehro ka Guda. Cricket has 4 or 5 grounds planned but names are not final; enter the confirmed ground names in Fixtures after they are decided."],
-        ["27. To enter a completed match result, add a new row on Results: Action=ADD, copy the Match Key and Sport from Fixtures, enter Team A/B, scores and the exact winning team name, then Apply changes. The winner will advance automatically."]
+        ["27. When a team qualifies for the next round, organisers must manually enter its name in Team A or Team B on that next fixture. Publish the fixture only after checking both teams and the pairing."],
+        ["28. For a new fixture, leave Match Key blank and the connector will generate a unique key. After refreshing, use that exact key when adding its result. Next Match Key and Winner Slot are optional bracket-route labels only; they do not move teams automatically."]
       ];
       sh.getRange(1,1,rows.length,1).setValues(rows);
       sh.setColumnWidth(1,1050);
@@ -275,7 +264,6 @@ function refreshPplData() {
     x.team_b||"",x.score_b||"",x.winner_team||"",x.result_text||"",
     x.match_date?new Date(x.match_date):"",x.venue||"",Boolean(x.published)
   ]),true);
-  pplRefreshTournamentSetup_(teams);
   pplReplaceData_("Announcements",PPL_ANNOUNCEMENT_HEADERS,announcements.map(x=>[
     "",String(x.id),x.title,x.body,Boolean(x.published),x.created_at?new Date(x.created_at):""
   ]),true);
@@ -321,10 +309,12 @@ function applyPplChanges() {
   pplRows_(SpreadsheetApp.getActive().getSheetByName("Fixtures")).forEach(row=>{
     const action=String(row[0]||"").trim().toUpperCase(); if(!action) return;
     const id=String(row[1]||"").trim();
+    const sport=String(row[3]||"").trim();
+    const matchKey=String(row[2]||"").trim() || (action==="ADD" ? pplNewManualFixtureMatchKey_(sport) : "");
     if(!["ADD","UPDATE","DELETE"].includes(action)) throw new Error("Invalid Fixture Action.");
     if(action!=="ADD"&&!id) throw new Error("Fixture ID required.");
     fixtureChanges.push({
-      id:id||null,action:action,match_key:String(row[2]||"").trim(),sport:String(row[3]||"").trim(),
+      id:id||null,action:action,match_key:matchKey,sport:sport,
       group_name:String(row[4]||"").trim(),round_name:String(row[5]||"").trim(),
       round_order:row[6]===""?null:Number(row[6]),match_number:row[7]===""?null:Number(row[7]),
       team_a:String(row[8]||"").trim(),team_b:String(row[9]||"").trim(),
@@ -537,153 +527,9 @@ function pplUpdateDashboardFormulas_() {
   });
 }
 
-function pplRefreshTournamentSetup_(teams) {
-  const ss=SpreadsheetApp.getActive();
-  let sh=ss.getSheetByName("Tournament Setup");
-  if(!sh) sh=ss.insertSheet("Tournament Setup");
-  const existing=new Map();
-  if(sh.getLastRow()>1) sh.getRange(2,1,sh.getLastRow()-1,6).getValues().forEach(row=>{
-    const id=String(row[1]||"").trim();
-    if(id) existing.set(id,{group:String(row[3]||"").trim(),seed:row[4],include:row[5]!==false});
-  });
-  const counts={};
-  const confirmed=(teams||[]).filter(t=>t.status==="Confirmed").slice()
-    .sort((a,b)=>String(a.sport).localeCompare(String(b.sport))||String(a.team_name).localeCompare(String(b.team_name)));
-  const rows=confirmed.map(team=>{
-    const old=existing.get(String(team.id));
-    counts[team.sport]=counts[team.sport]||{A:0,B:0};
-    if(old && ["A","B"].includes(old.group) && Number(old.seed)>0) {
-      counts[team.sport][old.group]=Math.max(counts[team.sport][old.group],Number(old.seed));
-      return [team.sport,String(team.id),team.team_name,old.group,Number(old.seed),old.include];
-    }
-    const group=counts[team.sport].A<=counts[team.sport].B?"A":"B";
-    return [team.sport,String(team.id),team.team_name,group,++counts[team.sport][group],true];
-  });
-  sh.clearContents();
-  sh.getRange(1,1,1,PPL_TOURNAMENT_SETUP_HEADERS.length).setValues([PPL_TOURNAMENT_SETUP_HEADERS]);
-  if(rows.length) sh.getRange(2,1,rows.length,PPL_TOURNAMENT_SETUP_HEADERS.length).setValues(rows);
-  sh.setFrozenRows(1);
-  sh.getRange(1,1,1,PPL_TOURNAMENT_SETUP_HEADERS.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
-  [130,250,260,100,80,90].forEach((w,i)=>sh.setColumnWidth(i+1,w));
-  sh.getRange("B2:B1000").setNumberFormat("@");
-  sh.getRange("D2:D1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
-  sh.getRange("E2:E1000").setNumberFormat("0");
-  sh.getRange("F2:F1000").insertCheckboxes();
-}
-
-function buildPplKnockoutBrackets() {
-  const ui=SpreadsheetApp.getUi();
-  const prompt=ui.prompt("Build knockout brackets","Enter one sport exactly: Cricket, Volleyball or Shooting Ball",ui.ButtonSet.OK_CANCEL);
-  if(prompt.getSelectedButton()!==ui.Button.OK) return;
-  const sport=String(prompt.getResponseText()||"").trim();
-  if(!PPL_SPORTS.includes(sport)) { ui.alert("Enter Cricket, Volleyball or Shooting Ball exactly."); return; }
-  setupPplSheetsIfMissing_();
-  const ss=SpreadsheetApp.getActive();
-  const setup=ss.getSheetByName("Tournament Setup");
-  if(!setup || setup.getLastRow()<2) { ui.alert("No Tournament Setup list found. Run PPL Admin → Refresh from portal first."); return; }
-  const selected=setup.getRange(2,1,setup.getLastRow()-1,6).getValues()
-    .filter(r=>String(r[0]).trim()===sport && r[5]===true)
-    .map(r=>({id:String(r[1]||""),name:String(r[2]||"").trim(),group:String(r[3]||"").trim(),seed:Number(r[4])}))
-    .filter(r=>r.id&&r.name);
-  const groups={A:selected.filter(r=>r.group==="A").sort((a,b)=>a.seed-b.seed),B:selected.filter(r=>r.group==="B").sort((a,b)=>a.seed-b.seed)};
-  for(const g of ["A","B"]) {
-    if(groups[g].length<2) { ui.alert("Group "+g+" needs at least two included teams."); return; }
-    const seeds=groups[g].map(x=>x.seed);
-    if(seeds.some(x=>!Number.isInteger(x)||x<1)||new Set(seeds).size!==seeds.length) {
-      ui.alert("Group "+g+" must have unique positive whole-number seeds."); return;
-    }
-  }
-  const fixtureSheet=ss.getSheetByName("Fixtures");
-  const code=sport==="Cricket"?"CRI":sport==="Volleyball"?"VOL":"SHO";
-  const hasBracket=pplRows_(fixtureSheet).some(row=>{
-    const rowSport=String(row[3]||"").trim();
-    const key=String(row[2]||"").trim();
-    return rowSport===sport && (
-      key.startsWith(code+"-A-") || key.startsWith(code+"-B-") || key.startsWith(code+"-Final-")
-    );
-  });
-  if(hasBracket) {
-    ui.alert("A generated bracket already exists for "+sport+". Delete only that sport's generated bracket rows (Match Key begins "+code+"-A-, "+code+"-B- or "+code+"-Final-) before rebuilding.");
-    return;
-  }
-  const generated=[], map=new Map();
-  const addFixture=(group,round,matchNo,roundName,left,right,isBye)=>{
-    const key=code+"-"+group+"-R"+String(round).padStart(2,"0")+"-M"+String(matchNo).padStart(2,"0")+(isBye?"B":"");
-    const fixture={action:"ADD",id:null,match_key:key,sport,group_name:group,round_name:roundName,
-      round_order:round,match_number:matchNo,team_a:"",team_b:"",match_date:null,match_time:"",venue:"",
-      is_bye:Boolean(isBye),next_match_key:"",next_slot:"",published:true};
-    const put=(descriptor,side)=>{
-      if(descriptor.matchKey) {
-        const source=map.get(descriptor.matchKey);
-        if(!source) throw new Error("Missing source "+descriptor.matchKey);
-        source.next_match_key=key; source.next_slot=side;
-        fixture[side==="A"?"team_a":"team_b"]="Winner of "+descriptor.matchKey;
-      } else fixture[side==="A"?"team_a":"team_b"]=descriptor.name;
-    };
-    if(left) put(left,"A");
-    if(right) put(right,"B");
-    generated.push(fixture); map.set(key,fixture);
-    return fixture;
-  };
-  const buildGroup=(group,teams)=>{
-    let entrants=teams.map(t=>({name:t.name,matchKey:""}));
-    let round=1;
-    while(entrants.length>2) {
-      const count=entrants.length;
-      const name=count===4?"Group Semi-final":count===8?"Quarter-final":count===16?"Round of 16":count===32?"Round of 32":"Group Round "+round;
-      const next=[]; let matchNo=0;
-      for(let i=0;i<entrants.length;i+=2) {
-        matchNo++;
-        if(i+1<entrants.length) {
-          const m=addFixture(group,round,matchNo,name,entrants[i],entrants[i+1],false);
-          next.push({name:"",matchKey:m.match_key});
-        } else {
-          const b=addFixture(group,round,matchNo,"BYE – Automatic advance",entrants[i],null,true);
-          next.push({name:"",matchKey:b.match_key});
-        }
-      }
-      entrants=next; round++;
-    }
-    return entrants;
-  };
-  const qa=buildGroup("A",groups.A), qb=buildGroup("B",groups.B);
-  const semiA=addFixture("A",90,1,"Group Semi-final",qa[0],qa[1],false);
-  const semiB=addFixture("B",90,1,"Group Semi-final",qb[0],qb[1],false);
-  addFixture("Final",100,1,"Final",{name:"",matchKey:semiA.match_key},{name:"",matchKey:semiB.match_key},false);
-
-  // Split group rounds across 1–2 January 2027. Each group's final semi-final
-  // and the overall final are placed on 3 January by default.
-  const maxGroupRound=Math.max(1,...generated.filter(f=>(f.group_name==="A"||f.group_name==="B")&&f.round_order<90).map(f=>f.round_order));
-  let volleyballGroundIndex=0;
-  generated.forEach(f=>{
-    const day=f.round_order>=90?3:(f.round_order<=Math.ceil(maxGroupRound/2)?1:2);
-    f.match_date=pplTournamentDate_(day);
-    if(!f.is_bye) {
-      if(sport==="Volleyball") {
-        f.venue=(volleyballGroundIndex++%2===0)?"Ground A":"Ground B";
-      } else if(sport==="Shooting Ball") {
-        f.venue="Shootingball Ground Mehro ka Guda";
-      }
-      // Cricket venue remains blank until the 4/5 final ground names are decided.
-    }
-  });
-
-  const output=generated.map(f=>[f.action,"",f.match_key,f.sport,f.group_name,f.round_name,f.round_order,f.match_number,
-    f.team_a,f.team_b,f.match_date,f.match_time,f.venue,f.is_bye,f.next_match_key,f.next_slot,true]);
-  const start=fixtureSheet.getLastRow()+1;
-  fixtureSheet.getRange(start,1,output.length,PPL_FIXTURE_HEADERS.length).setValues(output);
-  fixtureSheet.getRange(start,1,output.length,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["ADD","UPDATE","DELETE"],true).setAllowInvalid(false).build());
-  fixtureSheet.getRange(start,14,output.length,1).insertCheckboxes();
-  fixtureSheet.getRange(start,17,output.length,1).insertCheckboxes();
-  fixtureSheet.getRange(start,11,output.length,1).setNumberFormat("dd-mmm-yyyy");
-  fixtureSheet.getRange(start,12,output.length,1).setNumberFormat("hh:mm");
-  pplApplyFixtureGroundValidations_(fixtureSheet,start,output.length);
-  SpreadsheetApp.flush();
-  const byeCount=generated.filter(x=>x.is_bye).length;
-  const matchCount=generated.length-byeCount;
-  ui.alert("Bracket rows generated for "+sport+".\nGroup A: "+groups.A.length+" teams\nGroup B: "+groups.B.length+
-    "\nPlayed matches: "+matchCount+"\nBYE advances: "+byeCount+
-    "\n\nDates default to 1–3 January 2027. Volleyball grounds rotate between Ground A and Ground B. Shooting Ball uses its specified ground. Cricket grounds remain blank until confirmed. Enter match times when decided, then Apply changes to portal.");
+function pplNewManualFixtureMatchKey_(sport) {
+  const code=sport==="Cricket"?"CRI":sport==="Volleyball"?"VOL":sport==="Shooting Ball"?"SHO":"PPL";
+  return code+"-MAN-"+Utilities.getUuid().replace(/-/g,"").toUpperCase();
 }
 
 function pplRows_(sheet) {
@@ -705,10 +551,6 @@ function pplTimeValue_(value) {
   if(!text)return null;
   if(!/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(text)) throw new Error("Match Time must use HH:MM, for example 09:30.");
   return text.length===5?text+":00":text;
-}
-function pplTournamentDate_(day) {
-  // Noon in IST keeps the calendar day stable when converted to timestamptz.
-  return new Date(Date.UTC(2027,0,day,6,30,0));
 }
 
 function pplRpc_(name, payload) {
