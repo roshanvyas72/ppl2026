@@ -370,6 +370,7 @@ const LANGUAGE_TEXT = {
     schedulePending:"मैचों की तारीख और ग्राउंड तय होते ही समय-सारणी यहाँ दिखाई जाएगी।",
     groupA:"ग्रुप A", groupB:"ग्रुप B", knockoutStage:"सेमीफाइनल", finalStage:"फाइनल",
     byeAdvance:"बाई — अगले राउंड में प्रवेश", winnerLabel:"विजेता", upcomingMatch:"आगामी मैच",
+    winnerAdvancesTo:"विजेता अगले मैच में जाएगा:", groupWinner:"ग्रुप का विजेता",
     captain:"कप्तान", confirmed:"पुष्ट", players:"कुल सदस्य (कप्तान सहित)", fatherLabel:"पिता", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
     teamA:"टीम A", teamB:"टीम B", vs:"बनाम",
     duplicateSameMobile:"एक ही मोबाइल नंबर",
@@ -556,6 +557,7 @@ const LANGUAGE_TEXT = {
     schedulePending:"The schedule will appear here as soon as match dates and grounds are assigned.",
     groupA:"Group A", groupB:"Group B", knockoutStage:"Semi-finals", finalStage:"Final",
     byeAdvance:"BYE — advances to the next round", winnerLabel:"Winner", upcomingMatch:"Upcoming match",
+    winnerAdvancesTo:"Winner advances to:", groupWinner:"Group winner",
     captain:"Captain", confirmed:"Confirmed", players:"Total members (captain included)", fatherLabel:"Father", playerListPending:"Player list not added yet.",
     teamA:"Team A", teamB:"Team B", vs:"vs",
     duplicateSameMobile:"Same mobile number",
@@ -1332,7 +1334,7 @@ async function loadPublicData() {
 
   const [announcements, fixtures, results] = await Promise.all([
     supabaseClient.from("ppl_announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }),
-    supabaseClient.from("ppl_fixtures").select("sport,group_name,round_name,round_order,match_number,match_key,team_a,team_b,match_date,venue,published,is_bye").eq("published", true).order("match_date"),
+    supabaseClient.from("ppl_fixtures").select("sport,group_name,round_name,round_order,match_number,match_key,team_a,team_b,match_date,match_time,venue,published,is_bye,next_match_key,next_slot").eq("published", true).order("match_date"),
     supabaseClient.from("ppl_results").select("sport,match_key,winner_team,team_a,team_b,score_a,score_b,result_text,match_date,published").eq("published", true).order("match_date", { ascending: false })
   ]);
   publicFixtures = fixtures.data || [];
@@ -1365,10 +1367,14 @@ function displayBracketGroup(group) {
   return currentLanguage === "hi" ? "अन्य मैच" : "Other matches";
 }
 
-function displayBracketParticipant(value) {
+function displayBracketParticipant(value, fixtureByKey = new Map()) {
   const raw = String(value || "").trim();
   if (/^Winner of /i.test(raw)) {
     const key = raw.replace(/^Winner of /i, "");
+    const source = fixtureByKey.get(key);
+    if (source && ["A","B"].includes(source.group_name) && Number(source.round_order) >= 90) {
+      return displayBracketGroup(source.group_name) + (currentLanguage === "hi" ? " का विजेता" : " winner");
+    }
     const matchNo = key.match(/M(\d+)/i)?.[1];
     return currentLanguage === "hi" ? "मैच " + (matchNo || "") + " का विजेता" : "Winner of Match " + (matchNo || "");
   }
@@ -1385,10 +1391,10 @@ function formatScheduleDate(value) {
 }
 
 function formatScheduleTime(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" :
-    date.toLocaleTimeString(currentLanguage === "hi" ? "hi-IN" : "en-IN", {hour:"2-digit",minute:"2-digit"});
+  const raw = String(value || "").trim();
+  const match = raw.match(/^([01]?\d|2[0-3]):([0-5]\d)/);
+  if (!match) return "";
+  return String(match[1]).padStart(2,"0") + ":" + match[2];
 }
 
 function renderPublicFixturesResults() {
@@ -1415,7 +1421,7 @@ function renderPublicFixturesResults() {
     [...group.grounds.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([ground,matches]) =>
       '<section class="schedule-ground-group"><h3>🏟 ' + escapeHtml(ground === t("groundToBeAnnounced") ? ground : directoryText(ground)) + '</h3>' +
       '<div class="schedule-match-list">' + matches.sort((a,b)=>new Date(a.match_date||0)-new Date(b.match_date||0)).map(item => {
-        const time = formatScheduleTime(item.match_date);
+        const time = formatScheduleTime(item.match_time);
         const groupLabel = item.group_name ? displayBracketGroup(item.group_name) : "";
         const round = displayScheduleRound(item.round_name || t("match"));
         const matchNo = item.match_number ? " · " + (currentLanguage === "hi" ? "मैच " : "Match ") + item.match_number : "";
@@ -1431,40 +1437,76 @@ function renderPublicFixturesResults() {
 
   const resultByKey = new Map(publicResults.filter(item=>item.match_key).map(item=>[item.match_key,item]));
   const bracketFixtures = publicFixtures.filter(item=>item.group_name);
-  const groupOrder = ["A","B","Knockout","Final"];
-  const sections = groupOrder.map(groupName=>{
-    const items = bracketFixtures.filter(item=>item.group_name===groupName)
+  const fixtureByKey = new Map(bracketFixtures.filter(item=>item.match_key).map(item=>[item.match_key,item]));
+
+  const renderMatchCard = (item) => {
+    const result=resultByKey.get(item.match_key);
+    const winner=String(result?.winner_team||"").trim();
+    const target=item.next_match_key ? fixtureByKey.get(item.next_match_key) : null;
+    const targetLabel=target
+      ? (target.group_name==="Final" ? t("finalStage") :
+        displayScheduleRound(target.round_name||t("match")) + (target.match_number ? " · Match "+target.match_number : ""))
+      : "";
+    if(item.is_bye) {
+      const advancing=displayBracketParticipant(item.team_a||item.team_b,fixtureByKey);
+      return '<article class="bracket-match-card bye"><div class="bracket-match-head"><strong>' +
+        escapeHtml((currentLanguage==="hi"?"मैच ":"Match ")+item.match_number) +
+        '</strong><span>' + escapeHtml(t("byeAdvance")) + '</span></div><div class="bracket-team-slot bye-team"><span>' +
+        escapeHtml(advancing) + '</span><b>BYE</b></div>' +
+        (targetLabel ? '<div class="bracket-next-match">' + escapeHtml(t("winnerAdvancesTo")) + ' <strong>' + escapeHtml(targetLabel) + '</strong></div>' : '') +
+        '</article>';
+    }
+    const teamA=displayBracketParticipant(item.team_a,fixtureByKey);
+    const teamB=displayBracketParticipant(item.team_b,fixtureByKey);
+    const scoreA=String(result?.score_a||"");
+    const scoreB=String(result?.score_b||"");
+    const winnerA=winner && winner===String(item.team_a||"").trim();
+    const winnerB=winner && winner===String(item.team_b||"").trim();
+    return '<article class="bracket-match-card"><div class="bracket-match-head"><strong>' +
+      escapeHtml((currentLanguage==="hi"?"मैच ":"Match ")+item.match_number) +
+      '</strong><span>' + escapeHtml(displayScheduleRound(item.round_name||t("match"))) + '</span></div>' +
+      '<div class="bracket-team-slot' + (winnerA?' is-winner':'') + '"><span>' + escapeHtml(teamA) +
+      '</span><b>' + escapeHtml(scoreA) + '</b></div>' +
+      '<div class="bracket-team-slot' + (winnerB?' is-winner':'') + '"><span>' + escapeHtml(teamB) +
+      '</span><b>' + escapeHtml(scoreB) + '</b></div>' +
+      (winner ? '<div class="bracket-winner">' + escapeHtml(t("winnerLabel")) + ': ' + escapeHtml(directoryText(winner)) + '</div>' : '') +
+      (targetLabel ? '<div class="bracket-next-match">' + escapeHtml(t("winnerAdvancesTo")) + ' <strong>' + escapeHtml(targetLabel) + '</strong></div>' : '') +
+      '</article>';
+  };
+
+  const renderGroupSide = (sport,groupName,sideClass) => {
+    const items=bracketFixtures.filter(item=>item.sport===sport && item.group_name===groupName)
       .sort((a,b)=>(Number(a.round_order||0)-Number(b.round_order||0))||(Number(a.match_number||0)-Number(b.match_number||0)));
-    if(!items.length) return "";
-    const rounds = new Map();
+    if(!items.length) return '<section class="bracket-side '+sideClass+'"><h3>' +
+      escapeHtml(displayBracketGroup(groupName)) + '</h3><p class="muted">'+escapeHtml(t("upcomingMatch"))+'</p></section>';
+    const rounds=new Map();
     items.forEach(item=>{
-      const key=String(item.round_order ?? item.round_name ?? "0");
+      const key=String(item.round_order??item.round_name??"0");
       if(!rounds.has(key)) rounds.set(key,{name:item.round_name||t("match"),items:[]});
       rounds.get(key).items.push(item);
     });
-    return '<section class="bracket-group"><h2>' + escapeHtml(displayBracketGroup(groupName)) + '</h2><div class="bracket-round-list">' +
-      [...rounds.values()].map(round=>
-        '<section class="bracket-round"><h3>' + escapeHtml(displayScheduleRound(round.name)) + '</h3><div class="bracket-match-list">' +
-        round.items.map(item=>{
-          const result=resultByKey.get(item.match_key);
-          if(item.is_bye) {
-            const advancing=displayBracketParticipant(item.team_a||item.team_b);
-            return '<article class="bracket-match bye"><strong>' + escapeHtml(t("byeAdvance")) +
-              '</strong><p>' + escapeHtml(advancing) + '</p></article>';
-          }
-          const teamA=displayBracketParticipant(item.team_a);
-          const teamB=displayBracketParticipant(item.team_b);
-          const winner=result?.winner_team ? directoryText(result.winner_team) : "";
-          const scoreLine=result ? (String(result.score_a||"") + " — " + String(result.score_b||"")) : t("upcomingMatch");
-          return '<article class="bracket-match"><strong>' +
-            escapeHtml((item.match_number ? (currentLanguage==="hi"?"मैच ":"Match ")+item.match_number+" · " : "")+displaySport(item.sport)) +
-            '</strong><p>' + escapeHtml(teamA) + ' <b>' + escapeHtml(t("vs")) + '</b> ' + escapeHtml(teamB) + '</p>' +
-            '<small>' + escapeHtml(scoreLine) + '</small>' +
-            (winner ? '<span class="bracket-winner">' + escapeHtml(t("winnerLabel")) + ': ' + escapeHtml(winner) + '</span>' : '') +
-            '</article>';
-        }).join("") + '</div></section>'
-      ).join("") + '</div></section>';
-  }).join("");
+    const columns=[...rounds.values()].map(round=>
+      '<section class="bracket-stage-column"><h4>'+escapeHtml(displayScheduleRound(round.name))+'</h4><div class="bracket-stage-matches">'+
+      round.items.map(renderMatchCard).join("")+'</div></section>'
+    ).join("");
+    return '<section class="bracket-side '+sideClass+'"><h3>'+escapeHtml(displayBracketGroup(groupName))+
+      '</h3><div class="bracket-stages">'+columns+'</div></section>';
+  };
+
+  const renderSportBracket = (sport) => {
+    const items=bracketFixtures.filter(item=>item.sport===sport);
+    if(!items.length) return "";
+    const finalFixture=items.find(item=>item.group_name==="Final");
+    const finalCard=finalFixture ? renderMatchCard(finalFixture) : '<p class="muted">'+escapeHtml(t("upcomingMatch"))+'</p>';
+    return '<section class="sport-bracket-section"><h2>'+escapeHtml(displaySport(sport))+
+      '</h2><div class="tournament-bracket">'+
+      renderGroupSide(sport,"A","bracket-side-a")+
+      '<section class="bracket-final-column"><h3>'+escapeHtml(t("finalStage"))+'</h3>'+finalCard+'</section>'+
+      renderGroupSide(sport,"B","bracket-side-b")+
+      '</div></section>';
+  };
+  const sportsWithBrackets=[...new Set(bracketFixtures.map(item=>item.sport))];
+  const sections=["Cricket","Volleyball","Shooting Ball"].filter(sport=>sportsWithBrackets.includes(sport)).map(renderSportBracket).join("");
   const legacyResults = publicResults.filter(item=>!item.match_key).map(item =>
     '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + '</strong><p>' +
     escapeHtml(directoryText(item.team_a || t("teamA"))) + ' ' + escapeHtml(item.score_a || "") + ' ' + escapeHtml(t("vs")) + ' ' +
