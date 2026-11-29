@@ -16,6 +16,7 @@ let adminDirectoryTeams = [];
 let adminDirectoryPlayers = [];
 let directoryTextTranslations = new Map();
 let directoryTranslationRequestId = 0;
+const directoryTranslationInFlight = new Map();
 
 const backendReady = () =>
   SUPABASE_URL.startsWith("https://") &&
@@ -820,10 +821,11 @@ function applyLanguage(language) {
   refreshAllMobileFeedback();
   renderTeams();
   if (supabaseClient) {
-    loadPublicData();
     if (isAdmin) {
       loadAdmin();
       loadDuplicateQueue();
+    } else {
+      loadDirectoryTranslations();
     }
   } else {
     renderAnnouncements([]);
@@ -1337,11 +1339,19 @@ async function loadDirectoryTranslations() {
   renderTeams();
   try {
     const allTranslations = [];
+    strings.sort((a,b) => a.localeCompare(b));
     for (let offset = 0; offset < strings.length; offset += 700) {
       const batch = strings.slice(offset, offset + 700);
-      const { data, error } = await supabaseClient.functions.invoke("ppl-transliterate", {
-        body: { texts: batch, target_language: currentLanguage }
-      });
+      const targetLanguage = currentLanguage;
+      const requestKey = targetLanguage + "::" + batch.join("\\u0000");
+      let request = directoryTranslationInFlight.get(requestKey);
+      if (!request) {
+        request = supabaseClient.functions.invoke("ppl-transliterate", {
+          body: { texts: batch, target_language: targetLanguage }
+        }).finally(() => directoryTranslationInFlight.delete(requestKey));
+        directoryTranslationInFlight.set(requestKey, request);
+      }
+      const { data, error } = await request;
       if (error) throw error;
       const translations = data?.translations || [];
       allTranslations.push(...translations);
