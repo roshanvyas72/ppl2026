@@ -1422,8 +1422,127 @@ function formatScheduleTime(value) {
   return String(match[1]).padStart(2,"0") + ":" + match[2];
 }
 
+function updateSportTabSelection(containerId, dataAttribute, selectedSport) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.querySelectorAll("button").forEach(button => {
+    const selected = button.getAttribute(dataAttribute) === selectedSport;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-selected", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+  });
+}
+
+function renderFixtureSportInfo(sport) {
+  const details = {
+    Cricket: {grounds:t("cricketGroundsInfo"),matches:t("cricketMatchesInfo")},
+    Volleyball: {grounds:t("volleyballGroundsInfo"),matches:t("volleyballMatchesInfo")},
+    "Shooting Ball": {grounds:t("shootingGroundsInfo"),matches:t("shootingMatchesInfo")}
+  };
+  const info = details[sport] || details.Cricket;
+  $("#fixtureSportInfo").innerHTML =
+    '<div class="sport-detail-grid">' +
+      '<article class="sport-detail-card"><span>' + escapeHtml(t("groundsLabel")) + '</span><strong>' + escapeHtml(info.grounds) + '</strong></article>' +
+      '<article class="sport-detail-card"><span>' + escapeHtml(t("matchesLabel")) + '</span><strong>' + escapeHtml(info.matches) + '</strong></article>' +
+    '</div>';
+}
+
+function renderSportBracket(sport) {
+  const bracketFixtures = publicFixtures.filter(item => item.sport === sport && item.group_name);
+  const fixtureByKey = new Map(bracketFixtures.filter(item => item.match_key).map(item => [item.match_key,item]));
+  const resultByKey = new Map(publicResults
+    .filter(item => item.sport === sport && item.match_key)
+    .map(item => [item.match_key,item]));
+
+  const renderMatchCard = (item) => {
+    const result = resultByKey.get(item.match_key);
+    const winner = String(result?.winner_team || "").trim();
+    const target = item.next_match_key ? fixtureByKey.get(item.next_match_key) : null;
+    const targetLabel = target
+      ? (target.group_name === "Final" ? t("finalStage") :
+        displayScheduleRound(target.round_name || t("match")) + (target.match_number ? " · Match " + target.match_number : ""))
+      : "";
+    const targetSlot = target && item.next_slot ? t("slotLabel") + " " + item.next_slot : "";
+    const nextMatchText = targetLabel
+      ? '<div class="bracket-next-match">' + escapeHtml(t("winnerAdvancesTo")) +
+        ' <strong>' + escapeHtml(targetLabel + (targetSlot ? " · " + targetSlot : "")) + '</strong></div>'
+      : "";
+
+    if (item.is_bye) {
+      const advancing = displayBracketParticipant(item.team_a || item.team_b, fixtureByKey);
+      return '<article class="bracket-match-card bye"><div class="bracket-match-head"><strong>' +
+        escapeHtml((currentLanguage === "hi" ? "मैच " : "Match ") + item.match_number) +
+        '</strong><span>' + escapeHtml(t("byeAdvance")) + '</span></div><div class="bracket-team-slot bye-team"><span>' +
+        escapeHtml(advancing) + '</span><b>BYE</b></div>' + nextMatchText + '</article>';
+    }
+
+    const teamA = displayBracketParticipant(item.team_a, fixtureByKey);
+    const teamB = displayBracketParticipant(item.team_b, fixtureByKey);
+    const scoreA = String(result?.score_a || "");
+    const scoreB = String(result?.score_b || "");
+    const winnerA = winner && winner === String(item.team_a || "").trim();
+    const winnerB = winner && winner === String(item.team_b || "").trim();
+    return '<article class="bracket-match-card"><div class="bracket-match-head"><strong>' +
+      escapeHtml((currentLanguage === "hi" ? "मैच " : "Match ") + item.match_number) +
+      '</strong><span>' + escapeHtml(displayScheduleRound(item.round_name || t("match"))) + '</span></div>' +
+      '<div class="bracket-team-slot' + (winnerA ? ' is-winner' : '') + '"><span>' + escapeHtml(teamA) +
+      '</span><b>' + escapeHtml(scoreA) + '</b></div>' +
+      '<div class="bracket-team-slot' + (winnerB ? ' is-winner' : '') + '"><span>' + escapeHtml(teamB) +
+      '</span><b>' + escapeHtml(scoreB) + '</b></div>' +
+      (winner ? '<div class="bracket-winner">' + escapeHtml(t("winnerLabel")) + ': ' + escapeHtml(directoryText(winner)) + '</div>' : '') +
+      nextMatchText + '</article>';
+  };
+
+  const renderGroupSide = (groupName, sideClass) => {
+    const items = bracketFixtures.filter(item => item.group_name === groupName)
+      .sort((a,b) => (Number(a.round_order || 0) - Number(b.round_order || 0)) ||
+        (Number(a.match_number || 0) - Number(b.match_number || 0)));
+    if (!items.length) {
+      return '<section class="bracket-side ' + sideClass + '"><h3>' +
+        escapeHtml(displayBracketGroup(groupName)) + '</h3><p class="muted">' +
+        escapeHtml(t("upcomingMatch")) + '</p></section>';
+    }
+    const rounds = new Map();
+    items.forEach(item => {
+      const key = String(item.round_order ?? item.round_name ?? "0");
+      if (!rounds.has(key)) rounds.set(key,{name:item.round_name || t("match"),items:[]});
+      rounds.get(key).items.push(item);
+    });
+    const columns = [...rounds.values()].map(round =>
+      '<section class="bracket-stage-column"><h4>' + escapeHtml(displayScheduleRound(round.name)) +
+      '</h4><div class="bracket-stage-matches">' + round.items.map(renderMatchCard).join("") +
+      '</div></section>'
+    ).join("");
+    return '<section class="bracket-side ' + sideClass + '"><h3>' +
+      escapeHtml(displayBracketGroup(groupName)) + '</h3><div class="bracket-stages">' +
+      columns + '</div></section>';
+  };
+
+  const finalFixture = bracketFixtures.find(item => item.group_name === "Final");
+  const finalCard = finalFixture
+    ? renderMatchCard(finalFixture)
+    : '<p class="muted">' + escapeHtml(t("upcomingMatch")) + '</p>';
+  const bracketBody = bracketFixtures.length
+    ? '<div class="tournament-bracket">' +
+        renderGroupSide("A","bracket-side-a") +
+        '<section class="bracket-final-column"><h3>' + escapeHtml(t("finalStage")) + '</h3>' + finalCard + '</section>' +
+        renderGroupSide("B","bracket-side-b") +
+      '</div>'
+    : '<p class="muted">' + escapeHtml(t("bracketPending")) + '</p>';
+
+  return '<section class="sport-bracket-section"><h2>' + escapeHtml(t("bracketTitle")) +
+    ' · ' + escapeHtml(displaySport(sport)) + '</h2><p class="bracket-routing-note">' +
+    escapeHtml(t("bracketNoCrossNote")) + '</p>' + bracketBody + '</section>';
+}
+
 function renderPublicFixturesResults() {
-  const scheduled = publicFixtures.filter(item => !item.is_bye && item.match_date && String(item.venue||"").trim());
+  updateSportTabSelection("fixtureSportTabs","data-fixture-sport",activeFixtureSport);
+  updateSportTabSelection("resultSportTabs","data-result-sport",activeResultSport);
+  renderFixtureSportInfo(activeFixtureSport);
+
+  const scheduled = publicFixtures.filter(item =>
+    item.sport === activeFixtureSport && !item.is_bye && item.match_date && String(item.venue || "").trim()
+  );
   const dateGroups = new Map();
   scheduled.forEach(item => {
     const date = item.match_date ? new Date(item.match_date) : null;
@@ -1441,13 +1560,16 @@ function renderPublicFixturesResults() {
     if (b[0] === "undated") return -1;
     return a[1].date - b[1].date;
   });
+
   $("#fixtureList").innerHTML = sortedDateGroups.length ? sortedDateGroups.map(([key,group]) =>
-    '<section class="schedule-date-group"><h2>' + escapeHtml(key === "undated" ? t("dateToBeAnnounced") : formatScheduleDate(group.date)) + '</h2>' +
-    [...group.grounds.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([ground,matches]) =>
-      '<section class="schedule-ground-group"><h3>🏟 ' + escapeHtml(ground === t("groundToBeAnnounced") ? ground : directoryText(ground)) + '</h3>' +
-      '<div class="schedule-match-list">' + matches.sort((a,b)=>
-        String(a.match_time||"99:99").localeCompare(String(b.match_time||"99:99")) ||
-        Number(a.match_number||0)-Number(b.match_number||0)
+    '<section class="schedule-date-group"><h2>' +
+    escapeHtml(key === "undated" ? t("dateToBeAnnounced") : formatScheduleDate(group.date)) + '</h2>' +
+    [...group.grounds.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(([ground,matches]) =>
+      '<section class="schedule-ground-group"><h3>🏟 ' +
+      escapeHtml(ground === t("groundToBeAnnounced") ? ground : directoryText(ground)) + '</h3>' +
+      '<div class="schedule-match-list">' + matches.sort((a,b) =>
+        String(a.match_time || "99:99").localeCompare(String(b.match_time || "99:99")) ||
+        Number(a.match_number || 0) - Number(b.match_number || 0)
       ).map(item => {
         const time = formatScheduleTime(item.match_time);
         const groupLabel = item.group_name ? displayBracketGroup(item.group_name) : "";
@@ -1461,87 +1583,42 @@ function renderPublicFixturesResults() {
           (time ? '<small>' + escapeHtml(time) + '</small>' : '') + '</article>';
       }).join("") + '</div></section>'
     ).join("") + '</section>'
-  ).join("") : '<p class="muted">' + t("schedulePending") + '</p>';
+  ).join("") : '<p class="muted">' + escapeHtml(t("schedulePending")) + '</p>';
 
-  const resultByKey = new Map(publicResults.filter(item=>item.match_key).map(item=>[item.match_key,item]));
-  const bracketFixtures = publicFixtures.filter(item=>item.group_name);
-  const fixtureByKey = new Map(bracketFixtures.filter(item=>item.match_key).map(item=>[item.match_key,item]));
+  $("#fixtureBracket").innerHTML = renderSportBracket(activeFixtureSport);
 
-  const renderMatchCard = (item) => {
-    const result=resultByKey.get(item.match_key);
-    const winner=String(result?.winner_team||"").trim();
-    const target=item.next_match_key ? fixtureByKey.get(item.next_match_key) : null;
-    const targetLabel=target
-      ? (target.group_name==="Final" ? t("finalStage") :
-        displayScheduleRound(target.round_name||t("match")) + (target.match_number ? " · Match "+target.match_number : ""))
-      : "";
-    if(item.is_bye) {
-      const advancing=displayBracketParticipant(item.team_a||item.team_b,fixtureByKey);
-      return '<article class="bracket-match-card bye"><div class="bracket-match-head"><strong>' +
-        escapeHtml((currentLanguage==="hi"?"मैच ":"Match ")+item.match_number) +
-        '</strong><span>' + escapeHtml(t("byeAdvance")) + '</span></div><div class="bracket-team-slot bye-team"><span>' +
-        escapeHtml(advancing) + '</span><b>BYE</b></div>' +
-        (targetLabel ? '<div class="bracket-next-match">' + escapeHtml(t("winnerAdvancesTo")) + ' <strong>' + escapeHtml(targetLabel) + '</strong></div>' : '') +
-        '</article>';
-    }
-    const teamA=displayBracketParticipant(item.team_a,fixtureByKey);
-    const teamB=displayBracketParticipant(item.team_b,fixtureByKey);
-    const scoreA=String(result?.score_a||"");
-    const scoreB=String(result?.score_b||"");
-    const winnerA=winner && winner===String(item.team_a||"").trim();
-    const winnerB=winner && winner===String(item.team_b||"").trim();
-    return '<article class="bracket-match-card"><div class="bracket-match-head"><strong>' +
-      escapeHtml((currentLanguage==="hi"?"मैच ":"Match ")+item.match_number) +
-      '</strong><span>' + escapeHtml(displayScheduleRound(item.round_name||t("match"))) + '</span></div>' +
-      '<div class="bracket-team-slot' + (winnerA?' is-winner':'') + '"><span>' + escapeHtml(teamA) +
-      '</span><b>' + escapeHtml(scoreA) + '</b></div>' +
-      '<div class="bracket-team-slot' + (winnerB?' is-winner':'') + '"><span>' + escapeHtml(teamB) +
-      '</span><b>' + escapeHtml(scoreB) + '</b></div>' +
-      (winner ? '<div class="bracket-winner">' + escapeHtml(t("winnerLabel")) + ': ' + escapeHtml(directoryText(winner)) + '</div>' : '') +
-      (targetLabel ? '<div class="bracket-next-match">' + escapeHtml(t("winnerAdvancesTo")) + ' <strong>' + escapeHtml(targetLabel) + '</strong></div>' : '') +
-      '</article>';
-  };
-
-  const renderGroupSide = (sport,groupName,sideClass) => {
-    const items=bracketFixtures.filter(item=>item.sport===sport && item.group_name===groupName)
-      .sort((a,b)=>(Number(a.round_order||0)-Number(b.round_order||0))||(Number(a.match_number||0)-Number(b.match_number||0)));
-    if(!items.length) return '<section class="bracket-side '+sideClass+'"><h3>' +
-      escapeHtml(displayBracketGroup(groupName)) + '</h3><p class="muted">'+escapeHtml(t("upcomingMatch"))+'</p></section>';
-    const rounds=new Map();
-    items.forEach(item=>{
-      const key=String(item.round_order??item.round_name??"0");
-      if(!rounds.has(key)) rounds.set(key,{name:item.round_name||t("match"),items:[]});
-      rounds.get(key).items.push(item);
-    });
-    const columns=[...rounds.values()].map(round=>
-      '<section class="bracket-stage-column"><h4>'+escapeHtml(displayScheduleRound(round.name))+'</h4><div class="bracket-stage-matches">'+
-      round.items.map(renderMatchCard).join("")+'</div></section>'
-    ).join("");
-    return '<section class="bracket-side '+sideClass+'"><h3>'+escapeHtml(displayBracketGroup(groupName))+
-      '</h3><div class="bracket-stages">'+columns+'</div></section>';
-  };
-
-  const renderSportBracket = (sport) => {
-    const items=bracketFixtures.filter(item=>item.sport===sport);
-    if(!items.length) return "";
-    const finalFixture=items.find(item=>item.group_name==="Final");
-    const finalCard=finalFixture ? renderMatchCard(finalFixture) : '<p class="muted">'+escapeHtml(t("upcomingMatch"))+'</p>';
-    return '<section class="sport-bracket-section"><h2>'+escapeHtml(displaySport(sport))+
-      '</h2><div class="tournament-bracket">'+
-      renderGroupSide(sport,"A","bracket-side-a")+
-      '<section class="bracket-final-column"><h3>'+escapeHtml(t("finalStage"))+'</h3>'+finalCard+'</section>'+
-      renderGroupSide(sport,"B","bracket-side-b")+
-      '</div></section>';
-  };
-  const sportsWithBrackets=[...new Set(bracketFixtures.map(item=>item.sport))];
-  const sections=["Cricket","Volleyball","Shooting Ball"].filter(sport=>sportsWithBrackets.includes(sport)).map(renderSportBracket).join("");
-  const legacyResults = publicResults.filter(item=>!item.match_key).map(item =>
-    '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + '</strong><p>' +
-    escapeHtml(directoryText(item.team_a || t("teamA"))) + ' ' + escapeHtml(item.score_a || "") + ' ' + escapeHtml(t("vs")) + ' ' +
-    escapeHtml(directoryText(item.team_b || t("teamB"))) + ' ' + escapeHtml(item.score_b || "") +
-    '</p><small>' + escapeHtml(scheduleText(item.result_text || "")) + '</small></div></article>'
-  ).join("");
-  $("#resultList").innerHTML = sections || legacyResults ? sections + legacyResults : '<p class="muted">' + t("noResults") + '</p>';
+  const resultFixtures = new Map(publicFixtures
+    .filter(item => item.sport === activeResultSport && item.match_key)
+    .map(item => [item.match_key,item]));
+  const selectedResults = publicResults.filter(item => item.sport === activeResultSport);
+  $("#resultList").innerHTML = selectedResults.length
+    ? '<div class="schedule-match-list">' + selectedResults.map(item => {
+        const fixture = item.match_key ? resultFixtures.get(item.match_key) : null;
+        const teamAValue = item.team_a || fixture?.team_a || t("teamA");
+        const teamBValue = item.team_b || fixture?.team_b || t("teamB");
+        const dateValue = item.match_date || fixture?.match_date;
+        const teamA = displayBracketParticipant(teamAValue, resultFixtures);
+        const teamB = displayBracketParticipant(teamBValue, resultFixtures);
+        const scoreA = String(item.score_a || "");
+        const scoreB = String(item.score_b || "");
+        const winner = String(item.winner_team || "").trim();
+        const matchTitle = fixture
+          ? displayScheduleRound(fixture.round_name || t("match")) +
+            (fixture.match_number ? " · " + (currentLanguage === "hi" ? "मैच " : "Match ") + fixture.match_number : "")
+          : t("match");
+        const resultText = item.result_text ? scheduleText(item.result_text) : "";
+        return '<article class="schedule-match-card result-match-card"><div class="schedule-match-meta"><strong>' +
+          escapeHtml(matchTitle) + '</strong><span>' +
+          escapeHtml(dateValue ? formatScheduleDate(dateValue) : t("dateToBeAnnounced")) +
+          '</span></div><p>' + escapeHtml(teamA) + ' <b>' + escapeHtml(t("vs")) + '</b> ' +
+          escapeHtml(teamB) + '</p><div class="result-score-line"><strong>' +
+          escapeHtml(scoreA + " : " + scoreB) + '</strong>' +
+          (winner ? '<span class="result-winner">' + escapeHtml(t("winnerLabel")) + ': ' +
+            escapeHtml(directoryText(winner)) + '</span>' : '') +
+          '</div>' + (resultText ? '<small>' + escapeHtml(resultText) + '</small>' : '') +
+          '</article>';
+      }).join("") + '</div>'
+    : '<p class="muted">' + escapeHtml(t("noResults")) + '</p>';
 }
 
 function textNeedsScriptConversion(value, language = currentLanguage) {
