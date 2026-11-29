@@ -1207,7 +1207,7 @@ async function loadPublicData() {
 }
 
 function renderTeams() {
-  $("#publicSportTabs [data-public-sport]").forEach((button) => {
+  document.querySelectorAll("#publicSportTabs [data-public-sport]").forEach((button) => {
     const selected = button.dataset.publicSport === activePublicSport;
     button.classList.toggle("active", selected);
     button.setAttribute("aria-selected", selected ? "true" : "false");
