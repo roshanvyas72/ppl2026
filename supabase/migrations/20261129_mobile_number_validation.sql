@@ -127,3 +127,53 @@ end;
 $$;
 
 revoke all on function public.ppl_assert_team_roster_rules(uuid) from public, anon, authenticated;
+
+-- Recreate the deferred triggers with captain-phone update coverage.
+create or replace function public.ppl_enforce_team_roster_rules_trigger()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if tg_table_name = 'ppl_teams' then
+    if tg_op = 'INSERT' then
+      perform public.ppl_assert_team_roster_rules(new.id);
+    elsif new.sport is distinct from old.sport
+       or new.captain_name is distinct from old.captain_name
+       or new.captain_phone is distinct from old.captain_phone
+       or (new.status = 'Confirmed' and old.status is distinct from new.status) then
+      perform public.ppl_assert_team_roster_rules(new.id);
+    end if;
+  elsif tg_table_name = 'ppl_players' then
+    if tg_op = 'DELETE' then
+      perform public.ppl_assert_team_roster_rules(old.team_id);
+    elsif tg_op = 'UPDATE' then
+      perform public.ppl_assert_team_roster_rules(old.team_id);
+      if new.team_id is distinct from old.team_id then
+        perform public.ppl_assert_team_roster_rules(new.team_id);
+      end if;
+    else
+      perform public.ppl_assert_team_roster_rules(new.team_id);
+    end if;
+  end if;
+  return null;
+end;
+$$;
+
+drop trigger if exists ppl_team_roster_rules_check on public.ppl_teams;
+create constraint trigger ppl_team_roster_rules_check
+after insert or update on public.ppl_teams
+deferrable initially deferred
+for each row
+execute function public.ppl_enforce_team_roster_rules_trigger();
+
+drop trigger if exists ppl_player_roster_rules_check on public.ppl_players;
+create constraint trigger ppl_player_roster_rules_check
+after insert or update or delete on public.ppl_players
+deferrable initially deferred
+for each row
+execute function public.ppl_enforce_team_roster_rules_trigger();
+
+revoke all on function public.ppl_assert_team_roster_rules(uuid) from public, anon, authenticated;
+revoke all on function public.ppl_enforce_team_roster_rules_trigger() from public, anon, authenticated;

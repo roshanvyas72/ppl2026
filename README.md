@@ -40,8 +40,9 @@ The captain is included in the official minimum team size and is **not an additi
 - Volleyball: 6 members total, including the captain (5 additional player entries). Player mobile numbers are optional.
 - Shooting Ball: 7 members total, including the captain (6 additional player entries). Player mobile numbers are optional.
 - The portal validates these rules during registration and captain edits. The deferred database trigger enforces the same captain-inclusive totals for organiser and spreadsheet changes. A change that would leave a team below its minimum or a Cricket player entry without a valid mobile number is rejected.
+- Player and captain mobile numbers must be real; all-identical and obvious sequence placeholders such as `0000000000` are rejected. Each number may appear only once within the same roster, including the captain. A mobile match in another registration is flagged for organiser review, since a player may participate in more than one sport.
 
-Apply the migration `supabase/migrations/20261129_captain_included_in_roster_minimum.sql` in Supabase SQL Editor after the existing PPL management, captain-edit and sport-roster migrations.
+Apply `supabase/migrations/20261129_captain_included_in_roster_minimum.sql` followed by `supabase/migrations/20261129_mobile_number_validation.sql` in Supabase SQL Editor after the existing PPL management, captain-edit and sport-roster migrations. The final migration also recreates the deferred trigger function so captain-phone changes are revalidated.
 
 ## Captain registration and self-service editing
 
@@ -61,6 +62,8 @@ Run these migrations in Supabase SQL Editor, in this order:
 2. `supabase/migrations/20261128_fix_audit_team_delete_fk.sql` — preserves audit entries and detaches their team reference when a team is permanently deleted.
 3. `supabase/migrations/20261128_captain_team_edit_code.sql` — issues private edit codes for new registrations and enables captain self-service edits.
 4. `supabase/migrations/20261128_sport_roster_requirements.sql` — enforces sport-specific minimum player counts and mandatory Cricket player mobile numbers.
+5. `supabase/migrations/20261129_captain_included_in_roster_minimum.sql` — includes the captain in the minimum team count.
+6. `supabase/migrations/20261129_mobile_number_validation.sql` — rejects invalid placeholder numbers, blocks repeated mobile numbers within a team (including the captain), and updates the deferred validation triggers.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names and villages only.
