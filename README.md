@@ -112,7 +112,7 @@ Tabs:
 - Fixtures / Results / Announcements
 - Dashboard / Instructions
 
-Each Tournament Setup tab automatically lists confirmed teams for that sport in registration order. After the tie/draw, choose Group A or Group B for each qualified team. Sequence and group slot numbers are calculated automatically, and BYE positions are calculated separately for each group. Choose PPL Admin → Apply changes to portal to regenerate the public bracket and show the selected team names. Group A and Group B stay separate; there are no cross-group semi-finals. Organisers manually enter each winner/BYE team into the next round; results do not auto-advance teams.
+Each Tournament Setup tab automatically lists confirmed teams for that sport in the same order as its corresponding Teams tab. After the tie/draw, choose Group A or Group B for each qualified team. Sequence and group slot numbers are calculated automatically, and BYE positions are calculated separately for each group. Choose PPL Admin → Apply changes to portal to regenerate the public bracket and show the selected team names. Group A and Group B stay separate; there are no cross-group semi-finals. Organisers manually enter each winner/BYE team into the next round; results do not auto-advance teams.
 
 The database starts with blank bracket templates for Cricket, Volleyball and Shooting Ball, so the bracket layout is present before teams are selected. The fixtures retain the manual match date, time and ground fields.
 
