@@ -31,7 +31,7 @@ Backend: Supabase PostgreSQL and Auth.
 
 ## Public team and player transparency
 
-- The public directory has separate **Teams** and **Players List** views, with Cricket, Volleyball and Shooting Ball filters.
+- The main navigation is labelled **टीम एवं खिलाड़ी / Teams & Players**. The public directory has separate **Teams** and **Players List** views, with Cricket, Volleyball and Shooting Ball filters.
 - **Teams** shows compact team-name and captain details (name, father's name and village), with a search field for team, captain or village.
 - **Players List** groups registered players by team. Visitors can filter by team and search player name, father's name or village. Player groups are collapsible to keep mobile browsing manageable.
 - Captain details are shown separately in Teams; player rows list the other registered members.
