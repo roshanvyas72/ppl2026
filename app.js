@@ -1296,9 +1296,14 @@ function textNeedsScriptConversion(value, language = currentLanguage) {
   return language === "hi" ? hasLatin : hasDevanagari;
 }
 
+function normalizeDirectoryText(value) {
+  return String(value ?? "").replace(/[\r\n]+/g, " ").trim();
+}
+
 function directoryText(value) {
   const raw = String(value ?? "");
-  return directoryTextTranslations.get(currentLanguage + "::" + raw) || raw;
+  const key = normalizeDirectoryText(raw);
+  return directoryTextTranslations.get(currentLanguage + "::" + key) || raw;
 }
 
 function directorySearchText(value) {
@@ -1315,7 +1320,7 @@ async function loadDirectoryTranslations() {
   const strings = [];
   const seen = new Set();
   const add = (value) => {
-    const text = String(value || "").trim().replace(/[\\r\\n]+/g, " ");
+    const text = normalizeDirectoryText(value);
     const cacheKey = currentLanguage + "::" + text;
     if (text && textNeedsScriptConversion(text) &&
         !directoryTextTranslations.has(cacheKey) && !seen.has(text)) {
@@ -1359,10 +1364,10 @@ async function loadDirectoryTranslations() {
     if (requestId !== directoryTranslationRequestId) return;
     allTranslations.forEach((item) => {
       if (item && typeof item.source_text === "string" && typeof item.translated_text === "string") {
-        directoryTextTranslations.set(currentLanguage + "::" + item.source_text, item.translated_text);
+        directoryTextTranslations.set(currentLanguage + "::" + normalizeDirectoryText(item.source_text), item.translated_text);
       }
     });
-    const missing = strings.some((value) => !directoryTextTranslations.has(currentLanguage + "::" + value));
+    const missing = strings.some((value) => !directoryTextTranslations.has(currentLanguage + "::" + normalizeDirectoryText(value)));
     if (status) {
       status.hidden = !missing;
       status.textContent = missing ? t("directoryTranslationUnavailable") : "";
