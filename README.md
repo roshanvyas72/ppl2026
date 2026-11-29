@@ -74,6 +74,11 @@ Run these migrations in Supabase SQL Editor, in this order:
 7. `supabase/migrations/20261129_captain_father_details.sql` — collects the captain's father's name, returns it through the public confirmed-team view, and includes the captain in the public roster with father name and village.
 8. `supabase/migrations/20261129_spreadsheet_captain_details.sql` — includes captain father's name in admin spreadsheet exports and updates.
 9. `supabase/migrations/20261129_public_transliteration_cache.sql` — creates the private server-only cache for Hindi/English name script conversion.
+10. `supabase/migrations/20261129_add_tournament_bracket_and_match_schedule.sql` — adds the bracket, round, match-key and match-time fields.
+11. `supabase/migrations/20261129_export_bracket_fields_with_results.sql` — exports bracket metadata and fixture-linked result details to the organiser workbook.
+12. `supabase/migrations/20261129_validate_match_winner.sql` — validates that a recorded winner belongs to the match.
+13. `supabase/migrations/20261129_manual_knockout_team_entry.sql` — disables automatic BYE and winner advancement so organisers enter each next-round team manually.
+14. `supabase/migrations/20261129_prepare_sport_bracket_templates.sql` — creates blank Group A, Group B and Final bracket templates for Cricket, Volleyball and Shooting Ball.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names and villages only.
