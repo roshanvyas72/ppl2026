@@ -52,6 +52,7 @@ begin
      or v_captain_raw ~ '^([0-9])\1+$'
      or v_captain_mobile ~ '^([0-9])\1+$'
      or v_captain_raw in ('0123456789','1234567890','9876543210')
+     or v_captain_mobile in ('0123456789','1234567890','9876543210')
      or (length(v_captain_mobile) = 10 and v_captain_mobile !~ '^[6-9][0-9]{9}$')
      or left(v_captain_raw, 1) = '0' then
     raise exception 'Enter a valid captain mobile number. Placeholder numbers such as 0000000000 are not accepted.';
