@@ -87,9 +87,9 @@ function setupPplManagementSheets() {
         const row=i+4, ts="'"+PPL_TEAM_SHEETS[sport]+"'", ps="'"+PPL_PLAYER_SHEETS[sport]+"'";
         sh.getRange(row,2,1,7).setFormulas([[
           '=COUNTIF('+ts+'!D2:D1000,"<>")',
-          '=COUNTIF('+ts+'!H2:H1000,"Confirmed")',
-          '=COUNTIF('+ts+'!H2:H1000,"Pending")',
-          '=COUNTIF('+ts+'!H2:H1000,"Rejected")',
+          '=COUNTIF('+ts+'!I2:I1000,"Confirmed")',
+          '=COUNTIF('+ts+'!I2:I1000,"Pending")',
+          '=COUNTIF('+ts+'!I2:I1000,"Rejected")',
           '=COUNTIF('+ps+'!F2:F1000,"<>")',
           '=COUNTIF(Fixtures!C2:C1000,"'+sport+'")',
           '=COUNTIF(Results!C2:C1000,"'+sport+'")'
@@ -346,7 +346,7 @@ function pplBuildCaptainRows_(teams) {
   const groups=new Map();
   (teams||[]).forEach(team=>{
     const mobile=String(team.captain_phone||"").trim();
-    const digits=mobile.replace(/\\D/g,"");
+    const digits=mobile.replace(/\D/g,"");
     const key=digits || ("team:"+String(team.id||team.team_name));
     if(!groups.has(key)) groups.set(key,{
       names:[],fathers:[],villages:[],sports:[],teams:[],statuses:[],mobile:mobile
@@ -380,7 +380,7 @@ function pplBuildCaptainRows_(teams) {
       "Mobile: "+(group.mobile||""),
       "Sport(s): "+sports,
       "Team(s): "+teamNames
-    ].join("\\n");
+    ].join("\n");
     return [name,father,village,group.mobile,sports,teamNames,statuses,copyText];
   }).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
 }
