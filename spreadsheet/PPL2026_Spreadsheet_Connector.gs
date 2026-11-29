@@ -159,8 +159,8 @@ function setupPplManagementSheets() {
         ["18. Security Key is the captain's 10-digit mobile number. It is shown in the Security Key / Mobile column; no separate random key is issued."],
         ["19. If the captain mobile number is changed in the portal or spreadsheet, the new number becomes the Security Key."],
         ["20. Tournament Setup lists confirmed teams. Assign each team to Group A or B and set a unique seed within each group; Include must be TRUE."],
-        ["21. Choose PPL Admin → Build knockout brackets, select a sport, then review generated matches and BYE advances on Fixtures."],
-        ["22. Generated fixtures default to 1–3 January 2027. Match Date and Match Time are separate; time is optional until confirmed. The portal Schedule groups matches by date and then Ground."],
+        ["21. Choose PPL Admin → Build knockout brackets, select a sport, then review generated matches and BYE advances on Fixtures. Teams are paired by seed: 1 vs 2, 3 vs 4, and so on."],
+        ["22. Generated fixtures default to 1–3 January 2027. Match Date and Match Time are separate; time is optional until confirmed. The portal Schedule shows matches after a Date and Ground are entered, grouped by Date and then Ground."],
         ["23. After a match, add/update its row on Results using the exact Match Key and enter scores plus the Winner. The winner advances automatically to its linked next match."],
         ["24. There are NO cross-group semi-finals. The last two qualifiers in Group A play the Group A Semi-final; the last two qualifiers in Group B play the Group B Semi-final. The Group A winner and Group B winner meet in the Final."],
         ["25. Tournament dates: 1, 2 and 3 January 2027. Group rounds default across Days 1–2; both group semi-finals and the final default to Day 3."],
@@ -202,7 +202,7 @@ function setupPplManagementSheets() {
         sh.getRange("K2:K1000").setNumberFormat("dd-mmm-yyyy");
         sh.getRange("L2:L1000").setNumberFormat("hh:mm");
         sh.getRange("P2:P1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
-        sh.getRange("E2:E1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B","Final"],true).setAllowInvalid(false).build());
+        sh.getRange("E2:E1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B","Knockout","Final"],true).setAllowInvalid(false).build());
         sh.getRange("C2:C1000").setNumberFormat("@");
       }
       if(spec.name==="Results") {
@@ -493,7 +493,7 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
     sh.getRange(2,11,bodyRows,1).setNumberFormat("dd-mmm-yyyy");
     sh.getRange(2,12,bodyRows,1).setNumberFormat("hh:mm");
     sh.getRange(2,3,bodyRows,1).setNumberFormat("@");
-    sh.getRange(2,5,bodyRows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B","Final"],true).setAllowInvalid(false).build());
+    sh.getRange(2,5,bodyRows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B","Knockout","Final"],true).setAllowInvalid(false).build());
     sh.getRange(2,16,bodyRows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
     [100,250,180,130,90,190,100,90,220,220,130,110,230,80,230,90,100].forEach((w,i)=>sh.setColumnWidth(i+1,w));
     pplApplyFixtureGroundValidations_(sh);
