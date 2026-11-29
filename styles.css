@@ -470,3 +470,37 @@ footer{display:block;padding:24px 18px 22px}
     color:#10253f;
   }
 }
+
+
+/* Translation category sub-tabs inside Admin → Translation Corrections */
+.admin-translation-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:14px 0 12px;
+  padding:6px;
+  border:1px solid var(--line,#d8dee8);
+  border-radius:14px;
+  background:var(--surface-soft,#f4f6f9);
+}
+.admin-translation-tab{
+  flex:1 1 150px;
+  min-width:0;
+  min-height:42px;
+  padding:9px 14px;
+  border:1px solid transparent;
+  border-radius:10px;
+  background:transparent;
+  color:var(--text,#17263b);
+  font-size:13px;
+  font-weight:700;
+}
+.admin-translation-tab.active{
+  background:var(--surface,#fff);
+  border-color:var(--line,#cdd5e1);
+  box-shadow:0 2px 8px rgba(15,35,60,.08);
+}
+@media(max-width:600px){
+  .admin-translation-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px}
+  .admin-translation-tab{width:100%;min-height:44px;padding:9px 7px;font-size:12px}
+}
