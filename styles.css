@@ -137,3 +137,11 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .entry-payment-confirmation{grid-column:1/-1;margin:0;padding-top:13px;border-top:1px solid #eee1cd;color:#6b4a21;font-size:13px;font-weight:700;line-height:1.65}
 @media(max-width:800px){.entry-payment-panel{grid-template-columns:minmax(0,1fr) auto}.entry-payment-qr{grid-column:1/-1;justify-self:center;max-width:220px}.entry-payment-qr img{max-width:190px}}
 @media(max-width:600px){.entry-payment-panel{grid-template-columns:1fr;padding:18px;gap:13px}.entry-payment-numbers{grid-template-columns:1fr 1fr;min-width:0}.entry-payment-number{gap:7px;padding:9px 8px}.entry-payment-number strong{font-size:14px}.entry-payment-qr{grid-column:1;max-width:220px}.entry-payment-confirmation{grid-column:1;padding-top:12px}}
+
+
+/* Two individually labelled UPI scanners */
+.entry-payment-qr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;width:100%;max-width:380px}
+.entry-payment-qr-grid .entry-payment-qr{grid-column:auto;justify-self:center;max-width:178px;width:100%;min-width:0;padding:10px 8px;box-sizing:border-box}
+.entry-payment-number small{display:block;margin-top:2px;color:#7a6650;font-size:10px;letter-spacing:.35px;font-weight:700}
+@media(max-width:900px){.entry-payment-qr-grid{grid-column:1/-1;justify-self:center}}
+@media(max-width:600px){.entry-payment-qr-grid{grid-column:1;width:100%;max-width:380px}.entry-payment-qr-grid .entry-payment-qr{max-width:178px}}

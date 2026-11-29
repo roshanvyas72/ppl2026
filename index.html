@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10253f"><meta name="description" content="पुष्करणा प्रीमियर लीग 2026 (PPL-2026)। आयोजक: मेहरों का गुड़ा। स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में।">
 <title>PPL-2026 | पुष्करणा प्रीमियर लीग 2026</title>
-<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261129-11">
+<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261129-13">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#home" aria-label="PPL 2026 home"><img class="brandmark-image" src="assets/ppl-2026-logo.webp" alt="PPL-2026 official logo" width="56" height="56" decoding="async"><span><strong>PPL-2026</strong><small>पुष्करणा प्रीमियर लीग 2026</small></span></a><nav id="nav" aria-label="Main navigation"><button data-view="home" class="navbtn active">Overview</button><button data-view="teams" class="navbtn">Teams</button><button data-view="fixtures" class="navbtn">Fixtures</button><button data-view="results" class="navbtn">Results</button></nav><div class="topbar-actions"><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch to English">English</button><button type="button" data-view="organiserLogin" class="organiser-entry">आयोजक लॉगिन</button></div></header>
@@ -58,13 +58,19 @@
       <p id="paymentInstructions">एंट्री फीस नीचे दिए गए किसी एक नंबर पर जमा करें। भुगतान करने के बाद इन्हीं नंबरों पर भुगतान की जानकारी दें।</p>
     </div>
     <div class="entry-payment-numbers" aria-label="भुगतान और सूचना के नंबर">
-      <div class="entry-payment-number"><span>1</span><strong>8107971532</strong></div>
-      <div class="entry-payment-number"><span>2</span><strong>8947075154</strong></div>
+      <div class="entry-payment-number"><span>1</span><div><strong>8107971532</strong><small>SANJAY PUSHKARNA</small></div></div>
+      <div class="entry-payment-number"><span>2</span><div><strong>8947075154</strong><small>ROSHAN VYAS</small></div></div>
     </div>
+    <div class="entry-payment-qr-grid">
     <figure class="entry-payment-qr">
       <img src="assets/ppl-payment-qr.png?v=20261129-1" alt="UPI QR code for ROSHAN VYAS, UPI ID 8947075154@yescred" width="909" height="909" loading="lazy" decoding="async">
       <figcaption><strong id="paymentQrTitle">8947075154 पर UPI से भुगतान करें</strong><span id="paymentQrCaption">स्कैन करके भुगतान करें</span><small id="paymentQrPayee">प्राप्तकर्ता: ROSHAN VYAS • UPI: 8947075154@yescred</small></figcaption>
     </figure>
+    <figure class="entry-payment-qr">
+      <img src="assets/ppl-payment-qr-sanjay.png?v=20261129-1" alt="UPI QR code for SANJAY PUSHKARNA, UPI ID 8107971532@ibl" width="660" height="660" loading="lazy" decoding="async">
+      <figcaption><strong id="paymentQrSanjayTitle">8107971532 पर UPI से भुगतान करें</strong><span id="paymentQrSanjayCaption">SANJAY PUSHKARNA</span><small id="paymentQrSanjayPayee">प्राप्तकर्ता: SANJAY PUSHKARNA • UPI: 8107971532@ibl</small></figcaption>
+    </figure>
+    </div>
     <p class="entry-payment-confirmation" id="paymentConfirmation">ध्यान दें: केवल रजिस्ट्रेशन करने से टीम की एंट्री कन्फर्म नहीं होगी। पूरी टीम की खिलाड़ी सूची देने और एंट्री फीस जमा होने के बाद ही टीम की एंट्री कन्फर्म की जाएगी।</p>
   </div>
 
@@ -106,5 +112,5 @@
 <section id="admin" class="view"><div class="page-head"><span class="eyebrow">RESTRICTED</span><h1>Admin panel</h1><p>Review, confirm, reject or delete registrations. The private management spreadsheet can also update or delete the same database records.</p></div><div class="toolbar"><select id="adminStatus"><option value="">सभी स्थितियाँ</option><option value="Pending">लंबित</option><option value="Confirmed">पुष्ट</option><option value="Rejected">अस्वीकृत</option></select></div><div id="adminList" class="panel"></div><div class="section-head"><div><h2>Potential duplicate players</h2><p class="muted">Only administrators can view these identity details.</p></div></div><div id="duplicateQueue" class="panel"><p class="muted">No duplicate cases loaded.</p></div><button id="adminLogout" class="outline">Organiser sign out</button></section>
 </main><footer><strong>PPL-2026</strong><span>पुष्करणा प्रीमियर लीग 2026</span><small>स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में • आयोजक: मेहरों का गुड़ा</small></footer>
 <div id="modal" class="modal" hidden><div class="modalbox"><button id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261129-13"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261129-14"></script>
 </body></html>

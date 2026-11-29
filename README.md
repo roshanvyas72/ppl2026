@@ -17,6 +17,10 @@ Backend: Supabase PostgreSQL and Auth.
 - Cricket entry fee: **₹1,100**.
 - Volleyball entry fee: **₹500**.
 - Shooting Ball entry fee: **₹500**.
+- UPI payment options on the portal:
+  - **Sanjay Pushkarna:** 8107971532 (`8107971532@ibl`)
+  - **Roshan Vyas:** 8947075154 (`8947075154@yescred`)
+  - Both QR scanners are displayed with their recipient names in the payment panel.
 - The public home page displays the entry window, sport-wise fees, minimum squad sizes, registration/edit-code guidance, and publication notes. Player mobile-number optionality is kept in the registration workflow rather than the home dashboard cards.
 
 ## Portal languages
