@@ -1,0 +1,3 @@
+-- New captain edit codes use 8 random bytes (16 hexadecimal characters).
+-- Existing 48-character edit codes remain valid for previously registered teams.
+-- See Supabase migration history for the applied function definitions.
