@@ -29,21 +29,41 @@ input,select{width:100%;border:1px solid #d7e0e9;background:white;border-radius:
 .sport-tab span{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 6px;margin-left:6px;border-radius:20px;background:#e8edf4;color:var(--ink);font-size:12px}
 .sport-tab.active span{background:#fbbf24;color:#10253f}
 .directory-note{font-size:13px;line-height:1.55;margin:12px 0 18px}
-.team-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.public-team-card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}
-.public-team-heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.public-team-heading h3{margin:0 0 6px;font-size:20px}
-.public-team-heading p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
-.public-roster{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-.roster-title{display:flex;gap:8px;align-items:center;font-weight:800;font-size:13px;margin-bottom:8px}
-.roster-title span{background:#edf2f7;border-radius:20px;padding:2px 8px;font-size:11px}
-.public-player-list{margin:0;padding-left:24px;display:grid;grid-template-columns:1fr 1fr;gap:7px 20px}
-.public-player-list li{padding:3px 0;font-size:13px}
-.public-player-list li small{display:block;color:var(--muted);font-size:11px}
+.team-directory{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.public-team-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0;box-shadow:0 8px 24px rgba(16,37,63,.055)}
+.public-team-heading{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.public-team-heading-main{min-width:0}
+.public-team-sport{display:inline-flex;align-items:center;margin-bottom:7px;padding:4px 10px;border-radius:999px;background:#eef3f8;color:var(--navy);font-size:11px;font-weight:800;letter-spacing:.04em}
+.public-team-heading h3{margin:0 0 10px;font-size:clamp(20px,2vw,24px);line-height:1.25;overflow-wrap:anywhere;color:var(--ink)}
+.public-team-meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:13px;line-height:1.6}
+.public-team-meta strong{color:var(--ink);font-weight:800}
+.public-team-heading>.tag{flex:0 0 auto;margin-top:3px}
+.public-roster{margin-top:19px;padding-top:16px;border-top:1px solid var(--line)}
+.roster-title{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:14px;margin-bottom:12px;color:var(--ink)}
+.roster-count{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:#edf2f7;color:var(--navy);font-size:12px;font-weight:800}
+.public-player-table{width:100%;min-width:0}
+.public-player-table-head,.public-player-list li{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+.public-player-table-head{padding:10px 14px;border-radius:11px;background:#f2f5f9;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.035em}
+.public-player-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.public-player-list li{padding:11px 14px;border:1px solid #edf1f5;border-radius:11px;background:#fff;font-size:13px}
+.public-player-name{display:flex;align-items:center;gap:10px;min-width:0;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+.player-index{display:inline-grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#edf2f7;color:var(--navy);font-size:11px;font-weight:800}
+.public-player-detail{min-width:0;color:var(--ink);font-size:13px;overflow-wrap:anywhere}
 .empty-directory{background:white;border:1px dashed #cbd5e1;border-radius:18px;padding:30px;text-align:center;grid-column:1/-1}
 .danger-button{border-color:#fecaca;color:#991b1b;background:#fff7f7}
 @media(max-width:800px){.team-directory{grid-template-columns:1fr}}
-@media(max-width:480px){.sport-tab{flex:1;padding:10px 8px;font-size:13px}.public-player-list{grid-template-columns:1fr}}
+@media(max-width:560px){
+  .public-team-card{padding:17px;border-radius:16px}
+  .public-team-heading{gap:10px}
+  .public-team-heading h3{font-size:19px}
+  .public-team-meta{display:grid;gap:4px}
+  .public-player-table-head{display:none}
+  .public-player-list li{grid-template-columns:1fr;gap:7px;padding:12px}
+  .public-player-name{padding-bottom:7px;border-bottom:1px solid #f0f2f5}
+  .public-player-detail{font-size:12px}
+  .public-player-detail:before{content:attr(data-label) ": ";color:var(--muted);font-size:11px;font-weight:800}
+}
+@media(max-width:480px){.sport-tab{flex:1;padding:10px 8px;font-size:13px}}
 
 .edit-code-receipt{margin:18px 0;padding:16px;border:1px solid #a7d9ba;background:#f0fdf4;border-radius:14px;color:#14532d}
 .edit-code-receipt p{margin:9px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
