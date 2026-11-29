@@ -250,8 +250,8 @@ const LANGUAGE_TEXT = {
     setupPending:"रजिस्ट्रेशन सेटअप बाकी है",
     setupPendingHelp:"app.js में Supabase प्रोजेक्ट URL और पब्लिक की जोड़ें तथा no-OTP डेटाबेस माइग्रेशन चलाएँ। बैकएंड कनेक्ट होने तक रजिस्ट्रेशन उपलब्ध नहीं होगा।",
     captainMobileLabel:"कप्तान का मोबाइल नंबर (भारत)", captainMobileHelp:"यह नंबर टूर्नामेंट से जुड़े संपर्क के लिए लिया जा रहा है। SMS या WhatsApp से सत्यापन नहीं होगा।",
-    sportLabel:"खेल", selectSport:"खेल चुनें", teamNameLabel:"टीम का नाम", villageLabel:"गाँव",
-    captainNameLabel:"कप्तान का नाम", playersHeading:"खिलाड़ी", addPlayer:"+ खिलाड़ी जोड़ें",
+    sportLabel:"खेल", selectSport:"खेल चुनें", teamNameLabel:"टीम का नाम", villageLabel:"गाँव", captainVillageLabel:"कप्तान का गाँव",
+    captainNameLabel:"कप्तान का नाम", captainFatherNameLabel:"कप्तान के पिता का नाम", playersHeading:"खिलाड़ी", addPlayer:"+ खिलाड़ी जोड़ें",
     submitTeam:"जाँचें और टीम जमा करें", saveEditDetails:"टीम में बदलाव के लिए ये विवरण सुरक्षित रखें",
     registrationReference:"रजिस्ट्रेशन संदर्भ:", privateEditCode:"निजी एडिट कोड:", copyCode:"कोड कॉपी करें",
     editCodeHelp:"इस कोड को निजी रखें। भविष्य में टीम में बदलाव के लिए दोनों विवरण आवश्यक हैं। यह कोड केवल एक बार दिखाया जाएगा।",
@@ -310,6 +310,7 @@ const LANGUAGE_TEXT = {
     invalidMobileFormat:"हर दर्ज मोबाइल नंबर 10 से 15 अंकों का होना चाहिए। अन्य खेलों में इसे खाली छोड़ सकते हैं।",
     repeatedPlayerMobile:"इस टीम में एक मोबाइल नंबर दोहराया गया है। खिलाड़ी विवरण जाँचें।",
     completeTeamDetails:"जमा करने से पहले टीम की सभी जानकारी भरें।",
+    captainFatherRequired:"कप्तान के पिता का नाम भरें।",
     checkingSubmit:"जाँच और रजिस्ट्रेशन जारी है…", checkingPlayerRecords:"तीनों खेलों में खिलाड़ी रिकॉर्ड की जाँच हो रही है…",
     registrationReceived:"रजिस्ट्रेशन प्राप्त हुआ। संदर्भ: {code}।",
     duplicatePending:"मोबाइल नंबर या खिलाड़ी की जानकारी किसी अन्य रजिस्ट्रेशन से मेल खा सकती है। इसे आयोजक की जाँच के लिए चिह्नित किया गया है।",
@@ -396,8 +397,8 @@ const LANGUAGE_TEXT = {
     setupPending:"Registration setup pending",
     setupPendingHelp:"Connect the Supabase project URL and public anon key in app.js, then run the no-OTP database migration. Registration is disabled until the backend is connected.",
     captainMobileLabel:"Captain's mobile number (India)", captainMobileHelp:"The number is collected for tournament communication. It is not verified by SMS or WhatsApp.",
-    sportLabel:"Sport", selectSport:"Select sport", teamNameLabel:"Team name", villageLabel:"Village",
-    captainNameLabel:"Captain Name", playersHeading:"Players", addPlayer:"+ Add player",
+    sportLabel:"Sport", selectSport:"Select sport", teamNameLabel:"Team name", villageLabel:"Village", captainVillageLabel:"Captain's village",
+    captainNameLabel:"Captain Name", captainFatherNameLabel:"Captain's father's name", playersHeading:"Players", addPlayer:"+ Add player",
     submitTeam:"Check & submit team", saveEditDetails:"Save your private team-edit details",
     registrationReference:"Registration reference:", privateEditCode:"Private edit code:", copyCode:"Copy code",
     editCodeHelp:"Keep this code private. You need both values to edit this team later. It will only be shown once.",
@@ -456,6 +457,7 @@ const LANGUAGE_TEXT = {
     invalidMobileFormat:"Each entered mobile number must contain 10 to 15 digits. Leave it blank for other sports.",
     repeatedPlayerMobile:"A mobile number is repeated within this team. Check the player entries.",
     completeTeamDetails:"Complete all team details before submission.",
+    captainFatherRequired:"Enter the captain's father's name.",
     checkingSubmit:"Checking and submitting…", checkingPlayerRecords:"Checking player records across all three sports…",
     registrationReceived:"Registration received. Reference: {code}.",
     duplicatePending:"A mobile number or player detail may match another registration. It has been flagged for organiser review.",
@@ -663,13 +665,13 @@ function applyLanguage(language) {
   if (artLabel) artLabel.innerHTML = t("artLabelHtml");
 
   const registrationLabels = $$("#teamForm label");
-  ["captainMobileLabel","sportLabel","teamNameLabel","villageLabel","captainNameLabel"].forEach((key,index) =>
+  ["captainMobileLabel","sportLabel","teamNameLabel","captainVillageLabel","captainNameLabel","captainFatherNameLabel"].forEach((key,index) =>
     setLeadingLabel(registrationLabels[index],t(key))
   );
   const editLookupLabels = $$(".captain-edit-body > label");
   ["registrationReferenceLabel","privateEditCodeLabel"].forEach((key,index) => setLeadingLabel(editLookupLabels[index],t(key)));
   const editLabels = $$("#captainEditForm > label");
-  ["teamNameLabel","villageLabel","captainNameLabel","captainMobileLabel"].forEach((key,index) => setLeadingLabel(editLabels[index],t(key)));
+  ["teamNameLabel","captainVillageLabel","captainNameLabel","captainFatherNameLabel","captainMobileLabel"].forEach((key,index) => setLeadingLabel(editLabels[index],t(key)));
   const loginLabels = $$("#adminLoginForm label");
   ["adminEmailLabel","passwordLabel"].forEach((key,index) => setLeadingLabel(loginLabels[index],t(key)));
 
@@ -892,6 +894,7 @@ async function loadCaptainEditTeam() {
     $("#captainEditTeamName").value=team.team_name||"";
     $("#captainEditVillage").value=team.village||"";
     $("#captainEditCaptainName").value=team.captain_name||"";
+    $("#captainEditFatherName").value=team.captain_father_name||"";
     $("#captainEditPhone").value=team.captain_phone||"";
     $("#captainEditPlayers").replaceChildren();
     (result.players||[]).forEach(player=>addCaptainEditPlayerRow(player));
@@ -911,6 +914,12 @@ async function saveCaptainEdit(event) {
   event.preventDefault();
   if (!supabaseClient) return;
   const phone=normalisePhone($("#captainEditPhone").value);
+  const captainFatherName=$("#captainEditFatherName").value.trim();
+  if (captainFatherName.length < 2 || captainFatherName.length > 100) {
+    showMessage("#captainEditLookupMsg",t("captainFatherRequired"),true);
+    $("#captainEditFatherName").focus();
+    return;
+  }
   if (!phone) {
     showMessage("#captainEditLookupMsg",t("enterCaptainMobile"),true);
     $("#captainEditPhone").focus();
@@ -962,6 +971,7 @@ async function saveCaptainEdit(event) {
         team_name:$("#captainEditTeamName").value.trim(),
         village:$("#captainEditVillage").value.trim(),
         captain_name:$("#captainEditCaptainName").value.trim(),
+        captain_father_name:captainFatherName,
         captain_phone:phone
       },
       p_players:players
@@ -1090,10 +1100,11 @@ async function submitTeam(event) {
     team_name: $("#teamName").value.trim(),
     village: $("#village").value.trim(),
     captain_name: $("#captainName").value.trim(),
+    captain_father_name: $("#captainFatherName").value.trim(),
     captain_phone: captainPhone,
     players
   };
-  if (!team.sport || !team.team_name || !team.village || !team.captain_name) {
+  if (!team.sport || !team.team_name || !team.village || !team.captain_name || !team.captain_father_name) {
     showMessage("#regMsg", t("completeTeamDetails"), true);
     return;
   }
@@ -1107,6 +1118,7 @@ async function submitTeam(event) {
       p_team_name: team.team_name,
       p_village: team.village,
       p_captain_name: team.captain_name,
+      p_captain_father_name: team.captain_father_name,
       p_captain_phone: team.captain_phone,
       p_players: team.players
     });
@@ -1222,31 +1234,36 @@ function renderTeams() {
 
   $("#teamList").innerHTML = filtered.map((team) => {
     const roster = publicPlayers.filter((player) => player.team_id === team.id);
-    const playerList = roster.length
-      ? '<div class="public-player-table"><div class="public-player-table-head" aria-hidden="true"><span>' +
-        escapeHtml(t("playerName")) + '</span><span>' + escapeHtml(t("fatherName")) + '</span><span>' +
-        escapeHtml(t("playerVillage")) + '</span></div><ol class="public-player-list">' +
-        roster.map((player, index) =>
-          '<li><span class="public-player-name"><span class="player-index">' + (index + 1) +
-          '</span>' + escapeHtml(player.name) + '</span><span class="public-player-detail" data-label="' +
-          escapeHtml(t("fatherName")) + '">' + escapeHtml(player.father_name || "—") +
-          '</span><span class="public-player-detail" data-label="' + escapeHtml(t("playerVillage")) +
-          '">' + escapeHtml(player.village || "—") + '</span></li>'
-        ).join("") + '</ol></div>'
-      : '<p class="muted smalltext">' + escapeHtml(t("playerListPending")) + '</p>';
+    const members = [
+      {
+        name: team.captain_name,
+        father_name: team.captain_father_name,
+        village: team.village,
+        isCaptain: true
+      },
+      ...roster.map((player) => ({ ...player, isCaptain: false }))
+    ];
+
+    const playerList = '<div class="public-player-table"><div class="public-player-table-head" aria-hidden="true"><span>' +
+      escapeHtml(t("playerName")) + '</span><span>' + escapeHtml(t("fatherName")) + '</span><span>' +
+      escapeHtml(t("playerVillage")) + '</span></div><ol class="public-player-list">' +
+      members.map((member, index) =>
+        '<li><span class="public-player-name"><span class="player-index">' + (index + 1) +
+        '</span><span class="public-player-name-text">' + escapeHtml(member.name || "—") +
+        (member.isCaptain ? '<small class="public-captain-role">' + escapeHtml(t("captain")) + '</small>' : '') +
+        '</span></span><span class="public-player-detail" data-label="' + escapeHtml(t("fatherName")) +
+        '">' + escapeHtml(member.father_name || "—") + '</span><span class="public-player-detail" data-label="' +
+        escapeHtml(t("playerVillage")) + '">' + escapeHtml(member.village || "—") + '</span></li>'
+      ).join("") + '</ol></div>';
 
     return '<article class="public-team-card"><div class="public-team-heading"><div class="public-team-heading-main">' +
       '<span class="public-team-sport">' + escapeHtml(displaySport(team.sport)) + '</span><h3>' +
-      escapeHtml(team.team_name) + '</h3><div class="public-team-meta"><span><strong>' +
-      escapeHtml(t("playerVillage")) + ':</strong> ' + escapeHtml(team.village || "—") +
-      '</span><span><strong>' + escapeHtml(t("captain")) + ':</strong> ' +
-      escapeHtml(team.captain_name || "—") + '</span></div></div><span class="tag confirmed">' +
+      escapeHtml(team.team_name) + '</h3></div><span class="tag confirmed">' +
       escapeHtml(t("confirmed")) + '</span></div><div class="public-roster"><div class="roster-title"><span>' +
-      escapeHtml(t("players")) + '</span><span class="roster-count">' + (roster.length + 1) +
+      escapeHtml(t("players")) + '</span><span class="roster-count">' + members.length +
       '</span></div>' + playerList + '</div></article>';
   }).join("");
 }
-
 async function loadAdmin() {
   if (!supabaseClient || !isAdmin) return;
   const { data, error } = await supabaseClient.rpc("ppl_admin_registrations", {
