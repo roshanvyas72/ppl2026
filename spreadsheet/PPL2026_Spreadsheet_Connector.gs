@@ -377,8 +377,7 @@ function setupPplSheetsIfMissing_() {
       !ss.getSheetByName("Cricket Players") || !ss.getSheetByName("Volleyball Teams") ||
       !ss.getSheetByName("Volleyball Players") || !ss.getSheetByName("Shooting Ball Teams") ||
       !ss.getSheetByName("Shooting Ball Players") || !ss.getSheetByName("Fixtures") ||
-      !ss.getSheetByName("Results") || !ss.getSheetByName("Announcements") ||
-      !ss.getSheetByName("Tournament Setup")) {
+      !ss.getSheetByName("Results") || !ss.getSheetByName("Announcements")) {
     setupPplManagementSheets();
   }
   setupPplCaptainsSheetIfMissing_();
@@ -469,6 +468,7 @@ function pplReplaceCaptains_(rows) {
 function pplReplaceData_(sheetName, headers, rows, allowAdd) {
   const sh = SpreadsheetApp.getActive().getSheetByName(sheetName);
   sh.clearContents();
+  sh.getRange(2,1,Math.max(1,sh.getMaxRows()-1),Math.max(headers.length,sh.getLastColumn())).clearDataValidations();
   sh.getRange(1,1,1,headers.length).setValues([headers]);
   if (rows.length) sh.getRange(2,1,rows.length,headers.length).setValues(rows);
   sh.setFrozenRows(1);
@@ -488,11 +488,15 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
     sh.getRange(2,16,bodyRows,1).insertCheckboxes();
     sh.getRange(2,11,bodyRows,1).setNumberFormat("dd-mmm-yyyy hh:mm");
     sh.getRange(2,3,bodyRows,1).setNumberFormat("@");
+    sh.getRange(2,5,bodyRows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B","Knockout","Final"],true).setAllowInvalid(false).build());
+    sh.getRange(2,15,bodyRows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
+    [100,250,180,130,90,190,100,90,220,220,190,180,80,230,90,100].forEach((w,i)=>sh.setColumnWidth(i+1,w));
   }
   if(sheetName==="Results") {
     sh.getRange(2,15,bodyRows,1).insertCheckboxes();
     sh.getRange(2,13,bodyRows,1).setNumberFormat("dd-mmm-yyyy hh:mm");
     sh.getRange(2,3,bodyRows,1).setNumberFormat("@");
+    [100,250,180,130,90,190,220,110,220,110,220,280,190,180,100].forEach((w,i)=>sh.setColumnWidth(i+1,w));
   }
 }
 
@@ -540,7 +544,7 @@ function buildPplKnockoutBrackets() {
   setupPplSheetsIfMissing_();
   const ss=SpreadsheetApp.getActive();
   const setup=ss.getSheetByName("Tournament Setup");
-  if(setup.getLastRow()<2) { ui.alert("No confirmed teams found. Run Refresh from portal first."); return; }
+  if(!setup || setup.getLastRow()<2) { ui.alert("No Tournament Setup list found. Run PPL Admin → Refresh from portal first."); return; }
   const selected=setup.getRange(2,1,setup.getLastRow()-1,6).getValues()
     .filter(r=>String(r[0]).trim()===sport && r[5]===true)
     .map(r=>({id:String(r[1]||""),name:String(r[2]||"").trim(),group:String(r[3]||"").trim(),seed:Number(r[4])}))
