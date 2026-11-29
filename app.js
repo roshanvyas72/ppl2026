@@ -16,6 +16,7 @@ let adminDirectoryTeams = [];
 let adminDirectoryPlayers = [];
 let directoryTextTranslations = new Map();
 let adminTranslations = [];
+let activeAdminTab = "management";
 let directoryTranslationRequestId = 0;
 const directoryTranslationInFlight = new Map();
 
@@ -283,6 +284,9 @@ const LANGUAGE_TEXT = {
     directoryTeamCount:"{count} टीमें", playerDirectorySummary:"{players} खिलाड़ी • {teams} टीमें",
     directoryTranslationUnavailable:"कुछ नामों का भाषा रूपांतरण अभी उपलब्ध नहीं है; मूल प्रविष्टि दिखाई जा रही है।",
     adminManagementTitle:"टीम और खिलाड़ी प्रबंधन", adminManagementIntro:"टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।",
+    adminTabManagement:"टीम एवं खिलाड़ी",
+    adminTabTranslations:"भाषा रूपांतरण",
+    adminTabDuplicates:"डुप्लिकेट खिलाड़ी",
     adminTranslationsTitle:"नामों के भाषा रूपांतरण में सुधार",
     adminTranslationsIntro:"मूल नाम खोजें और उसका हिंदी या English रूप सुधारें। एक ही मूल नाम की सभी प्रविष्टियों पर सुधार लागू होगा।",
     adminTranslationsSearchPlaceholder:"मूल नाम या रूपांतरण खोजें",
@@ -458,6 +462,9 @@ const LANGUAGE_TEXT = {
     directoryTeamCount:"{count} teams", playerDirectorySummary:"{players} players • {teams} teams",
     directoryTranslationUnavailable:"Some names could not be converted; their original entries are shown.",
     adminManagementTitle:"Manage teams and players", adminManagementIntro:"Edit team and captain details. View, edit or remove players within each team.",
+    adminTabManagement:"Teams & Players",
+    adminTabTranslations:"Translation Corrections",
+    adminTabDuplicates:"Duplicate Players",
     adminTranslationsTitle:"Translation Corrections",
     adminTranslationsIntro:"Search an original name and correct its Hindi or English version. A correction applies to every occurrence of that exact original name.",
     adminTranslationsSearchPlaceholder:"Search original names or translations",
@@ -699,6 +706,9 @@ function applyLanguage(language) {
     ["#admin .page-head p","adminIntro"],
     ["#adminManagementTitle","adminManagementTitle"],
     ["#adminManagementIntro","adminManagementIntro"],
+    ['#adminTabs [data-admin-tab="management"]',"adminTabManagement"],
+    ['#adminTabs [data-admin-tab="translations"]',"adminTabTranslations"],
+    ['#adminTabs [data-admin-tab="duplicates"]',"adminTabDuplicates"],
     ["#adminTranslationsTitle","adminTranslationsTitle"],
     ["#adminTranslationsIntro","adminTranslationsIntro"],
     ["#adminSportLabel","adminSportLabel"],
@@ -1513,6 +1523,21 @@ function renderPlayerDirectory(sportTeams) {
     ).join("") + '</ol></div></div></details>'
   ).join("");
 }
+function setAdminTab(tab) {
+  const allowed = ["management", "translations", "duplicates"];
+  activeAdminTab = allowed.includes(tab) ? tab : "management";
+  allowed.forEach((key) => {
+    const panel = $("#adminTab" + key[0].toUpperCase() + key.slice(1));
+    const button = $('#adminTabs [data-admin-tab="' + key + '"]');
+    if (panel) panel.hidden = key !== activeAdminTab;
+    if (button) {
+      button.classList.toggle("active", key === activeAdminTab);
+      button.setAttribute("aria-selected", key === activeAdminTab ? "true" : "false");
+      button.tabIndex = key === activeAdminTab ? 0 : -1;
+    }
+  });
+}
+
 async function loadAdmin() {
   if (!supabaseClient || !isAdmin) return;
   const { data: rawData, error } = await supabaseClient.rpc("ppl_admin_sheet_export");
@@ -1893,6 +1918,10 @@ $("#adminEditor").addEventListener("click", (event) => {
 $("#adminEditor").addEventListener("submit", (event) => {
   if (event.target.id === "adminTeamEditForm") submitAdminTeamEdit(event);
   if (event.target.id === "adminPlayerEditForm") submitAdminPlayerEdit(event);
+});
+$("#adminTabs").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-admin-tab]");
+  if (button) setAdminTab(button.dataset.adminTab);
 });
 $("#adminTranslationsSearch").addEventListener("input", renderAdminTranslations);
 $("#adminTranslationsList").addEventListener("click", (event) => {
