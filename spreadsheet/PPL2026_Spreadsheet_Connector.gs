@@ -393,11 +393,11 @@ function setupPplSheetsIfMissing_() {
       !ss.getSheetByName("Cricket Players") || !ss.getSheetByName("Volleyball Teams") ||
       !ss.getSheetByName("Volleyball Players") || !ss.getSheetByName("Shooting Ball Teams") ||
       !ss.getSheetByName("Shooting Ball Players") || !ss.getSheetByName("Fixtures") ||
-      !ss.getSheetByName("Results") || !ss.getSheetByName("Announcements") ||
-      PPL_SPORTS.some(sport=>!ss.getSheetByName(PPL_TOURNAMENT_SETUP_SHEETS[sport]))) {
+      !ss.getSheetByName("Results") || !ss.getSheetByName("Announcements")) {
     setupPplManagementSheets();
   }
   setupPplCaptainsSheetIfMissing_();
+  pplEnsureTournamentSetupSheets_();
 }
 
 function setupPplCaptainsSheetIfMissing_() {
@@ -560,6 +560,26 @@ function pplSetupSheetName_(sport) {
   return PPL_TOURNAMENT_SETUP_SHEETS[sport];
 }
 
+function pplEnsureTournamentSetupSheets_() {
+  const ss=SpreadsheetApp.getActive();
+  PPL_SPORTS.forEach(sport=>{
+    const name=pplSetupSheetName_(sport);
+    let sh=ss.getSheetByName(name);
+    if(!sh) sh=ss.insertSheet(name);
+    if(sh.getLastRow()===0) {
+      sh.getRange(1,1,1,PPL_TOURNAMENT_SETUP_HEADERS.length).setValues([PPL_TOURNAMENT_SETUP_HEADERS]);
+    }
+    sh.setFrozenRows(1);
+    sh.getRange(1,1,1,PPL_TOURNAMENT_SETUP_HEADERS.length)
+      .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
+    [90,260,280,180,130,110,90].forEach((width,index)=>sh.setColumnWidth(index+1,width));
+    sh.getRange("E2:E1000").setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(true).build()
+    );
+    if(sh.getMaxRows()>1) sh.getRange(2,6,sh.getMaxRows()-1,2).setBackground("#f1f5f9");
+  });
+}
+
 function pplRefreshTournamentSetup_(teams) {
   const ss=SpreadsheetApp.getActive();
   PPL_SPORTS.forEach(sport=>{
@@ -617,8 +637,12 @@ function pplUpdateTournamentSetupDerived_(sport) {
     const count=counts[group];
     if(count<2) return;
     const bracketSize=2**Math.ceil(Math.log2(count));
-    const byeCount=bracketSize-count;
-    for(let seed=1;seed<=byeCount;seed++) byeSeeds[group].add(seed);
+    const order=pplSeedOrder_(bracketSize);
+    for(let index=0;index<order.length;index+=2) {
+      const left=order[index],right=order[index+1];
+      if(left<=count && right>count) byeSeeds[group].add(left);
+      else if(right<=count && left>count) byeSeeds[group].add(right);
+    }
   });
   const groupSlots={A:0,B:0};
   const computed=values.map(row=>{
