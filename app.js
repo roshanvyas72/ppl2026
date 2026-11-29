@@ -646,6 +646,7 @@ function applyLanguage(language) {
     ['#nav [data-view="teams"]',"navTeams"],
     ['#nav [data-view="fixtures"]',"navFixtures"],
     ['#nav [data-view="results"]',"navResults"],
+    ['#nav [data-view="register"]',"registerTeam"],
     ['.topbar-actions [data-view="organiserLogin"]',"organiserLogin"],
     ["#home .hero .eyebrow","heroEyebrow"],
     ["#home .hero .memorial-line","memorialLine"],
