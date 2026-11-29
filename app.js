@@ -254,18 +254,18 @@ const LANGUAGE_TEXT = {
     sectionLatest:"ताज़ा जानकारी", sectionUpdates:"टूर्नामेंट की सूचनाएँ",
     announcementsFallback:"PPL-2026 से जुड़ी महत्वपूर्ण सूचनाएँ नीचे दी गई हैं।",
     teamEntry:"टीम रजिस्ट्रेशन", teamRegistration:"टीम का रजिस्ट्रेशन",
-    registrationIntro:"जमा करने के बाद निजी एडिट कोड सुरक्षित रखें, ताकि बाद में खिलाड़ी जोड़ सकें या टीम की जानकारी सुधार सकें।",
+    registrationIntro:"अपनी टीम का 8 अक्षरों का रजिस्ट्रेशन रेफरेंस सुरक्षित रखें। टीम में बदलाव के लिए कप्तान का 10 अंकों का मोबाइल नंबर सुरक्षा कुंजी है।",
     setupPending:"रजिस्ट्रेशन सेटअप बाकी है",
     setupPendingHelp:"app.js में Supabase प्रोजेक्ट URL और पब्लिक की जोड़ें तथा no-OTP डेटाबेस माइग्रेशन चलाएँ। बैकएंड कनेक्ट होने तक रजिस्ट्रेशन उपलब्ध नहीं होगा।",
     captainMobileLabel:"कप्तान का मोबाइल नंबर (भारत)",
     sportLabel:"खेल", selectSport:"खेल चुनें", teamNameLabel:"टीम का नाम", villageLabel:"गाँव", captainVillageLabel:"कप्तान का गाँव",
     captainNameLabel:"कप्तान का नाम", captainFatherNameLabel:"कप्तान के पिता का नाम", playersHeading:"खिलाड़ी", addPlayer:"+ खिलाड़ी जोड़ें",
-    submitTeam:"जाँचें और टीम जमा करें", saveEditDetails:"टीम में बदलाव के लिए ये विवरण सुरक्षित रखें",
-    registrationReference:"रजिस्ट्रेशन संदर्भ:", privateEditCode:"निजी एडिट कोड:", copyCode:"कोड कॉपी करें",
-    editCodeHelp:"इस कोड को निजी रखें। भविष्य में टीम में बदलाव के लिए दोनों विवरण आवश्यक हैं। यह कोड केवल एक बार दिखाया जाएगा।",
+    submitTeam:"जाँचें और टीम जमा करें", saveEditDetails:"टीम में बदलाव के लिए ये दोनों विवरण सुरक्षित रखें",
+    registrationReference:"रजिस्ट्रेशन रेफरेंस:", privateEditCode:"सुरक्षा कुंजी (कप्तान मोबाइल):", copyCode:"नंबर कॉपी करें",
+    editCodeHelp:"सुरक्षा कुंजी कप्तान का 10 अंकों का मोबाइल नंबर है। रजिस्ट्रेशन रेफरेंस और नंबर निजी रखें।",
     alreadyRegistered:"पहले से पंजीकृत हैं? टीम में बदलाव करें या खिलाड़ी जोड़ें",
-    editLookupIntro:"अपनी टीम का रजिस्ट्रेशन संदर्भ (PPL26-XXXXXXXX) और निजी एडिट कोड दर्ज करें। रजिस्ट्रेशन संदर्भ टीम की पहचान है।",
-    registrationReferenceLabel:"रजिस्ट्रेशन संदर्भ", privateEditCodeLabel:"निजी एडिट कोड",
+    editLookupIntro:"टीम खोलने के लिए 8 अक्षरों का रजिस्ट्रेशन रेफरेंस और कप्तान का 10 अंकों का मोबाइल नंबर दर्ज करें।",
+    registrationReferenceLabel:"रजिस्ट्रेशन रेफरेंस (8 अक्षर)", privateEditCodeLabel:"सुरक्षा कुंजी (10 अंकों का मोबाइल)",
     loadMyTeam:"मेरी टीम खोलें", sportPrefix:"खेल:", confirmedEditNotice:"। पुष्टि की गई टीम में बदलाव करने पर आयोजक की समीक्षा तक स्थिति लंबित हो जाएगी।",
     captainEditRosterDefault:"न्यूनतम कुल सदस्य (कप्तान सहित): क्रिकेट 11, वॉलीबॉल 6 और शूटिंग बॉल 7। खिलाड़ी सूची में कप्तान के अलावा अन्य खिलाड़ियों का विवरण भरें। क्रिकेट में सभी खिलाड़ियों का मोबाइल नंबर अनिवार्य है।",
     noSportRosterHelp:"न्यूनतम कुल सदस्य (कप्तान सहित): क्रिकेट 11, वॉलीबॉल 6 और शूटिंग बॉल 7। खिलाड़ी सूची में कप्तान के अलावा अन्य खिलाड़ियों का विवरण भरें। क्रिकेट में सभी खिलाड़ियों का मोबाइल नंबर अनिवार्य है।",
@@ -321,8 +321,8 @@ const LANGUAGE_TEXT = {
     playerName:"खिलाड़ी का नाम", fatherName:"पिता का नाम", playerVillage:"गाँव",
     playerMobileRequired:"मोबाइल नंबर (अनिवार्य)", playerMobileOptionalLabel:"मोबाइल नंबर (वैकल्पिक)",
     removePlayer:"खिलाड़ी हटाएँ", loadingTeam:"टीम लोड हो रही है…",
-    checkingEditCode:"निजी एडिट कोड की जाँच हो रही है…",
-    needRegistrationAndCode:"रजिस्ट्रेशन संदर्भ और निजी एडिट कोड दोनों दर्ज करें।",
+    checkingEditCode:"सुरक्षा कुंजी जाँची जा रही है…",
+    needRegistrationAndCode:"रजिस्ट्रेशन रेफरेंस और कप्तान का 10 अंकों का मोबाइल नंबर दर्ज करें।",
     loadedTeam:"टीम खुल गई है। वर्तमान स्थिति: {status}। विवरण जाँचें और बदलाव सुरक्षित करें।",
     loadFailed:"टीम नहीं खुल सकी।", enterCaptainMobile:"कप्तान का वैध 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
     editMinimumError:"{sport} में कप्तान सहित कुल {count} सदस्य आवश्यक हैं। कप्तान के अलावा {additional} और खिलाड़ी जोड़ें। बदलाव सुरक्षित करने से पहले खिलाड़ी जोड़ें।",
@@ -338,7 +338,7 @@ const LANGUAGE_TEXT = {
     savingChanges:"बदलाव सुरक्षित हो रहे हैं…", checkingDuplicates:"टीम अपडेट हो रही है और डुप्लिकेट जाँचे जा रहे हैं…",
     changesSaved:"बदलाव सुरक्षित हो गए। अब टीम में कप्तान सहित कुल {count} सदस्य हैं। स्थिति: {status}। पुष्टि से पहले आयोजक टीम की समीक्षा करेंगे।",
     duplicateFlagNotice:" संभावित डुप्लिकेट खिलाड़ियों को आयोजक की समीक्षा के लिए चिह्नित किया गया है।",
-    copied:"कॉपी हो गया", selectCopyCode:"निजी एडिट कोड चुनकर कॉपी करें और सुरक्षित रखें।",
+    copied:"कॉपी हो गया", selectCopyCode:"कप्तान का मोबाइल नंबर चुनकर कॉपी करें। यही सुरक्षा कुंजी है।",
     supabaseNotConfigured:"Supabase सेटअप नहीं है।", signingIn:"लॉगिन हो रहा है…",
     notAdmin:"यह खाता PPL आयोजक के रूप में अधिकृत नहीं है।", organiserSignedIn:"आयोजक लॉगिन सफल रहा।",
     admin:"आयोजक", supabaseNotConnected:"Supabase कनेक्ट नहीं है। फिलहाल रजिस्ट्रेशन केवल प्रीव्यू है।",
@@ -354,7 +354,7 @@ const LANGUAGE_TEXT = {
     registrationReceived:"रजिस्ट्रेशन प्राप्त हुआ। संदर्भ: {code}।",
     duplicatePending:"मोबाइल नंबर या खिलाड़ी की जानकारी किसी अन्य रजिस्ट्रेशन से मेल खा सकती है। इसे आयोजक की जाँच के लिए चिह्नित किया गया है।",
     awaitingReview:" रजिस्ट्रेशन आयोजक की समीक्षा की प्रतीक्षा में है।",
-    missingEditCode:"रजिस्ट्रेशन प्राप्त हुआ, लेकिन निजी एडिट कोड नहीं मिला। स्वयं बदलाव करने से पहले आयोजकों से संपर्क करें।",
+    missingEditCode:"रजिस्ट्रेशन प्राप्त हुआ, लेकिन सुरक्षा कुंजी नहीं मिली। आयोजकों से संपर्क करें।",
     directoryUnavailable:"टीम और खिलाड़ी सूची अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।",
     noAnnouncements:"अभी कोई नई सूचना प्रकाशित नहीं हुई है।", noFixtures:"अभी कोई मैच कार्यक्रम प्रकाशित नहीं हुआ है।",
     noResults:"अभी कोई परिणाम प्रकाशित नहीं हुआ है।", match:"मैच", toBeAnnounced:"जल्द घोषित किया जाएगा",
@@ -432,18 +432,18 @@ const LANGUAGE_TEXT = {
     sectionLatest:"LATEST", sectionUpdates:"Tournament updates",
     announcementsFallback:"Announcements will appear here after the tournament database is connected.",
     teamEntry:"TEAM ENTRY", teamRegistration:"Team registration",
-    registrationIntro:"After submitting, save the private edit code to add missed players or correct team details later.",
+    registrationIntro:"Save your 8-character team reference. The captain's 10-digit mobile number is the security key for team edits.",
     setupPending:"Registration setup pending",
     setupPendingHelp:"Connect the Supabase project URL and public anon key in app.js, then run the no-OTP database migration. Registration is disabled until the backend is connected.",
     captainMobileLabel:"Captain's mobile number (India)",
     sportLabel:"Sport", selectSport:"Select sport", teamNameLabel:"Team name", villageLabel:"Village", captainVillageLabel:"Captain's village",
     captainNameLabel:"Captain Name", captainFatherNameLabel:"Captain's father's name", playersHeading:"Players", addPlayer:"+ Add player",
-    submitTeam:"Check & submit team", saveEditDetails:"Save your private team-edit details",
-    registrationReference:"Registration reference:", privateEditCode:"Private edit code:", copyCode:"Copy code",
-    editCodeHelp:"Keep this code private. You need both values to edit this team later. It will only be shown once.",
+    submitTeam:"Check & submit team", saveEditDetails:"Keep these two team details safe",
+    registrationReference:"Registration Ref:", privateEditCode:"Security Key (captain mobile):", copyCode:"Copy key",
+    editCodeHelp:"The security key is the captain's 10-digit mobile number. Keep both the reference and number private.",
     alreadyRegistered:"Already registered? Edit your team or add players",
-    editLookupIntro:"Enter your team's registration reference (PPL26-XXXXXXXX) and private edit code. The reference identifies your team.",
-    registrationReferenceLabel:"Registration reference", privateEditCodeLabel:"Private edit code",
+    editLookupIntro:"Enter the 8-character registration reference and the captain's 10-digit mobile number to edit this team.",
+    registrationReferenceLabel:"Registration Ref (8 characters)", privateEditCodeLabel:"Security Key (10-digit mobile)",
     loadMyTeam:"Load my team", sportPrefix:"Sport:", confirmedEditNotice:". Changes to a confirmed team go back to Pending until an organiser reviews them.",
     captainEditRosterDefault:"Minimum total team members (captain included): Cricket 11, Volleyball 6 and Shooting Ball 7. Enter the other players in the player list. Every Cricket player must have a mobile number.",
     noSportRosterHelp:"Minimum total team members (captain included): Cricket 11, Volleyball 6 and Shooting Ball 7. Enter the other players in the player list. Every Cricket player must provide a mobile number.",
@@ -499,8 +499,8 @@ const LANGUAGE_TEXT = {
     playerName:"Player name", fatherName:"Father's name", playerVillage:"Village",
     playerMobileRequired:"Mobile number (required)", playerMobileOptionalLabel:"Mobile (optional)",
     removePlayer:"Remove player", loadingTeam:"Loading team…",
-    checkingEditCode:"Checking your private edit code…",
-    needRegistrationAndCode:"Enter both the registration reference and private edit code.",
+    checkingEditCode:"Verifying security key…",
+    needRegistrationAndCode:"Enter the registration reference and captain's 10-digit mobile number.",
     loadedTeam:"Team loaded. Current status: {status}. Review your details and save your changes.",
     loadFailed:"Could not load the team.", enterCaptainMobile:"Enter a valid 10-digit Indian captain mobile number.",
     editMinimumError:"{sport} requires at least {count} total team members, including the captain. Add {additional} more player(s) besides the captain before saving.",
@@ -516,7 +516,7 @@ const LANGUAGE_TEXT = {
     savingChanges:"Saving changes…", checkingDuplicates:"Updating team and checking player duplicates…",
     changesSaved:"Changes saved successfully. The team now has {count} total members, including the captain. Status: {status}. An organiser must review the updated team before confirmation.",
     duplicateFlagNotice:" Potential duplicate players have been flagged for organiser review.",
-    copied:"Copied", selectCopyCode:"Select and copy the private edit code. Save it securely.",
+    copied:"Copied", selectCopyCode:"Select and copy the captain's mobile number. This is the security key.",
     supabaseNotConfigured:"Supabase is not configured.", signingIn:"Signing in…",
     notAdmin:"This account is not registered as a PPL administrator.", organiserSignedIn:"Organiser signed in.",
     admin:"Admin", supabaseNotConnected:"Supabase is not connected. Registration is currently in preview mode.",
@@ -532,7 +532,7 @@ const LANGUAGE_TEXT = {
     registrationReceived:"Registration received. Reference: {code}.",
     duplicatePending:"A mobile number or player detail may match another registration. It has been flagged for organiser review.",
     awaitingReview:" Your registration is awaiting organiser review.",
-    missingEditCode:"Registration received, but the private edit code was not returned. Contact the organisers before relying on self-service editing.",
+    missingEditCode:"Registration was received, but the security key was not returned. Contact the organisers.",
     directoryUnavailable:"Team and player directory is temporarily unavailable. Please try again later.",
     noAnnouncements:"No published announcements yet.", noFixtures:"No published fixtures yet.",
     noResults:"No published results yet.", match:"Match", toBeAnnounced:"To be announced",
@@ -808,9 +808,9 @@ function applyLanguage(language) {
       escapeHtml(t("confirmedEditNotice"));
   }
   const editReferenceInput = $("#captainEditRef");
-  if (editReferenceInput) editReferenceInput.placeholder = "PPL26-XXXXXXXX";
+  if (editReferenceInput) editReferenceInput.placeholder = "XXXXXXXX";
   const editCodeInput = $("#captainEditCode");
-  if (editCodeInput) editCodeInput.placeholder = currentLanguage === "hi" ? "निजी एडिट कोड" : "Private edit code";
+  if (editCodeInput) editCodeInput.placeholder = currentLanguage === "hi" ? "कप्तान का 10 अंकों का मोबाइल" : "10-digit captain mobile";
 
   $$("#players .player-row, #captainEditPlayers .captain-edit-player-row").forEach(row => {
     const labels = row.querySelectorAll("label");
@@ -976,9 +976,14 @@ async function loadCaptainEditTeam() {
   if (!supabaseClient) return;
   const button=$("#loadCaptainEdit");
   const registrationCode=$("#captainEditRef").value.trim().toUpperCase();
-  const editCode=$("#captainEditCode").value.trim().toLowerCase();
-  if (!registrationCode || !editCode) {
+  const securityKey=$("#captainEditCode").value.trim();
+  if (!registrationCode || !securityKey) {
     showMessage("#captainEditLookupMsg",t("needRegistrationAndCode"),true);
+    return;
+  }
+  if (!/^[6-9]\d{9}$/.test(securityKey)) {
+    showMessage("#captainEditLookupMsg",t("enterValidCaptainPhone"),true);
+    $("#captainEditCode").focus();
     return;
   }
   setBusy(button,true,t("loadingTeam"));
@@ -987,7 +992,7 @@ async function loadCaptainEditTeam() {
   try {
     const {data,error}=await supabaseClient.rpc("ppl_captain_edit_load",{
       p_registration_code:registrationCode,
-      p_edit_code:editCode
+      p_edit_code:securityKey
     });
     if(error) throw error;
     const result=typeof data==="string"?JSON.parse(data):data;
@@ -1069,7 +1074,7 @@ async function saveCaptainEdit(event) {
   try {
     const {data,error}=await supabaseClient.rpc("ppl_captain_edit_team",{
       p_registration_code:$("#captainEditRef").value.trim().toUpperCase(),
-      p_edit_code:$("#captainEditCode").value.trim().toLowerCase(),
+      p_edit_code:$("#captainEditCode").value.trim(),
       p_team:{
         team_name:$("#captainEditTeamName").value.trim(),
         village:$("#captainEditVillage").value.trim(),
@@ -1081,6 +1086,7 @@ async function saveCaptainEdit(event) {
     });
     if(error) throw error;
     const result=typeof data==="string"?JSON.parse(data):data;
+    if (result.security_key) $("#captainEditCode").value = result.security_key;
     const duplicateText = result.duplicate_review ? t("duplicateFlagNotice") : "";
     showMessage("#captainEditLookupMsg",t("changesSaved",{count:Number(result.player_count||0)+1,status:displayStatus(result.status)})+duplicateText);
     await loadPublicData();
@@ -1227,15 +1233,15 @@ async function submitTeam(event) {
     });
     if (error) throw error;
     const result = typeof data === "string" ? JSON.parse(data) : data;
-    const code = result?.registration_code || result?.team_id || "submitted";
+    const code = result?.registration_ref || result?.registration_code || "submitted";
     const duplicateText = result?.duplicate_review ? t("duplicatePending") : t("awaitingReview");
     showMessage("#regMsg", t("registrationReceived",{code:code}) + duplicateText);
-    if (result?.edit_code) {
+    if (result?.security_key) {
       $("#editCodeReceipt").hidden = false;
       $("#newRegistrationCode").textContent = code;
-      $("#newEditCode").textContent = result.edit_code;
+      $("#newEditCode").textContent = result.security_key;
       $("#captainEditRef").value = code;
-      $("#captainEditCode").value = result.edit_code;
+      $("#captainEditCode").value = result.security_key;
     } else {
       showMessage("#regMsg", t("missingEditCode"), true);
     }
