@@ -11,6 +11,14 @@ Backend: Supabase PostgreSQL and Auth.
 - Dedicated in memory of **Late Shri Lakshmilal Ji Pushkarna**.
 - Hindi is the default portal language; visitors can switch to English.
 
+## Entry window and fees
+
+- Team entry period: **1 December to 15 December 2026**.
+- Cricket entry fee: **₹1,100**.
+- Volleyball entry fee: **₹500**.
+- Shooting Ball entry fee: **₹500**.
+- The public home page displays the entry window, sport-wise fees, minimum squad sizes, registration/edit-code guidance, and publication notes. Player mobile-number optionality is kept in the registration workflow rather than the home dashboard cards.
+
 ## Portal languages
 
 - The public portal opens in Hindi by default.
