@@ -100,12 +100,14 @@ function updateRosterMobileRequirements() {
 
 const LANGUAGE_TEXT = {
   hi: {
-    brandSubtitle:"सामुदायिक खेल प्रतियोगिता", navHome:"मुख्य पृष्ठ", navTeams:"टीमें",
+    brandSubtitle:"पुष्करणा प्रीमियर लीग 2026", navHome:"मुख्य पृष्ठ", navTeams:"टीमें",
     navFixtures:"मैच कार्यक्रम", navResults:"परिणाम", organiserLogin:"आयोजक लॉगिन",
-    registerTeam:"टीम पंजीकृत करें", heroEyebrow:"लाकड़वास • सामुदायिक खेल",
-    heroTitleHtml:"मिलकर खेलें।<br><em>मिलकर आगे बढ़ें।</em>",
+    registerTeam:"टीम पंजीकृत करें", registerSport:"टीम पंजीकरण",
+    heroEyebrow:"आयोजक: मेहरों का गुड़ा",
+    heroTitleHtml:"पुष्करणा प्रीमियर लीग<br><em>2026 (PPL-2026)</em>",
+    memorialLine:"स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में",
     artLabelHtml:"3 खेल<br><strong>1 समुदाय</strong>",
-    heroDescription:"PPL 2026 टीम पंजीकरण, प्रतियोगिता की सूचनाओं, मैच कार्यक्रम और परिणामों के लिए एक ही पोर्टल।",
+    heroDescription:"क्रिकेट, वॉलीबॉल और शूटिंग बॉल की टीमों के पंजीकरण, मैच कार्यक्रम और परिणामों के लिए आधिकारिक पोर्टल।",
     statRegisteredTeams:"पंजीकृत टीमें", sportCricket:"क्रिकेट", sportVolleyball:"वॉलीबॉल",
     sportShootingBall:"शूटिंग बॉल", sectionTournament:"प्रतियोगिता", sectionOurSports:"हमारे खेल",
     cricketRule:"कम से कम 11 खिलाड़ी • प्रत्येक खिलाड़ी का मोबाइल नंबर अनिवार्य",
@@ -203,12 +205,14 @@ const LANGUAGE_TEXT = {
     statusConfirmedAlert:"टीम की स्थिति अपडेट हो गई।", previewMode:"प्रीव्यू मोड: पुष्टि की गई टीमों को देखने और पंजीकरण सक्रिय करने के लिए Supabase कनेक्ट करें।"
   },
   en: {
-    brandSubtitle:"Community Sports Tournament", navHome:"Overview", navTeams:"Teams",
+    brandSubtitle:"Pushkarna Premier League 2026", navHome:"Overview", navTeams:"Teams",
     navFixtures:"Fixtures", navResults:"Results", organiserLogin:"Organiser Login",
-    registerTeam:"Register Team", heroEyebrow:"LAKDWAS • COMMUNITY SPORTS",
-    heroTitleHtml:"Play together.<br><em>Celebrate together.</em>",
+    registerTeam:"Register Team", registerSport:"Register Team",
+    heroEyebrow:"Organised by: Mehro Ka Guda",
+    heroTitleHtml:"Pushkarna Premier League<br><em>2026 (PPL-2026)</em>",
+    memorialLine:"In memory of Late Shri Lakshmilal Ji Pushkarna",
     artLabelHtml:"3 SPORTS<br><strong>1 COMMUNITY</strong>",
-    heroDescription:"One portal for PPL 2026 team registration, tournament updates, fixtures and results.",
+    heroDescription:"The official portal for Cricket, Volleyball and Shooting Ball team registration, fixtures and results.",
     statRegisteredTeams:"Registered Teams", sportCricket:"Cricket", sportVolleyball:"Volleyball",
     sportShootingBall:"Shooting Ball", sectionTournament:"TOURNAMENT", sectionOurSports:"Our sports",
     cricketRule:"Minimum 11 players • Player mobile numbers required",
@@ -361,7 +365,8 @@ function applyLanguage(language) {
     ['.topbar-actions [data-view="organiserLogin"]',"organiserLogin"],
     ["#authBtn","registerTeam"],
     ["#home .hero .eyebrow","heroEyebrow"],
-    ["#home .hero p","heroDescription"],
+    ["#home .hero .memorial-line","memorialLine"],
+    ["#home .hero .hero-description","heroDescription"],
     ["#home .stats article:nth-child(1) span","statRegisteredTeams"],
     ["#home .stats article:nth-child(2) span","sportCricket"],
     ["#home .stats article:nth-child(3) span","sportVolleyball"],
@@ -374,6 +379,9 @@ function applyLanguage(language) {
     ["#home .sport:nth-child(2) p","volleyballRule"],
     ["#home .sport:nth-child(3) h3","sportShootingBall"],
     ["#home .sport:nth-child(3) p","shootingRule"],
+    ["#home .sport:nth-child(1) button","registerSport"],
+    ["#home .sport:nth-child(2) button","registerSport"],
+    ["#home .sport:nth-child(3) button","registerSport"],
     ["#home .section-head:nth-of-type(2) .eyebrow","sectionLatest"],
     ["#home .section-head:nth-of-type(2) h2","sectionUpdates"],
     ["#register .page-head .eyebrow","teamEntry"],
@@ -507,7 +515,9 @@ function applyLanguage(language) {
   const adminNavButton = $('#nav [data-view="admin"]');
   if (adminNavButton) adminNavButton.textContent = t("admin");
 
-  document.title = currentLanguage === "hi" ? "PPL 2026 | सामुदायिक खेल प्रतियोगिता" : "PPL 2026 | Community Sports Tournament";
+  document.title = currentLanguage === "hi"
+    ? "PPL-2026 | पुष्करणा प्रीमियर लीग 2026"
+    : "PPL-2026 | Pushkarna Premier League 2026";
   const description = document.querySelector('meta[name="description"]');
   if (description) description.content = currentLanguage === "hi"
     ? "PPL 2026 टीम पंजीकरण, मैच कार्यक्रम, परिणाम और प्रतियोगिता की सूचनाएँ।"
@@ -548,7 +558,6 @@ document.addEventListener("click", (event) => {
   setView(trigger.dataset.view);
 });
 
-$("#authBtn").addEventListener("click", () => setView("register"));
 $("#addPlayer").addEventListener("click", () => addPlayerRow());
 
 function addPlayerRow(player = {}) {
