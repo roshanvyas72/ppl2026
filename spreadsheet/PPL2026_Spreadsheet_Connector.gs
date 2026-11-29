@@ -101,7 +101,7 @@ function setupPplManagementSheets() {
           '=COUNTIF('+ts+'!I2:I1000,"Pending")',
           '=COUNTIF('+ts+'!I2:I1000,"Rejected")',
           '=COUNTIF('+ps+'!F2:F1000,"<>")',
-          '=COUNTIFS(Fixtures!D2:D1000,"'+sport+'",Fixtures!M2:M1000,FALSE)',
+          '=COUNTIFS(Fixtures!D2:D1000,"'+sport+'",Fixtures!N2:N1000,FALSE)',
           '=COUNTIF(Results!D2:D1000,"'+sport+'")'
         ]]);
       });
