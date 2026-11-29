@@ -127,12 +127,6 @@ const LANGUAGE_TEXT = {
     entryVolleyballLabel:"वॉलीबॉल",
     entryShootingBallLabel:"शूटिंग बॉल",
     entryFeeLabel:"एंट्री फीस",
-    eventNotesTitle:"अन्य महत्वपूर्ण अपडेट",
-    eventNoteMinimums:"क्रिकेट में कम से कम 11, वॉलीबॉल में 6 और शूटिंग बॉल में 7 खिलाड़ी आवश्यक हैं।",
-    eventNoteRegistration:"निर्धारित अवधि में इसी पोर्टल के माध्यम से टीम रजिस्ट्रेशन करें।",
-    eventNoteEditCode:"रजिस्ट्रेशन के बाद दिखने वाला निजी एडिट कोड सुरक्षित रखें। आगे टीम में बदलाव या खिलाड़ी जोड़ने के लिए यह आवश्यक होगा।",
-    eventNoteDirectory:"केवल आयोजकों द्वारा पुष्टि की गई टीमें सार्वजनिक टीम सूची में दिखाई देंगी।",
-    eventNoteFixtures:"मैच कार्यक्रम और परिणाम अंतिम होने पर इसी पोर्टल पर प्रकाशित किए जाएँगे।",
     announcementRegistrationTitle:"टीम रजिस्ट्रेशन की तारीखें",
     announcementRegistrationBody:"PPL-2026 के लिए टीम रजिस्ट्रेशन 1 दिसंबर से 15 दिसंबर 2026 तक किए जा सकेंगे। सभी टीमों से अनुरोध है कि निर्धारित अवधि में अपना रजिस्ट्रेशन पूरा करें।",
     announcementFeesTitle:"तीनों खेलों की एंट्री फीस",
@@ -262,12 +256,6 @@ const LANGUAGE_TEXT = {
     entryVolleyballLabel:"Volleyball",
     entryShootingBallLabel:"Shooting Ball",
     entryFeeLabel:"Entry fee",
-    eventNotesTitle:"Other important updates",
-    eventNoteMinimums:"Minimum squad sizes: Cricket 11, Volleyball 6 and Shooting Ball 7 players.",
-    eventNoteRegistration:"Register your team through this portal during the announced entry period.",
-    eventNoteEditCode:"Save the private edit code shown after submission; it is required to edit the team or add players later.",
-    eventNoteDirectory:"Only teams confirmed by organisers will appear in the public team directory.",
-    eventNoteFixtures:"Fixtures and results will be published on this portal as they are finalised.",
     announcementRegistrationTitle:"Team registration dates",
     announcementRegistrationBody:"Team registration for PPL-2026 will be open from 1 December to 15 December 2026. Teams are requested to complete registration within this period.",
     announcementFeesTitle:"Entry fees for all three sports",
@@ -430,12 +418,6 @@ function applyEntryInfoLanguage() {
     ["entryFeeLabel1","entryFeeLabel"],
     ["entryFeeLabel2","entryFeeLabel"],
     ["entryFeeLabel3","entryFeeLabel"],
-    ["eventNotesTitle","eventNotesTitle"],
-    ["eventNoteMinimums","eventNoteMinimums"],
-    ["eventNoteRegistration","eventNoteRegistration"],
-    ["eventNoteEditCode","eventNoteEditCode"],
-    ["eventNoteDirectory","eventNoteDirectory"],
-    ["eventNoteFixtures","eventNoteFixtures"]
   ];
   entries.forEach(([id,key]) => {
     const element = document.getElementById(id);
