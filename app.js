@@ -264,7 +264,7 @@ const LANGUAGE_TEXT = {
     registrationReference:"रजिस्ट्रेशन संदर्भ:", privateEditCode:"निजी एडिट कोड:", copyCode:"कोड कॉपी करें",
     editCodeHelp:"इस कोड को निजी रखें। भविष्य में टीम में बदलाव के लिए दोनों विवरण आवश्यक हैं। यह कोड केवल एक बार दिखाया जाएगा।",
     alreadyRegistered:"पहले से पंजीकृत हैं? टीम में बदलाव करें या खिलाड़ी जोड़ें",
-    editLookupIntro:"टीम पहली बार जमा करते समय मिला रजिस्ट्रेशन संदर्भ और निजी एडिट कोड दर्ज करें।",
+    editLookupIntro:"अपनी टीम का रजिस्ट्रेशन संदर्भ (PPL26-XXXXXXXX) और निजी एडिट कोड दर्ज करें। रजिस्ट्रेशन संदर्भ टीम की पहचान है।",
     registrationReferenceLabel:"रजिस्ट्रेशन संदर्भ", privateEditCodeLabel:"निजी एडिट कोड",
     loadMyTeam:"मेरी टीम खोलें", sportPrefix:"खेल:", confirmedEditNotice:"। पुष्टि की गई टीम में बदलाव करने पर आयोजक की समीक्षा तक स्थिति लंबित हो जाएगी।",
     captainEditRosterDefault:"न्यूनतम कुल सदस्य (कप्तान सहित): क्रिकेट 11, वॉलीबॉल 6 और शूटिंग बॉल 7। खिलाड़ी सूची में कप्तान के अलावा अन्य खिलाड़ियों का विवरण भरें। क्रिकेट में सभी खिलाड़ियों का मोबाइल नंबर अनिवार्य है।",
@@ -442,7 +442,7 @@ const LANGUAGE_TEXT = {
     registrationReference:"Registration reference:", privateEditCode:"Private edit code:", copyCode:"Copy code",
     editCodeHelp:"Keep this code private. You need both values to edit this team later. It will only be shown once.",
     alreadyRegistered:"Already registered? Edit your team or add players",
-    editLookupIntro:"Enter the registration reference and private edit code received when the team was first submitted.",
+    editLookupIntro:"Enter your team's registration reference (PPL26-XXXXXXXX) and private edit code. The reference identifies your team.",
     registrationReferenceLabel:"Registration reference", privateEditCodeLabel:"Private edit code",
     loadMyTeam:"Load my team", sportPrefix:"Sport:", confirmedEditNotice:". Changes to a confirmed team go back to Pending until an organiser reviews them.",
     captainEditRosterDefault:"Minimum total team members (captain included): Cricket 11, Volleyball 6 and Shooting Ball 7. Enter the other players in the player list. Every Cricket player must have a mobile number.",
@@ -810,7 +810,7 @@ function applyLanguage(language) {
   const editReferenceInput = $("#captainEditRef");
   if (editReferenceInput) editReferenceInput.placeholder = "PPL26-XXXXXXXX";
   const editCodeInput = $("#captainEditCode");
-  if (editCodeInput) editCodeInput.placeholder = currentLanguage === "hi" ? "48 कैरेक्टर का निजी कोड" : "48-character private code";
+  if (editCodeInput) editCodeInput.placeholder = currentLanguage === "hi" ? "निजी एडिट कोड" : "Private edit code";
 
   $$("#players .player-row, #captainEditPlayers .captain-edit-player-row").forEach(row => {
     const labels = row.querySelectorAll("label");
