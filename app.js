@@ -734,6 +734,15 @@ function applyLanguage(language) {
     if (sportOptions[2]) sportOptions[2].textContent = t("sportVolleyball");
     if (sportOptions[3]) sportOptions[3].textContent = t("sportShootingBall");
   }
+  const adminSportOptions = $("#adminManageSport")?.options || [];
+  if (adminSportOptions.length) {
+    adminSportOptions[0].textContent = t("adminSportAll");
+    if (adminSportOptions[1]) adminSportOptions[1].textContent = t("sportCricket");
+    if (adminSportOptions[2]) adminSportOptions[2].textContent = t("sportVolleyball");
+    if (adminSportOptions[3]) adminSportOptions[3].textContent = t("sportShootingBall");
+  }
+  const statusLabel = $("#adminStatusLabel");
+  if (statusLabel) statusLabel.textContent = t("adminStatusLabel");
   const statusOptions = $("#adminStatus")?.options || [];
   if (statusOptions.length) {
     statusOptions[0].textContent = t("allStatuses");
@@ -1322,6 +1331,7 @@ async function loadDirectoryTranslations() {
     return;
   }
   if (status) { status.hidden = false; status.textContent = t("directoryTranslationLoading"); }
+  renderTeams();
   try {
     const allTranslations = [];
     for (let offset = 0; offset < strings.length; offset += 700) {
@@ -1412,7 +1422,7 @@ function renderPlayerDirectory(sportTeams) {
   const previousTeam = select?.value || "";
   if (select) {
     const options = sportTeams.map((team) => '<option value="' + escapeHtml(team.id) + '">' +
-      escapeHtml(team.team_name) + '</option>').join("");
+      escapeHtml(directoryText(team.team_name)) + '</option>').join("");
     select.innerHTML = '<option value="">' + escapeHtml(t("allTeams")) + '</option>' + options;
     if (previousTeam && sportTeams.some((team) => String(team.id) === previousTeam)) {
       select.value = previousTeam;
@@ -1485,7 +1495,7 @@ function renderAdminDirectory() {
     const haystack = [
       team.team_name, team.captain_name, team.captain_father_name, team.captain_phone, team.village,
       ...players.flatMap((player) => [player.name, player.father_name, player.village, player.mobile])
-    ].filter(Boolean).join(" ").toLocaleLowerCase();
+    ].filter(Boolean).map(directorySearchText).join(" ");
     return !query || haystack.includes(query);
   });
   $("#adminList").innerHTML = teams.length ? teams.map((team) => {
@@ -1494,19 +1504,19 @@ function renderAdminDirectory() {
     const roster = players.length ? '<details class="admin-roster"><summary>' +
       escapeHtml(t("adminManagePlayers")) + ' <span class="roster-count">' + players.length + '</span></summary>' +
       '<div class="admin-roster-list">' + players.map((player,index) =>
-        '<article class="admin-player-row"><div><strong>' + (index+1) + '. ' + escapeHtml(player.name) +
-        '</strong><p>' + escapeHtml(t("adminFatherName")) + ': ' + escapeHtml(player.father_name) +
-        ' • ' + escapeHtml(t("adminVillage")) + ': ' + escapeHtml(player.village) +
+        '<article class="admin-player-row"><div><strong>' + (index+1) + '. ' + escapeHtml(directoryText(player.name)) +
+        '</strong><p>' + escapeHtml(t("adminFatherName")) + ': ' + escapeHtml(directoryText(player.father_name)) +
+        ' • ' + escapeHtml(t("adminVillage")) + ': ' + escapeHtml(directoryText(player.village)) +
         (player.mobile ? ' • ' + escapeHtml(player.mobile) : '') + '</p></div><div class="admin-row-actions">' +
         '<button type="button" class="small outline" data-admin-edit-player="' + escapeHtml(player.id) + '">' +
         escapeHtml(t("adminEditPlayer")) + '</button><button type="button" class="small danger-button" data-admin-delete-player="' +
         escapeHtml(player.id) + '">' + escapeHtml(t("adminDeletePlayer")) + '</button></div></article>'
       ).join("") + '</div></details>' : '<p class="muted admin-no-players">' + escapeHtml(t("adminNoPlayers")) + '</p>';
     return '<article class="admincard admin-team-card"><div class="admin-team-main"><strong>' +
-      escapeHtml(team.team_name) + ' • ' + escapeHtml(displaySport(team.sport)) + '</strong>' +
-      '<p>' + escapeHtml(t("adminCaptainName")) + ': ' + escapeHtml(team.captain_name) +
-      ' • ' + escapeHtml(t("adminCaptainFatherName")) + ': ' + escapeHtml(team.captain_father_name || "—") +
-      '<br>' + escapeHtml(t("adminVillage")) + ': ' + escapeHtml(team.village) +
+      escapeHtml(directoryText(team.team_name)) + ' • ' + escapeHtml(displaySport(team.sport)) + '</strong>' +
+      '<p>' + escapeHtml(t("adminCaptainName")) + ': ' + escapeHtml(directoryText(team.captain_name)) +
+      ' • ' + escapeHtml(t("adminCaptainFatherName")) + ': ' + escapeHtml(directoryText(team.captain_father_name || "—")) +
+      '<br>' + escapeHtml(t("adminVillage")) + ': ' + escapeHtml(directoryText(team.village)) +
       ' • ' + escapeHtml(team.captain_phone) + '</p><small>' + escapeHtml(t("teamPlayersCount",{count:count})) +
       (team.duplicate_review ? escapeHtml(t("duplicateReviewFlag")) : '') + '</small>' + roster + '</div>' +
       '<div class="admin-team-actions"><span class="tag ' + escapeHtml(String(team.status).toLowerCase()) + '">' +
