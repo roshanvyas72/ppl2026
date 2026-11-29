@@ -1420,7 +1420,10 @@ function renderPublicFixturesResults() {
     '<section class="schedule-date-group"><h2>' + escapeHtml(key === "undated" ? t("dateToBeAnnounced") : formatScheduleDate(group.date)) + '</h2>' +
     [...group.grounds.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([ground,matches]) =>
       '<section class="schedule-ground-group"><h3>🏟 ' + escapeHtml(ground === t("groundToBeAnnounced") ? ground : directoryText(ground)) + '</h3>' +
-      '<div class="schedule-match-list">' + matches.sort((a,b)=>new Date(a.match_date||0)-new Date(b.match_date||0)).map(item => {
+      '<div class="schedule-match-list">' + matches.sort((a,b)=>
+        String(a.match_time||"99:99").localeCompare(String(b.match_time||"99:99")) ||
+        Number(a.match_number||0)-Number(b.match_number||0)
+      ).map(item => {
         const time = formatScheduleTime(item.match_time);
         const groupLabel = item.group_name ? displayBracketGroup(item.group_name) : "";
         const round = displayScheduleRound(item.round_name || t("match"));
