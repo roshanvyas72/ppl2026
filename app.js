@@ -699,6 +699,8 @@ function applyLanguage(language) {
     ["#admin .page-head p","adminIntro"],
     ["#adminManagementTitle","adminManagementTitle"],
     ["#adminManagementIntro","adminManagementIntro"],
+    ["#adminTranslationsTitle","adminTranslationsTitle"],
+    ["#adminTranslationsIntro","adminTranslationsIntro"],
     ["#adminSportLabel","adminSportLabel"],
     ["#adminSearchLabel","adminSearchLabel"],
     ["#admin .section-head h2","duplicatePlayers"],
