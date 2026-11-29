@@ -17,6 +17,7 @@ let activeDirectoryView = "teams";
 let adminDirectoryTeams = [];
 let adminDirectoryPlayers = [];
 let directoryTextTranslations = new Map();
+let scheduleTextTranslations = new Map();
 let adminTranslations = [];
 let activeAdminTab = "management";
 let activeTranslationCategory = "team";
@@ -1334,7 +1335,7 @@ async function loadPublicData() {
 
 function renderPublicFixturesResults() {
   $("#fixtureList").innerHTML = publicFixtures.length ? publicFixtures.map((item) =>
-    '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(directoryText(item.round_name || t("match"))) +
+    '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(scheduleText(item.round_name || t("match"))) +
     '</strong><p>' + escapeHtml(directoryText(item.team_a || t("toBeAnnounced"))) + ' ' + escapeHtml(t("vs")) + ' ' + escapeHtml(directoryText(item.team_b || t("toBeAnnounced"))) +
     '</p><small>' + escapeHtml(item.match_date ? new Date(item.match_date).toLocaleString(currentLanguage === "hi" ? "hi-IN" : "en-IN") : t("toBeAnnounced")) +
     ' • ' + escapeHtml(directoryText(item.venue || t("toBeAnnounced"))) + '</small></div></article>'
@@ -1343,7 +1344,7 @@ function renderPublicFixturesResults() {
     '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + '</strong><p>' +
     escapeHtml(directoryText(item.team_a || t("teamA"))) + ' ' + escapeHtml(item.score_a || "") + ' ' + escapeHtml(t("vs")) + ' ' +
     escapeHtml(directoryText(item.team_b || t("teamB"))) + ' ' + escapeHtml(item.score_b || "") +
-    '</p><small>' + escapeHtml(directoryText(item.result_text || "")) + '</small></div></article>'
+    '</p><small>' + escapeHtml(scheduleText(item.result_text || "")) + '</small></div></article>'
   ).join("") : '<p class="muted">' + t("noResults") + '</p>';
 }
 
@@ -1365,6 +1366,12 @@ function directoryText(value) {
   return directoryTextTranslations.get(currentLanguage + "::" + key) || raw;
 }
 
+function scheduleText(value) {
+  const raw = String(value ?? "");
+  const key = normalizeDirectoryText(raw);
+  return scheduleTextTranslations.get(currentLanguage + "::" + key) || raw;
+}
+
 function directorySearchText(value) {
   const raw = String(value ?? "");
   return (raw + " " + directoryText(raw)).toLocaleLowerCase();
@@ -1380,6 +1387,8 @@ async function loadDirectoryTranslations() {
   const sourceResults = publicResults;
   const strings = [];
   const seen = new Set();
+  const scheduleStrings = [];
+  const scheduleSeen = new Set();
   const add = (value) => {
     const text = normalizeDirectoryText(value);
     const cacheKey = currentLanguage + "::" + text;
@@ -1389,6 +1398,15 @@ async function loadDirectoryTranslations() {
       seen.add(text);
     }
   };
+  const addScheduleTranslation = (value) => {
+    const text = normalizeDirectoryText(value);
+    const cacheKey = currentLanguage + "::" + text;
+    if (text && textNeedsScriptConversion(text) &&
+        !scheduleTextTranslations.has(cacheKey) && !scheduleSeen.has(text)) {
+      scheduleStrings.push(text);
+      scheduleSeen.add(text);
+    }
+  };
   sourceTeams.forEach((team) => {
     add(team.team_name); add(team.captain_name); add(team.captain_father_name); add(team.village);
   });
@@ -1396,12 +1414,14 @@ async function loadDirectoryTranslations() {
     add(player.name); add(player.father_name); add(player.village);
   });
   sourceFixtures.forEach((fixture) => {
-    add(fixture.round_name); add(fixture.team_a); add(fixture.team_b); add(fixture.venue);
+    addScheduleTranslation(fixture.round_name);
+    add(fixture.team_a); add(fixture.team_b); add(fixture.venue);
   });
   sourceResults.forEach((result) => {
-    add(result.team_a); add(result.team_b); add(result.result_text);
+    add(result.team_a); add(result.team_b);
+    addScheduleTranslation(result.result_text);
   });
-  if (!strings.length) {
+  if (!strings.length && !scheduleStrings.length) {
     if (status) { status.hidden = true; status.textContent = ""; }
     renderTeams();
     renderPublicFixturesResults();
@@ -1416,11 +1436,11 @@ async function loadDirectoryTranslations() {
     for (let offset = 0; offset < strings.length; offset += 700) {
       const batch = strings.slice(offset, offset + 700);
       const targetLanguage = currentLanguage;
-      const requestKey = targetLanguage + "::" + batch.join("\\u0000");
+      const requestKey = targetLanguage + "::transliterate::" + batch.join("\\u0000");
       let request = directoryTranslationInFlight.get(requestKey);
       if (!request) {
         request = supabaseClient.functions.invoke("ppl-transliterate", {
-          body: { texts: batch, target_language: targetLanguage }
+          body: { texts: batch, target_language: targetLanguage, conversion_mode: "transliterate" }
         }).finally(() => directoryTranslationInFlight.delete(requestKey));
         directoryTranslationInFlight.set(requestKey, request);
       }
@@ -1435,7 +1455,33 @@ async function loadDirectoryTranslations() {
         directoryTextTranslations.set(currentLanguage + "::" + normalizeDirectoryText(item.source_text), item.translated_text);
       }
     });
-    const missing = strings.some((value) => !directoryTextTranslations.has(currentLanguage + "::" + normalizeDirectoryText(value)));
+
+    const allScheduleTranslations = [];
+    scheduleStrings.sort((a,b) => a.localeCompare(b));
+    for (let offset = 0; offset < scheduleStrings.length; offset += 40) {
+      const batch = scheduleStrings.slice(offset, offset + 40);
+      const targetLanguage = currentLanguage;
+      const requestKey = targetLanguage + "::translate::" + batch.join("\\u0000");
+      let request = directoryTranslationInFlight.get(requestKey);
+      if (!request) {
+        request = supabaseClient.functions.invoke("ppl-transliterate", {
+          body: { texts: batch, target_language: targetLanguage, conversion_mode: "translate" }
+        }).finally(() => directoryTranslationInFlight.delete(requestKey));
+        directoryTranslationInFlight.set(requestKey, request);
+      }
+      const { data, error } = await request;
+      if (error) throw error;
+      allScheduleTranslations.push(...(data?.translations || []));
+    }
+    if (requestId !== directoryTranslationRequestId) return;
+    allScheduleTranslations.forEach((item) => {
+      if (item && typeof item.source_text === "string" && typeof item.translated_text === "string") {
+        scheduleTextTranslations.set(currentLanguage + "::" + normalizeDirectoryText(item.source_text), item.translated_text);
+      }
+    });
+
+    const missing = strings.some((value) => !directoryTextTranslations.has(currentLanguage + "::" + normalizeDirectoryText(value))) ||
+      scheduleStrings.some((value) => !scheduleTextTranslations.has(currentLanguage + "::" + normalizeDirectoryText(value)));
     if (status) {
       status.hidden = !missing;
       status.textContent = missing ? t("directoryTranslationUnavailable") : "";
