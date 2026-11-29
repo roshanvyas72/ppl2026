@@ -12,6 +12,10 @@ let publicTeams = [];
 let publicPlayers = [];
 let activePublicSport = "Cricket";
 let activeDirectoryView = "teams";
+let adminDirectoryTeams = [];
+let adminDirectoryPlayers = [];
+let directoryTextTranslations = new Map();
+let directoryTranslationRequestId = 0;
 
 const backendReady = () =>
   SUPABASE_URL.startsWith("https://") &&
@@ -275,6 +279,19 @@ const LANGUAGE_TEXT = {
     teamCaptain:"कप्तान", teamMemberCount:"कुल {count} सदस्य (कप्तान सहित)",
     noTeamSearchResults:"इस खोज से कोई टीम नहीं मिली।", noPlayerSearchResults:"इस फ़िल्टर से कोई खिलाड़ी नहीं मिला।",
     directoryTeamCount:"{count} टीमें", playerDirectorySummary:"{players} खिलाड़ी • {teams} टीमें",
+    directoryTranslationLoading:"नाम और स्थान हिंदी में बदले जा रहे हैं…",
+    directoryTranslationUnavailable:"कुछ नामों का भाषा रूपांतरण अभी उपलब्ध नहीं है; मूल प्रविष्टि दिखाई जा रही है।",
+    adminManagementTitle:"टीम और खिलाड़ी प्रबंधन", adminManagementIntro:"टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।",
+    adminSportLabel:"खेल", adminSportAll:"सभी खेल", adminSearchLabel:"खोजें", adminSearchPlaceholder:"टीम, कप्तान या खिलाड़ी खोजें",
+    adminEditTeam:"टीम एडिट करें", adminManagePlayers:"खिलाड़ी प्रबंधित करें", adminEditPlayer:"एडिट करें", adminDeletePlayer:"हटाएँ",
+    adminTeamName:"टीम का नाम", adminTeamSport:"खेल", adminCaptainName:"कप्तान का नाम", adminCaptainFatherName:"कप्तान के पिता का नाम",
+    adminVillage:"गाँव", adminCaptainMobile:"कप्तान का मोबाइल नंबर", adminStatusLabel:"स्थिति",
+    adminPlayerName:"खिलाड़ी का नाम", adminFatherName:"पिता का नाम", adminPlayerMobile:"मोबाइल नंबर",
+    adminOriginalTextNote:"यहाँ मूल रजिस्ट्रेशन टेक्स्ट दिखता है। सार्वजनिक सूची में चुनी हुई भाषा के अनुसार लिप्यंतरण दिखाई देगा।",
+    adminSave:"बदलाव सुरक्षित करें", adminCancel:"रद्द करें", adminEditorTeamTitle:"टीम का विवरण एडिट करें",
+    adminEditorPlayerTitle:"खिलाड़ी का विवरण एडिट करें", adminPlayersCount:"{count} खिलाड़ी", adminNoPlayers:"इस टीम में अलग खिलाड़ी प्रविष्टियाँ नहीं हैं।",
+    adminFilterEmpty:"इस फ़िल्टर के लिए कोई टीम नहीं मिली।", adminSaveSuccess:"बदलाव सुरक्षित हो गए।", adminDeletePlayerConfirm:"क्या आप इस खिलाड़ी को टीम से हटाना चाहते हैं? यह बदलाव वापस नहीं किया जा सकता।",
+    adminPlayerDeleteSuccess:"खिलाड़ी हटा दिया गया।", adminMobileError:"वैध भारतीय मोबाइल नंबर दर्ज करें।", adminPlayerMobileError:"मोबाइल नंबर 10 से 15 अंकों का होना चाहिए।",
     matchDay:"टूर्नामेंट कार्यक्रम", fixturesTitle:"कार्यक्रम", fixturesIntro:"मैचों की तारीख, समय, टीमें और स्थान यहाँ प्रकाशित किए जाएँगे।", fixturesFallback:"मैचों का कार्यक्रम यहाँ प्रकाशित किया जाएगा।",
     liveScores:"लाइव स्कोर", resultsTitle:"परिणाम और अंक तालिका", resultsFallback:"मैच परिणाम यहाँ प्रकाशित किए जाएँगे।",
     adminPanel:"आयोजक पैनल", adminIntro:"रजिस्ट्रेशन की समीक्षा करें, पुष्टि करें, अस्वीकार करें या हटाएँ। निजी प्रबंधन स्प्रेडशीट से भी इन्हीं रिकॉर्ड में बदलाव किया जा सकता है।",
@@ -429,6 +446,19 @@ const LANGUAGE_TEXT = {
     teamCaptain:"Captain", teamMemberCount:"{count} members (including captain)",
     noTeamSearchResults:"No teams match this search.", noPlayerSearchResults:"No players match this filter.",
     directoryTeamCount:"{count} teams", playerDirectorySummary:"{players} players • {teams} teams",
+    directoryTranslationLoading:"Converting names and places to English…",
+    directoryTranslationUnavailable:"Some names could not be converted; their original entries are shown.",
+    adminManagementTitle:"Manage teams and players", adminManagementIntro:"Edit team and captain details. View, edit or remove players within each team.",
+    adminSportLabel:"Sport", adminSportAll:"All sports", adminSearchLabel:"Search", adminSearchPlaceholder:"Search team, captain or player",
+    adminEditTeam:"Edit team", adminManagePlayers:"Manage players", adminEditPlayer:"Edit", adminDeletePlayer:"Remove",
+    adminTeamName:"Team name", adminTeamSport:"Sport", adminCaptainName:"Captain name", adminCaptainFatherName:"Captain's father's name",
+    adminVillage:"Village", adminCaptainMobile:"Captain mobile number", adminStatusLabel:"Status",
+    adminPlayerName:"Player name", adminFatherName:"Father's name", adminPlayerMobile:"Mobile number",
+    adminOriginalTextNote:"The original registration text is shown here. The public directory displays it in the selected language script.",
+    adminSave:"Save changes", adminCancel:"Cancel", adminEditorTeamTitle:"Edit team details",
+    adminEditorPlayerTitle:"Edit player details", adminPlayersCount:"{count} players", adminNoPlayers:"There are no separate player entries for this team.",
+    adminFilterEmpty:"No teams match these filters.", adminSaveSuccess:"Changes saved successfully.", adminDeletePlayerConfirm:"Remove this player from the team? This action cannot be undone.",
+    adminPlayerDeleteSuccess:"Player removed.", adminMobileError:"Enter a valid Indian mobile number.", adminPlayerMobileError:"Mobile number must contain 10 to 15 digits.",
     matchDay:"TOURNAMENT SCHEDULE", fixturesTitle:"Schedule", fixturesIntro:"Match dates, times, teams and venues will be published here.", fixturesFallback:"The match schedule will be published here.",
     liveScores:"LIVE SCORES", resultsTitle:"Results & standings", resultsFallback:"Results will be published here.",
     adminPanel:"Admin panel", adminIntro:"Review, confirm, reject or delete registrations. The private management spreadsheet can also update or delete the same database records.",
@@ -649,6 +679,10 @@ function applyLanguage(language) {
     ["#admin .page-head .eyebrow","restrictedAccess"],
     ["#admin .page-head h1","adminPanel"],
     ["#admin .page-head p","adminIntro"],
+    ["#adminManagementTitle","adminManagementTitle"],
+    ["#adminManagementIntro","adminManagementIntro"],
+    ["#adminSportLabel","adminSportLabel"],
+    ["#adminSearchLabel","adminSearchLabel"],
     ["#admin .section-head h2","duplicatePlayers"],
     ["#admin .section-head p","duplicatePrivacy"],
     ["#adminLogout","organiserSignOut"],
@@ -766,6 +800,8 @@ function applyLanguage(language) {
     languageButton.setAttribute("title", currentLanguage === "hi" ? "Switch to English" : "Switch to Hindi");
   }
 
+  const adminSearch = $("#adminManageSearch");
+  if (adminSearch) adminSearch.placeholder = t("adminSearchPlaceholder");
   const teamSearch = $("#teamDirectorySearch");
   if (teamSearch) teamSearch.placeholder = t("teamSearchPlaceholder");
   const playerSearch = $("#playerDirectorySearch");
@@ -1215,7 +1251,7 @@ async function loadPublicData() {
     $("#countCricket").textContent = sportTeamCounts.Cricket;
     $("#countVolleyball").textContent = sportTeamCounts.Volleyball;
     $("#countShootingBall").textContent = sportTeamCounts["Shooting Ball"];
-    renderTeams();
+    await loadDirectoryTranslations();
   } catch (error) {
     $("#teamList").textContent = t("directoryUnavailable");
     console.error("Public directory:", error);
@@ -1239,6 +1275,82 @@ async function loadPublicData() {
     escapeHtml(item.team_b || t("teamB")) + ' ' + escapeHtml(item.score_b || "") +
     '</p><small>' + escapeHtml(item.result_text || "") + '</small></div></article>'
   ).join("") : '<p class="muted">' + t("noResults") + '</p>';
+}
+
+function textNeedsScriptConversion(value, language = currentLanguage) {
+  const text = String(value || "").trim();
+  if (!text) return false;
+  const hasDevanagari = /[\\u0900-\\u097F]/u.test(text);
+  const hasLatin = /[A-Za-z]/.test(text);
+  return language === "hi" ? hasLatin : hasDevanagari;
+}
+
+function directoryText(value) {
+  const raw = String(value ?? "");
+  return directoryTextTranslations.get(currentLanguage + "::" + raw) || raw;
+}
+
+function directorySearchText(value) {
+  const raw = String(value ?? "");
+  return (raw + " " + directoryText(raw)).toLocaleLowerCase();
+}
+
+async function loadDirectoryTranslations() {
+  if (!supabaseClient) return;
+  const requestId = ++directoryTranslationRequestId;
+  const status = $("#directoryTranslationStatus");
+  const sportTeams = publicTeams.filter((team) => team.sport === activePublicSport);
+  const teamIds = new Set(sportTeams.map((team) => String(team.id)));
+  const strings = [];
+  const add = (value) => {
+    const text = String(value || "").trim().replace(/[\\r\\n]+/g, " ");
+    if (text && textNeedsScriptConversion(text) &&
+        !directoryTextTranslations.has(currentLanguage + "::" + text) && !strings.includes(text)) {
+      strings.push(text);
+    }
+  };
+  sportTeams.forEach((team) => {
+    add(team.team_name); add(team.captain_name); add(team.captain_father_name); add(team.village);
+  });
+  publicPlayers.forEach((player) => {
+    if (!teamIds.has(String(player.team_id))) return;
+    add(player.name); add(player.father_name); add(player.village);
+  });
+  if (!strings.length) {
+    if (status) { status.hidden = true; status.textContent = ""; }
+    renderTeams();
+    return;
+  }
+  if (status) { status.hidden = false; status.textContent = t("directoryTranslationLoading"); }
+  try {
+    const allTranslations = [];
+    for (let offset = 0; offset < strings.length; offset += 700) {
+      const batch = strings.slice(offset, offset + 700);
+      const { data, error } = await supabaseClient.functions.invoke("ppl-transliterate", {
+        body: { texts: batch, target_language: currentLanguage }
+      });
+      if (error) throw error;
+      const translations = data?.translations || [];
+      allTranslations.push(...translations);
+    }
+    if (requestId !== directoryTranslationRequestId) return;
+    allTranslations.forEach((item) => {
+      if (item && typeof item.source_text === "string" && typeof item.translated_text === "string") {
+        directoryTextTranslations.set(currentLanguage + "::" + item.source_text, item.translated_text);
+      }
+    });
+    const missing = strings.some((value) => !directoryTextTranslations.has(currentLanguage + "::" + value));
+    if (status) {
+      status.hidden = !missing;
+      status.textContent = missing ? t("directoryTranslationUnavailable") : "";
+    }
+    renderTeams();
+  } catch (error) {
+    if (requestId !== directoryTranslationRequestId) return;
+    console.warn("PPL directory script conversion:", error);
+    if (status) { status.hidden = false; status.textContent = t("directoryTranslationUnavailable"); }
+    renderTeams();
+  }
 }
 
 function setDirectoryView(view) {
@@ -1265,7 +1377,7 @@ function renderTeams() {
   const teamSearch = ($("#teamDirectorySearch")?.value || "").trim().toLocaleLowerCase();
   const visibleTeams = filtered.filter((team) => {
     const haystack = [team.team_name, team.captain_name, team.captain_father_name, team.village]
-      .filter(Boolean).join(" ").toLocaleLowerCase();
+      .map(directorySearchText).join(" ");
     return !teamSearch || haystack.includes(teamSearch);
   });
 
@@ -1283,11 +1395,11 @@ function renderTeams() {
       return '<article class="public-team-card public-team-summary-card">' +
         '<div class="public-team-heading"><div class="public-team-heading-main">' +
         '<span class="public-team-sport">' + escapeHtml(displaySport(team.sport)) + '</span><h3>' +
-        escapeHtml(team.team_name) + '</h3></div><span class="roster-count">' + playerCount +
+        escapeHtml(directoryText(team.team_name)) + '</h3></div><span class="roster-count">' + playerCount +
         '</span></div><div class="public-team-captain-grid">' +
-        '<div><span>' + escapeHtml(t("teamCaptain")) + '</span><strong>' + escapeHtml(team.captain_name || "—") + '</strong></div>' +
-        '<div><span>' + escapeHtml(t("captainFatherNameLabel")) + '</span><strong>' + escapeHtml(team.captain_father_name || "—") + '</strong></div>' +
-        '<div><span>' + escapeHtml(t("playerVillage")) + '</span><strong>' + escapeHtml(team.village || "—") + '</strong></div>' +
+        '<div><span>' + escapeHtml(t("teamCaptain")) + '</span><strong>' + escapeHtml(directoryText(team.captain_name || "—")) + '</strong></div>' +
+        '<div><span>' + escapeHtml(t("captainFatherNameLabel")) + '</span><strong>' + escapeHtml(directoryText(team.captain_father_name || "—")) + '</strong></div>' +
+        '<div><span>' + escapeHtml(t("playerVillage")) + '</span><strong>' + escapeHtml(directoryText(team.village || "—")) + '</strong></div>' +
         '</div><div class="team-members-footnote">' + escapeHtml(t("teamMemberCount",{count:playerCount})) + '</div></article>';
     }).join("");
   }
@@ -1316,8 +1428,8 @@ function renderPlayerDirectory(sportTeams) {
       .filter((player) => String(player.team_id) === String(team.id))
       .filter((player) => {
         if (!query) return true;
-        const playerText = [player.name, player.father_name, player.village].filter(Boolean).join(" ").toLocaleLowerCase();
-        const teamText = [team.team_name, team.captain_name, team.village].filter(Boolean).join(" ").toLocaleLowerCase();
+        const playerText = [player.name, player.father_name, player.village].map(directorySearchText).join(" ");
+        const teamText = [team.team_name, team.captain_name, team.village].map(directorySearchText).join(" ");
         return playerText.includes(query) || teamText.includes(query);
       });
     if (roster.length) groups.push({team,roster});
@@ -1335,41 +1447,223 @@ function renderPlayerDirectory(sportTeams) {
   const expandGroups = Boolean(query || selectedTeam);
   $("#playerList").innerHTML = groups.map(({team,roster}) =>
     '<details class="player-team-group"' + (expandGroups ? ' open' : '') + '><summary><span class="player-team-group-title">' +
-    '<strong>' + escapeHtml(team.team_name) + '</strong><small>' + escapeHtml(displaySport(team.sport)) +
+    '<strong>' + escapeHtml(directoryText(team.team_name)) + '</strong><small>' + escapeHtml(displaySport(team.sport)) +
     '</small></span><span class="roster-count">' + roster.length + '</span></summary>' +
     '<div class="player-team-group-body"><div class="public-player-table"><div class="public-player-table-head" aria-hidden="true"><span>' +
     escapeHtml(t("playerName")) + '</span><span>' + escapeHtml(t("fatherName")) + '</span><span>' +
     escapeHtml(t("playerVillage")) + '</span></div><ol class="public-player-list">' +
     roster.map((player,index) =>
       '<li><span class="public-player-name"><span class="player-index">' + (index+1) +
-      '</span><span class="public-player-name-text">' + escapeHtml(player.name || "—") +
+      '</span><span class="public-player-name-text">' + escapeHtml(directoryText(player.name || "—")) +
       '</span></span><span class="public-player-detail" data-label="' + escapeHtml(t("fatherName")) +
-      '">' + escapeHtml(player.father_name || "—") + '</span><span class="public-player-detail" data-label="' +
-      escapeHtml(t("playerVillage")) + '">' + escapeHtml(player.village || "—") + '</span></li>'
+      '">' + escapeHtml(directoryText(player.father_name || "—")) + '</span><span class="public-player-detail" data-label="' +
+      escapeHtml(t("playerVillage")) + '">' + escapeHtml(directoryText(player.village || "—")) + '</span></li>'
     ).join("") + '</ol></div></div></details>'
   ).join("");
 }
 async function loadAdmin() {
   if (!supabaseClient || !isAdmin) return;
-  const { data, error } = await supabaseClient.rpc("ppl_admin_registrations", {
-    p_status: $("#adminStatus").value || null
-  });
+  const { data: rawData, error } = await supabaseClient.rpc("ppl_admin_sheet_export");
   if (error) {
     $("#adminList").textContent = error.message;
     return;
   }
-  $("#adminList").innerHTML = (data || []).map((team) =>
-    '<article class="admincard"><div><strong>' + escapeHtml(team.team_name) + ' • ' + escapeHtml(displaySport(team.sport)) +
-    '</strong><p>' + escapeHtml(team.captain_name) + ' • ' + escapeHtml(team.captain_phone) + ' • ' +
-    escapeHtml(team.village) + '</p><small>' + escapeHtml(t("teamPlayersCount",{count:Number(team.player_count||0)+1})) +
-    (team.duplicate_review ? escapeHtml(t("duplicateReviewFlag")) : '') + '</small></div><div><span class="tag ' +
-    escapeHtml(String(team.status).toLowerCase()) + '">' + escapeHtml(displayStatus(team.status)) + '</span><div>' +
-    (team.status !== "Confirmed" ? '<button class="small outline" data-status="Confirmed" data-id="' + escapeHtml(team.id) + '">' + escapeHtml(t("confirm")) + '</button> ' : '') +
-    (team.status !== "Rejected" ? '<button class="small outline" data-status="Rejected" data-id="' + escapeHtml(team.id) + '">' + escapeHtml(t("reject")) + '</button> ' : '') +
-    '<button class="small danger-button" data-delete-team="' + escapeHtml(team.id) + '">' + escapeHtml(t("delete")) + '</button>' +
-    '</div></div></article>'
-  ).join("") || '<p>' + escapeHtml(t("noRegistrations")) + '</p>';
+  const data = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
+  adminDirectoryTeams = data?.teams || [];
+  adminDirectoryPlayers = data?.players || [];
+  renderAdminDirectory();
 }
+
+function renderAdminDirectory() {
+  const statusFilter = $("#adminStatus")?.value || "";
+  const sportFilter = $("#adminManageSport")?.value || "";
+  const query = ($("#adminManageSearch")?.value || "").trim().toLocaleLowerCase();
+  const teams = adminDirectoryTeams.filter((team) => {
+    if (statusFilter && team.status !== statusFilter) return false;
+    if (sportFilter && team.sport !== sportFilter) return false;
+    const players = adminDirectoryPlayers.filter((player) => String(player.team_id) === String(team.id));
+    const haystack = [
+      team.team_name, team.captain_name, team.captain_father_name, team.captain_phone, team.village,
+      ...players.flatMap((player) => [player.name, player.father_name, player.village, player.mobile])
+    ].filter(Boolean).join(" ").toLocaleLowerCase();
+    return !query || haystack.includes(query);
+  });
+  $("#adminList").innerHTML = teams.length ? teams.map((team) => {
+    const players = adminDirectoryPlayers.filter((player) => String(player.team_id) === String(team.id));
+    const count = players.length + 1;
+    const roster = players.length ? '<details class="admin-roster"><summary>' +
+      escapeHtml(t("adminManagePlayers")) + ' <span class="roster-count">' + players.length + '</span></summary>' +
+      '<div class="admin-roster-list">' + players.map((player,index) =>
+        '<article class="admin-player-row"><div><strong>' + (index+1) + '. ' + escapeHtml(player.name) +
+        '</strong><p>' + escapeHtml(t("adminFatherName")) + ': ' + escapeHtml(player.father_name) +
+        ' • ' + escapeHtml(t("adminVillage")) + ': ' + escapeHtml(player.village) +
+        (player.mobile ? ' • ' + escapeHtml(player.mobile) : '') + '</p></div><div class="admin-row-actions">' +
+        '<button type="button" class="small outline" data-admin-edit-player="' + escapeHtml(player.id) + '">' +
+        escapeHtml(t("adminEditPlayer")) + '</button><button type="button" class="small danger-button" data-admin-delete-player="' +
+        escapeHtml(player.id) + '">' + escapeHtml(t("adminDeletePlayer")) + '</button></div></article>'
+      ).join("") + '</div></details>' : '<p class="muted admin-no-players">' + escapeHtml(t("adminNoPlayers")) + '</p>';
+    return '<article class="admincard admin-team-card"><div class="admin-team-main"><strong>' +
+      escapeHtml(team.team_name) + ' • ' + escapeHtml(displaySport(team.sport)) + '</strong>' +
+      '<p>' + escapeHtml(t("adminCaptainName")) + ': ' + escapeHtml(team.captain_name) +
+      ' • ' + escapeHtml(t("adminCaptainFatherName")) + ': ' + escapeHtml(team.captain_father_name || "—") +
+      '<br>' + escapeHtml(t("adminVillage")) + ': ' + escapeHtml(team.village) +
+      ' • ' + escapeHtml(team.captain_phone) + '</p><small>' + escapeHtml(t("teamPlayersCount",{count:count})) +
+      (team.duplicate_review ? escapeHtml(t("duplicateReviewFlag")) : '') + '</small>' + roster + '</div>' +
+      '<div class="admin-team-actions"><span class="tag ' + escapeHtml(String(team.status).toLowerCase()) + '">' +
+      escapeHtml(displayStatus(team.status)) + '</span><button type="button" class="small outline" data-admin-edit-team="' +
+      escapeHtml(team.id) + '">' + escapeHtml(t("adminEditTeam")) + '</button>' +
+      (team.status !== "Confirmed" ? '<button class="small outline" data-status="Confirmed" data-id="' + escapeHtml(team.id) + '">' + escapeHtml(t("confirm")) + '</button> ' : '') +
+      (team.status !== "Rejected" ? '<button class="small outline" data-status="Rejected" data-id="' + escapeHtml(team.id) + '">' + escapeHtml(t("reject")) + '</button> ' : '') +
+      '<button class="small danger-button" data-delete-team="' + escapeHtml(team.id) + '">' + escapeHtml(t("delete")) + '</button></div></article>';
+  }).join("") : '<p class="muted">' + escapeHtml(t("adminFilterEmpty")) + '</p>';
+}
+
+function closeAdminEditor() {
+  const editor = $("#adminEditor");
+  editor.hidden = true;
+  editor.innerHTML = "";
+}
+
+function renderAdminEditorField(label, id, value, maxLength, type = "text", required = true) {
+  return '<label>' + escapeHtml(label) + '<input id="' + id + '" type="' + type + '" value="' +
+    escapeHtml(value || "") + '" maxlength="' + maxLength + '"' + (required ? ' required' : '') + '></label>';
+}
+
+function openAdminTeamEditor(teamId) {
+  const team = adminDirectoryTeams.find((item) => String(item.id) === String(teamId));
+  if (!team || !isAdmin) return;
+  const editor = $("#adminEditor");
+  editor.hidden = false;
+  editor.innerHTML = '<h3>' + escapeHtml(t("adminEditorTeamTitle")) + '</h3><p class="muted smalltext">' +
+    escapeHtml(t("adminOriginalTextNote")) + '</p><form id="adminTeamEditForm">' +
+    renderAdminEditorField(t("adminTeamName"),"adminEditTeamName",team.team_name,80) +
+    '<label>' + escapeHtml(t("adminTeamSport")) + '<select id="adminEditTeamSport" required>' +
+    ['Cricket','Volleyball','Shooting Ball'].map((sport) => '<option value="' + sport + '"' +
+      (team.sport === sport ? ' selected' : '') + '>' + escapeHtml(displaySport(sport)) + '</option>').join("") + '</select></label>' +
+    renderAdminEditorField(t("adminCaptainName"),"adminEditCaptainName",team.captain_name,100) +
+    renderAdminEditorField(t("adminCaptainFatherName"),"adminEditCaptainFather",team.captain_father_name,100) +
+    renderAdminEditorField(t("adminVillage"),"adminEditTeamVillage",team.village,80) +
+    renderAdminEditorField(t("adminCaptainMobile"),"adminEditCaptainPhone",team.captain_phone,18,"tel") +
+    '<label>' + escapeHtml(t("adminStatusLabel")) + '<select id="adminEditTeamStatus">' +
+    ['Pending','Confirmed','Rejected'].map((value) => '<option value="' + value + '"' +
+      (team.status === value ? ' selected' : '') + '>' + escapeHtml(displayStatus(value)) + '</option>').join("") + '</select></label>' +
+    '<div class="admin-editor-actions"><button type="submit" class="primary small">' + escapeHtml(t("adminSave")) +
+    '</button><button type="button" class="outline small" data-admin-cancel>' + escapeHtml(t("adminCancel")) +
+    '</button></div><p id="adminEditorMessage" class="message" aria-live="polite"></p></form>';
+  editor.dataset.recordId = String(team.id);
+  editor.dataset.recordType = "team";
+  editor.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function openAdminPlayerEditor(playerId) {
+  const player = adminDirectoryPlayers.find((item) => String(item.id) === String(playerId));
+  if (!player || !isAdmin) return;
+  const editor = $("#adminEditor");
+  editor.hidden = false;
+  editor.innerHTML = '<h3>' + escapeHtml(t("adminEditorPlayerTitle")) + '</h3><p class="muted smalltext">' +
+    escapeHtml(player.team_name) + ' • ' + escapeHtml(displaySport(player.sport)) + '</p><p class="muted smalltext">' +
+    escapeHtml(t("adminOriginalTextNote")) + '</p><form id="adminPlayerEditForm">' +
+    renderAdminEditorField(t("adminPlayerName"),"adminEditPlayerName",player.name,100) +
+    renderAdminEditorField(t("adminFatherName"),"adminEditPlayerFather",player.father_name,100) +
+    renderAdminEditorField(t("adminVillage"),"adminEditPlayerVillage",player.village,80) +
+    renderAdminEditorField(t("adminPlayerMobile"),"adminEditPlayerMobile",player.mobile||"",18,"tel",false) +
+    '<div class="admin-editor-actions"><button type="submit" class="primary small">' + escapeHtml(t("adminSave")) +
+    '</button><button type="button" class="outline small" data-admin-cancel>' + escapeHtml(t("adminCancel")) +
+    '</button></div><p id="adminEditorMessage" class="message" aria-live="polite"></p></form>';
+  editor.dataset.recordId = String(player.id);
+  editor.dataset.recordType = "player";
+  editor.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function submitAdminTeamEdit(event) {
+  event.preventDefault();
+  if (!isAdmin) return;
+  const phone = normalisePhone($("#adminEditCaptainPhone").value);
+  if (!phone) {
+    $("#adminEditorMessage").textContent = t("adminMobileError");
+    return;
+  }
+  const team = {
+    id: $("#adminEditor").dataset.recordId, action:"UPDATE",
+    team_name: $("#adminEditTeamName").value.trim(),
+    sport: $("#adminEditTeamSport").value,
+    captain_name: $("#adminEditCaptainName").value.trim(),
+    captain_father_name: $("#adminEditCaptainFather").value.trim(),
+    village: $("#adminEditTeamVillage").value.trim(),
+    captain_phone: phone,
+    status: $("#adminEditTeamStatus").value
+  };
+  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  setBusy(button,true,t("savingChanges"));
+  try {
+    const {error} = await supabaseClient.rpc("ppl_admin_sheet_apply",{
+      p_team_changes:[team],p_player_changes:[],p_fixture_changes:[],p_result_changes:[],p_announcement_changes:[]
+    });
+    if (error) throw error;
+    closeAdminEditor();
+    await loadAdmin();
+    await loadPublicData();
+    alert(t("adminSaveSuccess"));
+  } catch(error) {
+    $("#adminEditorMessage").textContent = error.message || t("loadFailed");
+    $("#adminEditorMessage").classList.add("error");
+  } finally {
+    if (button?.isConnected) setBusy(button,false);
+  }
+}
+
+async function submitAdminPlayerEdit(event) {
+  event.preventDefault();
+  if (!isAdmin) return;
+  const mobileRaw = $("#adminEditPlayerMobile").value.trim();
+  if (mobileRaw && !isValidPlayerMobile(mobileRaw)) {
+    $("#adminEditorMessage").textContent = t("adminPlayerMobileError");
+    return;
+  }
+  const player = {
+    id: $("#adminEditor").dataset.recordId, action:"UPDATE",
+    name: $("#adminEditPlayerName").value.trim(),
+    father_name: $("#adminEditPlayerFather").value.trim(),
+    village: $("#adminEditPlayerVillage").value.trim(),
+    mobile: mobileRaw ? (normalisePhone(mobileRaw) || mobileRaw) : ""
+  };
+  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  setBusy(button,true,t("savingChanges"));
+  try {
+    const {error} = await supabaseClient.rpc("ppl_admin_sheet_apply",{
+      p_team_changes:[],p_player_changes:[player],p_fixture_changes:[],p_result_changes:[],p_announcement_changes:[]
+    });
+    if (error) throw error;
+    closeAdminEditor();
+    await loadAdmin();
+    await loadPublicData();
+    alert(t("adminSaveSuccess"));
+  } catch(error) {
+    $("#adminEditorMessage").textContent = error.message || t("loadFailed");
+    $("#adminEditorMessage").classList.add("error");
+  } finally {
+    if (button?.isConnected) setBusy(button,false);
+  }
+}
+
+async function deleteAdminPlayer(playerId) {
+  if (!isAdmin) return;
+  if (!window.confirm(t("adminDeletePlayerConfirm"))) return;
+  const {error} = await supabaseClient.rpc("ppl_admin_sheet_apply",{
+    p_team_changes:[],p_player_changes:[{id:playerId,action:"DELETE"}],
+    p_fixture_changes:[],p_result_changes:[],p_announcement_changes:[]
+  });
+  if (error) {
+    alert(error.message);
+    return;
+  }
+  closeAdminEditor();
+  await loadAdmin();
+  await loadPublicData();
+  alert(t("adminPlayerDeleteSuccess"));
+}
+
+
 
 async function loadDuplicateQueue() {
   if (!supabaseClient || !isAdmin) return;
@@ -1460,10 +1754,25 @@ $("#publicSportTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-public-sport]");
   if (!button) return;
   activePublicSport = button.dataset.publicSport;
-  renderTeams();
+  loadDirectoryTranslations();
 });
-$("#adminStatus").addEventListener("change", loadAdmin);
+$("#adminStatus").addEventListener("change", renderAdminDirectory);
+$("#adminManageSport").addEventListener("change", renderAdminDirectory);
+$("#adminManageSearch").addEventListener("input", renderAdminDirectory);
+$("#adminEditor").addEventListener("click", (event) => {
+  if (event.target.closest("[data-admin-cancel]")) closeAdminEditor();
+});
+$("#adminEditor").addEventListener("submit", (event) => {
+  if (event.target.id === "adminTeamEditForm") submitAdminTeamEdit(event);
+  if (event.target.id === "adminPlayerEditForm") submitAdminPlayerEdit(event);
+});
 $("#adminList").addEventListener("click", (event) => {
+  const editTeamButton = event.target.closest("[data-admin-edit-team]");
+  if (editTeamButton && isAdmin) { openAdminTeamEditor(editTeamButton.dataset.adminEditTeam); return; }
+  const editPlayerButton = event.target.closest("[data-admin-edit-player]");
+  if (editPlayerButton && isAdmin) { openAdminPlayerEditor(editPlayerButton.dataset.adminEditPlayer); return; }
+  const deletePlayerButton = event.target.closest("[data-admin-delete-player]");
+  if (deletePlayerButton && isAdmin) { deleteAdminPlayer(deletePlayerButton.dataset.adminDeletePlayer); return; }
   const deleteButton = event.target.closest("[data-delete-team]");
   if (deleteButton && isAdmin) {
     deleteTeam(deleteButton.dataset.deleteTeam);
