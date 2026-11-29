@@ -42,11 +42,11 @@ const PPL_PLAYER_SHEETS = {
 };
 const PPL_FIXTURE_HEADERS = [
   "Action","Fixture ID","Match Key (do not edit)","Sport","Group","Round","Round Order","Match No",
-  "Team A","Team B","Match Date & Time","Ground","BYE","Next Match Key","Winner Slot","Published"
+  "Team A","Team B","Match Date","Match Time","Ground","BYE","Next Match Key","Winner Slot","Published"
 ];
 const PPL_RESULT_HEADERS = [
   "Action","Result ID","Match Key (do not edit)","Sport","Group","Round","Team A","Score A","Team B",
-  "Score B","Winner","Result Text","Match Date & Time","Ground","Published"
+  "Score B","Winner","Result Text","Match Date","Ground","Published"
 ];
 const PPL_TOURNAMENT_SETUP_HEADERS = ["Sport","Team ID (do not edit)","Confirmed Team Name","Group","Seed","Include"];
 const PPL_ANNOUNCEMENT_HEADERS = ["Action","Announcement ID","Title","Body","Published","Created At"];
@@ -184,7 +184,7 @@ function setupPplManagementSheets() {
       sh.setRowHeight(1,34);
       const widths=spec.name.endsWith("Teams")?[100,250,140,210,130,220,160,190,110,120,170,100,200]
         :spec.name.endsWith("Players")?[100,260,260,220,130,220,220,170,150,170]
-        :spec.name==="Fixtures"?[100,250,180,130,90,190,100,90,220,220,190,180,80,230,90,100]
+        :spec.name==="Fixtures"?[100,250,180,130,90,190,100,90,220,220,130,110,230,80,230,90,100]
         :spec.name==="Results"?[100,250,180,130,90,190,220,110,220,110,220,280,190,180,100]
         :spec.name==="Announcements"?[100,260,260,500,100,190]:[];
       widths.forEach((w,i)=>sh.setColumnWidth(i+1,w));
@@ -196,16 +196,17 @@ function setupPplManagementSheets() {
       }
       if(spec.name.endsWith("Players")) sh.getRange(2,2,999,2).setNumberFormat("@");
       if(spec.name==="Fixtures") {
-        sh.getRange("M2:M1000").insertCheckboxes();
-        sh.getRange("P2:P1000").insertCheckboxes();
-        sh.getRange("K2:K1000").setNumberFormat("dd-mmm-yyyy hh:mm");
-        sh.getRange("O2:O1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
-        sh.getRange("E2:E1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B","Knockout","Final"],true).setAllowInvalid(false).build());
+        sh.getRange("N2:N1000").insertCheckboxes();
+        sh.getRange("Q2:Q1000").insertCheckboxes();
+        sh.getRange("K2:K1000").setNumberFormat("dd-mmm-yyyy");
+        sh.getRange("L2:L1000").setNumberFormat("hh:mm");
+        sh.getRange("P2:P1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
+        sh.getRange("E2:E1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B","Final"],true).setAllowInvalid(false).build());
         sh.getRange("C2:C1000").setNumberFormat("@");
       }
       if(spec.name==="Results") {
         sh.getRange("O2:O1000").insertCheckboxes();
-        sh.getRange("M2:M1000").setNumberFormat("dd-mmm-yyyy hh:mm");
+        sh.getRange("M2:M1000").setNumberFormat("dd-mmm-yyyy");
         sh.getRange("C2:C1000").setNumberFormat("@");
       }
       if(spec.name==="Announcements") sh.getRange("E2:E1000").insertCheckboxes();
@@ -265,8 +266,8 @@ function refreshPplData() {
   const fixtures=data.fixtures||[], results=data.results||[], announcements=data.announcements||[];
   pplReplaceData_("Fixtures",PPL_FIXTURE_HEADERS,fixtures.map(x=>[
     "",String(x.id),x.match_key||"",x.sport,x.group_name||"",x.round_name||"",x.round_order||"",x.match_number||"",
-    x.team_a||"",x.team_b||"",x.match_date?new Date(x.match_date):"",x.venue||"",Boolean(x.is_bye),
-    x.next_match_key||"",x.next_slot||"",Boolean(x.published)
+    x.team_a||"",x.team_b||"",x.match_date?new Date(x.match_date):"",x.match_time||"",x.venue||"",
+    Boolean(x.is_bye),x.next_match_key||"",x.next_slot||"",Boolean(x.published)
   ]),true);
   pplReplaceData_("Results",PPL_RESULT_HEADERS,results.map(x=>[
     "",String(x.id),x.match_key||"",x.sport,x.group_name||"",x.round_name||"",x.team_a||"",x.score_a||"",
@@ -326,10 +327,10 @@ function applyPplChanges() {
       group_name:String(row[4]||"").trim(),round_name:String(row[5]||"").trim(),
       round_order:row[6]===""?null:Number(row[6]),match_number:row[7]===""?null:Number(row[7]),
       team_a:String(row[8]||"").trim(),team_b:String(row[9]||"").trim(),
-      match_date:pplDateValue_(row[10]),venue:String(row[11]||"").trim(),
-      is_bye:row[12]===true||String(row[12]).toUpperCase()==="TRUE",
-      next_match_key:String(row[13]||"").trim(),next_slot:String(row[14]||"").trim(),
-      published:row[15]===true||String(row[15]).toUpperCase()==="TRUE"
+      match_date:pplDateValue_(row[10]),match_time:pplTimeValue_(row[11]),venue:String(row[12]||"").trim(),
+      is_bye:row[13]===true||String(row[13]).toUpperCase()==="TRUE",
+      next_match_key:String(row[14]||"").trim(),next_slot:String(row[15]||"").trim(),
+      published:row[16]===true||String(row[16]).toUpperCase()==="TRUE"
     });
   });
   pplRows_(SpreadsheetApp.getActive().getSheetByName("Results")).forEach(row=>{
@@ -486,29 +487,51 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
     );
   }
   if(sheetName==="Fixtures") {
-    sh.getRange(2,13,bodyRows,1).insertCheckboxes();
-    sh.getRange(2,16,bodyRows,1).insertCheckboxes();
-    sh.getRange(2,11,bodyRows,1).setNumberFormat("dd-mmm-yyyy hh:mm");
+    sh.getRange(2,14,bodyRows,1).insertCheckboxes();
+    sh.getRange(2,17,bodyRows,1).insertCheckboxes();
+    sh.getRange(2,11,bodyRows,1).setNumberFormat("dd-mmm-yyyy");
+    sh.getRange(2,12,bodyRows,1).setNumberFormat("hh:mm");
     sh.getRange(2,3,bodyRows,1).setNumberFormat("@");
-    sh.getRange(2,5,bodyRows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B","Knockout","Final"],true).setAllowInvalid(false).build());
-    sh.getRange(2,15,bodyRows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
-    [100,250,180,130,90,190,100,90,220,220,190,180,80,230,90,100].forEach((w,i)=>sh.setColumnWidth(i+1,w));
+    sh.getRange(2,5,bodyRows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B","Final"],true).setAllowInvalid(false).build());
+    sh.getRange(2,16,bodyRows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
+    [100,250,180,130,90,190,100,90,220,220,130,110,230,80,230,90,100].forEach((w,i)=>sh.setColumnWidth(i+1,w));
+    pplApplyFixtureGroundValidations_(sh);
   }
   if(sheetName==="Results") {
     sh.getRange(2,15,bodyRows,1).insertCheckboxes();
-    sh.getRange(2,13,bodyRows,1).setNumberFormat("dd-mmm-yyyy hh:mm");
+    sh.getRange(2,13,bodyRows,1).setNumberFormat("dd-mmm-yyyy");
     sh.getRange(2,3,bodyRows,1).setNumberFormat("@");
     [100,250,180,130,90,190,220,110,220,110,220,280,190,180,100].forEach((w,i)=>sh.setColumnWidth(i+1,w));
   }
 }
 
 
+function pplApplyFixtureGroundValidations_(sh,startRow=2,rowCount=null) {
+  const last=sh.getLastRow();
+  const start=Math.max(2,startRow||2);
+  const count=rowCount==null?Math.max(0,last-start+1):rowCount;
+  if(!count) return;
+  const sports=sh.getRange(start,4,count,1).getValues();
+  const groundRange=sh.getRange(start,13,count,1);
+  for(let i=0;i<count;i++) {
+    const sport=String(sports[i][0]||"").trim();
+    const cell=sh.getRange(start+i,13);
+    if(sport==="Volleyball") {
+      cell.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["Ground A","Ground B"],true).setAllowInvalid(false).build());
+    } else if(sport==="Shooting Ball") {
+      cell.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["Shootingball Ground Mehro ka Guda"],true).setAllowInvalid(false).build());
+    } else {
+      cell.clearDataValidations();
+    }
+  }
+}
+
 function pplUpdateDashboardFormulas_() {
   const sh=SpreadsheetApp.getActive().getSheetByName("Dashboard");
   if(!sh) return;
   PPL_SPORTS.forEach((sport,index)=>{
     const row=index+4;
-    sh.getRange(row,7).setFormula('=COUNTIFS(Fixtures!D2:D1000,"'+sport+'",Fixtures!M2:M1000,FALSE)');
+    sh.getRange(row,7).setFormula('=COUNTIFS(Fixtures!D2:D1000,"'+sport+'",Fixtures!N2:N1000,FALSE)');
     sh.getRange(row,8).setFormula('=COUNTIF(Results!D2:D1000,"'+sport+'")');
   });
 }
@@ -642,6 +665,20 @@ function pplDateValue_(value) {
   if(!value)return null;
   if(value instanceof Date && !isNaN(value.getTime()))return value.toISOString();
   return String(value).trim()||null;
+}
+function pplTimeValue_(value) {
+  if(!value)return null;
+  if(value instanceof Date && !isNaN(value.getTime())) {
+    return Utilities.formatDate(value,SpreadsheetApp.getActive().getSpreadsheetTimeZone(),"HH:mm:ss");
+  }
+  const text=String(value).trim();
+  if(!text)return null;
+  if(!/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(text)) throw new Error("Match Time must use HH:MM, for example 09:30.");
+  return text.length===5?text+":00":text;
+}
+function pplTournamentDate_(day) {
+  // Noon in IST keeps the calendar day stable when converted to timestamptz.
+  return new Date(Date.UTC(2027,0,day,6,30,0));
 }
 
 function pplRpc_(name, payload) {
