@@ -982,13 +982,24 @@ async function loadPublicData() {
     if (playerResult.error) throw playerResult.error;
     publicTeams = teamResult.data || [];
     publicPlayers = playerResult.data || [];
-    $("#statTeams").textContent = publicTeams.length;
-    $("#statCricket").textContent = publicTeams.filter((t) => t.sport === "Cricket").length;
-    $("#statVolley").textContent = publicTeams.filter((t) => t.sport === "Volleyball").length;
-    $("#statShoot").textContent = publicTeams.filter((t) => t.sport === "Shooting Ball").length;
-    $("#countCricket").textContent = publicTeams.filter((t) => t.sport === "Cricket").length;
-    $("#countVolleyball").textContent = publicTeams.filter((t) => t.sport === "Volleyball").length;
-    $("#countShootingBall").textContent = publicTeams.filter((t) => t.sport === "Shooting Ball").length;
+
+    // Count each sport registration separately. A team using the same name in
+    // Cricket, Volleyball and Shooting Ball represents three registrations.
+    const sportTeamCounts = {
+      Cricket: publicTeams.filter((team) => team.sport === "Cricket").length,
+      Volleyball: publicTeams.filter((team) => team.sport === "Volleyball").length,
+      "Shooting Ball": publicTeams.filter((team) => team.sport === "Shooting Ball").length
+    };
+    const totalSportRegistrations =
+      sportTeamCounts.Cricket + sportTeamCounts.Volleyball + sportTeamCounts["Shooting Ball"];
+
+    $("#statTeams").textContent = totalSportRegistrations;
+    $("#statCricket").textContent = sportTeamCounts.Cricket;
+    $("#statVolley").textContent = sportTeamCounts.Volleyball;
+    $("#statShoot").textContent = sportTeamCounts["Shooting Ball"];
+    $("#countCricket").textContent = sportTeamCounts.Cricket;
+    $("#countVolleyball").textContent = sportTeamCounts.Volleyball;
+    $("#countShootingBall").textContent = sportTeamCounts["Shooting Ball"];
     renderTeams();
   } catch (error) {
     $("#teamList").textContent = t("directoryUnavailable");
