@@ -160,11 +160,12 @@ function setupPplManagementSheets() {
         ["19. If the captain mobile number is changed in the portal or spreadsheet, the new number becomes the Security Key."],
         ["20. Tournament Setup lists confirmed teams. Assign each team to Group A or B and set a unique seed within each group; Include must be TRUE."],
         ["21. Choose PPL Admin → Build knockout brackets, select a sport, then review generated matches and BYE advances on Fixtures."],
-        ["22. Generated bracket rows are Published by default so Group A/B and the knockout path appear on the portal immediately. The public Schedule shows a match only after both Match Date & Time and Ground are entered. Set Published FALSE to hide a match or bracket item."],
+        ["22. Generated fixtures default to 1–3 January 2027. Match Date and Match Time are separate; time is optional until confirmed. The portal Schedule groups matches by date and then Ground."],
         ["23. After a match, add/update its row on Results using the exact Match Key and enter scores plus the Winner. The winner advances automatically to its linked next match."],
-        ["24. Each group bracket stops at two qualifiers. Semi-final 1 is Group A qualifier 1 vs Group B qualifier 2; Semi-final 2 is Group B qualifier 1 vs Group A qualifier 2. The winners advance to the Final."],
-        ["25. The public Schedule is grouped by date and ground. The Results page shows Group A, Group B, semi-finals and final. For Cricket, set both semi-finals and the final to the third day."],
-        ["26. To enter a completed match result, add a new row on Results: Action=ADD, copy the Match Key and Sport from Fixtures, enter Team A/B, scores and the exact winning team name, then Apply changes. The winner will advance automatically."]
+        ["24. There are NO cross-group semi-finals. The last two qualifiers in Group A play the Group A Semi-final; the last two qualifiers in Group B play the Group B Semi-final. The Group A winner and Group B winner meet in the Final."],
+        ["25. Tournament dates: 1, 2 and 3 January 2027. Group rounds default across Days 1–2; both group semi-finals and the final default to Day 3."],
+        ["26. Volleyball grounds are Ground A and Ground B (dropdown). Shooting Ball uses Shootingball Ground Mehro ka Guda. Cricket has 4 or 5 grounds planned but names are not final; enter the confirmed ground names in Fixtures after they are decided."],
+        ["27. To enter a completed match result, add a new row on Results: Action=ADD, copy the Match Key and Sport from Fixtures, enter Team A/B, scores and the exact winning team name, then Apply changes. The winner will advance automatically."]
       ];
       sh.getRange(1,1,rows.length,1).setValues(rows);
       sh.setColumnWidth(1,1050);
@@ -602,7 +603,7 @@ function buildPplKnockoutBrackets() {
   const addFixture=(group,round,matchNo,roundName,left,right,isBye)=>{
     const key=code+"-"+group+"-R"+String(round).padStart(2,"0")+"-M"+String(matchNo).padStart(2,"0")+(isBye?"B":"");
     const fixture={action:"ADD",id:null,match_key:key,sport,group_name:group,round_name:roundName,
-      round_order:round,match_number:matchNo,team_a:"",team_b:"",match_date:null,venue:"",
+      round_order:round,match_number:matchNo,team_a:"",team_b:"",match_date:null,match_time:"",venue:"",
       is_bye:Boolean(isBye),next_match_key:"",next_slot:"",published:true};
     const put=(descriptor,side)=>{
       if(descriptor.matchKey) {
@@ -639,21 +640,43 @@ function buildPplKnockoutBrackets() {
     return entrants;
   };
   const qa=buildGroup("A",groups.A), qb=buildGroup("B",groups.B);
-  const sf1=addFixture("Knockout",90,1,"Semi-final",qa[0],qb[1],false);
-  const sf2=addFixture("Knockout",90,2,"Semi-final",qb[0],qa[1],false);
-  addFixture("Final",100,1,"Final",{name:"",matchKey:sf1.match_key},{name:"",matchKey:sf2.match_key},false);
+  const semiA=addFixture("A",90,1,"Group Semi-final",qa[0],qa[1],false);
+  const semiB=addFixture("B",90,1,"Group Semi-final",qb[0],qb[1],false);
+  addFixture("Final",100,1,"Final",{name:"",matchKey:semiA.match_key},{name:"",matchKey:semiB.match_key},false);
+
+  // Split group rounds across 1–2 January 2027. Each group's final semi-final
+  // and the overall final are placed on 3 January by default.
+  const maxGroupRound=Math.max(1,...generated.filter(f=>(f.group_name==="A"||f.group_name==="B")&&f.round_order<90).map(f=>f.round_order));
+  let volleyballGroundIndex=0;
+  generated.forEach(f=>{
+    const day=f.round_order>=90?3:(f.round_order<=Math.ceil(maxGroupRound/2)?1:2);
+    f.match_date=pplTournamentDate_(day);
+    if(!f.is_bye) {
+      if(sport==="Volleyball") {
+        f.venue=(volleyballGroundIndex++%2===0)?"Ground A":"Ground B";
+      } else if(sport==="Shooting Ball") {
+        f.venue="Shootingball Ground Mehro ka Guda";
+      }
+      // Cricket venue remains blank until the 4/5 final ground names are decided.
+    }
+  });
+
   const output=generated.map(f=>[f.action,"",f.match_key,f.sport,f.group_name,f.round_name,f.round_order,f.match_number,
-    f.team_a,f.team_b,"",f.venue,f.is_bye,f.next_match_key,f.next_slot,true]);
+    f.team_a,f.team_b,f.match_date,f.match_time,f.venue,f.is_bye,f.next_match_key,f.next_slot,true]);
   const start=fixtureSheet.getLastRow()+1;
   fixtureSheet.getRange(start,1,output.length,PPL_FIXTURE_HEADERS.length).setValues(output);
   fixtureSheet.getRange(start,1,output.length,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["ADD","UPDATE","DELETE"],true).setAllowInvalid(false).build());
-  fixtureSheet.getRange(start,13,output.length,1).insertCheckboxes();
-  fixtureSheet.getRange(start,16,output.length,1).insertCheckboxes();
-  fixtureSheet.getRange(start,11,output.length,1).setNumberFormat("dd-mmm-yyyy hh:mm");
+  fixtureSheet.getRange(start,14,output.length,1).insertCheckboxes();
+  fixtureSheet.getRange(start,17,output.length,1).insertCheckboxes();
+  fixtureSheet.getRange(start,11,output.length,1).setNumberFormat("dd-mmm-yyyy");
+  fixtureSheet.getRange(start,12,output.length,1).setNumberFormat("hh:mm");
+  pplApplyFixtureGroundValidations_(fixtureSheet,start,output.length);
   SpreadsheetApp.flush();
   const byeCount=generated.filter(x=>x.is_bye).length;
+  const matchCount=generated.length-byeCount;
   ui.alert("Bracket rows generated for "+sport+".\nGroup A: "+groups.A.length+" teams\nGroup B: "+groups.B.length+
-    "\nMatch and BYE rows: "+generated.length+" ("+byeCount+" BYEs)\n\nThe bracket will be published when you Apply changes. The Schedule page will show each played match after you assign both Match Date & Time and Ground.");
+    "\nPlayed matches: "+matchCount+"\nBYE advances: "+byeCount+
+    "\n\nDates default to 1–3 January 2027. Volleyball grounds rotate between Ground A and Ground B. Shooting Ball uses its specified ground. Cricket grounds remain blank until confirmed. Enter match times when decided, then Apply changes to portal.");
 }
 
 function pplRows_(sheet) {
