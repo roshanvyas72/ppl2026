@@ -119,28 +119,33 @@ async function cacheWrite(url: string, key: string, rows: Array<Record<string, s
   if (!response.ok) throw new Error("Translation cache write failed (" + response.status + ").");
 }
 
-async function transliterateSingle(text: string, targetCode: string, apiKey: string): Promise<string> {
-  const response = await fetch("https://api.sarvam.ai/transliterate", {
-    method: "POST",
-    headers: {
-      "api-subscription-key": apiKey,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      input: text,
-      source_language_code: "auto",
-      target_language_code: targetCode,
-      numerals_format: "international",
-      spoken_form: false
-    })
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const message = body?.error?.message || body?.message || "Transliteration provider error (" + response.status + ").";
+async function callSarvam(input: string, targetCode: string, apiKey: string) {
+  const retryDelays = [1500, 3000, 6000];
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch("https://api.sarvam.ai/transliterate", {
+      method: "POST",
+      headers: {
+        "api-subscription-key": apiKey,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        input,
+        source_language_code: "auto",
+        target_language_code: targetCode,
+        numerals_format: "international",
+        spoken_form: false
+      })
+    });
+    const body = await response.json().catch(() => ({}));
+    if (response.ok) return body;
+    const message = body?.error?.message || body?.message ||
+      "Transliteration provider error (" + response.status + ").";
+    if ((response.status === 429 || response.status === 503) && attempt < retryDelays.length) {
+      await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+      continue;
+    }
     throw new Error(message);
   }
-  const result = String(body.transliterated_text || "").trim();
-  return result || text;
 }
 
 function splitIntoBatches(texts: string[]) {
@@ -162,39 +167,20 @@ function splitIntoBatches(texts: string[]) {
 }
 
 async function transliterateBatch(texts: string[], targetCode: string, apiKey: string) {
-  const joined = texts.join("\n");
-  const response = await fetch("https://api.sarvam.ai/transliterate", {
-    method: "POST",
-    headers: {
-      "api-subscription-key": apiKey,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      input: joined,
-      source_language_code: "auto",
-      target_language_code: targetCode,
-      numerals_format: "international",
-      spoken_form: false
-    })
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const message = body?.error?.message || body?.message || "Transliteration provider error (" + response.status + ").";
-    throw new Error(message);
-  }
-  const lines = String(body.transliterated_text || "").split(/\r?\n/);
-  if (lines.length === texts.length && lines.every((line) => line.trim().length > 0)) {
-    return lines.map((line) => line.trim());
-  }
+  const body = await callSarvam(texts.join("\n"), targetCode, apiKey);
+  const output = String(body.transliterated_text || "").trim();
+  const lines = output
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
 
-  // Preserve row-to-name alignment if the model normalises line breaks.
-  const results: string[] = [];
-  for (let i = 0; i < texts.length; i += 4) {
-    const slice = texts.slice(i, i + 4);
-    const converted = await Promise.all(slice.map((text) => transliterateSingle(text, targetCode, apiKey)));
-    results.push(...converted);
-  }
-  return results;
+  if (lines.length === texts.length) return lines;
+
+  // Do not fan out into one API request per name: that triggers provider rate limits.
+  throw new Error(
+    "Sarvam returned " + lines.length + " output lines for " + texts.length +
+    " input names. The batch was not applied; it can be retried safely."
+  );
 }
 
 Deno.serve(async (request: Request) => {
@@ -282,6 +268,10 @@ Deno.serve(async (request: Request) => {
       }
     }
 
+    // Persist unchanged-script entries before making provider calls.
+    await cacheWrite(url, secret, cacheRows);
+    cacheRows.length = 0;
+
     const toConvert = needsConversion.filter(({ text }) => !results.has(text));
     for (const batch of splitIntoBatches(toConvert.map((item) => item.text))) {
       const converted = await transliterateBatch(batch, targetCode, sarvam);
@@ -295,9 +285,10 @@ Deno.serve(async (request: Request) => {
           target_language: target, translated_text: output
         });
       }
+      // Keep completed batches even if a later batch is rate-limited or malformed.
+      await cacheWrite(url, secret, cacheRows);
+      cacheRows.length = 0;
     }
-
-    await cacheWrite(url, secret, cacheRows);
     return json({
       target_language: target,
       translations: texts.map((source_text) => ({
