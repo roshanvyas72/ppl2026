@@ -598,3 +598,33 @@ footer{display:block;padding:24px 18px 22px}
   .bracket-final-column{grid-row:2}
   .bracket-side-b{grid-row:3}
 }
+
+/* Sport-separated tournament schedule and results */
+.tournament-date-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  margin:0 0 18px;padding:18px 20px;border:1px solid #d9e3ef;border-radius:15px;
+  background:linear-gradient(120deg,#f4f8fd,#fff);box-shadow:0 3px 12px rgba(16,37,63,.04)
+}
+.tournament-date-banner>div{display:grid;gap:5px}
+.tournament-date-banner span{color:var(--muted);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.tournament-date-banner strong{color:var(--navy);font-size:25px;line-height:1.15}
+.tournament-date-banner small{color:var(--muted);font-size:12px;font-weight:650}
+.fixture-sport-tabs,.result-sport-tabs{margin:16px 0 12px}
+.fixture-sport-info{margin:0 0 16px}
+.sport-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sport-detail-card{min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
+.sport-detail-card span{display:block;margin-bottom:6px;color:var(--muted);font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.06em}
+.sport-detail-card strong{display:block;color:var(--navy);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.fixture-bracket-panel{margin:0 0 18px;padding:16px}
+.fixture-bracket-panel .sport-bracket-section{margin:0;padding:0;border:0}
+.bracket-routing-note{margin:-5px 0 14px;color:var(--muted);font-size:12px;line-height:1.55}
+.result-match-card .result-score-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0 5px}
+.result-match-card .result-score-line>strong{color:var(--navy);font-size:16px;font-weight:900}
+.result-winner{display:inline-block;padding:5px 8px;border-radius:7px;background:#edf8f1;color:#17633e;font-size:11px;font-weight:850}
+.result-match-card>small{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.45}
+@media(max-width:620px){
+  .tournament-date-banner{align-items:flex-start;flex-direction:column;gap:7px;padding:16px}
+  .tournament-date-banner strong{font-size:22px}
+  .sport-detail-grid{grid-template-columns:1fr}
+  .fixture-bracket-panel{padding:11px}
+}
