@@ -426,7 +426,7 @@ begin
     'announcements_changed',v_announcement_count
   );
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.ppl_admin_sheet_export()
@@ -485,5 +485,4 @@ begin
     'results',v_results,'announcements',v_announcements
   );
 end;
-$function$
-
+$function$;
