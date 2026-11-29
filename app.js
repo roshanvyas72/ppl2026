@@ -13,6 +13,8 @@ let publicPlayers = [];
 let publicFixtures = [];
 let publicResults = [];
 let activePublicSport = "Cricket";
+let activeFixtureSport = "Cricket";
+let activeResultSport = "Cricket";
 let activeDirectoryView = "teams";
 let adminDirectoryTeams = [];
 let adminDirectoryPlayers = [];
@@ -315,6 +317,13 @@ const LANGUAGE_TEXT = {
     adminFilterEmpty:"इस फ़िल्टर के लिए कोई टीम नहीं मिली।", adminSaveSuccess:"बदलाव सुरक्षित हो गए।", adminDeletePlayerConfirm:"क्या आप इस खिलाड़ी को टीम से हटाना चाहते हैं? यह बदलाव वापस नहीं किया जा सकता।",
     adminPlayerDeleteSuccess:"खिलाड़ी हटा दिया गया।", adminMobileError:"वैध भारतीय मोबाइल नंबर दर्ज करें।", adminPlayerMobileError:"मोबाइल नंबर 10 से 15 अंकों का होना चाहिए।",
     matchDay:"टूर्नामेंट कार्यक्रम", fixturesTitle:"मैच समय-सारणी", fixturesIntro:"मैचों को तारीख और ग्राउंड के अनुसार देखें। प्रत्येक मैच का समय, समूह और राउंड यहाँ दिखेगा।", fixturesFallback:"मैचों की समय-सारणी जल्द प्रकाशित की जाएगी।",
+    fixtureDateLabel:"टूर्नामेंट की तारीखें", fixtureDateValue:"1–3 जनवरी 2027", fixtureDateNote:"तीनों खेलों के मैच इन्हीं तारीखों के दौरान होंगे।",
+    groundsLabel:"ग्राउंड", matchesLabel:"अनुमानित मैच",
+    cricketGroundsInfo:"4–5 ग्राउंड (अंतिम नाम तय होना बाकी है)", cricketMatchesInfo:"मैचों की संख्या शेड्यूल तय होने पर घोषित होगी",
+    volleyballGroundsInfo:"Ground A और Ground B", volleyballMatchesInfo:"48 या 64 मैच (अंतिम संख्या तय होना बाकी है)",
+    shootingGroundsInfo:"Shootingball Ground Mehro ka Guda", shootingMatchesInfo:"लगभग 24 मैच (अनुमानित)",
+    bracketTitle:"टूर्नामेंट ब्रैकेट", bracketPending:"मैच और टीमें प्रकाशित होने पर इस खेल का ब्रैकेट यहाँ दिखाई देगा।",
+    bracketNoCrossNote:"Group A का सेमीफाइनल केवल Group A के क्वालिफायरों के बीच और Group B का सेमीफाइनल केवल Group B के क्वालिफायरों के बीच होगा। दोनों विजेता फाइनल में मिलेंगे।", slotLabel:"स्लॉट",
     liveScores:"लाइव स्कोर", resultsTitle:"परिणाम और नॉकआउट क्रम", resultsFallback:"मैच परिणाम और ग्रुप ब्रैकेट जल्द प्रकाशित किए जाएँगे।",
     adminPanel:"आयोजक पैनल", adminIntro:"रजिस्ट्रेशन की समीक्षा करें, पुष्टि करें, अस्वीकार करें या हटाएँ। निजी प्रबंधन स्प्रेडशीट से भी इन्हीं रिकॉर्ड में बदलाव किया जा सकता है।",
     allStatuses:"सभी स्थितियाँ", statusPending:"लंबित", statusConfirmed:"पुष्ट", statusRejected:"अस्वीकृत",
@@ -502,6 +511,13 @@ const LANGUAGE_TEXT = {
     adminFilterEmpty:"No teams match these filters.", adminSaveSuccess:"Changes saved successfully.", adminDeletePlayerConfirm:"Remove this player from the team? This action cannot be undone.",
     adminPlayerDeleteSuccess:"Player removed.", adminMobileError:"Enter a valid Indian mobile number.", adminPlayerMobileError:"Mobile number must contain 10 to 15 digits.",
     matchDay:"TOURNAMENT SCHEDULE", fixturesTitle:"Match Schedule", fixturesIntro:"Browse matches by date and ground, with their times, groups and rounds.", fixturesFallback:"The match schedule will be published here.",
+    fixtureDateLabel:"Tournament dates", fixtureDateValue:"1–3 January 2027", fixtureDateNote:"Matches across all three sports will be held during these dates.",
+    groundsLabel:"Grounds", matchesLabel:"Planned matches",
+    cricketGroundsInfo:"4–5 grounds (final names to be confirmed)", cricketMatchesInfo:"Match count will be announced with the final schedule",
+    volleyballGroundsInfo:"Ground A and Ground B", volleyballMatchesInfo:"48 or 64 matches (final count pending)",
+    shootingGroundsInfo:"Shootingball Ground Mehro ka Guda", shootingMatchesInfo:"Approximately 24 matches (provisional)",
+    bracketTitle:"Tournament bracket", bracketPending:"This sport’s bracket will appear here once teams and fixtures are published.",
+    bracketNoCrossNote:"Group A’s semi-final is played within Group A, and Group B’s semi-final within Group B. The two group winners meet only in the Final.", slotLabel:"Slot",
     liveScores:"LIVE SCORES", resultsTitle:"Results & Knockout Brackets", resultsFallback:"Match results and group brackets will be published here.",
     adminPanel:"Admin panel", adminIntro:"Review, confirm, reject or delete registrations. The private management spreadsheet can also update or delete the same database records.",
     allStatuses:"All statuses", statusPending:"Pending", statusConfirmed:"Confirmed", statusRejected:"Rejected",
@@ -721,6 +737,9 @@ function applyLanguage(language) {
     ["#fixtures .page-head .eyebrow","matchDay"],
     ["#fixtures .page-head h1","fixturesTitle"],
     ["#fixturesIntro","fixturesIntro"],
+    ["#fixtureDateLabel","fixtureDateLabel"],
+    ["#fixtureDateValue","fixtureDateValue"],
+    ["#fixtureDateNote","fixtureDateNote"],
     ["#results .page-head .eyebrow","liveScores"],
     ["#results .page-head h1","resultsTitle"],
     ["#admin .page-head .eyebrow","restrictedAccess"],
@@ -810,7 +829,13 @@ function applyLanguage(language) {
   const sportTabLabels = [
     ["#publicSportTabs [data-public-sport='Cricket']","sportCricket","🏏 "],
     ["#publicSportTabs [data-public-sport='Volleyball']","sportVolleyball","🏐 "],
-    ["#publicSportTabs [data-public-sport='Shooting Ball']","sportShootingBall",""]
+    ["#publicSportTabs [data-public-sport='Shooting Ball']","sportShootingBall",""],
+    ["#fixtureSportTabs [data-fixture-sport='Cricket']","sportCricket","🏏 "],
+    ["#fixtureSportTabs [data-fixture-sport='Volleyball']","sportVolleyball","🏐 "],
+    ["#fixtureSportTabs [data-fixture-sport='Shooting Ball']","sportShootingBall",""],
+    ["#resultSportTabs [data-result-sport='Cricket']","sportCricket","🏏 "],
+    ["#resultSportTabs [data-result-sport='Volleyball']","sportVolleyball","🏐 "],
+    ["#resultSportTabs [data-result-sport='Shooting Ball']","sportShootingBall",""]
   ];
   sportTabLabels.forEach(([selector,key,prefix]) => {
     const button = $(selector);
