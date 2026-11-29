@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10253f"><meta name="description" content="पुष्करणा प्रीमियर लीग 2026 (PPL-2026)। आयोजक: मेहरों का गुड़ा। स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में।">
 <title>PPL-2026 | पुष्करणा प्रीमियर लीग 2026</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261129-3">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#home" aria-label="PPL 2026 home"><span class="brandmark">PPL</span><span><strong>PPL-2026</strong><small>पुष्करणा प्रीमियर लीग 2026</small></span></a><nav id="nav" aria-label="Main navigation"><button data-view="home" class="navbtn active">Overview</button><button data-view="teams" class="navbtn">Teams</button><button data-view="fixtures" class="navbtn">Fixtures</button><button data-view="results" class="navbtn">Results</button></nav><div class="topbar-actions"><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch to English">English</button><button type="button" data-view="organiserLogin" class="organiser-entry">आयोजक लॉगिन</button></div></header>
@@ -19,22 +19,22 @@
     <p id="entryInfoIntro">The official entry window and sport-wise fees for PPL-2026 are listed below.</p>
   </div>
   <div class="event-info-grid">
-    <article class="event-info-card">
+    <article class="event-info-card event-info-card--date">
       <span id="entryPeriodLabel">Registration period</span>
       <strong id="entryPeriodDates">1–15 December 2026</strong>
       <small id="entryPeriodNote">Team entries will be accepted from 1 December through 15 December 2026.</small>
     </article>
-    <article class="event-info-card">
+    <article class="event-info-card event-info-card--cricket">
       <span id="entryCricketLabel">Cricket</span>
       <strong>₹1,100</strong>
       <small id="entryFeeLabel1">Entry fee</small>
     </article>
-    <article class="event-info-card">
+    <article class="event-info-card event-info-card--volleyball">
       <span id="entryVolleyballLabel">Volleyball</span>
       <strong>₹500</strong>
       <small id="entryFeeLabel2">Entry fee</small>
     </article>
-    <article class="event-info-card">
+    <article class="event-info-card event-info-card--shooting">
       <span id="entryShootingBallLabel">Shooting Ball</span>
       <strong>₹500</strong>
       <small id="entryFeeLabel3">Entry fee</small>
@@ -52,7 +52,7 @@
   </div>
 </section>
 <div class="section-head"><div><span class="eyebrow">LATEST</span><h2>Tournament updates</h2></div></div><div id="announcements" class="panel"><p class="muted">Announcements will appear here after the tournament database is connected.</p></div></section>
-<section id="register" class="view"><div class="page-head"><span class="eyebrow">TEAM ENTRY</span><h1>Team registration</h1><p>No OTP or account is required. After submitting, save the private edit code to add missed players or correct team details later.</p></div><div class="panel narrow"><div id="setupNotice" class="notice" hidden><strong>Registration setup pending</strong><p>Connect the Supabase project URL and public anon key in app.js, then run the no-OTP database migration. Registration is disabled until the backend is connected.</p></div><form id="teamForm"><label>Captain's mobile number (India)<input id="captainPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 9876543210" maxlength="18" required></label><p class="muted smalltext">The number is collected for tournament communication. It is not verified by SMS or WhatsApp.</p><label>Sport<select id="sport" required><option value="">खेल चुनें</option><option value="Cricket">क्रिकेट</option><option value="Volleyball">वॉलीबॉल</option><option value="Shooting Ball">शूटिंग बॉल</option></select></label><label>Team name<input id="teamName" required maxlength="80"></label><label>Village<input id="village" required maxlength="80"></label><label>Captain / Team coordinator name<input id="captainName" required maxlength="100"></label><div class="section-head roster-head"><h3>Players</h3><button type="button" id="addPlayer" class="outline small">+ Add player</button></div><p id="rosterHelp" class="muted smalltext">Minimums: Cricket 11, Volleyball 6 and Shooting Ball 7 players. Player mobile is mandatory for Cricket and optional for the other sports.</p><div id="players"></div><button type="submit" class="primary full">Check & submit team</button></form><p id="regMsg" class="message" aria-live="polite"></p>
+<section id="register" class="view"><div class="page-head"><span class="eyebrow">TEAM ENTRY</span><h1>Team registration</h1><p>No OTP or account is required. After submitting, save the private edit code to add missed players or correct team details later.</p></div><div class="panel narrow"><div id="setupNotice" class="notice" hidden><strong>Registration setup pending</strong><p>Connect the Supabase project URL and public anon key in app.js, then run the no-OTP database migration. Registration is disabled until the backend is connected.</p></div><form id="teamForm"><label>Captain's mobile number (India)<input id="captainPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 9876543210" maxlength="18" required></label><p class="muted smalltext">The number is collected for tournament communication. It is not verified by SMS or WhatsApp.</p><label>Sport<select id="sport" required><option value="">खेल चुनें</option><option value="Cricket">क्रिकेट</option><option value="Volleyball">वॉलीबॉल</option><option value="Shooting Ball">शूटिंग बॉल</option></select></label><label>Team name<input id="teamName" required maxlength="80"></label><label>Village<input id="village" required maxlength="80"></label><label>Captain Name<input id="captainName" required maxlength="100"></label><div class="section-head roster-head"><h3>Players</h3><button type="button" id="addPlayer" class="outline small">+ Add player</button></div><p id="rosterHelp" class="muted smalltext">Minimums: Cricket 11, Volleyball 6 and Shooting Ball 7 players. Player mobile is mandatory for Cricket and optional for the other sports.</p><div id="players"></div><button type="submit" class="primary full">Check & submit team</button></form><p id="regMsg" class="message" aria-live="polite"></p>
 <div id="editCodeReceipt" class="edit-code-receipt" hidden>
   <strong>Save your private team-edit details</strong>
   <p>Registration reference: <code id="newRegistrationCode"></code></p>
@@ -71,7 +71,7 @@
       <p class="muted smalltext">Sport: <strong id="captainEditSport"></strong>. Changes to a confirmed team go back to Pending until an organiser reviews them.</p>
       <label>Team name<input id="captainEditTeamName" required maxlength="80"></label>
       <label>Village<input id="captainEditVillage" required maxlength="80"></label>
-      <label>Captain / Team coordinator name<input id="captainEditCaptainName" required maxlength="100"></label>
+      <label>Captain Name<input id="captainEditCaptainName" required maxlength="100"></label>
       <label>Captain's mobile number<input id="captainEditPhone" type="tel" inputmode="tel" required maxlength="18"></label>
       <div class="section-head roster-head"><h3>Players</h3><button type="button" id="addCaptainEditPlayer" class="outline small">+ Add player</button></div>
       <p id="captainEditRosterHelp" class="muted smalltext">Minimums: Cricket 11, Volleyball 6 and Shooting Ball 7 players. Cricket requires every player's mobile number.</p>
@@ -88,5 +88,5 @@
 <section id="admin" class="view"><div class="page-head"><span class="eyebrow">RESTRICTED</span><h1>Admin panel</h1><p>Review, confirm, reject or delete registrations. The private management spreadsheet can also update or delete the same database records.</p></div><div class="toolbar"><select id="adminStatus"><option value="">सभी स्थितियाँ</option><option value="Pending">लंबित</option><option value="Confirmed">पुष्ट</option><option value="Rejected">अस्वीकृत</option></select></div><div id="adminList" class="panel"></div><div class="section-head"><div><h2>Potential duplicate players</h2><p class="muted">Only administrators can view these identity details.</p></div></div><div id="duplicateQueue" class="panel"><p class="muted">No duplicate cases loaded.</p></div><button id="adminLogout" class="outline">Organiser sign out</button></section>
 </main><footer><strong>PPL-2026</strong><span>पुष्करणा प्रीमियर लीग 2026</span><small>स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में • आयोजक: मेहरों का गुड़ा</small></footer>
 <div id="modal" class="modal" hidden><div class="modalbox"><button id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261129-3"></script>
 </body></html>
