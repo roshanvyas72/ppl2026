@@ -51,7 +51,7 @@ begin
   if length(v_captain_mobile) <> 10
      or v_captain_mobile !~ '^[6-9][0-9]{9}$'
      or v_captain_mobile ~ '^([0-9])\\1+$'
-     or v_captain_mobile in ('0123456789','1234567890','9876543210') then
+     or v_captain_mobile in ('0123456789','1234567890') then
     raise exception 'Enter a valid 10-digit Indian captain mobile number. Placeholder numbers such as 0000000000 are not accepted.';
   end if;
 
@@ -74,8 +74,8 @@ begin
           length(digits) not between 10 and 15
           or digits ~ '^([0-9])\1+$'
           or canonical ~ '^([0-9])\1+$'
-          or digits in ('0123456789','1234567890','9876543210')
-          or canonical in ('0123456789','1234567890','9876543210')
+          or digits in ('0123456789','1234567890')
+          or canonical in ('0123456789','1234567890')
           or (length(canonical) = 10 and canonical !~ '^[6-9][0-9]{9}$')
           or left(digits, 1) = '0'
         )

@@ -60,7 +60,7 @@ function isPlaceholderMobile(raw) {
   const digits = canonicalMobile(raw);
   return Boolean(digits) && (
     /^(\d)\1+$/.test(digits) ||
-    ["0123456789", "1234567890", "9876543210"].includes(digits)
+    ["0123456789", "1234567890"].includes(digits)
   );
 }
 
