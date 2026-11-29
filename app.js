@@ -718,6 +718,7 @@ function applyLanguage(language) {
     ["#adminLogout","organiserSignOut"],
     ["footer span","footerSubtitle"],
     ["footer small","footerSupport"],
+    ["#footerOrganiserLogin","organiserLogin"],
     ["#modal h2","duplicatePlayers"],
     ["#modal p","duplicateModalIntro"],
     ["#submitAnyway","submitForReview"]
