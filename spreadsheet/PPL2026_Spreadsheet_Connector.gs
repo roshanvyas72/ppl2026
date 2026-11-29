@@ -147,7 +147,7 @@ function setupPplManagementSheets() {
         SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(true).build()
       );
       sh.getRange("G2:G1000").setDataValidation(
-        SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],true).setAllowInvalid(true).build()
+        SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],false).setAllowInvalid(true).build()
       );
       sh.getRange("A2:A1000").setBackground("#ffffff");
       sh.getRange("E2:E1000").setBackground("#ffffff");
@@ -592,7 +592,7 @@ function pplEnsureTournamentSetupSheets_() {
       SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(true).build()
     );
     sh.getRange("G2:G1000").setDataValidation(
-      SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],true).setAllowInvalid(true).build()
+      SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],false).setAllowInvalid(true).build()
     );
     sh.getRange("A2:A1000").setBackground("#ffffff");
     sh.getRange("E2:E1000").setBackground("#ffffff");
@@ -654,7 +654,7 @@ function pplRefreshTournamentSetup_(teams) {
       SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(true).build()
     );
     sh.getRange("G2:G1000").setDataValidation(
-      SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],true).setAllowInvalid(true).build()
+      SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],false).setAllowInvalid(true).build()
     );
     sh.getRange("A2:A1000").setBackground("#ffffff");
     sh.getRange("E2:E1000").setBackground("#ffffff");
@@ -727,14 +727,6 @@ function pplTournamentEntries_(sport) {
     groups[group]=entries;
   });
   return groups;
-}
-
-function pplSeedOrder_(bracketSize) {
-  let order=[1,2];
-  for(let size=4;size<=bracketSize;size*=2) {
-    order=order.flatMap(seed=>[seed,size+1-seed]);
-  }
-  return order;
 }
 
 function pplBuildTournamentGroupFixtures_(sport,group,teams) {
