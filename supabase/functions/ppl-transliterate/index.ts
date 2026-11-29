@@ -94,16 +94,26 @@ async function cacheRead(url: string, key: string, hashes: string[]) {
       select: "source_hash,translated_text",
       source_hash: "in.(" + group.join(",") + ")"
     });
-    const response = await fetch(url + "/rest/v1/ppl_public_transliteration_cache?" + query.toString(), {
-      headers: { apikey: key, Authorization: "Bearer " + key }
-    });
-    if (!response.ok) throw new Error("Translation cache read failed (" + response.status + ").");
-    const rows = await response.json();
-    for (const row of rows) found.set(row.source_hash, row.translated_text);
+    const headers = { apikey: key, Authorization: "Bearer " + key };
+    const cacheResponse = await fetch(
+      url + "/rest/v1/ppl_public_transliteration_cache?" + query.toString(),
+      { headers }
+    );
+    if (!cacheResponse.ok) throw new Error("Translation cache read failed (" + cacheResponse.status + ").");
+    const cacheRows = await cacheResponse.json();
+    for (const row of cacheRows) found.set(row.source_hash, row.translated_text);
+
+    // Organiser-approved values always win over automatic cache values.
+    const overrideResponse = await fetch(
+      url + "/rest/v1/ppl_public_transliteration_overrides?" + query.toString(),
+      { headers }
+    );
+    if (!overrideResponse.ok) throw new Error("Translation override read failed (" + overrideResponse.status + ").");
+    const overrideRows = await overrideResponse.json();
+    for (const row of overrideRows) found.set(row.source_hash, row.translated_text);
   }
   return found;
 }
-
 async function cacheWrite(url: string, key: string, rows: Array<Record<string, string>>) {
   if (!rows.length) return;
   const response = await fetch(url + "/rest/v1/ppl_public_transliteration_cache?on_conflict=source_hash", {
