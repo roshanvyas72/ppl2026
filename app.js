@@ -1274,14 +1274,14 @@ async function loadPublicData() {
   renderAnnouncements(announcements.data || []);
   $("#fixtureList").innerHTML = fixtures.data?.length ? fixtures.data.map((item) =>
     '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(item.round_name || t("match")) +
-    '</strong><p>' + escapeHtml(item.team_a || t("toBeAnnounced")) + ' ' + escapeHtml(t("vs")) + ' ' + escapeHtml(item.team_b || t("toBeAnnounced")) +
+    '</strong><p>' + escapeHtml(directoryText(item.team_a || t("toBeAnnounced"))) + ' ' + escapeHtml(t("vs")) + ' ' + escapeHtml(directoryText(item.team_b || t("toBeAnnounced"))) +
     '</p><small>' + escapeHtml(item.match_date ? new Date(item.match_date).toLocaleString(currentLanguage === "hi" ? "hi-IN" : "en-IN") : t("toBeAnnounced")) +
     ' • ' + escapeHtml(item.venue || t("toBeAnnounced")) + '</small></div></article>'
   ).join("") : '<p class="muted">' + t("noFixtures") + '</p>';
   $("#resultList").innerHTML = results.data?.length ? results.data.map((item) =>
     '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + '</strong><p>' +
-    escapeHtml(item.team_a || t("teamA")) + ' ' + escapeHtml(item.score_a || "") + ' ' + escapeHtml(t("vs")) + ' ' +
-    escapeHtml(item.team_b || t("teamB")) + ' ' + escapeHtml(item.score_b || "") +
+    escapeHtml(directoryText(item.team_a || t("teamA"))) + ' ' + escapeHtml(item.score_a || "") + ' ' + escapeHtml(t("vs")) + ' ' +
+    escapeHtml(directoryText(item.team_b || t("teamB"))) + ' ' + escapeHtml(item.score_b || "") +
     '</p><small>' + escapeHtml(item.result_text || "") + '</small></div></article>'
   ).join("") : '<p class="muted">' + t("noResults") + '</p>';
 }
@@ -1308,26 +1308,29 @@ async function loadDirectoryTranslations() {
   if (!supabaseClient) return;
   const requestId = ++directoryTranslationRequestId;
   const status = $("#directoryTranslationStatus");
-  const sportTeams = publicTeams.filter((team) => team.sport === activePublicSport);
-  const teamIds = new Set(sportTeams.map((team) => String(team.id)));
+  const sourceTeams = [...publicTeams, ...(isAdmin ? adminDirectoryTeams : [])];
+  const sourcePlayers = [...publicPlayers, ...(isAdmin ? adminDirectoryPlayers : [])];
   const strings = [];
+  const seen = new Set();
   const add = (value) => {
     const text = String(value || "").trim().replace(/[\\r\\n]+/g, " ");
+    const cacheKey = currentLanguage + "::" + text;
     if (text && textNeedsScriptConversion(text) &&
-        !directoryTextTranslations.has(currentLanguage + "::" + text) && !strings.includes(text)) {
+        !directoryTextTranslations.has(cacheKey) && !seen.has(text)) {
       strings.push(text);
+      seen.add(text);
     }
   };
-  sportTeams.forEach((team) => {
+  sourceTeams.forEach((team) => {
     add(team.team_name); add(team.captain_name); add(team.captain_father_name); add(team.village);
   });
-  publicPlayers.forEach((player) => {
-    if (!teamIds.has(String(player.team_id))) return;
+  sourcePlayers.forEach((player) => {
     add(player.name); add(player.father_name); add(player.village);
   });
   if (!strings.length) {
     if (status) { status.hidden = true; status.textContent = ""; }
     renderTeams();
+    if (isAdmin) renderAdminDirectory();
     return;
   }
   if (status) { status.hidden = false; status.textContent = t("directoryTranslationLoading"); }
@@ -1355,11 +1358,13 @@ async function loadDirectoryTranslations() {
       status.textContent = missing ? t("directoryTranslationUnavailable") : "";
     }
     renderTeams();
+    if (isAdmin) renderAdminDirectory();
   } catch (error) {
     if (requestId !== directoryTranslationRequestId) return;
     console.warn("PPL directory script conversion:", error);
     if (status) { status.hidden = false; status.textContent = t("directoryTranslationUnavailable"); }
     renderTeams();
+    if (isAdmin) renderAdminDirectory();
   }
 }
 
@@ -1482,6 +1487,7 @@ async function loadAdmin() {
   adminDirectoryTeams = data?.teams || [];
   adminDirectoryPlayers = data?.players || [];
   renderAdminDirectory();
+  loadDirectoryTranslations();
 }
 
 function renderAdminDirectory() {
