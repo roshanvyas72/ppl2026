@@ -207,7 +207,7 @@ function updateRosterMobileRequirements() {
 const LANGUAGE_TEXT = {
   hi: {
     brandSubtitle:"पुष्करणा प्रीमियर लीग 2026", navHome:"मुख्य पृष्ठ", navTeams:"टीम एवं खिलाड़ी",
-    navFixtures:"कार्यक्रम", navResults:"परिणाम", organiserLogin:"आयोजक लॉगिन",
+    navFixtures:"मैच समय-सारणी", navResults:"परिणाम", organiserLogin:"आयोजक लॉगिन",
     registerTeam:"टीम पंजीकृत करें", registerSport:"टीम रजिस्ट्रेशन",
     heroEyebrow:"आयोजक: मेहरों का गुड़ा",
     memorialEyebrow:"स्मृति एवं श्रद्धांजलि",
@@ -314,8 +314,8 @@ const LANGUAGE_TEXT = {
     adminEditorPlayerTitle:"खिलाड़ी का विवरण एडिट करें", adminPlayersCount:"{count} खिलाड़ी", adminNoPlayers:"इस टीम में अलग खिलाड़ी प्रविष्टियाँ नहीं हैं।",
     adminFilterEmpty:"इस फ़िल्टर के लिए कोई टीम नहीं मिली।", adminSaveSuccess:"बदलाव सुरक्षित हो गए।", adminDeletePlayerConfirm:"क्या आप इस खिलाड़ी को टीम से हटाना चाहते हैं? यह बदलाव वापस नहीं किया जा सकता।",
     adminPlayerDeleteSuccess:"खिलाड़ी हटा दिया गया।", adminMobileError:"वैध भारतीय मोबाइल नंबर दर्ज करें।", adminPlayerMobileError:"मोबाइल नंबर 10 से 15 अंकों का होना चाहिए।",
-    matchDay:"टूर्नामेंट कार्यक्रम", fixturesTitle:"कार्यक्रम", fixturesIntro:"मैचों की तारीख, समय, टीमें और स्थान यहाँ प्रकाशित किए जाएँगे।", fixturesFallback:"मैचों का कार्यक्रम यहाँ प्रकाशित किया जाएगा।",
-    liveScores:"लाइव स्कोर", resultsTitle:"परिणाम और अंक तालिका", resultsFallback:"मैच परिणाम यहाँ प्रकाशित किए जाएँगे।",
+    matchDay:"टूर्नामेंट कार्यक्रम", fixturesTitle:"मैच समय-सारणी", fixturesIntro:"मैचों को तारीख और ग्राउंड के अनुसार देखें। प्रत्येक मैच का समय, समूह और राउंड यहाँ दिखेगा।", fixturesFallback:"मैचों की समय-सारणी जल्द प्रकाशित की जाएगी।",
+    liveScores:"लाइव स्कोर", resultsTitle:"परिणाम और नॉकआउट क्रम", resultsFallback:"मैच परिणाम और ग्रुप ब्रैकेट जल्द प्रकाशित किए जाएँगे।",
     adminPanel:"आयोजक पैनल", adminIntro:"रजिस्ट्रेशन की समीक्षा करें, पुष्टि करें, अस्वीकार करें या हटाएँ। निजी प्रबंधन स्प्रेडशीट से भी इन्हीं रिकॉर्ड में बदलाव किया जा सकता है।",
     allStatuses:"सभी स्थितियाँ", statusPending:"लंबित", statusConfirmed:"पुष्ट", statusRejected:"अस्वीकृत",
     duplicatePlayers:"संभावित डुप्लिकेट खिलाड़ी", duplicatePrivacy:"इन पहचान विवरणों को केवल आयोजक देख सकते हैं।",
@@ -364,8 +364,11 @@ const LANGUAGE_TEXT = {
     awaitingReview:" रजिस्ट्रेशन आयोजक की समीक्षा की प्रतीक्षा में है।",
     missingEditCode:"रजिस्ट्रेशन प्राप्त हुआ, लेकिन सुरक्षा कुंजी नहीं मिली। आयोजकों से संपर्क करें।",
     directoryUnavailable:"टीम और खिलाड़ी सूची अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।",
-    noAnnouncements:"अभी कोई नई सूचना प्रकाशित नहीं हुई है।", noFixtures:"अभी कोई मैच कार्यक्रम प्रकाशित नहीं हुआ है।",
+    noAnnouncements:"अभी कोई नई सूचना प्रकाशित नहीं हुई है।", noFixtures:"अभी कोई मैच समय-सारणी प्रकाशित नहीं हुई है।",
     noResults:"अभी कोई परिणाम प्रकाशित नहीं हुआ है।", match:"मैच", toBeAnnounced:"जल्द घोषित किया जाएगा",
+    dateToBeAnnounced:"तारीख जल्द घोषित होगी", groundToBeAnnounced:"ग्राउंड जल्द घोषित होगा",
+    groupA:"ग्रुप A", groupB:"ग्रुप B", knockoutStage:"सेमीफाइनल", finalStage:"फाइनल",
+    byeAdvance:"बाई — अगले राउंड में प्रवेश", winnerLabel:"विजेता", upcomingMatch:"आगामी मैच",
     captain:"कप्तान", confirmed:"पुष्ट", players:"कुल सदस्य (कप्तान सहित)", fatherLabel:"पिता", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
     teamA:"टीम A", teamB:"टीम B", vs:"बनाम",
     duplicateSameMobile:"एक ही मोबाइल नंबर",
@@ -496,8 +499,8 @@ const LANGUAGE_TEXT = {
     adminEditorPlayerTitle:"Edit player details", adminPlayersCount:"{count} players", adminNoPlayers:"There are no separate player entries for this team.",
     adminFilterEmpty:"No teams match these filters.", adminSaveSuccess:"Changes saved successfully.", adminDeletePlayerConfirm:"Remove this player from the team? This action cannot be undone.",
     adminPlayerDeleteSuccess:"Player removed.", adminMobileError:"Enter a valid Indian mobile number.", adminPlayerMobileError:"Mobile number must contain 10 to 15 digits.",
-    matchDay:"TOURNAMENT SCHEDULE", fixturesTitle:"Schedule", fixturesIntro:"Match dates, times, teams and venues will be published here.", fixturesFallback:"The match schedule will be published here.",
-    liveScores:"LIVE SCORES", resultsTitle:"Results & standings", resultsFallback:"Results will be published here.",
+    matchDay:"TOURNAMENT SCHEDULE", fixturesTitle:"Match Schedule", fixturesIntro:"Browse matches by date and ground, with their times, groups and rounds.", fixturesFallback:"The match schedule will be published here.",
+    liveScores:"LIVE SCORES", resultsTitle:"Results & Knockout Brackets", resultsFallback:"Match results and group brackets will be published here.",
     adminPanel:"Admin panel", adminIntro:"Review, confirm, reject or delete registrations. The private management spreadsheet can also update or delete the same database records.",
     allStatuses:"All statuses", statusPending:"Pending", statusConfirmed:"Confirmed", statusRejected:"Rejected",
     duplicatePlayers:"Potential duplicate players", duplicatePrivacy:"Only administrators can view these identity details.",
@@ -548,6 +551,9 @@ const LANGUAGE_TEXT = {
     directoryUnavailable:"Team and player directory is temporarily unavailable. Please try again later.",
     noAnnouncements:"No published announcements yet.", noFixtures:"No published fixtures yet.",
     noResults:"No published results yet.", match:"Match", toBeAnnounced:"To be announced",
+    dateToBeAnnounced:"Date to be announced", groundToBeAnnounced:"Ground to be announced",
+    groupA:"Group A", groupB:"Group B", knockoutStage:"Semi-finals", finalStage:"Final",
+    byeAdvance:"BYE — advances to the next round", winnerLabel:"Winner", upcomingMatch:"Upcoming match",
     captain:"Captain", confirmed:"Confirmed", players:"Total members (captain included)", fatherLabel:"Father", playerListPending:"Player list not added yet.",
     teamA:"Team A", teamB:"Team B", vs:"vs",
     duplicateSameMobile:"Same mobile number",
@@ -1324,8 +1330,8 @@ async function loadPublicData() {
 
   const [announcements, fixtures, results] = await Promise.all([
     supabaseClient.from("ppl_announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }),
-    supabaseClient.from("ppl_fixtures").select("sport,round_name,team_a,team_b,match_date,venue").eq("published", true).order("match_date"),
-    supabaseClient.from("ppl_results").select("sport,team_a,team_b,score_a,score_b,result_text,match_date").eq("published", true).order("match_date", { ascending: false })
+    supabaseClient.from("ppl_fixtures").select("sport,group_name,round_name,round_order,match_number,match_key,team_a,team_b,match_date,venue,published,is_bye").eq("published", true).order("match_date"),
+    supabaseClient.from("ppl_results").select("sport,match_key,winner_team,team_a,team_b,score_a,score_b,result_text,match_date,published").eq("published", true).order("match_date", { ascending: false })
   ]);
   publicFixtures = fixtures.data || [];
   publicResults = results.data || [];
@@ -1333,19 +1339,137 @@ async function loadPublicData() {
   await loadDirectoryTranslations();
 }
 
+function displayScheduleRound(value) {
+  const raw = String(value || t("match"));
+  if (currentLanguage !== "hi") return raw;
+  const known = {
+    "Semi-final":"सेमीफाइनल","Final":"फाइनल","Quarter-final":"क्वार्टर फाइनल",
+    "Round of 16":"राउंड ऑफ 16","Round of 32":"राउंड ऑफ 32","Group Semi-final":"ग्रुप सेमीफाइनल"
+  };
+  if (known[raw]) return known[raw];
+  const groupRound = raw.match(/^Group Round (\d+)$/i);
+  if (groupRound) return "ग्रुप राउंड " + groupRound[1];
+  const round = raw.match(/^Round (\d+)$/i);
+  if (round) return "राउंड " + round[1];
+  if (/^BYE/i.test(raw)) return t("byeAdvance");
+  return scheduleText(raw);
+}
+
+function displayBracketGroup(group) {
+  if (group === "A") return t("groupA");
+  if (group === "B") return t("groupB");
+  if (group === "Knockout") return t("knockoutStage");
+  if (group === "Final") return t("finalStage");
+  return currentLanguage === "hi" ? "अन्य मैच" : "Other matches";
+}
+
+function displayBracketParticipant(value) {
+  const raw = String(value || "").trim();
+  if (/^Winner of /i.test(raw)) {
+    const key = raw.replace(/^Winner of /i, "");
+    const matchNo = key.match(/M(\d+)/i)?.[1];
+    return currentLanguage === "hi" ? "मैच " + (matchNo || "") + " का विजेता" : "Winner of Match " + (matchNo || "");
+  }
+  return directoryText(raw || t("toBeAnnounced"));
+}
+
+function formatScheduleDate(value) {
+  if (!value) return t("dateToBeAnnounced");
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? t("dateToBeAnnounced") :
+    date.toLocaleDateString(currentLanguage === "hi" ? "hi-IN" : "en-IN", {
+      weekday:"long", day:"numeric", month:"long", year:"numeric"
+    });
+}
+
+function formatScheduleTime(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" :
+    date.toLocaleTimeString(currentLanguage === "hi" ? "hi-IN" : "en-IN", {hour:"2-digit",minute:"2-digit"});
+}
+
 function renderPublicFixturesResults() {
-  $("#fixtureList").innerHTML = publicFixtures.length ? publicFixtures.map((item) =>
-    '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(scheduleText(item.round_name || t("match"))) +
-    '</strong><p>' + escapeHtml(directoryText(item.team_a || t("toBeAnnounced"))) + ' ' + escapeHtml(t("vs")) + ' ' + escapeHtml(directoryText(item.team_b || t("toBeAnnounced"))) +
-    '</p><small>' + escapeHtml(item.match_date ? new Date(item.match_date).toLocaleString(currentLanguage === "hi" ? "hi-IN" : "en-IN") : t("toBeAnnounced")) +
-    ' • ' + escapeHtml(directoryText(item.venue || t("toBeAnnounced"))) + '</small></div></article>'
+  const scheduled = publicFixtures.filter(item => !item.is_bye);
+  const dateGroups = new Map();
+  scheduled.forEach(item => {
+    const date = item.match_date ? new Date(item.match_date) : null;
+    const dateKey = date && !Number.isNaN(date.getTime())
+      ? [date.getFullYear(),date.getMonth()+1,date.getDate()].join("-")
+      : "undated";
+    if (!dateGroups.has(dateKey)) dateGroups.set(dateKey,{date:date,grounds:new Map()});
+    const dateGroup = dateGroups.get(dateKey);
+    const ground = String(item.venue || "").trim() || t("groundToBeAnnounced");
+    if (!dateGroup.grounds.has(ground)) dateGroup.grounds.set(ground,[]);
+    dateGroup.grounds.get(ground).push(item);
+  });
+  const sortedDateGroups = [...dateGroups.entries()].sort((a,b) => {
+    if (a[0] === "undated") return 1;
+    if (b[0] === "undated") return -1;
+    return a[1].date - b[1].date;
+  });
+  $("#fixtureList").innerHTML = sortedDateGroups.length ? sortedDateGroups.map(([key,group]) =>
+    '<section class="schedule-date-group"><h2>' + escapeHtml(key === "undated" ? t("dateToBeAnnounced") : formatScheduleDate(group.date)) + '</h2>' +
+    [...group.grounds.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([ground,matches]) =>
+      '<section class="schedule-ground-group"><h3>🏟 ' + escapeHtml(ground === t("groundToBeAnnounced") ? ground : directoryText(ground)) + '</h3>' +
+      '<div class="schedule-match-list">' + matches.sort((a,b)=>new Date(a.match_date||0)-new Date(b.match_date||0)).map(item => {
+        const time = formatScheduleTime(item.match_date);
+        const groupLabel = item.group_name ? displayBracketGroup(item.group_name) : "";
+        const round = displayScheduleRound(item.round_name || t("match"));
+        const matchNo = item.match_number ? " · " + (currentLanguage === "hi" ? "मैच " : "Match ") + item.match_number : "";
+        return '<article class="schedule-match-card"><div class="schedule-match-meta"><strong>' +
+          escapeHtml(displaySport(item.sport)) + (groupLabel ? " · " + escapeHtml(groupLabel) : "") +
+          '</strong><span>' + escapeHtml(round + matchNo) + '</span></div><p>' +
+          escapeHtml(displayBracketParticipant(item.team_a)) + ' <b>' + escapeHtml(t("vs")) + '</b> ' +
+          escapeHtml(displayBracketParticipant(item.team_b)) + '</p>' +
+          (time ? '<small>' + escapeHtml(time) + '</small>' : '') + '</article>';
+      }).join("") + '</div></section>'
+    ).join("") + '</section>'
   ).join("") : '<p class="muted">' + t("noFixtures") + '</p>';
-  $("#resultList").innerHTML = publicResults.length ? publicResults.map((item) =>
+
+  const resultByKey = new Map(publicResults.filter(item=>item.match_key).map(item=>[item.match_key,item]));
+  const bracketFixtures = publicFixtures.filter(item=>item.group_name);
+  const groupOrder = ["A","B","Knockout","Final"];
+  const sections = groupOrder.map(groupName=>{
+    const items = bracketFixtures.filter(item=>item.group_name===groupName)
+      .sort((a,b)=>(Number(a.round_order||0)-Number(b.round_order||0))||(Number(a.match_number||0)-Number(b.match_number||0)));
+    if(!items.length) return "";
+    const rounds = new Map();
+    items.forEach(item=>{
+      const key=String(item.round_order ?? item.round_name ?? "0");
+      if(!rounds.has(key)) rounds.set(key,{name:item.round_name||t("match"),items:[]});
+      rounds.get(key).items.push(item);
+    });
+    return '<section class="bracket-group"><h2>' + escapeHtml(displayBracketGroup(groupName)) + '</h2><div class="bracket-round-list">' +
+      [...rounds.values()].map(round=>
+        '<section class="bracket-round"><h3>' + escapeHtml(displayScheduleRound(round.name)) + '</h3><div class="bracket-match-list">' +
+        round.items.map(item=>{
+          const result=resultByKey.get(item.match_key);
+          if(item.is_bye) {
+            const advancing=displayBracketParticipant(item.team_a||item.team_b);
+            return '<article class="bracket-match bye"><strong>' + escapeHtml(t("byeAdvance")) +
+              '</strong><p>' + escapeHtml(advancing) + '</p></article>';
+          }
+          const teamA=displayBracketParticipant(item.team_a);
+          const teamB=displayBracketParticipant(item.team_b);
+          const winner=result?.winner_team ? directoryText(result.winner_team) : "";
+          const scoreLine=result ? (String(result.score_a||"") + " — " + String(result.score_b||"")) : t("upcomingMatch");
+          return '<article class="bracket-match"><strong>' +
+            escapeHtml((item.match_number ? (currentLanguage==="hi"?"मैच ":"Match ")+item.match_number+" · " : "")+displaySport(item.sport)) +
+            '</strong><p>' + escapeHtml(teamA) + ' <b>' + escapeHtml(t("vs")) + '</b> ' + escapeHtml(teamB) + '</p>' +
+            '<small>' + escapeHtml(scoreLine) + '</small>' +
+            (winner ? '<span class="bracket-winner">' + escapeHtml(t("winnerLabel")) + ': ' + escapeHtml(winner) + '</span>' : '') +
+            '</article>';
+        }).join("") + '</div></section>'
+      ).join("") + '</div></section>';
+  }).join("");
+  const legacyResults = publicResults.filter(item=>!item.match_key).map(item =>
     '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + '</strong><p>' +
     escapeHtml(directoryText(item.team_a || t("teamA"))) + ' ' + escapeHtml(item.score_a || "") + ' ' + escapeHtml(t("vs")) + ' ' +
     escapeHtml(directoryText(item.team_b || t("teamB"))) + ' ' + escapeHtml(item.score_b || "") +
     '</p><small>' + escapeHtml(scheduleText(item.result_text || "")) + '</small></div></article>'
-  ).join("") : '<p class="muted">' + t("noResults") + '</p>';
+  ).join("");
+  $("#resultList").innerHTML = sections || legacyResults ? sections + legacyResults : '<p class="muted">' + t("noResults") + '</p>';
 }
 
 function textNeedsScriptConversion(value, language = currentLanguage) {
