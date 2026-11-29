@@ -110,7 +110,7 @@ function rosterMobileIssueText(issue) {
 }
 
 function refreshMobileFeedback(rowsSelector, mobileSelector, nameSelector, captainPhoneSelector, captainNameSelector) {
-  const rows = $(rowsSelector);
+  const rows = $$(rowsSelector);
   const captainDigits = canonicalMobile($(captainPhoneSelector)?.value || "");
   const captainName = $(captainNameSelector)?.value.trim() || t("captain");
   rows.forEach((row) => {
