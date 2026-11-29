@@ -45,11 +45,20 @@ function validPublishableKey(key: string): boolean {
   return Boolean(key) && keys.includes(key);
 }
 
+function keyFromEnvJson(name: string): string {
+  try {
+    const raw = JSON.parse(Deno.env.get(name) || "{}");
+    const item = raw.default ?? Object.values(raw)[0];
+    if (typeof item === "string") return item;
+    if (item && typeof item === "object") return item.api_key || item.key || item.value || "";
+  } catch {
+    return "";
+  }
+  return "";
+}
+
 function serviceKey(): string {
-  const keys = valuesFromEnvJson("SUPABASE_SECRET_KEYS");
-  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (legacy) keys.push(legacy);
-  return keys[0] || "";
+  return keyFromEnvJson("SUPABASE_SECRET_KEYS") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 }
 
 function allowRequest(ip: string): boolean {
