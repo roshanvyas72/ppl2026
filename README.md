@@ -4,6 +4,13 @@ Portal: https://roshanvyas72.github.io/ppl2026/
 Repository: https://github.com/roshanvyas72/ppl2026  
 Backend: Supabase PostgreSQL and Auth.
 
+## Event identity
+
+- Official name: **Pushkarna Premier League 2026 (PPL-2026)**.
+- Organiser: **Mehro Ka Guda**.
+- Dedicated in memory of **Late Shri Lakshmilal Ji Pushkarna**.
+- Hindi is the default portal language; visitors can switch to English.
+
 ## Portal languages
 
 - The public portal opens in Hindi by default.
