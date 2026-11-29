@@ -17,6 +17,7 @@ let adminDirectoryPlayers = [];
 let directoryTextTranslations = new Map();
 let adminTranslations = [];
 let activeAdminTab = "management";
+let activeTranslationCategory = "team";
 let directoryTranslationRequestId = 0;
 const directoryTranslationInFlight = new Map();
 
@@ -288,7 +289,11 @@ const LANGUAGE_TEXT = {
     adminTabTranslations:"भाषा रूपांतरण",
     adminTabDuplicates:"डुप्लिकेट खिलाड़ी",
     adminTranslationsTitle:"नामों के भाषा रूपांतरण में सुधार",
-    adminTranslationsIntro:"मूल नाम खोजें और उसका हिंदी या English रूप सुधारें। एक ही मूल नाम की सभी प्रविष्टियों पर सुधार लागू होगा।",
+    adminTranslationTabTeam:"टीम का नाम",
+    adminTranslationTabPlayer:"खिलाड़ी का नाम",
+    adminTranslationTabFather:"पिता का नाम",
+    adminTranslationTabVillage:"गाँव का नाम",
+    adminTranslationsIntro:"पहले नाम की श्रेणी चुनें, फिर उसका हिंदी या English रूप सुधारें। सुधार उसी मूल नाम की सभी प्रविष्टियों पर लागू होगा।",
     adminTranslationsSearchPlaceholder:"मूल नाम या रूपांतरण खोजें",
     adminTranslationOriginal:"मूल नाम", adminTranslationHindi:"हिंदी", adminTranslationEnglish:"English",
     adminTranslationNotGenerated:"अभी उपलब्ध नहीं", adminSaveTranslation:"सहेजें",
@@ -466,7 +471,11 @@ const LANGUAGE_TEXT = {
     adminTabTranslations:"Translation Corrections",
     adminTabDuplicates:"Duplicate Players",
     adminTranslationsTitle:"Translation Corrections",
-    adminTranslationsIntro:"Search an original name and correct its Hindi or English version. A correction applies to every occurrence of that exact original name.",
+    adminTranslationTabTeam:"Team Name",
+    adminTranslationTabPlayer:"Player Name",
+    adminTranslationTabFather:"Father Name",
+    adminTranslationTabVillage:"Village Name",
+    adminTranslationsIntro:"Choose a name category, then correct its Hindi or English version. A correction applies to every occurrence of that exact original text.",
     adminTranslationsSearchPlaceholder:"Search original names or translations",
     adminTranslationOriginal:"Original name", adminTranslationHindi:"Hindi", adminTranslationEnglish:"English",
     adminTranslationNotGenerated:"Not generated yet", adminSaveTranslation:"Save",
@@ -711,6 +720,10 @@ function applyLanguage(language) {
     ['#adminTabs [data-admin-tab="duplicates"]',"adminTabDuplicates"],
     ["#adminTranslationsTitle","adminTranslationsTitle"],
     ["#adminTranslationsIntro","adminTranslationsIntro"],
+    ['#adminTranslationTabs [data-translation-category="team"]',"adminTranslationTabTeam"],
+    ['#adminTranslationTabs [data-translation-category="player"]',"adminTranslationTabPlayer"],
+    ['#adminTranslationTabs [data-translation-category="father"]',"adminTranslationTabFather"],
+    ['#adminTranslationTabs [data-translation-category="village"]',"adminTranslationTabVillage"],
     ["#adminSportLabel","adminSportLabel"],
     ["#adminSearchLabel","adminSearchLabel"],
     ["#admin .section-head h2","duplicatePlayers"],
@@ -1583,14 +1596,60 @@ async function loadAdminTranslations() {
   renderAdminTranslations();
 }
 
+function getAdminTranslationCategories() {
+  const categories = new Map();
+  const add = (value, category) => {
+    const key = normalizeDirectoryText(value);
+    if (!key) return;
+    if (!categories.has(key)) categories.set(key, new Set());
+    categories.get(key).add(category);
+  };
+
+  adminDirectoryTeams.forEach((team) => {
+    add(team.team_name, "team");
+    add(team.captain_name, "player");
+    add(team.captain_father_name, "father");
+    add(team.village, "village");
+  });
+  adminDirectoryPlayers.forEach((player) => {
+    add(player.name, "player");
+    add(player.father_name, "father");
+    add(player.village, "village");
+  });
+  return categories;
+}
+
+function setTranslationCategory(category) {
+  const allowed = ["team", "player", "father", "village"];
+  activeTranslationCategory = allowed.includes(category) ? category : "team";
+  allowed.forEach((key) => {
+    const button = $('#adminTranslationTabs [data-translation-category="' + key + '"]');
+    if (button) {
+      const active = key === activeTranslationCategory;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", active ? "true" : "false");
+      button.tabIndex = active ? 0 : -1;
+    }
+  });
+  renderAdminTranslations();
+}
+
 function renderAdminTranslations() {
   const list = $("#adminTranslationsList");
   if (!list) return;
   const query = ($("#adminTranslationsSearch")?.value || "").trim().toLocaleLowerCase();
-  const filtered = adminTranslations.filter((item) =>
-    [item.source_text, item.hindi_text, item.english_text]
-      .filter(Boolean).join(" ").toLocaleLowerCase().includes(query)
-  );
+  const categoryMap = getAdminTranslationCategories();
+  const filtered = adminTranslations.filter((item) => {
+    const source = normalizeDirectoryText(item.source_text);
+    const sourceCategories = categoryMap.get(source);
+    // Keep historical/unclassified sources reachable in the Team Name group.
+    const belongs = sourceCategories
+      ? sourceCategories.has(activeTranslationCategory)
+      : activeTranslationCategory === "team";
+    if (!belongs) return false;
+    return [item.source_text, item.hindi_text, item.english_text]
+      .filter(Boolean).join(" ").toLocaleLowerCase().includes(query);
+  });
   const count = $("#adminTranslationsCount");
   if (count) count.textContent = t("adminTranslationCount", {count: filtered.length});
   list.innerHTML = filtered.length ? filtered.map((item) =>
@@ -1612,7 +1671,6 @@ function renderAdminTranslations() {
     '</article>'
   ).join("") : '<p class="muted">' + escapeHtml(t("adminNoTranslations")) + '</p>';
 }
-
 async function saveAdminTranslation(button) {
   if (!isAdmin) return;
   const row = button.closest("[data-translation-source]");
@@ -1941,6 +1999,10 @@ $("#adminEditor").addEventListener("submit", (event) => {
 $("#adminTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-admin-tab]");
   if (button) setAdminTab(button.dataset.adminTab);
+});
+$("#adminTranslationTabs").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-translation-category]");
+  if (button) setTranslationCategory(button.dataset.translationCategory);
 });
 $("#adminTranslationsSearch").addEventListener("input", renderAdminTranslations);
 $("#adminTranslationsList").addEventListener("click", (event) => {
