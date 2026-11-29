@@ -40,13 +40,13 @@ The captain is included in the official minimum team size and is **not an additi
 - Volleyball: 6 members total, including the captain (5 additional player entries). Player mobile numbers are optional.
 - Shooting Ball: 7 members total, including the captain (6 additional player entries). Player mobile numbers are optional.
 - The portal validates these rules during registration and captain edits. The deferred database trigger enforces the same captain-inclusive totals for organiser and spreadsheet changes. A change that would leave a team below its minimum or a Cricket player entry without a valid mobile number is rejected.
-- Player and captain mobile numbers must be real; all-identical and obvious sequence placeholders such as `0000000000` are rejected. Each number may appear only once within the same roster, including the captain. A mobile match in another registration is flagged for organiser review, since a player may participate in more than one sport.
+- Player and captain mobile numbers must be real; all-identical and obvious sequence placeholders such as `0000000000` are rejected. Each number may appear only once within the same roster, including the captain. A player mobile number matching another registered player's record is flagged for organiser review, since a player may participate in more than one sport.
 
 Apply `supabase/migrations/20261129_captain_included_in_roster_minimum.sql` followed by `supabase/migrations/20261129_mobile_number_validation.sql` in Supabase SQL Editor after the existing PPL management, captain-edit and sport-roster migrations. The final migration also recreates the deferred trigger function so captain-phone changes are revalidated.
 
 ## Captain registration and self-service editing
 
-Captains can submit teams without OTP or an account. The captain's mobile is collected as contact information and is not independently verified. New registrations begin as Pending. Player duplicate screening runs across all three sports, with potential matches kept in the organiser-only review queue.
+Captains can submit teams without OTP or an account. The captain's mobile is format-validated and collected as contact information, but ownership is not independently verified by OTP. New registrations begin as Pending. Player duplicate screening runs across all three sports, with potential matches kept in the organiser-only review queue.
 
 After the captain-edit migration is applied, every new registration receives a private 48-character edit code once. The captain must save both the displayed registration reference and edit code. The pair lets the captain reload private team details, add/correct/remove players, and update team/captain contact details without an account or OTP. Only the SHA-256 hash of the edit code is stored in Supabase.
 
