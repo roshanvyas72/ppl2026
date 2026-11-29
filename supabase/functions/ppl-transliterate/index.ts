@@ -1,0 +1,303 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const ALLOWED_ORIGINS = new Set([
+  "https://ppl2026.pages.dev",
+  "https://roshanvyas72.github.io"
+]);
+const recentRequests = new Map<string, { start: number; count: number }>();
+
+function cors(origin: string) {
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+
+function json(data: unknown, status: number, origin: string) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "no-store" }
+  });
+}
+
+function valuesFromEnvJson(name: string): string[] {
+  try {
+    const raw = JSON.parse(Deno.env.get(name) || "{}");
+    return Object.values(raw).flatMap((item: any) => {
+      if (typeof item === "string") return [item];
+      if (item && typeof item === "object") {
+        return [item.api_key, item.key, item.value].filter((v) => typeof v === "string");
+      }
+      return [];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function validPublishableKey(key: string): boolean {
+  const keys = valuesFromEnvJson("SUPABASE_PUBLISHABLE_KEYS");
+  const legacy = Deno.env.get("SUPABASE_ANON_KEY");
+  if (legacy) keys.push(legacy);
+  return Boolean(key) && keys.includes(key);
+}
+
+function serviceKey(): string {
+  const keys = valuesFromEnvJson("SUPABASE_SECRET_KEYS");
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legacy) keys.push(legacy);
+  return keys[0] || "";
+}
+
+function allowRequest(ip: string): boolean {
+  const now = Date.now();
+  const windowMs = 60_000;
+  const existing = recentRequests.get(ip);
+  if (!existing || now - existing.start >= windowMs) {
+    recentRequests.set(ip, { start: now, count: 1 });
+    return true;
+  }
+  existing.count += 1;
+  return existing.count <= 10;
+}
+
+async function sha256(value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function apiKeys() {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  const secret = serviceKey();
+  const sarvam = Deno.env.get("SARVAM_API_KEY") || "";
+  return { url, secret, sarvam };
+}
+
+async function cacheRead(url: string, key: string, hashes: string[]) {
+  const found = new Map<string, string>();
+  for (let i = 0; i < hashes.length; i += 100) {
+    const group = hashes.slice(i, i + 100);
+    const query = new URLSearchParams({
+      select: "source_hash,translated_text",
+      source_hash: "in.(" + group.join(",") + ")"
+    });
+    const response = await fetch(url + "/rest/v1/ppl_public_transliteration_cache?" + query.toString(), {
+      headers: { apikey: key, Authorization: "Bearer " + key }
+    });
+    if (!response.ok) throw new Error("Translation cache read failed (" + response.status + ").");
+    const rows = await response.json();
+    for (const row of rows) found.set(row.source_hash, row.translated_text);
+  }
+  return found;
+}
+
+async function cacheWrite(url: string, key: string, rows: Array<Record<string, string>>) {
+  if (!rows.length) return;
+  const response = await fetch(url + "/rest/v1/ppl_public_transliteration_cache?on_conflict=source_hash", {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: "Bearer " + key,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal"
+    },
+    body: JSON.stringify(rows)
+  });
+  if (!response.ok) throw new Error("Translation cache write failed (" + response.status + ").");
+}
+
+async function transliterateSingle(text: string, targetCode: string, apiKey: string): Promise<string> {
+  const response = await fetch("https://api.sarvam.ai/transliterate", {
+    method: "POST",
+    headers: {
+      "api-subscription-key": apiKey,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      input: text,
+      source_language_code: "auto",
+      target_language_code: targetCode,
+      numerals_format: "international",
+      spoken_form: false
+    })
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = body?.error?.message || body?.message || "Transliteration provider error (" + response.status + ").";
+    throw new Error(message);
+  }
+  const result = String(body.transliterated_text || "").trim();
+  return result || text;
+}
+
+function splitIntoBatches(texts: string[]) {
+  const batches: string[][] = [];
+  let current: string[] = [];
+  let size = 0;
+  for (const text of texts) {
+    const nextSize = text.length + (current.length ? 1 : 0);
+    if (current.length && size + nextSize > 850) {
+      batches.push(current);
+      current = [];
+      size = 0;
+    }
+    current.push(text);
+    size += text.length + (current.length > 1 ? 1 : 0);
+  }
+  if (current.length) batches.push(current);
+  return batches;
+}
+
+async function transliterateBatch(texts: string[], targetCode: string, apiKey: string) {
+  const joined = texts.join("\n");
+  const response = await fetch("https://api.sarvam.ai/transliterate", {
+    method: "POST",
+    headers: {
+      "api-subscription-key": apiKey,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      input: joined,
+      source_language_code: "auto",
+      target_language_code: targetCode,
+      numerals_format: "international",
+      spoken_form: false
+    })
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = body?.error?.message || body?.message || "Transliteration provider error (" + response.status + ").";
+    throw new Error(message);
+  }
+  const lines = String(body.transliterated_text || "").split(/\r?\n/);
+  if (lines.length === texts.length && lines.every((line) => line.trim().length > 0)) {
+    return lines.map((line) => line.trim());
+  }
+
+  // Preserve row-to-name alignment if the model normalises line breaks.
+  const results: string[] = [];
+  for (let i = 0; i < texts.length; i += 4) {
+    const slice = texts.slice(i, i + 4);
+    const converted = await Promise.all(slice.map((text) => transliterateSingle(text, targetCode, apiKey)));
+    results.push(...converted);
+  }
+  return results;
+}
+
+Deno.serve(async (request: Request) => {
+  const origin = request.headers.get("origin") || "";
+  if (request.method === "OPTIONS") {
+    if (!ALLOWED_ORIGINS.has(origin)) return new Response(null, { status: 403 });
+    return new Response("ok", { headers: cors(origin) });
+  }
+  if (!ALLOWED_ORIGINS.has(origin)) {
+    return new Response(JSON.stringify({ error: "Origin not allowed." }), {
+      status: 403, headers: { "Content-Type": "application/json" }
+    });
+  }
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
+
+  const publishableKey = request.headers.get("apikey") || "";
+  if (!validPublishableKey(publishableKey)) return json({ error: "Invalid project API key." }, 401, origin);
+
+  const ip = request.headers.get("cf-connecting-ip") ||
+    (request.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+  if (!allowRequest(ip)) return json({ error: "Too many transliteration requests. Please retry shortly." }, 429, origin);
+
+  const { url, secret, sarvam } = apiKeys();
+  if (!url || !secret) return json({ error: "Supabase server configuration is unavailable." }, 503, origin);
+  if (!sarvam) return json({
+    error: "Transliteration is not configured. Add SARVAM_API_KEY under Supabase Edge Function Secrets."
+  }, 503, origin);
+
+  try {
+    const payload = await request.json();
+    const target = payload?.target_language;
+    if (!["hi", "en"].includes(target)) return json({ error: "target_language must be hi or en." }, 400, origin);
+    if (!Array.isArray(payload?.texts) || payload.texts.length > 800) {
+      return json({ error: "Send an array of up to 800 text values." }, 400, origin);
+    }
+
+    const texts = [...new Set(payload.texts.map((value: unknown) =>
+      String(value ?? "").trim().replace(/[\r\n]+/g, " ")
+    ).filter((value: string) => value.length > 0))];
+    if (texts.some((value) => value.length > 250) || texts.reduce((sum, value) => sum + value.length, 0) > 40_000) {
+      return json({ error: "Text values exceed the allowed length." }, 400, origin);
+    }
+
+    const targetCode = target === "hi" ? "hi-IN" : "en-IN";
+    const scriptRegex = /[\u0900-\u097F]/u;
+    const hashes = await Promise.all(texts.map((text) => sha256(target + "\u0000" + text)));
+    const cached = await cacheRead(url, secret, hashes);
+    const results = new Map<string, string>();
+    const pending: Array<{ text: string; hash: string }> = [];
+
+    for (let i = 0; i < texts.length; i++) {
+      const text = texts[i];
+      const hash = hashes[i];
+      const hasDevanagari = scriptRegex.test(text);
+      const hasLatin = /[A-Za-z]/.test(text);
+      const alreadyTarget = target === "hi" ? (hasDevanagari && !hasLatin) : !hasDevanagari;
+      if (cached.has(hash)) {
+        results.set(text, cached.get(hash)!);
+      } else if (alreadyTarget || !/[A-Za-z\u0900-\u097F]/u.test(text)) {
+        results.set(text, text);
+        pending.push({ text, hash });
+      } else {
+        pending.push({ text, hash });
+      }
+    }
+
+    const needsConversion = pending.filter(({ text }) => {
+      const hasDevanagari = scriptRegex.test(text);
+      const hasLatin = /[A-Za-z]/.test(text);
+      return target === "hi" ? hasLatin : hasDevanagari;
+    });
+    const cacheRows: Array<Record<string, string>> = [];
+
+    for (let i = 0; i < pending.length; i++) {
+      const item = pending[i];
+      if (results.has(item.text)) continue;
+      const hasDevanagari = scriptRegex.test(item.text);
+      const hasLatin = /[A-Za-z]/.test(item.text);
+      if ((target === "hi" && !hasLatin) || (target === "en" && !hasDevanagari)) {
+        results.set(item.text, item.text);
+        cacheRows.push({
+          source_hash: item.hash, source_text: item.text,
+          target_language: target, translated_text: item.text
+        });
+      }
+    }
+
+    const toConvert = needsConversion.filter(({ text }) => !results.has(text));
+    for (const batch of splitIntoBatches(toConvert.map((item) => item.text))) {
+      const converted = await transliterateBatch(batch, targetCode, sarvam);
+      for (let i = 0; i < batch.length; i++) {
+        const source = batch[i];
+        const output = converted[i] || source;
+        results.set(source, output);
+        const hash = hashes[texts.indexOf(source)];
+        cacheRows.push({
+          source_hash: hash, source_text: source,
+          target_language: target, translated_text: output
+        });
+      }
+    }
+
+    await cacheWrite(url, secret, cacheRows);
+    return json({
+      target_language: target,
+      translations: texts.map((source_text) => ({
+        source_text,
+        translated_text: results.get(source_text) || source_text
+      }))
+    }, 200, origin);
+  } catch (error) {
+    console.error("ppl-transliterate:", error);
+    return json({ error: error instanceof Error ? error.message : "Transliteration failed." }, 502, origin);
+  }
+});
