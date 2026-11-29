@@ -40,8 +40,15 @@ const PPL_PLAYER_SHEETS = {
   "Volleyball": "Volleyball Players",
   "Shooting Ball": "Shooting Ball Players"
 };
-const PPL_FIXTURE_HEADERS = ["Action","Fixture ID","Sport","Round Name","Team A","Team B","Match Date","Venue","Published"];
-const PPL_RESULT_HEADERS = ["Action","Result ID","Sport","Team A","Team B","Score A","Score B","Result Text","Match Date","Published"];
+const PPL_FIXTURE_HEADERS = [
+  "Action","Fixture ID","Match Key","Sport","Group","Round","Round Order","Match No",
+  "Team A","Team B","Match Date & Time","Ground","BYE","Next Match Key","Winner Slot","Published"
+];
+const PPL_RESULT_HEADERS = [
+  "Action","Result ID","Match Key","Sport","Group","Round","Team A","Score A","Team B",
+  "Score B","Winner","Result Text","Match Date & Time","Ground","Published"
+];
+const PPL_TOURNAMENT_SETUP_HEADERS = ["Sport","Team ID (do not edit)","Confirmed Team Name","Group","Seed","Include"];
 const PPL_ANNOUNCEMENT_HEADERS = ["Action","Announcement ID","Title","Body","Published","Created At"];
 
 function onOpen() {
@@ -49,6 +56,7 @@ function onOpen() {
     .createMenu("PPL Admin")
     .addItem("Connect organiser account", "connectPplAdmin")
     .addItem("Refresh from portal", "refreshPplData")
+    .addItem("Build knockout brackets", "buildPplKnockoutBrackets")
     .addSeparator()
     .addItem("Apply changes to portal", "applyPplChanges")
     .addSeparator()
@@ -70,6 +78,7 @@ function setupPplManagementSheets() {
     ...PPL_SPORTS.map(s => ({name:PPL_TEAM_SHEETS[s], headers:PPL_TEAM_HEADERS})),
     ...PPL_SPORTS.map(s => ({name:PPL_PLAYER_SHEETS[s], headers:PPL_PLAYER_HEADERS})),
     {name:"Captains",headers:PPL_CAPTAIN_HEADERS},
+    {name:"Tournament Setup",headers:PPL_TOURNAMENT_SETUP_HEADERS},
     {name:"Fixtures",headers:PPL_FIXTURE_HEADERS},
     {name:"Results",headers:PPL_RESULT_HEADERS},
     {name:"Announcements",headers:PPL_ANNOUNCEMENT_HEADERS},
@@ -92,8 +101,8 @@ function setupPplManagementSheets() {
           '=COUNTIF('+ts+'!I2:I1000,"Pending")',
           '=COUNTIF('+ts+'!I2:I1000,"Rejected")',
           '=COUNTIF('+ps+'!F2:F1000,"<>")',
-          '=COUNTIF(Fixtures!C2:C1000,"'+sport+'")',
-          '=COUNTIF(Results!C2:C1000,"'+sport+'")'
+          '=COUNTIF(Fixtures!D2:D1000,"'+sport+'")',
+          '=COUNTIF(Results!D2:D1000,"'+sport+'")'
         ]]);
       });
       sh.getRange("A8").setValue("TOTAL");
@@ -117,6 +126,15 @@ function setupPplManagementSheets() {
       [190,190,155,160,180,150,260,130,420].forEach((w,i)=>sh.setColumnWidth(i+1,w));
       sh.getRange("D2:E1000").setNumberFormat("@");
       sh.getRange("I2:I1000").setWrap(true);
+    } else if (spec.name === "Tournament Setup") {
+      sh.getRange(1,1,1,spec.headers.length).setValues([spec.headers]);
+      sh.setFrozenRows(1);
+      sh.getRange(1,1,1,spec.headers.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
+      [130,250,260,100,80,90].forEach((w,i)=>sh.setColumnWidth(i+1,w));
+      sh.getRange("B2:B1000").setNumberFormat("@");
+      sh.getRange("D2:D1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
+      sh.getRange("E2:E1000").setNumberFormat("0");
+      sh.getRange("F2:F1000").insertCheckboxes();
     } else if (spec.name === "Instructions") {
       const rows = [
         ["PPL 2026 — ORGANISER SPREADSHEET"],
@@ -139,7 +157,13 @@ function setupPplManagementSheets() {
         ["16. Never enter a Supabase service_role/secret key. The connector uses the publishable key and your organiser login."],
         ["17. Registration Ref is the team's short 8-character reference. Share this reference with the captain for team edits."],
         ["18. Security Key is the captain's 10-digit mobile number. It is shown in the Security Key / Mobile column; no separate random key is issued."],
-        ["19. If the captain mobile number is changed in the portal or spreadsheet, the new number becomes the Security Key."]
+        ["19. If the captain mobile number is changed in the portal or spreadsheet, the new number becomes the Security Key."],
+        ["20. Tournament Setup lists confirmed teams. Assign each team to Group A or B and set a unique seed within each group; Include must be TRUE."],
+        ["21. Choose PPL Admin → Build knockout brackets, select a sport, then review generated matches and BYE advances on Fixtures."],
+        ["22. On Fixtures, fill Match Date & Time and Ground. Keep Published FALSE while preparing; set TRUE when each match is ready for the public schedule."],
+        ["23. After a match, add/update its row on Results using the exact Match Key and enter scores plus the Winner. The winner advances automatically to its linked next match."],
+        ["24. Each group bracket stops at two qualifiers. Semi-final 1 is Group A qualifier 1 vs Group B qualifier 2; Semi-final 2 is Group B qualifier 1 vs Group A qualifier 2. The winners advance to the Final."],
+        ["25. The public Schedule is grouped by date and ground. The Results page shows Group A, Group B, semi-finals and final. For Cricket, set both semi-finals and the final to the third day."]
       ];
       sh.getRange(1,1,rows.length,1).setValues(rows);
       sh.setColumnWidth(1,1050);
@@ -159,8 +183,8 @@ function setupPplManagementSheets() {
       sh.setRowHeight(1,34);
       const widths=spec.name.endsWith("Teams")?[100,250,140,210,130,220,160,190,110,120,170,100,200]
         :spec.name.endsWith("Players")?[100,260,260,220,130,220,220,170,150,170]
-        :spec.name==="Fixtures"?[100,260,130,180,200,200,190,200,100]
-        :spec.name==="Results"?[100,260,130,200,200,130,130,260,190,100]
+        :spec.name==="Fixtures"?[100,250,180,130,90,190,100,90,220,220,190,180,80,230,90,100]
+        :spec.name==="Results"?[100,250,180,130,90,190,220,110,220,110,220,280,190,180,100]
         :spec.name==="Announcements"?[100,260,260,500,100,190]:[];
       widths.forEach((w,i)=>sh.setColumnWidth(i+1,w));
       if(spec.name.endsWith("Teams")) {
@@ -170,8 +194,19 @@ function setupPplManagementSheets() {
         );
       }
       if(spec.name.endsWith("Players")) sh.getRange(2,2,999,2).setNumberFormat("@");
-      if(spec.name==="Fixtures") sh.getRange("I2:I1000").insertCheckboxes();
-      if(spec.name==="Results") sh.getRange("J2:J1000").insertCheckboxes();
+      if(spec.name==="Fixtures") {
+        sh.getRange("M2:M1000").insertCheckboxes();
+        sh.getRange("P2:P1000").insertCheckboxes();
+        sh.getRange("K2:K1000").setNumberFormat("dd-mmm-yyyy hh:mm");
+        sh.getRange("O2:O1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
+        sh.getRange("E2:E1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B","Knockout","Final"],true).setAllowInvalid(false).build());
+        sh.getRange("C2:C1000").setNumberFormat("@");
+      }
+      if(spec.name==="Results") {
+        sh.getRange("O2:O1000").insertCheckboxes();
+        sh.getRange("M2:M1000").setNumberFormat("dd-mmm-yyyy hh:mm");
+        sh.getRange("C2:C1000").setNumberFormat("@");
+      }
       if(spec.name==="Announcements") sh.getRange("E2:E1000").insertCheckboxes();
     }
   });
@@ -228,12 +263,16 @@ function refreshPplData() {
   pplReplaceCaptains_(captainRows);
   const fixtures=data.fixtures||[], results=data.results||[], announcements=data.announcements||[];
   pplReplaceData_("Fixtures",PPL_FIXTURE_HEADERS,fixtures.map(x=>[
-    "",String(x.id),x.sport,x.round_name||"",x.team_a||"",x.team_b||"",x.match_date?new Date(x.match_date):"",x.venue||"",Boolean(x.published)
+    "",String(x.id),x.match_key||"",x.sport,x.group_name||"",x.round_name||"",x.round_order||"",x.match_number||"",
+    x.team_a||"",x.team_b||"",x.match_date?new Date(x.match_date):"",x.venue||"",Boolean(x.is_bye),
+    x.next_match_key||"",x.next_slot||"",Boolean(x.published)
   ]),true);
   pplReplaceData_("Results",PPL_RESULT_HEADERS,results.map(x=>[
-    "",String(x.id),x.sport,x.team_a||"",x.team_b||"",x.score_a||"",x.score_b||"",x.result_text||"",
-    x.match_date?new Date(x.match_date):"",Boolean(x.published)
+    "",String(x.id),x.match_key||"",x.sport,x.group_name||"",x.round_name||"",x.team_a||"",x.score_a||"",
+    x.team_b||"",x.score_b||"",x.winner_team||"",x.result_text||"",
+    x.match_date?new Date(x.match_date):"",x.venue||"",Boolean(x.published)
   ]),true);
+  pplRefreshTournamentSetup_(teams);
   pplReplaceData_("Announcements",PPL_ANNOUNCEMENT_HEADERS,announcements.map(x=>[
     "",String(x.id),x.title,x.body,Boolean(x.published),x.created_at?new Date(x.created_at):""
   ]),true);
@@ -280,19 +319,29 @@ function applyPplChanges() {
     const id=String(row[1]||"").trim();
     if(!["ADD","UPDATE","DELETE"].includes(action)) throw new Error("Invalid Fixture Action.");
     if(action!=="ADD"&&!id) throw new Error("Fixture ID required.");
-    fixtureChanges.push({id:id||null,action:action,sport:String(row[2]||"").trim(),round_name:String(row[3]||"").trim(),
-      team_a:String(row[4]||"").trim(),team_b:String(row[5]||"").trim(),match_date:pplDateValue_(row[6]),
-      venue:String(row[7]||"").trim(),published:row[8]===true||String(row[8]).toUpperCase()==="TRUE"});
+    fixtureChanges.push({
+      id:id||null,action:action,match_key:String(row[2]||"").trim(),sport:String(row[3]||"").trim(),
+      group_name:String(row[4]||"").trim(),round_name:String(row[5]||"").trim(),
+      round_order:row[6]===""?null:Number(row[6]),match_number:row[7]===""?null:Number(row[7]),
+      team_a:String(row[8]||"").trim(),team_b:String(row[9]||"").trim(),
+      match_date:pplDateValue_(row[10]),venue:String(row[11]||"").trim(),
+      is_bye:row[12]===true||String(row[12]).toUpperCase()==="TRUE",
+      next_match_key:String(row[13]||"").trim(),next_slot:String(row[14]||"").trim(),
+      published:row[15]===true||String(row[15]).toUpperCase()==="TRUE"
+    });
   });
   pplRows_(SpreadsheetApp.getActive().getSheetByName("Results")).forEach(row=>{
     const action=String(row[0]||"").trim().toUpperCase(); if(!action) return;
     const id=String(row[1]||"").trim();
     if(!["ADD","UPDATE","DELETE"].includes(action)) throw new Error("Invalid Result Action.");
     if(action!=="ADD"&&!id) throw new Error("Result ID required.");
-    resultChanges.push({id:id||null,action:action,sport:String(row[2]||"").trim(),team_a:String(row[3]||"").trim(),
-      team_b:String(row[4]||"").trim(),score_a:String(row[5]||"").trim(),score_b:String(row[6]||"").trim(),
-      result_text:String(row[7]||"").trim(),match_date:pplDateValue_(row[8]),
-      published:row[9]===true||String(row[9]).toUpperCase()==="TRUE"});
+    resultChanges.push({
+      id:id||null,action:action,match_key:String(row[2]||"").trim(),sport:String(row[3]||"").trim(),
+      team_a:String(row[6]||"").trim(),score_a:String(row[7]||"").trim(),
+      team_b:String(row[8]||"").trim(),score_b:String(row[9]||"").trim(),
+      winner_team:String(row[10]||"").trim(),result_text:String(row[11]||"").trim(),
+      match_date:pplDateValue_(row[12]),published:row[14]===true||String(row[14]).toUpperCase()==="TRUE"
+    });
   });
   pplRows_(SpreadsheetApp.getActive().getSheetByName("Announcements")).forEach(row=>{
     const action=String(row[0]||"").trim().toUpperCase(); if(!action) return;
@@ -328,7 +377,8 @@ function setupPplSheetsIfMissing_() {
       !ss.getSheetByName("Cricket Players") || !ss.getSheetByName("Volleyball Teams") ||
       !ss.getSheetByName("Volleyball Players") || !ss.getSheetByName("Shooting Ball Teams") ||
       !ss.getSheetByName("Shooting Ball Players") || !ss.getSheetByName("Fixtures") ||
-      !ss.getSheetByName("Results") || !ss.getSheetByName("Announcements")) {
+      !ss.getSheetByName("Results") || !ss.getSheetByName("Announcements") ||
+      !ss.getSheetByName("Tournament Setup")) {
     setupPplManagementSheets();
   }
   setupPplCaptainsSheetIfMissing_();
@@ -423,16 +473,148 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
   if (rows.length) sh.getRange(2,1,rows.length,headers.length).setValues(rows);
   sh.setFrozenRows(1);
   sh.getRange(1,1,1,headers.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold");
-  sh.getRange(2,1,Math.max(1,sh.getMaxRows()-1),1).setDataValidation(
+  const bodyRows=Math.max(1,sh.getMaxRows()-1);
+  sh.getRange(2,1,bodyRows,1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(allowAdd?["ADD","UPDATE","DELETE"]:["UPDATE","DELETE"],true).setAllowInvalid(false).build()
   );
   if(sheetName.endsWith("Teams")) {
-    const bodyRows=Math.max(1,sh.getMaxRows()-1);
     sh.getRange(2,2,bodyRows,3).setNumberFormat("@");
     sh.getRange(2,9,bodyRows,1).setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(["Pending","Confirmed","Rejected"],true).setAllowInvalid(false).build()
     );
   }
+  if(sheetName==="Fixtures") {
+    sh.getRange(2,13,bodyRows,1).insertCheckboxes();
+    sh.getRange(2,16,bodyRows,1).insertCheckboxes();
+    sh.getRange(2,11,bodyRows,1).setNumberFormat("dd-mmm-yyyy hh:mm");
+    sh.getRange(2,3,bodyRows,1).setNumberFormat("@");
+  }
+  if(sheetName==="Results") {
+    sh.getRange(2,15,bodyRows,1).insertCheckboxes();
+    sh.getRange(2,13,bodyRows,1).setNumberFormat("dd-mmm-yyyy hh:mm");
+    sh.getRange(2,3,bodyRows,1).setNumberFormat("@");
+  }
+}
+
+
+function pplRefreshTournamentSetup_(teams) {
+  const ss=SpreadsheetApp.getActive();
+  let sh=ss.getSheetByName("Tournament Setup");
+  if(!sh) sh=ss.insertSheet("Tournament Setup");
+  const existing=new Map();
+  if(sh.getLastRow()>1) sh.getRange(2,1,sh.getLastRow()-1,6).getValues().forEach(row=>{
+    const id=String(row[1]||"").trim();
+    if(id) existing.set(id,{group:String(row[3]||"").trim(),seed:row[4],include:row[5]!==false});
+  });
+  const counts={};
+  const confirmed=(teams||[]).filter(t=>t.status==="Confirmed").slice()
+    .sort((a,b)=>String(a.sport).localeCompare(String(b.sport))||String(a.team_name).localeCompare(String(b.team_name)));
+  const rows=confirmed.map(team=>{
+    const old=existing.get(String(team.id));
+    counts[team.sport]=counts[team.sport]||{A:0,B:0};
+    if(old && ["A","B"].includes(old.group) && Number(old.seed)>0) {
+      counts[team.sport][old.group]=Math.max(counts[team.sport][old.group],Number(old.seed));
+      return [team.sport,String(team.id),team.team_name,old.group,Number(old.seed),old.include];
+    }
+    const group=counts[team.sport].A<=counts[team.sport].B?"A":"B";
+    return [team.sport,String(team.id),team.team_name,group,++counts[team.sport][group],true];
+  });
+  sh.clearContents();
+  sh.getRange(1,1,1,PPL_TOURNAMENT_SETUP_HEADERS.length).setValues([PPL_TOURNAMENT_SETUP_HEADERS]);
+  if(rows.length) sh.getRange(2,1,rows.length,PPL_TOURNAMENT_SETUP_HEADERS.length).setValues(rows);
+  sh.setFrozenRows(1);
+  sh.getRange(1,1,1,PPL_TOURNAMENT_SETUP_HEADERS.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
+  [130,250,260,100,80,90].forEach((w,i)=>sh.setColumnWidth(i+1,w));
+  sh.getRange("B2:B1000").setNumberFormat("@");
+  sh.getRange("D2:D1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
+  sh.getRange("E2:E1000").setNumberFormat("0");
+  sh.getRange("F2:F1000").insertCheckboxes();
+}
+
+function buildPplKnockoutBrackets() {
+  const ui=SpreadsheetApp.getUi();
+  const prompt=ui.prompt("Build knockout brackets","Enter one sport exactly: Cricket, Volleyball or Shooting Ball",ui.ButtonSet.OK_CANCEL);
+  if(prompt.getSelectedButton()!==ui.Button.OK) return;
+  const sport=String(prompt.getResponseText()||"").trim();
+  if(!PPL_SPORTS.includes(sport)) { ui.alert("Enter Cricket, Volleyball or Shooting Ball exactly."); return; }
+  setupPplSheetsIfMissing_();
+  const ss=SpreadsheetApp.getActive();
+  const setup=ss.getSheetByName("Tournament Setup");
+  if(setup.getLastRow()<2) { ui.alert("No confirmed teams found. Run Refresh from portal first."); return; }
+  const selected=setup.getRange(2,1,setup.getLastRow()-1,6).getValues()
+    .filter(r=>String(r[0]).trim()===sport && r[5]===true)
+    .map(r=>({id:String(r[1]||""),name:String(r[2]||"").trim(),group:String(r[3]||"").trim(),seed:Number(r[4])}))
+    .filter(r=>r.id&&r.name);
+  const groups={A:selected.filter(r=>r.group==="A").sort((a,b)=>a.seed-b.seed),B:selected.filter(r=>r.group==="B").sort((a,b)=>a.seed-b.seed)};
+  for(const g of ["A","B"]) {
+    if(groups[g].length<2) { ui.alert("Group "+g+" needs at least two included teams."); return; }
+    const seeds=groups[g].map(x=>x.seed);
+    if(seeds.some(x=>!Number.isInteger(x)||x<1)||new Set(seeds).size!==seeds.length) {
+      ui.alert("Group "+g+" must have unique positive whole-number seeds."); return;
+    }
+  }
+  const fixtureSheet=ss.getSheetByName("Fixtures");
+  if(pplRows_(fixtureSheet).some(r=>String(r[3]||"").trim()===sport && String(r[2]||"").trim())) {
+    ui.alert("A bracket already exists for "+sport+". Delete its bracket rows (Match Key starts with "+(sport==="Cricket"?"CRI":sport==="Volleyball"?"VOL":"SHO")+"-) before rebuilding.");
+    return;
+  }
+  const code=sport==="Cricket"?"CRI":sport==="Volleyball"?"VOL":"SHO";
+  const generated=[], map=new Map();
+  const addFixture=(group,round,matchNo,roundName,left,right,isBye)=>{
+    const key=code+"-"+group+"-R"+String(round).padStart(2,"0")+"-M"+String(matchNo).padStart(2,"0")+(isBye?"B":"");
+    const fixture={action:"ADD",id:null,match_key:key,sport,group_name:group,round_name:roundName,
+      round_order:round,match_number:matchNo,team_a:"",team_b:"",match_date:null,venue:"",
+      is_bye:Boolean(isBye),next_match_key:"",next_slot:"",published:false};
+    const put=(descriptor,side)=>{
+      if(descriptor.matchKey) {
+        const source=map.get(descriptor.matchKey);
+        if(!source) throw new Error("Missing source "+descriptor.matchKey);
+        source.next_match_key=key; source.next_slot=side;
+        fixture[side==="A"?"team_a":"team_b"]="Winner of "+descriptor.matchKey;
+      } else fixture[side==="A"?"team_a":"team_b"]=descriptor.name;
+    };
+    if(left) put(left,"A");
+    if(right) put(right,"B");
+    generated.push(fixture); map.set(key,fixture);
+    return fixture;
+  };
+  const buildGroup=(group,teams)=>{
+    let entrants=teams.map(t=>({name:t.name,matchKey:""}));
+    let round=1;
+    while(entrants.length>2) {
+      const count=entrants.length;
+      const name=count===4?"Group Semi-final":count===8?"Quarter-final":count===16?"Round of 16":count===32?"Round of 32":"Group Round "+round;
+      const next=[]; let matchNo=0;
+      for(let i=0;i<entrants.length;i+=2) {
+        matchNo++;
+        if(i+1<entrants.length) {
+          const m=addFixture(group,round,matchNo,name,entrants[i],entrants[i+1],false);
+          next.push({name:"",matchKey:m.match_key});
+        } else {
+          const b=addFixture(group,round,matchNo,"BYE – Automatic advance",entrants[i],null,true);
+          next.push({name:"",matchKey:b.match_key});
+        }
+      }
+      entrants=next; round++;
+    }
+    return entrants;
+  };
+  const qa=buildGroup("A",groups.A), qb=buildGroup("B",groups.B);
+  const sf1=addFixture("Knockout",90,1,"Semi-final",qa[0],qb[1],false);
+  const sf2=addFixture("Knockout",90,2,"Semi-final",qb[0],qa[1],false);
+  addFixture("Final",100,1,"Final",{name:"",matchKey:sf1.match_key},{name:"",matchKey:sf2.match_key},false);
+  const output=generated.map(f=>[f.action,"",f.match_key,f.sport,f.group_name,f.round_name,f.round_order,f.match_number,
+    f.team_a,f.team_b,"",f.venue,f.is_bye,f.next_match_key,f.next_slot,false]);
+  const start=fixtureSheet.getLastRow()+1;
+  fixtureSheet.getRange(start,1,output.length,PPL_FIXTURE_HEADERS.length).setValues(output);
+  fixtureSheet.getRange(start,1,output.length,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["ADD","UPDATE","DELETE"],true).setAllowInvalid(false).build());
+  fixtureSheet.getRange(start,13,output.length,1).insertCheckboxes();
+  fixtureSheet.getRange(start,16,output.length,1).insertCheckboxes();
+  fixtureSheet.getRange(start,11,output.length,1).setNumberFormat("dd-mmm-yyyy hh:mm");
+  SpreadsheetApp.flush();
+  const byeCount=generated.filter(x=>x.is_bye).length;
+  ui.alert("Bracket rows generated for "+sport+".\nGroup A: "+groups.A.length+" teams\nGroup B: "+groups.B.length+
+    "\nMatch and BYE rows: "+generated.length+" ("+byeCount+" BYEs)\n\nFill Match Date & Time and Ground. Set Published TRUE when ready, then choose Apply changes to portal.");
 }
 
 function pplRows_(sheet) {
