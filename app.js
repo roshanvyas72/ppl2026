@@ -913,8 +913,7 @@ function applyLanguage(language) {
     }
   } else {
     renderAnnouncements([]);
-    $("#fixtureList").innerHTML = '<p class="muted">' + escapeHtml(t("fixturesFallback")) + '</p>';
-    $("#resultList").innerHTML = '<p class="muted">' + escapeHtml(t("resultsFallback")) + '</p>';
+    renderPublicFixturesResults();
     $("#teamList").innerHTML = '<p class="muted">' + escapeHtml(t("previewMode")) + '</p>';
   }
 }
@@ -1364,6 +1363,7 @@ async function loadPublicData() {
   ]);
   publicFixtures = fixtures.data || [];
   publicResults = results.data || [];
+  renderPublicFixturesResults();
   renderAnnouncements(announcements.data || []);
   await loadDirectoryTranslations();
 }
@@ -2313,6 +2313,18 @@ $("#copyEditCode").addEventListener("click",copyCaptainEditCode);
 $("#directoryTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-directory-view]");
   if (button) setDirectoryView(button.dataset.directoryView);
+});
+$("#fixtureSportTabs").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-fixture-sport]");
+  if (!button) return;
+  activeFixtureSport = button.dataset.fixtureSport;
+  renderPublicFixturesResults();
+});
+$("#resultSportTabs").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-result-sport]");
+  if (!button) return;
+  activeResultSport = button.dataset.resultSport;
+  renderPublicFixturesResults();
 });
 $("#teamDirectorySearch").addEventListener("input", renderTeams);
 $("#playerDirectorySearch").addEventListener("input", renderTeams);
