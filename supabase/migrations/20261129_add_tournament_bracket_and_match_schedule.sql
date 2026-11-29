@@ -339,6 +339,13 @@ begin
     v_fixture_count := v_fixture_count+1;
   end loop;
 
+  -- Re-run BYE advancement after all fixture rows are inserted, because their
+  -- destination match may appear later in the same spreadsheet batch.
+  UPDATE public.ppl_fixtures
+     SET team_a = team_a
+   WHERE is_bye = true AND team_a IS NOT NULL
+     AND next_match_key IS NOT NULL AND next_slot IS NOT NULL;
+
   -- Results: add/update/delete.
   for v_change in select value from jsonb_array_elements(coalesce(p_result_changes,'[]'::jsonb))
   loop
