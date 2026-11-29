@@ -17,13 +17,14 @@ const PPL_PUBLISHABLE_KEY = "sb_publishable_R_SAmF6j2QxhHo5bvZo11Q_RIjRpVOm";
 
 const PPL_SPORTS = ["Cricket", "Volleyball", "Shooting Ball"];
 const PPL_TEAM_HEADERS = [
-  "Action", "Team ID", "Sport", "Team Name", "Village",
-  "Captain Name", "Captain Mobile", "Status", "Duplicate Review",
+  "Action", "Database Team ID (do not edit)", "Registration Ref",
+  "Sport", "Team Name", "Village", "Captain Name",
+  "Security Key / Captain Mobile (10 digits)", "Status", "Duplicate Review",
   "Created At", "Player Count", "Captain Father's Name"
 ];
 const PPL_CAPTAIN_HEADERS = [
-  "Captain Name", "Father's Name", "Village", "Mobile Number",
-  "Sport(s)", "Team Name(s)", "Status", "WhatsApp Copy Text"
+  "Captain Name", "Father's Name", "Village", "Security Key / Mobile (10 digits)",
+  "Sport(s)", "Team Name(s)", "Registration Ref(s)", "Status", "WhatsApp Copy Text"
 ];
 const PPL_PLAYER_HEADERS = [
   "Action", "Player ID", "Team ID", "Team Name", "Sport",
@@ -86,7 +87,7 @@ function setupPplManagementSheets() {
       PPL_SPORTS.forEach((sport, i) => {
         const row=i+4, ts="'"+PPL_TEAM_SHEETS[sport]+"'", ps="'"+PPL_PLAYER_SHEETS[sport]+"'";
         sh.getRange(row,2,1,7).setFormulas([[
-          '=COUNTIF('+ts+'!D2:D1000,"<>")',
+          '=COUNTIF('+ts+'!E2:E1000,"<>")',
           '=COUNTIF('+ts+'!I2:I1000,"Confirmed")',
           '=COUNTIF('+ts+'!I2:I1000,"Pending")',
           '=COUNTIF('+ts+'!I2:I1000,"Rejected")',
@@ -113,9 +114,10 @@ function setupPplManagementSheets() {
       sh.setFrozenRows(1);
       sh.getRange(1,1,1,spec.headers.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
       sh.setRowHeight(1,36);
-      [190,190,155,155,150,260,130,420].forEach((w,i)=>sh.setColumnWidth(i+1,w));
+      [190,190,155,150,150,260,150,130,420].forEach((w,i)=>sh.setColumnWidth(i+1,w));
       sh.getRange("D2:D1000").setNumberFormat("@");
-      sh.getRange("H2:H1000").setWrap(true);
+      sh.getRange("G2:G1000").setNumberFormat("@");
+      sh.getRange("I2:I1000").setWrap(true);
     } else if (spec.name === "Instructions") {
       const rows = [
         ["PPL 2026 — ORGANISER SPREADSHEET"],
@@ -135,7 +137,10 @@ function setupPplManagementSheets() {
         ["13. Do not edit Team ID, Player ID or the Player Team ID. New team registrations should use the public portal."],
         ["14. Minimum total team size includes the captain: Cricket 11 (captain + 10 player rows), Volleyball 6 (captain + 5 player rows), Shooting Ball 7 (captain + 6 player rows). The captain is stored on the Teams tab and is not repeated in the Players tab. Every Cricket member, including the captain, must have a valid mobile number; player mobile is optional for the other two sports."],
         ["15. Do not delete player rows or change a team's sport if player rows plus the separately recorded captain would fall below the minimum or leave a Cricket member without a mobile number."],
-        ["16. Never enter a Supabase service_role/secret key. The connector uses the publishable key and your organiser login."]
+        ["16. Never enter a Supabase service_role/secret key. The connector uses the publishable key and your organiser login."],
+        ["17. Registration Ref is the team's short 8-character reference. Share this reference with the captain for team edits."],
+        ["18. Security Key is the captain's 10-digit mobile number. It is shown in the Security Key / Mobile column; no separate random key is issued."],
+        ["19. If the captain mobile number is changed in the portal or spreadsheet, the new number becomes the Security Key."]
       ];
       sh.getRange(1,1,rows.length,1).setValues(rows);
       sh.setColumnWidth(1,1050);
@@ -153,7 +158,7 @@ function setupPplManagementSheets() {
       );
       sh.getRange(2,1,999,spec.headers.length).setWrap(true);
       sh.setRowHeight(1,34);
-      const widths=spec.name.endsWith("Teams")?[100,260,130,220,170,200,150,110,120,170,100,200]
+      const widths=spec.name.endsWith("Teams")?[100,250,125,120,220,160,190,165,110,120,170,100,200]
         :spec.name.endsWith("Players")?[100,260,260,220,130,220,220,170,150,170]
         :spec.name==="Fixtures"?[100,260,130,180,200,200,190,200,100]
         :spec.name==="Results"?[100,260,130,200,200,130,130,260,190,100]
@@ -161,7 +166,7 @@ function setupPplManagementSheets() {
       widths.forEach((w,i)=>sh.setColumnWidth(i+1,w));
       if(spec.name.endsWith("Teams")) {
         sh.getRange(2,2,999,1).setNumberFormat("@");
-        sh.getRange(2,8,999,1).setDataValidation(
+        sh.getRange(2,9,999,1).setDataValidation(
           SpreadsheetApp.newDataValidation().requireValueInList(["Pending","Confirmed","Rejected"],true).setAllowInvalid(false).build()
         );
       }
@@ -209,8 +214,9 @@ function refreshPplData() {
   const teams=data.teams||[], players=data.players||[];
   PPL_SPORTS.forEach(sport=>{
     const teamRows=teams.filter(t=>t.sport===sport).map(t=>[
-      "",String(t.id),t.sport,t.team_name,t.village,t.captain_name,t.captain_phone,
-      t.status,Boolean(t.duplicate_review),t.created_at?new Date(t.created_at):"",Number(t.player_count||0),t.captain_father_name||""
+      "",String(t.id),String(t.registration_ref||""),t.sport,t.team_name,t.village,t.captain_name,
+      pplSecurityMobile10_(t.captain_phone),t.status,Boolean(t.duplicate_review),
+      t.created_at?new Date(t.created_at):"",Number(t.player_count||0),t.captain_father_name||""
     ]);
     const playerRows=players.filter(p=>p.sport===sport).map(p=>[
       "",String(p.id),String(p.team_id),p.team_name,p.sport,p.name,p.father_name,p.village,p.mobile||"",
@@ -250,10 +256,10 @@ function applyPplChanges() {
       if(!["UPDATE","DELETE"].includes(action)) throw new Error("Team Action must be UPDATE or DELETE.");
       const id=String(row[1]||"").trim(); if(!id) throw new Error("Team ID missing on "+PPL_TEAM_SHEETS[sport]+".");
       const item={id:id,action:action};
-      if(action==="UPDATE") Object.assign(item,{sport:String(row[2]||"").trim(),team_name:String(row[3]||"").trim(),
-        village:String(row[4]||"").trim(),captain_name:String(row[5]||"").trim(),
-        captain_phone:String(row[6]||"").trim(),status:String(row[7]||"").trim(),
-        captain_father_name:String(row[11]||"").trim()});
+      if(action==="UPDATE") Object.assign(item,{sport:String(row[3]||"").trim(),team_name:String(row[4]||"").trim(),
+        village:String(row[5]||"").trim(),captain_name:String(row[6]||"").trim(),
+        captain_phone:String(row[7]||"").trim(),status:String(row[8]||"").trim(),
+        captain_father_name:String(row[12]||"").trim()});
       teamChanges.push(item); if(action==="DELETE") deletingTeamIds.add(id);
     });
 
@@ -337,21 +343,24 @@ function setupPplCaptainsSheetIfMissing_() {
   sh.setFrozenRows(1);
   sh.getRange(1,1,1,PPL_CAPTAIN_HEADERS.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
   sh.setRowHeight(1,36);
-  [190,190,155,155,150,260,130,420].forEach((w,i)=>sh.setColumnWidth(i+1,w));
+  [190,190,155,150,150,260,150,130,420].forEach((w,i)=>sh.setColumnWidth(i+1,w));
   sh.getRange("D2:D1000").setNumberFormat("@");
-  sh.getRange("H2:H1000").setWrap(true);
+  sh.getRange("G2:G1000").setNumberFormat("@");
+  sh.getRange("I2:I1000").setWrap(true);
+}
+
+function pplSecurityMobile10_(value) {
+  const digits=String(value||"").replace(/\D/g,"");
+  return digits.length>=10?digits.slice(-10):"";
 }
 
 function pplBuildCaptainRows_(teams) {
   const groups=new Map();
   (teams||[]).forEach(team=>{
-    const mobile=String(team.captain_phone||"").trim();
-    const digits=mobile.replace(/\D/g,"");
-    const displayMobile=digits.length===10 ? "+91"+digits
-      : (digits.length===12 && digits.startsWith("91") ? "+"+digits : mobile);
-    const key=digits || ("team:"+String(team.id||team.team_name));
+    const securityKey=pplSecurityMobile10_(team.captain_phone);
+    const key=securityKey || ("team:"+String(team.id||team.team_name));
     if(!groups.has(key)) groups.set(key,{
-      names:[],fathers:[],villages:[],sports:[],teams:[],statuses:[],mobile:displayMobile
+      names:[],fathers:[],villages:[],sports:[],teams:[],references:[],statuses:[],mobile:securityKey
     });
     const group=groups.get(key);
     const add=(list,value)=>{
@@ -363,8 +372,8 @@ function pplBuildCaptainRows_(teams) {
     add(group.villages,team.village);
     add(group.sports,team.sport);
     add(group.teams,team.team_name);
+    add(group.references,team.registration_ref);
     add(group.statuses,team.status);
-    if(!group.mobile && displayMobile) group.mobile=displayMobile;
   });
   const sportOrder=s=>{const i=PPL_SPORTS.indexOf(s);return i<0?99:i;};
   return Array.from(groups.values()).map(group=>{
@@ -374,19 +383,20 @@ function pplBuildCaptainRows_(teams) {
     const village=group.villages.join(" / ");
     const sports=group.sports.join(", ");
     const teamNames=group.teams.join(" / ");
+    const references=group.references.join(" / ");
     const statuses=group.statuses.join(" / ");
     const copyText=[
       "Captain: "+(name||""),
       "Father's Name: "+(father||""),
       "Village: "+(village||""),
-      "Mobile: "+(group.mobile||""),
+      "Security Key (captain mobile): "+(group.mobile||""),
+      "Registration Ref(s): "+(references||""),
       "Sport(s): "+sports,
       "Team(s): "+teamNames
-    ].join("\n");
-    return [name,father,village,group.mobile,sports,teamNames,statuses,copyText];
+    ].join("\\n");
+    return [name,father,village,group.mobile,sports,teamNames,references,statuses,copyText];
   }).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
 }
-
 function pplReplaceCaptains_(rows) {
   setupPplCaptainsSheetIfMissing_();
   const sh=SpreadsheetApp.getActive().getSheetByName("Captains");
@@ -396,9 +406,10 @@ function pplReplaceCaptains_(rows) {
   sh.setFrozenRows(1);
   sh.getRange(1,1,1,PPL_CAPTAIN_HEADERS.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
   sh.setRowHeight(1,36);
-  [190,190,155,155,150,260,130,420].forEach((w,i)=>sh.setColumnWidth(i+1,w));
+  [190,190,155,150,150,260,150,130,420].forEach((w,i)=>sh.setColumnWidth(i+1,w));
   sh.getRange("D2:D1000").setNumberFormat("@");
-  sh.getRange("H2:H1000").setWrap(true);
+  sh.getRange("G2:G1000").setNumberFormat("@");
+  sh.getRange("I2:I1000").setWrap(true);
   const filter=sh.getFilter();
   if(filter) filter.remove();
   if(rows.length) sh.getRange(1,1,rows.length+1,PPL_CAPTAIN_HEADERS.length).createFilter();
@@ -416,7 +427,7 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
   );
   if(sheetName.endsWith("Teams")) {
     const bodyRows=Math.max(1,sh.getMaxRows()-1);
-    sh.getRange(2,8,bodyRows,1).setDataValidation(
+    sh.getRange(2,9,bodyRows,1).setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(["Pending","Confirmed","Rejected"],true).setAllowInvalid(false).build()
     );
   }
