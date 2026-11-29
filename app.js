@@ -125,7 +125,7 @@ const LANGUAGE_TEXT = {
     entryFeeLabel:"प्रवेश शुल्क",
     eventNotesTitle:"अन्य महत्वपूर्ण अपडेट",
     eventNoteMinimums:"न्यूनतम टीम: क्रिकेट 11, वॉलीबॉल 6 और शूटिंग बॉल 7 खिलाड़ी।",
-    eventNoteRegistration:"निर्धारित अवधि में इसी पोर्टल के माध्यम से टीम पंजीकरण करें। OTP या अलग खाते की आवश्यकता नहीं है।",
+    eventNoteRegistration:"निर्धारित अवधि में इसी पोर्टल के माध्यम से टीम पंजीकरण करें।",
     eventNoteEditCode:"पंजीकरण के बाद दिखने वाला निजी एडिट कोड सुरक्षित रखें। आगे टीम में बदलाव या खिलाड़ी जोड़ने के लिए यह आवश्यक होगा।",
     eventNoteDirectory:"केवल आयोजकों द्वारा पुष्टि की गई टीमें सार्वजनिक टीम सूची में दिखाई देंगी।",
     eventNoteFixtures:"मैच कार्यक्रम और परिणाम अंतिम होने पर इसी पोर्टल पर प्रकाशित किए जाएँगे।",
@@ -246,7 +246,7 @@ const LANGUAGE_TEXT = {
     entryFeeLabel:"Entry fee",
     eventNotesTitle:"Other important updates",
     eventNoteMinimums:"Minimum squad sizes: Cricket 11, Volleyball 6 and Shooting Ball 7 players.",
-    eventNoteRegistration:"Submit each team through the online registration form during the entry period. No OTP or account is required.",
+    eventNoteRegistration:"Register your team through this portal during the announced entry period.",
     eventNoteEditCode:"Save the private edit code shown after submission; it is required to edit the team or add players later.",
     eventNoteDirectory:"Only teams confirmed by organisers will appear in the public team directory.",
     eventNoteFixtures:"Fixtures and results will be published on this portal as they are finalised.",
@@ -343,11 +343,6 @@ const LANGUAGE_TEXT = {
 };
 
 let currentLanguage = "hi";
-try {
-  currentLanguage = localStorage.getItem("ppl2026Language") === "en" ? "en" : "hi";
-} catch (_) {
-  currentLanguage = "hi";
-}
 
 function t(key, values = {}) {
   let value = LANGUAGE_TEXT[currentLanguage]?.[key] ?? LANGUAGE_TEXT.en[key] ?? key;
@@ -413,7 +408,7 @@ function applyEntryInfoLanguage() {
 function applyLanguage(language) {
   currentLanguage = language === "en" ? "en" : "hi";
   document.documentElement.lang = currentLanguage;
-  try { localStorage.setItem("ppl2026Language", currentLanguage); } catch (_) {}
+
 
   const staticText = [
     [".brand small","brandSubtitle"],
