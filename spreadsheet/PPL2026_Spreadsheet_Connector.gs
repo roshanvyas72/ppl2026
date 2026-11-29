@@ -41,11 +41,11 @@ const PPL_PLAYER_SHEETS = {
   "Shooting Ball": "Shooting Ball Players"
 };
 const PPL_FIXTURE_HEADERS = [
-  "Action","Fixture ID","Match Key","Sport","Group","Round","Round Order","Match No",
+  "Action","Fixture ID","Match Key (do not edit)","Sport","Group","Round","Round Order","Match No",
   "Team A","Team B","Match Date & Time","Ground","BYE","Next Match Key","Winner Slot","Published"
 ];
 const PPL_RESULT_HEADERS = [
-  "Action","Result ID","Match Key","Sport","Group","Round","Team A","Score A","Team B",
+  "Action","Result ID","Match Key (do not edit)","Sport","Group","Round","Team A","Score A","Team B",
   "Score B","Winner","Result Text","Match Date & Time","Ground","Published"
 ];
 const PPL_TOURNAMENT_SETUP_HEADERS = ["Sport","Team ID (do not edit)","Confirmed Team Name","Group","Seed","Include"];
@@ -101,7 +101,7 @@ function setupPplManagementSheets() {
           '=COUNTIF('+ts+'!I2:I1000,"Pending")',
           '=COUNTIF('+ts+'!I2:I1000,"Rejected")',
           '=COUNTIF('+ps+'!F2:F1000,"<>")',
-          '=COUNTIF(Fixtures!D2:D1000,"'+sport+'")',
+          '=COUNTIFS(Fixtures!D2:D1000,"'+sport+'",Fixtures!M2:M1000,FALSE)',
           '=COUNTIF(Results!D2:D1000,"'+sport+'")'
         ]]);
       });
@@ -163,7 +163,8 @@ function setupPplManagementSheets() {
         ["22. On Fixtures, fill Match Date & Time and Ground. Keep Published FALSE while preparing; set TRUE when each match is ready for the public schedule."],
         ["23. After a match, add/update its row on Results using the exact Match Key and enter scores plus the Winner. The winner advances automatically to its linked next match."],
         ["24. Each group bracket stops at two qualifiers. Semi-final 1 is Group A qualifier 1 vs Group B qualifier 2; Semi-final 2 is Group B qualifier 1 vs Group A qualifier 2. The winners advance to the Final."],
-        ["25. The public Schedule is grouped by date and ground. The Results page shows Group A, Group B, semi-finals and final. For Cricket, set both semi-finals and the final to the third day."]
+        ["25. The public Schedule is grouped by date and ground. The Results page shows Group A, Group B, semi-finals and final. For Cricket, set both semi-finals and the final to the third day."],
+        ["26. To enter a completed match result, add a new row on Results: Action=ADD, copy the Match Key and Sport from Fixtures, enter Team A/B, scores and the exact winning team name, then Apply changes. The winner will advance automatically."]
       ];
       sh.getRange(1,1,rows.length,1).setValues(rows);
       sh.setColumnWidth(1,1050);
@@ -276,6 +277,7 @@ function refreshPplData() {
   pplReplaceData_("Announcements",PPL_ANNOUNCEMENT_HEADERS,announcements.map(x=>[
     "",String(x.id),x.title,x.body,Boolean(x.published),x.created_at?new Date(x.created_at):""
   ]),true);
+  pplUpdateDashboardFormulas_();
   SpreadsheetApp.flush();
   SpreadsheetApp.getUi().alert("Refresh complete.\nTeams: "+teams.length+"\nPlayers: "+players.length+
     "\nUnique captains: "+captainRows.length+"\nFixtures: "+fixtures.length+"\nResults: "+results.length+"\nAnnouncements: "+announcements.length+
@@ -500,6 +502,16 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
   }
 }
 
+
+function pplUpdateDashboardFormulas_() {
+  const sh=SpreadsheetApp.getActive().getSheetByName("Dashboard");
+  if(!sh) return;
+  PPL_SPORTS.forEach((sport,index)=>{
+    const row=index+4;
+    sh.getRange(row,7).setFormula('=COUNTIFS(Fixtures!D2:D1000,"'+sport+'",Fixtures!M2:M1000,FALSE)');
+    sh.getRange(row,8).setFormula('=COUNTIF(Results!D2:D1000,"'+sport+'")');
+  });
+}
 
 function pplRefreshTournamentSetup_(teams) {
   const ss=SpreadsheetApp.getActive();
