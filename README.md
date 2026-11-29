@@ -32,8 +32,9 @@ Backend: Supabase PostgreSQL and Auth.
 ## Public team and player transparency
 
 - Public Teams has separate Cricket, Volleyball and Shooting Ball tabs.
-- Anyone can browse confirmed team names, captain names, and each listed player's name, father's name and village.
-- Captain/player mobile numbers remain private. The captain's father name is not separately collected; the public team card shows the captain name and team village.
+- Anyone can browse confirmed team names and the complete roster. The captain appears as the first roster entry with name, father's name and village, followed by the other players.
+- The existing Village field records the captain's village; the team name itself is shown without a repeated village label.
+- Captain/player mobile numbers remain private. The captain's father's name is mandatory for new registrations and captain edits.
 - Pending and rejected registrations remain private.
 
 ## Team roster requirements
@@ -68,6 +69,7 @@ Run these migrations in Supabase SQL Editor, in this order:
 4. `supabase/migrations/20261128_sport_roster_requirements.sql` — enforces sport-specific minimum player counts and mandatory Cricket player mobile numbers.
 5. `supabase/migrations/20261129_captain_included_in_roster_minimum.sql` — includes the captain in the minimum team count.
 6. `supabase/migrations/20261129_mobile_number_validation.sql` — rejects invalid placeholder numbers, blocks repeated mobile numbers within a team (including the captain), and updates the deferred validation triggers.
+7. `supabase/migrations/20261129_captain_father_details.sql` — collects the captain's father's name, returns it through the public confirmed-team view, and includes the captain in the public roster with father name and village.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names and villages only.
