@@ -167,6 +167,42 @@ async function callSarvam(input: string, targetCode: string, apiKey: string) {
   }
 }
 
+async function callSarvamTranslate(input: string, targetCode: string, apiKey: string) {
+  const retryDelays = [3000, 6000, 12000, 20000];
+  for (let attempt = 0; ; attempt++) {
+    const waitForSlot = SARVAM_MIN_INTERVAL_MS - (Date.now() - lastSarvamRequestAt);
+    if (waitForSlot > 0) await new Promise((resolve) => setTimeout(resolve, waitForSlot));
+    lastSarvamRequestAt = Date.now();
+
+    const response = await fetch("https://api.sarvam.ai/translate", {
+      method: "POST",
+      headers: {
+        "api-subscription-key": apiKey,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        input,
+        source_language_code: "auto",
+        target_language_code: targetCode,
+        model: "mayura:v1",
+        mode: "formal",
+        numerals_format: "international"
+      })
+    });
+    const body = await response.json().catch(() => ({}));
+    if (response.ok) return body;
+    const message = body?.error?.message || body?.message ||
+      "Translation provider error (" + response.status + ").";
+    if ((response.status === 429 || response.status === 503) && attempt < retryDelays.length) {
+      const retryAfter = Number(response.headers.get("retry-after") || 0);
+      const delay = retryAfter > 0 ? Math.min(retryAfter * 1000, 60000) : retryDelays[attempt];
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      continue;
+    }
+    throw new Error(message);
+  }
+}
+
 function splitIntoBatches(texts: string[]) {
   const batches: string[][] = [];
   let current: string[] = [];
@@ -185,18 +221,22 @@ function splitIntoBatches(texts: string[]) {
   return batches;
 }
 
-async function transliterateBatch(
+async function convertBatch(
   texts: string[],
   targetCode: string,
   apiKey: string,
+  conversionMode: "transliterate" | "translate",
   onResult: (source: string, output: string) => Promise<void>
 ) {
   const results: string[] = [];
-  // Sarvam's endpoint returns one transliterated_text per request, not one row per input line.
-  // Process sequentially with spacing so a directory refresh cannot burst the provider API.
+  // Both providers return one output per request. Process sequentially with
+  // spacing so a directory refresh cannot burst the provider API.
   for (const source of texts) {
-    const body = await callSarvam(source, targetCode, apiKey);
-    const output = String(body.transliterated_text || "").trim() || source;
+    const body = conversionMode === "translate"
+      ? await callSarvamTranslate(source, targetCode, apiKey)
+      : await callSarvam(source, targetCode, apiKey);
+    const rawOutput = conversionMode === "translate" ? body.translated_text : body.transliterated_text;
+    const output = String(rawOutput || "").trim() || source;
     results.push(output);
     await onResult(source, output);
   }
@@ -232,6 +272,7 @@ Deno.serve(async (request: Request) => {
   try {
     const payload = await request.json();
     const target = payload?.target_language;
+    const conversionMode = payload?.conversion_mode === "translate" ? "translate" : "transliterate";
     if (!["hi", "en"].includes(target)) return json({ error: "target_language must be hi or en." }, 400, origin);
     if (!Array.isArray(payload?.texts) || payload.texts.length > 800) {
       return json({ error: "Send an array of up to 800 text values." }, 400, origin);
@@ -240,13 +281,17 @@ Deno.serve(async (request: Request) => {
     const texts = [...new Set(payload.texts.map((value: unknown) =>
       String(value ?? "").trim().replace(/[\r\n]+/g, " ")
     ).filter((value: string) => value.length > 0))];
-    if (texts.some((value) => value.length > 250) || texts.reduce((sum, value) => sum + value.length, 0) > 40_000) {
-      return json({ error: "Text values exceed the allowed length." }, 400, origin);
+    const maxTextLength = conversionMode === "translate" ? 1000 : 250;
+    if (texts.some((value) => value.length > maxTextLength) || texts.reduce((sum, value) => sum + value.length, 0) > 40_000) {
+      return json({ error: "Text values exceed the allowed length for this conversion mode." }, 400, origin);
     }
 
     const targetCode = target === "hi" ? "hi-IN" : "en-IN";
     const scriptRegex = /[\u0900-\u097F]/u;
-    const hashes = await Promise.all(texts.map((text) => sha256(target + "\u0000" + text)));
+    // Keep semantic translations in a separate cache namespace from existing
+    // transliterations so proper names retain their approved romanized forms.
+    const hashPrefix = conversionMode === "translate" ? "translate\u0000" : "";
+    const hashes = await Promise.all(texts.map((text) => sha256(hashPrefix + target + "\u0000" + text)));
     const cached = await cacheRead(url, secret, hashes);
     const results = new Map<string, string>();
     const pending: Array<{ text: string; hash: string }> = [];
@@ -296,7 +341,7 @@ Deno.serve(async (request: Request) => {
     const toConvert = needsConversion.filter(({ text }) => !results.has(text));
     for (const batch of splitIntoBatches(toConvert.map((item) => item.text))) {
       try {
-        await transliterateBatch(batch, targetCode, sarvam, async (source, output) => {
+        await convertBatch(batch, targetCode, sarvam, conversionMode, async (source, output) => {
           results.set(source, output);
           cacheRows.push({
             source_hash: hashByText.get(source)!,
