@@ -11,6 +11,7 @@ let isAdmin = false;
 let publicTeams = [];
 let publicPlayers = [];
 let activePublicSport = "Cricket";
+let activeDirectoryView = "teams";
 
 const backendReady = () =>
   SUPABASE_URL.startsWith("https://") &&
@@ -266,7 +267,14 @@ const LANGUAGE_TEXT = {
     passwordLabel:"पासवर्ड", signIn:"लॉगिन करें", backToPortal:"पोर्टल पर वापस जाएँ",
     directoryEyebrow:"टीम सूची", registeredTeams:"रजिस्टर्ड टीमें",
     directoryIntro:"सार्वजनिक टीम सूची। किसी भी व्यक्ति का मोबाइल नंबर यहाँ प्रदर्शित नहीं किया जाता।",
-    directoryPrivacy:"खेल के अनुसार पुष्टि की गई टीमों और खिलाड़ियों की सूची देखें। खिलाड़ियों और कप्तानों के मोबाइल नंबर तथा निजी पहचान संबंधी जानकारी सार्वजनिक नहीं की जाती।",
+    directoryPrivacy:"टीमों में टीम का नाम और कप्तान का विवरण देखें। अलग खिलाड़ी सूची में खिलाड़ी टीम के अनुसार उपलब्ध हैं। मोबाइल नंबर और निजी पहचान संबंधी जानकारी सार्वजनिक नहीं की जाती।",
+    directoryTeamsTab:"टीमें", directoryPlayersTab:"खिलाड़ी सूची",
+    teamSearchPlaceholder:"टीम का नाम, कप्तान या गाँव खोजें", allTeams:"सभी टीमें",
+    playerSearchPlaceholder:"खिलाड़ी, पिता का नाम या गाँव खोजें",
+    playerDirectoryHint:"खिलाड़ी टीम के अनुसार सूचीबद्ध हैं। कप्तान का विवरण 'टीमें' टैब में देखें।",
+    teamCaptain:"कप्तान", teamMemberCount:"कुल {count} सदस्य (कप्तान सहित)",
+    noTeamSearchResults:"इस खोज से कोई टीम नहीं मिली।", noPlayerSearchResults:"इस फ़िल्टर से कोई खिलाड़ी नहीं मिला।",
+    directoryTeamCount:"{count} टीमें", playerDirectorySummary:"{players} खिलाड़ी • {teams} टीमें",
     matchDay:"टूर्नामेंट कार्यक्रम", fixturesTitle:"कार्यक्रम", fixturesIntro:"मैचों की तारीख, समय, टीमें और स्थान यहाँ प्रकाशित किए जाएँगे।", fixturesFallback:"मैचों का कार्यक्रम यहाँ प्रकाशित किया जाएगा।",
     liveScores:"लाइव स्कोर", resultsTitle:"परिणाम और अंक तालिका", resultsFallback:"मैच परिणाम यहाँ प्रकाशित किए जाएँगे।",
     adminPanel:"आयोजक पैनल", adminIntro:"रजिस्ट्रेशन की समीक्षा करें, पुष्टि करें, अस्वीकार करें या हटाएँ। निजी प्रबंधन स्प्रेडशीट से भी इन्हीं रिकॉर्ड में बदलाव किया जा सकता है।",
@@ -413,7 +421,14 @@ const LANGUAGE_TEXT = {
     passwordLabel:"Password", signIn:"Sign in", backToPortal:"Back to portal",
     directoryEyebrow:"DIRECTORY", registeredTeams:"Registered teams",
     directoryIntro:"Public team directory. Personal mobile numbers are never displayed.",
-    directoryPrivacy:"Browse confirmed teams and player lists by sport. Player and captain mobile numbers and private identity-check details are not published.",
+    directoryPrivacy:"View team names and captain details in Teams. The separate Players List groups players by team. Mobile numbers and private identity-check details are not published.",
+    directoryTeamsTab:"Teams", directoryPlayersTab:"Players List",
+    teamSearchPlaceholder:"Search team name, captain or village", allTeams:"All teams",
+    playerSearchPlaceholder:"Search player, father's name or village",
+    playerDirectoryHint:"Players are grouped by team. Captain details are shown in the Teams tab.",
+    teamCaptain:"Captain", teamMemberCount:"{count} members (including captain)",
+    noTeamSearchResults:"No teams match this search.", noPlayerSearchResults:"No players match this filter.",
+    directoryTeamCount:"{count} teams", playerDirectorySummary:"{players} players • {teams} teams",
     matchDay:"TOURNAMENT SCHEDULE", fixturesTitle:"Schedule", fixturesIntro:"Match dates, times, teams and venues will be published here.", fixturesFallback:"The match schedule will be published here.",
     liveScores:"LIVE SCORES", resultsTitle:"Results & standings", resultsFallback:"Results will be published here.",
     adminPanel:"Admin panel", adminIntro:"Review, confirm, reject or delete registrations. The private management spreadsheet can also update or delete the same database records.",
@@ -623,6 +638,9 @@ function applyLanguage(language) {
     ["#teams .page-head h1","registeredTeams"],
     ["#teams .page-head p","directoryIntro"],
     ["#teams .directory-note","directoryPrivacy"],
+    ['#directoryTabs [data-directory-view="teams"]',"directoryTeamsTab"],
+    ['#directoryTabs [data-directory-view="players"]',"directoryPlayersTab"],
+    ["#playerDirectoryHint","playerDirectoryHint"],
     ["#fixtures .page-head .eyebrow","matchDay"],
     ["#fixtures .page-head h1","fixturesTitle"],
     ["#fixturesIntro","fixturesIntro"],
@@ -747,6 +765,11 @@ function applyLanguage(language) {
     languageButton.setAttribute("aria-label", currentLanguage === "hi" ? "Switch to English" : "हिन्दी में बदलें");
     languageButton.setAttribute("title", currentLanguage === "hi" ? "Switch to English" : "Switch to Hindi");
   }
+
+  const teamSearch = $("#teamDirectorySearch");
+  if (teamSearch) teamSearch.placeholder = t("teamSearchPlaceholder");
+  const playerSearch = $("#playerDirectorySearch");
+  if (playerSearch) playerSearch.placeholder = t("playerSearchPlaceholder");
 
   updateRosterMobileRequirements();
   refreshAllMobileFeedback();
@@ -1218,6 +1241,19 @@ async function loadPublicData() {
   ).join("") : '<p class="muted">' + t("noResults") + '</p>';
 }
 
+function setDirectoryView(view) {
+  activeDirectoryView = view === "players" ? "players" : "teams";
+  const showTeams = activeDirectoryView === "teams";
+  $("#teamDirectoryPanel").hidden = !showTeams;
+  $("#playerDirectoryPanel").hidden = showTeams;
+  document.querySelectorAll("#directoryTabs [data-directory-view]").forEach((button) => {
+    const selected = button.dataset.directoryView === activeDirectoryView;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-selected", selected ? "true" : "false");
+  });
+  renderTeams();
+}
+
 function renderTeams() {
   document.querySelectorAll("#publicSportTabs [data-public-sport]").forEach((button) => {
     const selected = button.dataset.publicSport === activePublicSport;
@@ -1226,43 +1262,92 @@ function renderTeams() {
   });
 
   const filtered = publicTeams.filter((team) => team.sport === activePublicSport);
+  const teamSearch = ($("#teamDirectorySearch")?.value || "").trim().toLocaleLowerCase();
+  const visibleTeams = filtered.filter((team) => {
+    const haystack = [team.team_name, team.captain_name, team.captain_father_name, team.village]
+      .filter(Boolean).join(" ").toLocaleLowerCase();
+    return !teamSearch || haystack.includes(teamSearch);
+  });
+
+  const teamCount = $("#teamDirectoryCount");
+  if (teamCount) teamCount.textContent = t("directoryTeamCount", {count: visibleTeams.length});
+
   if (!filtered.length) {
     $("#teamList").innerHTML = '<div class="empty-directory"><strong>' + escapeHtml(t("noConfirmedTeams",{sport:displaySport(activePublicSport)})) +
       '</strong><p class="muted">' + escapeHtml(t("confirmedTeamsAppear")) + '</p></div>';
+  } else if (!visibleTeams.length) {
+    $("#teamList").innerHTML = '<div class="empty-directory">' + escapeHtml(t("noTeamSearchResults")) + '</div>';
+  } else {
+    $("#teamList").innerHTML = visibleTeams.map((team) => {
+      const playerCount = publicPlayers.filter((player) => player.team_id === team.id).length + 1;
+      return '<article class="public-team-card public-team-summary-card">' +
+        '<div class="public-team-heading"><div class="public-team-heading-main">' +
+        '<span class="public-team-sport">' + escapeHtml(displaySport(team.sport)) + '</span><h3>' +
+        escapeHtml(team.team_name) + '</h3></div><span class="roster-count">' + playerCount +
+        '</span></div><div class="public-team-captain-grid">' +
+        '<div><span>' + escapeHtml(t("teamCaptain")) + '</span><strong>' + escapeHtml(team.captain_name || "—") + '</strong></div>' +
+        '<div><span>' + escapeHtml(t("captainFatherNameLabel")) + '</span><strong>' + escapeHtml(team.captain_father_name || "—") + '</strong></div>' +
+        '<div><span>' + escapeHtml(t("playerVillage")) + '</span><strong>' + escapeHtml(team.village || "—") + '</strong></div>' +
+        '</div><div class="team-members-footnote">' + escapeHtml(t("teamMemberCount",{count:playerCount})) + '</div></article>';
+    }).join("");
+  }
+
+  renderPlayerDirectory(filtered);
+}
+
+function renderPlayerDirectory(sportTeams) {
+  const select = $("#playerTeamFilter");
+  const previousTeam = select?.value || "";
+  if (select) {
+    const options = sportTeams.map((team) => '<option value="' + escapeHtml(team.id) + '">' +
+      escapeHtml(team.team_name) + '</option>').join("");
+    select.innerHTML = '<option value="">' + escapeHtml(t("allTeams")) + '</option>' + options;
+    if (previousTeam && sportTeams.some((team) => String(team.id) === previousTeam)) {
+      select.value = previousTeam;
+    }
+  }
+
+  const selectedTeam = select?.value || "";
+  const query = ($("#playerDirectorySearch")?.value || "").trim().toLocaleLowerCase();
+  const groups = [];
+  sportTeams.forEach((team) => {
+    if (selectedTeam && String(team.id) !== selectedTeam) return;
+    const roster = publicPlayers
+      .filter((player) => String(player.team_id) === String(team.id))
+      .filter((player) => {
+        if (!query) return true;
+        const playerText = [player.name, player.father_name, player.village].filter(Boolean).join(" ").toLocaleLowerCase();
+        const teamText = [team.team_name, team.captain_name, team.village].filter(Boolean).join(" ").toLocaleLowerCase();
+        return playerText.includes(query) || teamText.includes(query);
+      });
+    if (roster.length) groups.push({team,roster});
+  });
+
+  const playerCount = groups.reduce((total, group) => total + group.roster.length, 0);
+  const summary = $("#playerDirectoryCount");
+  if (summary) summary.textContent = t("playerDirectorySummary",{players:playerCount,teams:groups.length});
+
+  if (!groups.length) {
+    $("#playerList").innerHTML = '<div class="empty-directory">' + escapeHtml(t("noPlayerSearchResults")) + '</div>';
     return;
   }
 
-  $("#teamList").innerHTML = filtered.map((team) => {
-    const roster = publicPlayers.filter((player) => player.team_id === team.id);
-    const members = [
-      {
-        name: team.captain_name,
-        father_name: team.captain_father_name,
-        village: team.village,
-        isCaptain: true
-      },
-      ...roster.map((player) => ({ ...player, isCaptain: false }))
-    ];
-
-    const playerList = '<div class="public-player-table"><div class="public-player-table-head" aria-hidden="true"><span>' +
-      escapeHtml(t("playerName")) + '</span><span>' + escapeHtml(t("fatherName")) + '</span><span>' +
-      escapeHtml(t("playerVillage")) + '</span></div><ol class="public-player-list">' +
-      members.map((member, index) =>
-        '<li><span class="public-player-name"><span class="player-index">' + (index + 1) +
-        '</span><span class="public-player-name-text">' + escapeHtml(member.name || "—") +
-        (member.isCaptain ? '<small class="public-captain-role">' + escapeHtml(t("captain")) + '</small>' : '') +
-        '</span></span><span class="public-player-detail" data-label="' + escapeHtml(t("fatherName")) +
-        '">' + escapeHtml(member.father_name || "—") + '</span><span class="public-player-detail" data-label="' +
-        escapeHtml(t("playerVillage")) + '">' + escapeHtml(member.village || "—") + '</span></li>'
-      ).join("") + '</ol></div>';
-
-    return '<article class="public-team-card"><div class="public-team-heading"><div class="public-team-heading-main">' +
-      '<span class="public-team-sport">' + escapeHtml(displaySport(team.sport)) + '</span><h3>' +
-      escapeHtml(team.team_name) + '</h3></div><span class="tag confirmed">' +
-      escapeHtml(t("confirmed")) + '</span></div><div class="public-roster"><div class="roster-title"><span>' +
-      escapeHtml(t("players")) + '</span><span class="roster-count">' + members.length +
-      '</span></div>' + playerList + '</div></article>';
-  }).join("");
+  const expandGroups = Boolean(query || selectedTeam);
+  $("#playerList").innerHTML = groups.map(({team,roster}) =>
+    '<details class="player-team-group"' + (expandGroups ? ' open' : '') + '><summary><span class="player-team-group-title">' +
+    '<strong>' + escapeHtml(team.team_name) + '</strong><small>' + escapeHtml(displaySport(team.sport)) +
+    '</small></span><span class="roster-count">' + roster.length + '</span></summary>' +
+    '<div class="player-team-group-body"><div class="public-player-table"><div class="public-player-table-head" aria-hidden="true"><span>' +
+    escapeHtml(t("playerName")) + '</span><span>' + escapeHtml(t("fatherName")) + '</span><span>' +
+    escapeHtml(t("playerVillage")) + '</span></div><ol class="public-player-list">' +
+    roster.map((player,index) =>
+      '<li><span class="public-player-name"><span class="player-index">' + (index+1) +
+      '</span><span class="public-player-name-text">' + escapeHtml(player.name || "—") +
+      '</span></span><span class="public-player-detail" data-label="' + escapeHtml(t("fatherName")) +
+      '">' + escapeHtml(player.father_name || "—") + '</span><span class="public-player-detail" data-label="' +
+      escapeHtml(t("playerVillage")) + '">' + escapeHtml(player.village || "—") + '</span></li>'
+    ).join("") + '</ol></div></div></details>'
+  ).join("");
 }
 async function loadAdmin() {
   if (!supabaseClient || !isAdmin) return;
@@ -1364,6 +1449,13 @@ $("#loadCaptainEdit").addEventListener("click",loadCaptainEditTeam);
 $("#captainEditForm").addEventListener("submit",saveCaptainEdit);
 $("#addCaptainEditPlayer").addEventListener("click",()=>addCaptainEditPlayerRow());
 $("#copyEditCode").addEventListener("click",copyCaptainEditCode);
+$("#directoryTabs").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-directory-view]");
+  if (button) setDirectoryView(button.dataset.directoryView);
+});
+$("#teamDirectorySearch").addEventListener("input", renderTeams);
+$("#playerDirectorySearch").addEventListener("input", renderTeams);
+$("#playerTeamFilter").addEventListener("change", renderTeams);
 $("#publicSportTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-public-sport]");
   if (!button) return;
@@ -1387,6 +1479,7 @@ $("#duplicateQueue").addEventListener("click", (event) => {
 
 $("#languageToggle").addEventListener("click", () => applyLanguage(currentLanguage === "hi" ? "en" : "hi"));
 // Always land on the public Overview page on a fresh page load, including when an organiser session is remembered.
+setDirectoryView("teams");
 setView("home");
 applyLanguage(currentLanguage);
 
