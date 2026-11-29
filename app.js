@@ -810,7 +810,7 @@ function applyLanguage(language) {
   const editReferenceInput = $("#captainEditRef");
   if (editReferenceInput) editReferenceInput.placeholder = "PPL26-XXXXXXXX";
   const editCodeInput = $("#captainEditCode");
-  if (editCodeInput) editCodeInput.placeholder = currentLanguage === "hi" ? "48 अंकों का निजी कोड" : "48-character private code";
+  if (editCodeInput) editCodeInput.placeholder = currentLanguage === "hi" ? "48 कैरेक्टर का निजी कोड" : "48-character private code";
 
   $$("#players .player-row, #captainEditPlayers .captain-edit-player-row").forEach(row => {
     const labels = row.querySelectorAll("label");
