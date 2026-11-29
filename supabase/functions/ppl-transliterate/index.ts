@@ -119,9 +119,16 @@ async function cacheWrite(url: string, key: string, rows: Array<Record<string, s
   if (!response.ok) throw new Error("Translation cache write failed (" + response.status + ").");
 }
 
+const SARVAM_MIN_INTERVAL_MS = 1200;
+let lastSarvamRequestAt = 0;
+
 async function callSarvam(input: string, targetCode: string, apiKey: string) {
-  const retryDelays = [1500, 3000, 6000];
+  const retryDelays = [3000, 6000, 12000, 20000];
   for (let attempt = 0; ; attempt++) {
+    const waitForSlot = SARVAM_MIN_INTERVAL_MS - (Date.now() - lastSarvamRequestAt);
+    if (waitForSlot > 0) await new Promise((resolve) => setTimeout(resolve, waitForSlot));
+    lastSarvamRequestAt = Date.now();
+
     const response = await fetch("https://api.sarvam.ai/transliterate", {
       method: "POST",
       headers: {
@@ -141,7 +148,9 @@ async function callSarvam(input: string, targetCode: string, apiKey: string) {
     const message = body?.error?.message || body?.message ||
       "Transliteration provider error (" + response.status + ").";
     if ((response.status === 429 || response.status === 503) && attempt < retryDelays.length) {
-      await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+      const retryAfter = Number(response.headers.get("retry-after") || 0);
+      const delay = retryAfter > 0 ? Math.min(retryAfter * 1000, 60000) : retryDelays[attempt];
+      await new Promise((resolve) => setTimeout(resolve, delay));
       continue;
     }
     throw new Error(message);
@@ -166,21 +175,22 @@ function splitIntoBatches(texts: string[]) {
   return batches;
 }
 
-async function transliterateBatch(texts: string[], targetCode: string, apiKey: string) {
-  const body = await callSarvam(texts.join("\n"), targetCode, apiKey);
-  const output = String(body.transliterated_text || "").trim();
-  const lines = output
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-
-  if (lines.length === texts.length) return lines;
-
-  // Do not fan out into one API request per name: that triggers provider rate limits.
-  throw new Error(
-    "Sarvam returned " + lines.length + " output lines for " + texts.length +
-    " input names. The batch was not applied; it can be retried safely."
-  );
+async function transliterateBatch(
+  texts: string[],
+  targetCode: string,
+  apiKey: string,
+  onResult: (source: string, output: string) => Promise<void>
+) {
+  const results: string[] = [];
+  // Sarvam's endpoint returns one transliterated_text per request, not one row per input line.
+  // Process sequentially with spacing so a directory refresh cannot burst the provider API.
+  for (const source of texts) {
+    const body = await callSarvam(source, targetCode, apiKey);
+    const output = String(body.transliterated_text || "").trim() || source;
+    results.push(output);
+    await onResult(source, output);
+  }
+  return results;
 }
 
 Deno.serve(async (request: Request) => {
@@ -272,22 +282,30 @@ Deno.serve(async (request: Request) => {
     await cacheWrite(url, secret, cacheRows);
     cacheRows.length = 0;
 
+    const hashByText = new Map(texts.map((text, index) => [text, hashes[index]]));
     const toConvert = needsConversion.filter(({ text }) => !results.has(text));
     for (const batch of splitIntoBatches(toConvert.map((item) => item.text))) {
-      const converted = await transliterateBatch(batch, targetCode, sarvam);
-      for (let i = 0; i < batch.length; i++) {
-        const source = batch[i];
-        const output = converted[i] || source;
-        results.set(source, output);
-        const hash = hashes[texts.indexOf(source)];
-        cacheRows.push({
-          source_hash: hash, source_text: source,
-          target_language: target, translated_text: output
+      try {
+        await transliterateBatch(batch, targetCode, sarvam, async (source, output) => {
+          results.set(source, output);
+          cacheRows.push({
+            source_hash: hashByText.get(source)!,
+            source_text: source,
+            target_language: target,
+            translated_text: output
+          });
+          if (cacheRows.length >= 5) {
+            await cacheWrite(url, secret, cacheRows);
+            cacheRows.length = 0;
+          }
         });
+      } finally {
+        // Preserve partial progress if the provider rate-limits midway through a batch.
+        if (cacheRows.length) {
+          await cacheWrite(url, secret, cacheRows);
+          cacheRows.length = 0;
+        }
       }
-      // Keep completed batches even if a later batch is rate-limited or malformed.
-      await cacheWrite(url, secret, cacheRows);
-      cacheRows.length = 0;
     }
     return json({
       target_language: target,
