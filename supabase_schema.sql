@@ -15,6 +15,7 @@ create table if not exists public.ppl_teams (
   team_name text not null check (length(trim(team_name)) between 2 and 80),
   village text not null check (length(trim(village)) between 2 and 80),
   captain_name text not null check (length(trim(captain_name)) between 2 and 100),
+  captain_father_name text,
   captain_phone text not null,
   status text not null default 'Pending' check (status in ('Pending','Confirmed','Rejected')),
   duplicate_review boolean not null default false,
@@ -114,7 +115,7 @@ create policy "published results read" on public.ppl_results
 -- Only confirmed team details are exposed publicly; captain/player mobile numbers are excluded.
 create or replace view public.ppl_public_teams
 with (security_barrier = true) as
-  select id, sport, team_name, village, captain_name, created_at
+  select id, sport, team_name, village, captain_name, created_at, captain_father_name
   from public.ppl_teams
   where status = 'Confirmed';
 grant select on public.ppl_public_teams to anon, authenticated;
