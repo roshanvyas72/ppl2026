@@ -34,10 +34,14 @@ Backend: Supabase PostgreSQL and Auth.
 
 ## Team roster requirements
 
-- Cricket: minimum 11 players; every player must have a valid mobile number.
-- Volleyball: minimum 6 players; player mobile numbers are optional.
-- Shooting Ball: minimum 7 players; player mobile numbers are optional.
-- The portal validates these rules during registration and captain edits. Deferred database checks also enforce them for organiser and spreadsheet changes. A change that would leave a roster below its minimum or a Cricket player without a valid mobile number is rejected.
+The captain is included in the official minimum team size and is **not an additional player on top of the minimum**. The captain is entered separately in the Captain Name field; the player list is for the remaining members:
+
+- Cricket: 11 members total, including the captain (10 additional player entries). Every Cricket member, including the captain, must have a valid mobile number.
+- Volleyball: 6 members total, including the captain (5 additional player entries). Player mobile numbers are optional.
+- Shooting Ball: 7 members total, including the captain (6 additional player entries). Player mobile numbers are optional.
+- The portal validates these rules during registration and captain edits. The deferred database trigger enforces the same captain-inclusive totals for organiser and spreadsheet changes. A change that would leave a team below its minimum or a Cricket player entry without a valid mobile number is rejected.
+
+Apply the migration `supabase/migrations/20261129_captain_included_in_roster_minimum.sql` in Supabase SQL Editor after the existing PPL management, captain-edit and sport-roster migrations.
 
 ## Captain registration and self-service editing
 

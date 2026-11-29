@@ -84,14 +84,20 @@ function updateRosterMobileRequirements() {
   const registrationHelp = $("#rosterHelp");
   if (registrationHelp) {
     registrationHelp.textContent = registrationSport
-      ? t("minPlayers",{count:minimumPlayersForSport(registrationSport)}) + " " +
+      ? t("minPlayers",{
+          count:minimumPlayersForSport(registrationSport),
+          additional:Math.max(0,minimumPlayersForSport(registrationSport)-1)
+        }) + " " +
         (registrationSport === "Cricket" ? t("cricketEveryMobile") : t("playerMobileOptional"))
       : t("noSportRosterHelp");
   }
   const editHelp = $("#captainEditRosterHelp");
   if (editHelp) {
     editHelp.textContent = editSport
-      ? t("minPlayers",{count:minimumPlayersForSport(editSport)}) + " " +
+      ? t("minPlayers",{
+          count:minimumPlayersForSport(editSport),
+          additional:Math.max(0,minimumPlayersForSport(editSport)-1)
+        }) + " " +
         (editSport === "Cricket" ? t("cricketEveryMobile") : t("playerMobileOptional"))
       : t("captainEditRosterDefault");
   }
@@ -138,7 +144,7 @@ const LANGUAGE_TEXT = {
     announcementFeesTitle:"तीनों खेलों की एंट्री फीस",
     announcementFeesBody:"क्रिकेट की एंट्री फीस ₹1,100 है। वॉलीबॉल और शूटिंग बॉल की एंट्री फीस ₹500 प्रति टीम है।",
     announcementSquadTitle:"टीम में न्यूनतम खिलाड़ी",
-    announcementSquadBody:"क्रिकेट में कम से कम 11, वॉलीबॉल में 6 और शूटिंग बॉल में 7 खिलाड़ी आवश्यक हैं। क्रिकेट के प्रत्येक खिलाड़ी का वैध मोबाइल नंबर देना अनिवार्य है।",
+    announcementSquadBody:"न्यूनतम टीम सदस्य संख्या में कप्तान शामिल हैं: क्रिकेट 11 (कप्तान के अलावा 10 खिलाड़ी), वॉलीबॉल 6 (कप्तान के अलावा 5 खिलाड़ी) और शूटिंग बॉल 7 (कप्तान के अलावा 6 खिलाड़ी)। क्रिकेट में कप्तान सहित प्रत्येक खिलाड़ी का वैध मोबाइल नंबर अनिवार्य है।",
     announcementDirectoryTitle:"टीम और खिलाड़ी सूची",
     announcementDirectoryBody:"आयोजकों द्वारा पुष्टि की गई टीमों के नाम और उनकी खिलाड़ी सूची संबंधित खेल के अनुसार पोर्टल पर दिखाई जाएगी।",
     announcementFixturesTitle:"मैच कार्यक्रम और परिणाम",
@@ -159,8 +165,8 @@ const LANGUAGE_TEXT = {
     editLookupIntro:"टीम पहली बार जमा करते समय मिला रजिस्ट्रेशन संदर्भ और निजी एडिट कोड दर्ज करें।",
     registrationReferenceLabel:"रजिस्ट्रेशन संदर्भ", privateEditCodeLabel:"निजी एडिट कोड",
     loadMyTeam:"मेरी टीम खोलें", sportPrefix:"खेल:", confirmedEditNotice:"। पुष्टि की गई टीम में बदलाव करने पर आयोजक की समीक्षा तक स्थिति लंबित हो जाएगी।",
-    captainEditRosterDefault:"क्रिकेट में कम से कम 11, वॉलीबॉल में 6 और शूटिंग बॉल में 7 खिलाड़ी आवश्यक हैं। क्रिकेट के प्रत्येक खिलाड़ी का मोबाइल नंबर अनिवार्य है।",
-    noSportRosterHelp:"क्रिकेट में कम से कम 11, वॉलीबॉल में 6 और शूटिंग बॉल में 7 खिलाड़ी आवश्यक हैं। क्रिकेट के प्रत्येक खिलाड़ी का मोबाइल नंबर अनिवार्य है।",
+    captainEditRosterDefault:"न्यूनतम कुल सदस्य (कप्तान सहित): क्रिकेट 11, वॉलीबॉल 6 और शूटिंग बॉल 7। खिलाड़ी सूची में कप्तान के अलावा अन्य खिलाड़ियों का विवरण भरें। क्रिकेट में सभी खिलाड़ियों का मोबाइल नंबर अनिवार्य है।",
+    noSportRosterHelp:"न्यूनतम कुल सदस्य (कप्तान सहित): क्रिकेट 11, वॉलीबॉल 6 और शूटिंग बॉल 7। खिलाड़ी सूची में कप्तान के अलावा अन्य खिलाड़ियों का विवरण भरें। क्रिकेट में सभी खिलाड़ियों का मोबाइल नंबर अनिवार्य है।",
     saveTeamChanges:"टीम में बदलाव सुरक्षित करें", restrictedAccess:"सीमित पहुँच",
     organiserLoginIntro:"यह अनुभाग केवल अधिकृत PPL आयोजकों के लिए है।", adminEmailLabel:"एडमिन ईमेल",
     passwordLabel:"पासवर्ड", signIn:"लॉगिन करें", backToPortal:"पोर्टल पर वापस जाएँ",
@@ -176,7 +182,7 @@ const LANGUAGE_TEXT = {
     footerSubtitle:"पुष्करणा प्रीमियर लीग 2026", footerSupport:"स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में • आयोजक: मेहरों का गुड़ा",
     duplicateModalIntro:"ये प्रविष्टियाँ पहले से मौजूद खिलाड़ी रिकॉर्ड से मेल खा सकती हैं। पुष्टि से पहले आयोजक को इनकी समीक्षा करनी चाहिए।",
     submitForReview:"आयोजक की समीक्षा के लिए जमा करें",
-    captainMobileDynamic:"कप्तान का मोबाइल नंबर (भारत)", minPlayers:"कम से कम {count} खिलाड़ी आवश्यक हैं।",
+    captainMobileDynamic:"कप्तान का मोबाइल नंबर (भारत)", minPlayers:"कुल {count} सदस्य आवश्यक हैं (कप्तान सहित)। कप्तान के अलावा {additional} खिलाड़ियों का विवरण भरें।",
     cricketEveryMobile:"क्रिकेट में प्रत्येक खिलाड़ी का वैध मोबाइल नंबर अनिवार्य है।",
     playerMobileOptional:"अन्य खेलों में खिलाड़ी का मोबाइल नंबर वैकल्पिक है।",
     playerName:"खिलाड़ी का नाम", fatherName:"पिता का नाम", playerVillage:"गाँव",
@@ -186,20 +192,20 @@ const LANGUAGE_TEXT = {
     needRegistrationAndCode:"रजिस्ट्रेशन संदर्भ और निजी एडिट कोड दोनों दर्ज करें।",
     loadedTeam:"टीम खुल गई है। वर्तमान स्थिति: {status}। विवरण जाँचें और बदलाव सुरक्षित करें।",
     loadFailed:"टीम नहीं खुल सकी।", enterCaptainMobile:"कप्तान का वैध 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
-    editMinimumError:"{sport} में कम से कम {count} खिलाड़ी आवश्यक हैं। सुरक्षित करने से पहले और खिलाड़ी जोड़ें।",
+    editMinimumError:"{sport} में कप्तान सहित कुल {count} सदस्य आवश्यक हैं। कप्तान के अलावा {additional} और खिलाड़ी जोड़ें। बदलाव सुरक्षित करने से पहले खिलाड़ी जोड़ें।",
     completePlayerFields:"हर खिलाड़ी का नाम, पिता का नाम और गाँव भरें।",
     cricketMobileError:"क्रिकेट में हर खिलाड़ी का वैध मोबाइल नंबर (10 से 15 अंक) अनिवार्य है।",
     invalidPlayerMobile:"प्रत्येक खिलाड़ी के लिए 10 से 15 अंकों का वैध मोबाइल नंबर दर्ज करें, या अन्य खेलों के लिए खाली छोड़ें।",
     repeatedMobile:"इस टीम में एक मोबाइल नंबर दोहराया गया है। कृपया जाँचें।",
     savingChanges:"बदलाव सुरक्षित हो रहे हैं…", checkingDuplicates:"टीम अपडेट हो रही है और डुप्लिकेट जाँचे जा रहे हैं…",
-    changesSaved:"बदलाव सुरक्षित हो गए। अब टीम में {count} खिलाड़ी हैं। स्थिति: {status}। पुष्टि से पहले आयोजक टीम की समीक्षा करेंगे।",
+    changesSaved:"बदलाव सुरक्षित हो गए। अब टीम में कप्तान सहित कुल {count} सदस्य हैं। स्थिति: {status}। पुष्टि से पहले आयोजक टीम की समीक्षा करेंगे।",
     duplicateFlagNotice:" संभावित डुप्लिकेट खिलाड़ियों को आयोजक की समीक्षा के लिए चिह्नित किया गया है।",
     copied:"कॉपी हो गया", selectCopyCode:"निजी एडिट कोड चुनकर कॉपी करें और सुरक्षित रखें।",
     supabaseNotConfigured:"Supabase सेटअप नहीं है।", signingIn:"लॉगिन हो रहा है…",
     notAdmin:"यह खाता PPL आयोजक के रूप में अधिकृत नहीं है।", organiserSignedIn:"आयोजक लॉगिन सफल रहा।",
     admin:"आयोजक", supabaseNotConnected:"Supabase कनेक्ट नहीं है। फिलहाल रजिस्ट्रेशन केवल प्रीव्यू है।",
     enterValidCaptainPhone:"वैध 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
-    registrationMinimumError:"{sport} में कम से कम {count} खिलाड़ी आवश्यक हैं। जमा करने से पहले और खिलाड़ी जोड़ें।",
+    registrationMinimumError:"{sport} में कप्तान सहित कुल {count} सदस्य आवश्यक हैं। कप्तान के अलावा {additional} और खिलाड़ी जोड़ें।",
     completeAllPlayerDetails:"हर खिलाड़ी का नाम, पिता का नाम और गाँव भरें।",
     cricketRegistrationMobile:"क्रिकेट में प्रत्येक खिलाड़ी का वैध मोबाइल नंबर (10 से 15 अंक) अनिवार्य है।",
     invalidMobileFormat:"हर दर्ज मोबाइल नंबर 10 से 15 अंकों का होना चाहिए। अन्य खेलों में इसे खाली छोड़ सकते हैं।",
@@ -213,7 +219,7 @@ const LANGUAGE_TEXT = {
     directoryUnavailable:"टीम और खिलाड़ी सूची अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।",
     noAnnouncements:"अभी कोई नई सूचना प्रकाशित नहीं हुई है।", noFixtures:"अभी कोई मैच कार्यक्रम प्रकाशित नहीं हुआ है।",
     noResults:"अभी कोई परिणाम प्रकाशित नहीं हुआ है।", match:"मैच", toBeAnnounced:"जल्द घोषित किया जाएगा",
-    captain:"कप्तान", confirmed:"पुष्ट", players:"खिलाड़ी", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
+    captain:"कप्तान", confirmed:"पुष्ट", players:"खिलाड़ी (कप्तान सहित)", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
     teamA:"टीम A", teamB:"टीम B", vs:"बनाम",
     duplicateSameMobile:"एक ही मोबाइल नंबर",
     duplicateExactIdentity:"नाम, पिता का नाम और गाँव एक जैसे",
@@ -221,7 +227,7 @@ const LANGUAGE_TEXT = {
     duplicateSameRoster:"इसी टीम की सूची में दोहराई गई पहचान",
     noConfirmedTeams:"अभी तक कोई पुष्टि की गई {sport} टीम नहीं है।",
     confirmedTeamsAppear:"पुष्टि की गई टीमों और खिलाड़ियों की सूची यहाँ दिखाई देगी।",
-    teamPlayersCount:"{count} खिलाड़ी", duplicateReviewFlag:" • ⚠ डुप्लिकेट समीक्षा आवश्यक",
+    teamPlayersCount:"कुल {count} सदस्य (कप्तान सहित)", duplicateReviewFlag:" • ⚠ डुप्लिकेट समीक्षा आवश्यक",
     confirm:"पुष्टि करें", reject:"अस्वीकार करें", delete:"हटाएँ",
     noRegistrations:"इस फ़िल्टर के लिए कोई रजिस्ट्रेशन नहीं मिला।",
     submittedIdentity:"जमा की गई खिलाड़ी जानकारी", possibleMatch:"संभावित पुराना रिकॉर्ड:",
@@ -273,7 +279,7 @@ const LANGUAGE_TEXT = {
     announcementFeesTitle:"Entry fees for all three sports",
     announcementFeesBody:"The Cricket entry fee is ₹1,100 per team. Volleyball and Shooting Ball entry fees are ₹500 per team.",
     announcementSquadTitle:"Minimum players per team",
-    announcementSquadBody:"A minimum of 11 players is required for Cricket, 6 for Volleyball and 7 for Shooting Ball. A valid mobile number is mandatory for every Cricket player.",
+    announcementSquadBody:"Minimum total team size includes the captain: Cricket 11 (10 other players), Volleyball 6 (5 other players) and Shooting Ball 7 (6 other players). Every Cricket player, including the captain, must have a valid mobile number.",
     announcementDirectoryTitle:"Team and player directory",
     announcementDirectoryBody:"Teams confirmed by the organisers, along with their player lists, will be displayed on the portal under the respective sport.",
     announcementFixturesTitle:"Fixtures and results",
@@ -294,8 +300,8 @@ const LANGUAGE_TEXT = {
     editLookupIntro:"Enter the registration reference and private edit code received when the team was first submitted.",
     registrationReferenceLabel:"Registration reference", privateEditCodeLabel:"Private edit code",
     loadMyTeam:"Load my team", sportPrefix:"Sport:", confirmedEditNotice:". Changes to a confirmed team go back to Pending until an organiser reviews them.",
-    captainEditRosterDefault:"Minimums: Cricket 11, Volleyball 6 and Shooting Ball 7 players. Cricket requires every player's mobile number.",
-    noSportRosterHelp:"Minimums: Cricket 11, Volleyball 6 and Shooting Ball 7 players. Every Cricket player must provide a mobile number.",
+    captainEditRosterDefault:"Minimum total team members (captain included): Cricket 11, Volleyball 6 and Shooting Ball 7. Enter the other players in the player list. Every Cricket player must have a mobile number.",
+    noSportRosterHelp:"Minimum total team members (captain included): Cricket 11, Volleyball 6 and Shooting Ball 7. Enter the other players in the player list. Every Cricket player must provide a mobile number.",
     saveTeamChanges:"Save team changes", restrictedAccess:"RESTRICTED ACCESS",
     organiserLoginIntro:"This area is for authorised PPL tournament organisers only.", adminEmailLabel:"Admin email",
     passwordLabel:"Password", signIn:"Sign in", backToPortal:"Back to portal",
@@ -311,7 +317,7 @@ const LANGUAGE_TEXT = {
     footerSubtitle:"Pushkarna Premier League 2026", footerSupport:"In memory of Late Shri Lakshmilal Ji Pushkarna • Organised by: Mehro Ka Guda",
     duplicateModalIntro:"These entries may match existing player records. An organiser should review them before approval.",
     submitForReview:"Submit for organiser review",
-    captainMobileDynamic:"Captain's mobile number (India)", minPlayers:"At least {count} players are required.",
+    captainMobileDynamic:"Captain's mobile number (India)", minPlayers:"At least {count} total team members are required, including the captain. Enter {additional} other players.",
     cricketEveryMobile:"Every Cricket player must have a valid mobile number.",
     playerMobileOptional:"Player mobile numbers are optional for the other sports.",
     playerName:"Player name", fatherName:"Father's name", playerVillage:"Village",
@@ -321,20 +327,20 @@ const LANGUAGE_TEXT = {
     needRegistrationAndCode:"Enter both the registration reference and private edit code.",
     loadedTeam:"Team loaded. Current status: {status}. Review your details and save your changes.",
     loadFailed:"Could not load the team.", enterCaptainMobile:"Enter a valid 10-digit Indian captain mobile number.",
-    editMinimumError:"{sport} requires at least {count} players. Add more players before saving.",
+    editMinimumError:"{sport} requires at least {count} total team members, including the captain. Add {additional} more player(s) besides the captain before saving.",
     completePlayerFields:"Complete every player's name, father's name and village.",
     cricketMobileError:"Cricket requires a valid mobile number for every player (10 to 15 digits).",
     invalidPlayerMobile:"Enter a valid 10 to 15 digit mobile number for each player, or leave it blank for this sport.",
     repeatedMobile:"A player mobile number is repeated within this team. Please check the roster.",
     savingChanges:"Saving changes…", checkingDuplicates:"Updating team and checking player duplicates…",
-    changesSaved:"Changes saved successfully. There are now {count} players on the roster. Status: {status}. An organiser must review the updated team before confirmation.",
+    changesSaved:"Changes saved successfully. The team now has {count} total members, including the captain. Status: {status}. An organiser must review the updated team before confirmation.",
     duplicateFlagNotice:" Potential duplicate players have been flagged for organiser review.",
     copied:"Copied", selectCopyCode:"Select and copy the private edit code. Save it securely.",
     supabaseNotConfigured:"Supabase is not configured.", signingIn:"Signing in…",
     notAdmin:"This account is not registered as a PPL administrator.", organiserSignedIn:"Organiser signed in.",
     admin:"Admin", supabaseNotConnected:"Supabase is not connected. Registration is currently in preview mode.",
     enterValidCaptainPhone:"Enter a valid 10-digit Indian mobile number.",
-    registrationMinimumError:"{sport} requires at least {count} players. Add more players before submitting.",
+    registrationMinimumError:"{sport} requires at least {count} total team members, including the captain. Add {additional} more player(s) besides the captain.",
     completeAllPlayerDetails:"Complete every player's name, father's name and village.",
     cricketRegistrationMobile:"Cricket requires a valid mobile number for every player (10 to 15 digits).",
     invalidMobileFormat:"Each entered mobile number must contain 10 to 15 digits. Leave it blank for other sports.",
@@ -348,7 +354,7 @@ const LANGUAGE_TEXT = {
     directoryUnavailable:"Team and player directory is temporarily unavailable. Please try again later.",
     noAnnouncements:"No published announcements yet.", noFixtures:"No published fixtures yet.",
     noResults:"No published results yet.", match:"Match", toBeAnnounced:"To be announced",
-    captain:"Captain", confirmed:"Confirmed", players:"Players", playerListPending:"Player list not added yet.",
+    captain:"Captain", confirmed:"Confirmed", players:"Players (captain included)", playerListPending:"Player list not added yet.",
     teamA:"Team A", teamB:"Team B", vs:"vs",
     duplicateSameMobile:"Same mobile number",
     duplicateExactIdentity:"Exact name, father name and village",
@@ -356,7 +362,7 @@ const LANGUAGE_TEXT = {
     duplicateSameRoster:"Repeated identity within this submitted roster",
     noConfirmedTeams:"No confirmed {sport} teams yet.",
     confirmedTeamsAppear:"Confirmed team and player rosters will appear here.",
-    teamPlayersCount:"{count} players", duplicateReviewFlag:" • ⚠ Duplicate review flagged",
+    teamPlayersCount:"{count} total members (captain included)", duplicateReviewFlag:" • ⚠ Duplicate review flagged",
     confirm:"Confirm", reject:"Reject", delete:"Delete", noRegistrations:"No registrations found for this filter.",
     submittedIdentity:"submitted identity", possibleMatch:"Possible existing match:",
     noMobileProvided:"No mobile provided", unavailable:"Unavailable",
@@ -787,8 +793,11 @@ async function saveCaptainEdit(event) {
   }));
   const editSport=$("#captainEditForm").dataset.sport || "";
   const editMinimum=minimumPlayersForSport(editSport);
-  if (players.length < editMinimum) {
-    showMessage("#captainEditLookupMsg",t("editMinimumError",{sport:displaySport(editSport),count:editMinimum}),true);
+  const editTotalMembers=players.length + 1; // Captain is counted as one team member.
+  if (editTotalMembers < editMinimum) {
+    showMessage("#captainEditLookupMsg",t("editMinimumError",{
+      sport:displaySport(editSport),count:editMinimum,additional:editMinimum-editTotalMembers
+    }),true);
     return;
   }
   if (!players.length || players.some(p=>!p.name||!p.father_name||!p.village)) {
@@ -827,7 +836,7 @@ async function saveCaptainEdit(event) {
     if(error) throw error;
     const result=typeof data==="string"?JSON.parse(data):data;
     const duplicateText = result.duplicate_review ? t("duplicateFlagNotice") : "";
-    showMessage("#captainEditLookupMsg",t("changesSaved",{count:result.player_count,status:displayStatus(result.status)})+duplicateText);
+    showMessage("#captainEditLookupMsg",t("changesSaved",{count:Number(result.player_count||0)+1,status:displayStatus(result.status)})+duplicateText);
     await loadPublicData();
   } catch(error) {
     showMessage("#captainEditLookupMsg",error.message||t("loadFailed"),true);
@@ -917,8 +926,11 @@ async function submitTeam(event) {
   const players = getPlayersFromForm();
   const sport = $("#sport").value;
   const minimumPlayers = minimumPlayersForSport(sport);
-  if (players.length < minimumPlayers) {
-    showMessage("#regMsg", t("registrationMinimumError",{sport:displaySport(sport),count:minimumPlayers}), true);
+  const totalTeamMembers = players.length + 1; // Captain is counted as one team member.
+  if (totalTeamMembers < minimumPlayers) {
+    showMessage("#regMsg", t("registrationMinimumError",{
+      sport:displaySport(sport),count:minimumPlayers,additional:minimumPlayers-totalTeamMembers
+    }), true);
     return;
   }
   if (players.some((player) => !player.name || !player.father_name || !player.village)) {
@@ -1082,7 +1094,7 @@ function renderTeams() {
     return '<article class="public-team-card"><div class="public-team-heading"><div><h3>' + escapeHtml(team.team_name) +
       '</h3><p>' + escapeHtml(team.village) + ' • ' + escapeHtml(t("captain")) + ': ' + escapeHtml(team.captain_name) +
       '</p></div><span class="tag confirmed">' + escapeHtml(t("confirmed")) + '</span></div><div class="public-roster"><div class="roster-title">' + escapeHtml(t("players")) + ' <span>' +
-      roster.length + '</span></div>' + playerList + '</div></article>';
+      (roster.length + 1) + '</span></div>' + playerList + '</div></article>';
   }).join("");
 }
 
@@ -1098,7 +1110,7 @@ async function loadAdmin() {
   $("#adminList").innerHTML = (data || []).map((team) =>
     '<article class="admincard"><div><strong>' + escapeHtml(team.team_name) + ' • ' + escapeHtml(displaySport(team.sport)) +
     '</strong><p>' + escapeHtml(team.captain_name) + ' • ' + escapeHtml(team.captain_phone) + ' • ' +
-    escapeHtml(team.village) + '</p><small>' + escapeHtml(t("teamPlayersCount",{count:team.player_count})) +
+    escapeHtml(team.village) + '</p><small>' + escapeHtml(t("teamPlayersCount",{count:Number(team.player_count||0)+1})) +
     (team.duplicate_review ? escapeHtml(t("duplicateReviewFlag")) : '') + '</small></div><div><span class="tag ' +
     escapeHtml(String(team.status).toLowerCase()) + '">' + escapeHtml(displayStatus(team.status)) + '</span><div>' +
     (team.status !== "Confirmed" ? '<button class="small outline" data-status="Confirmed" data-id="' + escapeHtml(team.id) + '">' + escapeHtml(t("confirm")) + '</button> ' : '') +
