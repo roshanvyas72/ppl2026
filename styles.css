@@ -446,3 +446,27 @@ footer{display:block;padding:24px 18px 22px}
   .footer-copy strong{font-size:15px}
   .footer-copy small{font-size:9px}
 }
+
+
+/* Mobile shortcut: direct path to team registration */
+.navbtn-register{display:none}
+@media(max-width:800px){
+  .topbar nav .navbtn-register{
+    display:inline-flex;
+    flex:1 1 100%;
+    align-items:center;
+    justify-content:center;
+    min-height:46px;
+    margin-top:3px;
+    border:1px solid #e6ac25;
+    background:#fbbf24;
+    color:#10253f;
+    font-weight:900;
+    box-shadow:0 3px 10px #07172a24;
+  }
+  .topbar nav .navbtn-register:hover,
+  .topbar nav .navbtn-register:focus-visible{
+    background:#fcd34d;
+    color:#10253f;
+  }
+}
