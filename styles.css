@@ -123,3 +123,15 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .hero-copy,.hero-art{position:relative;z-index:1}
 @media(max-width:800px){.hero::before{width:min(58vw,300px);height:min(58vw,300px);left:50%;top:50%;transform:translate(-50%,-50%);opacity:.38}}
 @media(max-width:480px){.hero::before{width:235px;height:235px;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.34}}
+
+/* PPL-2026 payment and team-confirmation instructions */
+.entry-payment-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 28px;margin-top:18px;padding:22px 24px;border:1px solid #ead7b9;border-radius:18px;background:linear-gradient(110deg,#fffaf1,#fff 68%);box-shadow:0 8px 22px rgba(16,37,63,.045)}
+.entry-payment-heading .eyebrow{display:inline-block;color:#986321;font-size:10px;font-weight:800;letter-spacing:.7px}
+.entry-payment-heading h3{margin:6px 0 6px;color:#10253f;font-size:18px}
+.entry-payment-heading p{margin:0;color:#59697b;font-size:13px;line-height:1.6}
+.entry-payment-numbers{display:grid;grid-template-columns:1fr;gap:9px;min-width:190px}
+.entry-payment-number{display:flex;align-items:center;gap:11px;padding:9px 13px;border:1px solid #ead7b9;border-radius:12px;background:#fff}
+.entry-payment-number span{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#10253f;color:#fff;font-size:11px;font-weight:800}
+.entry-payment-number strong{color:#10253f;font-family:Manrope,sans-serif;font-size:16px;letter-spacing:.35px}
+.entry-payment-confirmation{grid-column:1/-1;margin:0;padding-top:13px;border-top:1px solid #eee1cd;color:#6b4a21;font-size:13px;font-weight:700;line-height:1.65}
+@media(max-width:600px){.entry-payment-panel{grid-template-columns:1fr;padding:18px;gap:13px}.entry-payment-numbers{grid-template-columns:1fr 1fr;min-width:0}.entry-payment-number{gap:7px;padding:9px 8px}.entry-payment-number strong{font-size:14px}.entry-payment-confirmation{grid-column:1;padding-top:12px}}

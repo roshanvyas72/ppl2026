@@ -127,6 +127,12 @@ const LANGUAGE_TEXT = {
     entryVolleyballLabel:"वॉलीबॉल",
     entryShootingBallLabel:"शूटिंग बॉल",
     entryFeeLabel:"एंट्री फीस",
+    paymentEyebrow:"भुगतान और एंट्री पुष्टि",
+    paymentTitle:"एंट्री फीस इन नंबरों पर जमा करें",
+    paymentInstructions:"एंट्री फीस नीचे दिए गए किसी एक नंबर पर जमा करें। भुगतान करने के बाद इन्हीं नंबरों पर भुगतान की जानकारी दें।",
+    paymentConfirmation:"ध्यान दें: केवल रजिस्ट्रेशन करने से टीम की एंट्री कन्फर्म नहीं होगी। पूरी टीम की खिलाड़ी सूची देने और एंट्री फीस जमा होने के बाद ही टीम की एंट्री कन्फर्म की जाएगी।",
+    announcementPaymentTitle:"एंट्री फीस का भुगतान और टीम की पुष्टि",
+    announcementPaymentBody:"एंट्री फीस 8107971532 या 8947075154 पर जमा करें और भुगतान की जानकारी आयोजकों को दें। पूरी टीम की खिलाड़ी सूची मिलने और एंट्री फीस जमा होने के बाद ही टीम की एंट्री कन्फर्म की जाएगी।",
     announcementRegistrationTitle:"टीम रजिस्ट्रेशन की तारीखें",
     announcementRegistrationBody:"PPL-2026 के लिए टीम रजिस्ट्रेशन 1 दिसंबर से 15 दिसंबर 2026 तक किए जा सकेंगे। सभी टीमों से अनुरोध है कि निर्धारित अवधि में अपना रजिस्ट्रेशन पूरा करें।",
     announcementFeesTitle:"तीनों खेलों की एंट्री फीस",
@@ -256,6 +262,12 @@ const LANGUAGE_TEXT = {
     entryVolleyballLabel:"Volleyball",
     entryShootingBallLabel:"Shooting Ball",
     entryFeeLabel:"Entry fee",
+    paymentEyebrow:"PAYMENT & ENTRY CONFIRMATION",
+    paymentTitle:"Pay the entry fee to either number below",
+    paymentInstructions:"Deposit the entry fee to either of the numbers below. After making the payment, inform the organisers and share the payment details on these numbers.",
+    paymentConfirmation:"Please note: Submitting the registration form alone does not confirm a team. A team's entry will be confirmed only after the complete player list is submitted and the entry fee is received.",
+    announcementPaymentTitle:"Entry fee payment and team confirmation",
+    announcementPaymentBody:"Deposit the entry fee to 8107971532 or 8947075154 and inform the organisers with the payment details. A team's entry will be confirmed only after the complete player list is received and the entry fee is paid.",
     announcementRegistrationTitle:"Team registration dates",
     announcementRegistrationBody:"Team registration for PPL-2026 will be open from 1 December to 15 December 2026. Teams are requested to complete registration within this period.",
     announcementFeesTitle:"Entry fees for all three sports",
@@ -418,6 +430,10 @@ function applyEntryInfoLanguage() {
     ["entryFeeLabel1","entryFeeLabel"],
     ["entryFeeLabel2","entryFeeLabel"],
     ["entryFeeLabel3","entryFeeLabel"],
+    ["paymentEyebrow","paymentEyebrow"],
+    ["paymentTitle","paymentTitle"],
+    ["paymentInstructions","paymentInstructions"],
+    ["paymentConfirmation","paymentConfirmation"],
   ];
   entries.forEach(([id,key]) => {
     const element = document.getElementById(id);
@@ -979,7 +995,8 @@ function renderAnnouncements(items = []) {
     { title:t("announcementFeesTitle"), body:t("announcementFeesBody") },
     { title:t("announcementSquadTitle"), body:t("announcementSquadBody") },
     { title:t("announcementDirectoryTitle"), body:t("announcementDirectoryBody") },
-    { title:t("announcementFixturesTitle"), body:t("announcementFixturesBody") }
+    { title:t("announcementFixturesTitle"), body:t("announcementFixturesBody") },
+    { title:t("announcementPaymentTitle"), body:t("announcementPaymentBody") }
   ];
   const announcements = Array.isArray(items) && items.length ? items : defaultAnnouncements;
   $("#announcements").innerHTML = announcements.map((item) =>

@@ -51,6 +51,18 @@
       <small id="entryFeeLabel3">Entry fee</small>
     </article>
   </div>
+  <div class="entry-payment-panel">
+    <div class="entry-payment-heading">
+      <span class="eyebrow" id="paymentEyebrow">भुगतान और एंट्री पुष्टि</span>
+      <h3 id="paymentTitle">एंट्री फीस इन नंबरों पर जमा करें</h3>
+      <p id="paymentInstructions">एंट्री फीस नीचे दिए गए किसी एक नंबर पर जमा करें। भुगतान करने के बाद इन्हीं नंबरों पर भुगतान की जानकारी दें।</p>
+    </div>
+    <div class="entry-payment-numbers" aria-label="भुगतान और सूचना के नंबर">
+      <div class="entry-payment-number"><span>1</span><strong>8107971532</strong></div>
+      <div class="entry-payment-number"><span>2</span><strong>8947075154</strong></div>
+    </div>
+    <p class="entry-payment-confirmation" id="paymentConfirmation">ध्यान दें: केवल रजिस्ट्रेशन करने से टीम की एंट्री कन्फर्म नहीं होगी। पूरी टीम की खिलाड़ी सूची देने और एंट्री फीस जमा होने के बाद ही टीम की एंट्री कन्फर्म की जाएगी।</p>
+  </div>
 
 </section>
 <div class="section-head"><div><span class="eyebrow">LATEST</span><h2>Tournament updates</h2></div></div><div id="announcements" class="panel"><p class="muted">PPL-2026 से जुड़ी महत्वपूर्ण सूचनाएँ नीचे दी गई हैं।</p></div></section>
@@ -90,5 +102,5 @@
 <section id="admin" class="view"><div class="page-head"><span class="eyebrow">RESTRICTED</span><h1>Admin panel</h1><p>Review, confirm, reject or delete registrations. The private management spreadsheet can also update or delete the same database records.</p></div><div class="toolbar"><select id="adminStatus"><option value="">सभी स्थितियाँ</option><option value="Pending">लंबित</option><option value="Confirmed">पुष्ट</option><option value="Rejected">अस्वीकृत</option></select></div><div id="adminList" class="panel"></div><div class="section-head"><div><h2>Potential duplicate players</h2><p class="muted">Only administrators can view these identity details.</p></div></div><div id="duplicateQueue" class="panel"><p class="muted">No duplicate cases loaded.</p></div><button id="adminLogout" class="outline">Organiser sign out</button></section>
 </main><footer><strong>PPL-2026</strong><span>पुष्करणा प्रीमियर लीग 2026</span><small>स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में • आयोजक: मेहरों का गुड़ा</small></footer>
 <div id="modal" class="modal" hidden><div class="modalbox"><button id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261129-9"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261129-10"></script>
 </body></html>
