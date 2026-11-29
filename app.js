@@ -367,6 +367,7 @@ const LANGUAGE_TEXT = {
     noAnnouncements:"अभी कोई नई सूचना प्रकाशित नहीं हुई है।", noFixtures:"अभी कोई मैच समय-सारणी प्रकाशित नहीं हुई है।",
     noResults:"अभी कोई परिणाम प्रकाशित नहीं हुआ है।", match:"मैच", toBeAnnounced:"जल्द घोषित किया जाएगा",
     dateToBeAnnounced:"तारीख जल्द घोषित होगी", groundToBeAnnounced:"ग्राउंड जल्द घोषित होगा",
+    schedulePending:"मैचों की तारीख और ग्राउंड तय होते ही समय-सारणी यहाँ दिखाई जाएगी।",
     groupA:"ग्रुप A", groupB:"ग्रुप B", knockoutStage:"सेमीफाइनल", finalStage:"फाइनल",
     byeAdvance:"बाई — अगले राउंड में प्रवेश", winnerLabel:"विजेता", upcomingMatch:"आगामी मैच",
     captain:"कप्तान", confirmed:"पुष्ट", players:"कुल सदस्य (कप्तान सहित)", fatherLabel:"पिता", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
@@ -552,6 +553,7 @@ const LANGUAGE_TEXT = {
     noAnnouncements:"No published announcements yet.", noFixtures:"No published fixtures yet.",
     noResults:"No published results yet.", match:"Match", toBeAnnounced:"To be announced",
     dateToBeAnnounced:"Date to be announced", groundToBeAnnounced:"Ground to be announced",
+    schedulePending:"The schedule will appear here as soon as match dates and grounds are assigned.",
     groupA:"Group A", groupB:"Group B", knockoutStage:"Semi-finals", finalStage:"Final",
     byeAdvance:"BYE — advances to the next round", winnerLabel:"Winner", upcomingMatch:"Upcoming match",
     captain:"Captain", confirmed:"Confirmed", players:"Total members (captain included)", fatherLabel:"Father", playerListPending:"Player list not added yet.",
@@ -1390,7 +1392,7 @@ function formatScheduleTime(value) {
 }
 
 function renderPublicFixturesResults() {
-  const scheduled = publicFixtures.filter(item => !item.is_bye);
+  const scheduled = publicFixtures.filter(item => !item.is_bye && item.match_date && String(item.venue||"").trim());
   const dateGroups = new Map();
   scheduled.forEach(item => {
     const date = item.match_date ? new Date(item.match_date) : null;
@@ -1425,7 +1427,7 @@ function renderPublicFixturesResults() {
           (time ? '<small>' + escapeHtml(time) + '</small>' : '') + '</article>';
       }).join("") + '</div></section>'
     ).join("") + '</section>'
-  ).join("") : '<p class="muted">' + t("noFixtures") + '</p>';
+  ).join("") : '<p class="muted">' + t("schedulePending") + '</p>';
 
   const resultByKey = new Map(publicResults.filter(item=>item.match_key).map(item=>[item.match_key,item]));
   const bracketFixtures = publicFixtures.filter(item=>item.group_name);
