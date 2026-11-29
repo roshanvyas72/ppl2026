@@ -14,14 +14,16 @@ as $$
 declare
   v_sport text;
   v_captain_name text;
+  v_captain_phone text;
+  v_captain_mobile text;
   v_minimum integer;
   v_player_count integer;
   v_total_member_count integer;
   v_missing_mobile_count integer;
   v_invalid_mobile_count integer;
 begin
-  select t.sport, t.captain_name
-    into v_sport, v_captain_name
+  select t.sport, t.captain_name, t.captain_phone
+    into v_sport, v_captain_name, v_captain_phone
   from public.ppl_teams t
   where t.id = p_team_id;
 
@@ -56,9 +58,14 @@ begin
 
   -- Captain is recorded in ppl_teams, separate from the ppl_players rows.
   v_total_member_count := v_player_count + 1;
+  v_captain_mobile := regexp_replace(coalesce(v_captain_phone, ''), '\D', '', 'g');
   if v_total_member_count < v_minimum then
     raise exception '% teams require at least % total members, including the captain. This team has % player entries plus the captain (% total).',
       v_sport, v_minimum, v_player_count, v_total_member_count;
+  end if;
+
+  if v_sport = 'Cricket' and length(v_captain_mobile) not between 10 and 15 then
+    raise exception 'The Cricket captain must have a valid 10 to 15 digit mobile number.';
   end if;
 
   if v_sport = 'Cricket' and v_missing_mobile_count > 0 then
@@ -82,6 +89,7 @@ begin
       perform public.ppl_assert_team_roster_rules(new.id);
     elsif new.sport is distinct from old.sport
        or new.captain_name is distinct from old.captain_name
+       or new.captain_phone is distinct from old.captain_phone
        or (new.status = 'Confirmed' and old.status is distinct from new.status) then
       perform public.ppl_assert_team_roster_rules(new.id);
     end if;
