@@ -12,6 +12,7 @@ declare
   v_sport text;
   v_captain_name text;
   v_captain_phone text;
+  v_captain_raw text;
   v_captain_mobile text;
   v_minimum integer;
   v_player_count integer;
@@ -41,56 +42,47 @@ begin
     raise exception 'Team % has an invalid sport.', p_team_id;
   end if;
 
-  v_captain_mobile := regexp_replace(coalesce(v_captain_phone, ''), '\D', '', 'g');
-  if length(v_captain_mobile) = 12 and left(v_captain_mobile, 2) = '91' then
-    v_captain_mobile := right(v_captain_mobile, 10);
-  end if;
+  v_captain_raw := regexp_replace(coalesce(v_captain_phone, ''), '\D', '', 'g');
+  v_captain_mobile := case
+    when length(v_captain_raw) = 12 and left(v_captain_raw, 2) = '91' then right(v_captain_raw, 10)
+    else v_captain_raw
+  end;
 
-  if length(v_captain_mobile) not between 10 and 15
+  if length(v_captain_raw) not between 10 and 15
+     or v_captain_raw ~ '^([0-9])\1+$'
      or v_captain_mobile ~ '^([0-9])\1+$'
-     or v_captain_mobile in ('0123456789','1234567890','9876543210')
-     or (length(v_captain_mobile) = 10 and left(v_captain_mobile, 1) not between '6' and '9') then
+     or v_captain_raw in ('0123456789','1234567890','9876543210')
+     or (length(v_captain_mobile) = 10 and v_captain_mobile !~ '^[6-9][0-9]{9}$')
+     or left(v_captain_raw, 1) = '0' then
     raise exception 'Enter a valid captain mobile number. Placeholder numbers such as 0000000000 are not accepted.';
   end if;
 
+  with player_mobiles as (
+    select regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g') as digits
+    from public.ppl_players p
+    where p.team_id = p_team_id
+  ),
+  normalised as (
+    select digits,
+      case when length(digits) = 12 and left(digits, 2) = '91' then right(digits, 10) else digits end as canonical
+    from player_mobiles
+  )
   select
-    count(*)::integer,
-    count(*) filter (
-      where nullif(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g'), '') is null
-    )::integer,
-    count(*) filter (
-      where nullif(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g'), '') is not null
+    (select count(*)::integer from player_mobiles),
+    (select count(*)::integer from normalised where nullif(digits, '') is null),
+    (select count(*)::integer from normalised
+      where digits <> ''
         and (
-          length(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g')) not between 10 and 15
-          or (
-            length(case
-              when length(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g')) = 12
-                and left(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g'), 2) = '91'
-              then right(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g'), 10)
-              else regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g')
-            end) = 10
-            and left(case
-              when length(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g')) = 12
-                and left(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g'), 2) = '91'
-              then right(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g'), 10)
-              else regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g')
-            end, 1) not between '6' and '9'
-          )
-          or (
-            case
-              when length(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g')) = 12
-                and left(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g'), 2) = '91'
-              then right(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g'), 10)
-              else regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g')
-            end) ~ '^([0-9])\1+$'
-          )
-          or regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g') in ('0123456789','1234567890','9876543210')
-          or left(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g'), 1) = '0'
+          length(digits) not between 10 and 15
+          or digits ~ '^([0-9])\1+$'
+          or canonical ~ '^([0-9])\1+$'
+          or digits in ('0123456789','1234567890','9876543210')
+          or canonical in ('0123456789','1234567890','9876543210')
+          or (length(canonical) = 10 and canonical !~ '^[6-9][0-9]{9}$')
+          or left(digits, 1) = '0'
         )
-    )::integer
-  into v_player_count, v_missing_mobile_count, v_invalid_mobile_count
-  from public.ppl_players p
-  where p.team_id = p_team_id;
+    )
+  into v_player_count, v_missing_mobile_count, v_invalid_mobile_count;
 
   v_total_member_count := v_player_count + 1;
   if v_total_member_count < v_minimum then
