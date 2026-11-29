@@ -476,11 +476,14 @@ function applyLanguage(language) {
   const sportTabLabels = [
     ["#publicSportTabs [data-public-sport='Cricket']","sportCricket","🏏 "],
     ["#publicSportTabs [data-public-sport='Volleyball']","sportVolleyball","🏐 "],
-    ["#publicSportTabs [data-public-sport='Shooting Ball']","sportShootingBall","🎯 "]
+    ["#publicSportTabs [data-public-sport='Shooting Ball']","sportShootingBall",""]
   ];
   sportTabLabels.forEach(([selector,key,prefix]) => {
     const button = $(selector);
-    if (button && button.firstChild?.nodeType === Node.TEXT_NODE) button.firstChild.nodeValue = prefix + t(key) + " ";
+    if (button) {
+      const labelNode = [...button.childNodes].find(node => node.nodeType === Node.TEXT_NODE);
+      if (labelNode) labelNode.nodeValue = prefix + t(key) + " ";
+    }
   });
 
   const receiptReference = $("#editCodeReceipt p:first-of-type");
