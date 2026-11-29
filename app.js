@@ -102,7 +102,7 @@ const LANGUAGE_TEXT = {
   hi: {
     brandSubtitle:"पुष्करणा प्रीमियर लीग 2026", navHome:"मुख्य पृष्ठ", navTeams:"टीमें",
     navFixtures:"मैच कार्यक्रम", navResults:"परिणाम", organiserLogin:"आयोजक लॉगिन",
-    registerTeam:"टीम पंजीकृत करें", registerSport:"टीम पंजीकरण",
+    registerTeam:"टीम पंजीकृत करें", registerSport:"टीम रजिस्ट्रेशन",
     heroEyebrow:"आयोजक: मेहरों का गुड़ा",
     memorialEyebrow:"स्मृति एवं श्रद्धांजलि",
     memorialTitle:"स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा",
@@ -111,55 +111,65 @@ const LANGUAGE_TEXT = {
     heroTitleHtml:"पुष्करणा प्रीमियर लीग<br><em>2026 (PPL-2026)</em>",
     memorialLine:"स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में",
     artLabelHtml:"3 खेल<br><strong>1 समुदाय</strong>",
-    heroDescription:"क्रिकेट, वॉलीबॉल और शूटिंग बॉल की टीमों के पंजीकरण, मैच कार्यक्रम और परिणामों के लिए आधिकारिक पोर्टल।",
-    statRegisteredTeams:"पंजीकृत टीमें", sportCricket:"क्रिकेट", sportVolleyball:"वॉलीबॉल",
-    sportShootingBall:"शूटिंग बॉल", sectionTournament:"प्रतियोगिता", sectionOurSports:"हमारे खेल",
+    heroDescription:"क्रिकेट, वॉलीबॉल और शूटिंग बॉल की टीमों के रजिस्ट्रेशन, मैच कार्यक्रम और परिणामों के लिए आधिकारिक पोर्टल।",
+    statRegisteredTeams:"रजिस्टर्ड टीमें", sportCricket:"क्रिकेट", sportVolleyball:"वॉलीबॉल",
+    sportShootingBall:"शूटिंग बॉल", sectionTournament:"टूर्नामेंट", sectionOurSports:"हमारे खेल",
     cricketRule:"कम से कम 11 खिलाड़ी • प्रत्येक खिलाड़ी का मोबाइल नंबर अनिवार्य",
-    volleyballRule:"कम से कम 6 खिलाड़ी",
-    shootingRule:"कम से कम 7 खिलाड़ी",
-    entryInfoEyebrow:"प्रवेश संबंधी जानकारी",
-    entryInfoTitle:"पंजीकरण तिथियाँ और प्रवेश शुल्क",
-    entryInfoIntro:"PPL-2026 के लिए पंजीकरण अवधि और खेल अनुसार प्रवेश शुल्क नीचे दिए गए हैं।",
-    entryPeriodLabel:"पंजीकरण अवधि",
+    volleyballRule:"कम से कम 6 खिलाड़ी आवश्यक हैं।",
+    shootingRule:"कम से कम 7 खिलाड़ी आवश्यक हैं।",
+    entryInfoEyebrow:"एंट्री की जानकारी",
+    entryInfoTitle:"रजिस्ट्रेशन की तारीखें और एंट्री फीस",
+    entryInfoIntro:"PPL-2026 के रजिस्ट्रेशन की तारीखें और खेल के अनुसार एंट्री फीस नीचे दी गई हैं।",
+    entryPeriodLabel:"रजिस्ट्रेशन अवधि",
     entryPeriodDates:"1 से 15 दिसंबर 2026",
-    entryPeriodNote:"टीम पंजीकरण 1 दिसंबर से 15 दिसंबर 2026 तक स्वीकार किए जाएँगे।",
+    entryPeriodNote:"टीम रजिस्ट्रेशन 1 दिसंबर से 15 दिसंबर 2026 तक स्वीकार किए जाएँगे।",
     entryCricketLabel:"क्रिकेट",
     entryVolleyballLabel:"वॉलीबॉल",
     entryShootingBallLabel:"शूटिंग बॉल",
-    entryFeeLabel:"प्रवेश शुल्क",
+    entryFeeLabel:"एंट्री फीस",
     eventNotesTitle:"अन्य महत्वपूर्ण अपडेट",
     eventNoteMinimums:"न्यूनतम टीम: क्रिकेट 11, वॉलीबॉल 6 और शूटिंग बॉल 7 खिलाड़ी।",
-    eventNoteRegistration:"निर्धारित अवधि में इसी पोर्टल के माध्यम से टीम पंजीकरण करें।",
-    eventNoteEditCode:"पंजीकरण के बाद दिखने वाला निजी एडिट कोड सुरक्षित रखें। आगे टीम में बदलाव या खिलाड़ी जोड़ने के लिए यह आवश्यक होगा।",
+    eventNoteRegistration:"निर्धारित अवधि में इसी पोर्टल के माध्यम से टीम रजिस्ट्रेशन करें।",
+    eventNoteEditCode:"रजिस्ट्रेशन के बाद दिखने वाला निजी एडिट कोड सुरक्षित रखें। आगे टीम में बदलाव या खिलाड़ी जोड़ने के लिए यह आवश्यक होगा।",
     eventNoteDirectory:"केवल आयोजकों द्वारा पुष्टि की गई टीमें सार्वजनिक टीम सूची में दिखाई देंगी।",
     eventNoteFixtures:"मैच कार्यक्रम और परिणाम अंतिम होने पर इसी पोर्टल पर प्रकाशित किए जाएँगे।",
-    sectionLatest:"ताज़ा जानकारी", sectionUpdates:"प्रतियोगिता की सूचनाएँ",
-    announcementsFallback:"प्रतियोगिता की सूचनाएँ यहाँ दिखाई देंगी।",
-    teamEntry:"टीम पंजीकरण", teamRegistration:"टीम का पंजीकरण",
-    registrationIntro:"पंजीकरण के लिए OTP या खाता आवश्यक नहीं है। जमा करने के बाद निजी एडिट कोड सुरक्षित रखें, ताकि बाद में खिलाड़ी जोड़ सकें या टीम की जानकारी सुधार सकें।",
-    setupPending:"पंजीकरण सेटअप बाकी है",
-    setupPendingHelp:"app.js में Supabase प्रोजेक्ट URL और पब्लिक की जोड़ें तथा no-OTP डेटाबेस माइग्रेशन चलाएँ। बैकएंड कनेक्ट होने तक पंजीकरण उपलब्ध नहीं होगा।",
-    captainMobileLabel:"कप्तान का मोबाइल नंबर (भारत)", captainMobileHelp:"यह नंबर प्रतियोगिता से जुड़े संपर्क के लिए लिया जा रहा है। SMS या WhatsApp से सत्यापन नहीं होगा।",
+    announcementRegistrationTitle:"टीम रजिस्ट्रेशन की तारीखें",
+    announcementRegistrationBody:"PPL-2026 के लिए टीम रजिस्ट्रेशन 1 दिसंबर से 15 दिसंबर 2026 तक किए जा सकेंगे। सभी टीमों से अनुरोध है कि निर्धारित अवधि में अपना रजिस्ट्रेशन पूरा करें।",
+    announcementFeesTitle:"तीनों खेलों की एंट्री फीस",
+    announcementFeesBody:"क्रिकेट की एंट्री फीस ₹1,100 है। वॉलीबॉल और शूटिंग बॉल की एंट्री फीस ₹500 प्रति टीम है।",
+    announcementSquadTitle:"टीम में न्यूनतम खिलाड़ी",
+    announcementSquadBody:"क्रिकेट में कम से कम 11, वॉलीबॉल में 6 और शूटिंग बॉल में 7 खिलाड़ी आवश्यक हैं। क्रिकेट के प्रत्येक खिलाड़ी का वैध मोबाइल नंबर देना अनिवार्य है।",
+    announcementDirectoryTitle:"टीम और खिलाड़ी सूची",
+    announcementDirectoryBody:"आयोजकों द्वारा पुष्टि की गई टीमों के नाम और उनकी खिलाड़ी सूची संबंधित खेल के अनुसार पोर्टल पर दिखाई जाएगी।",
+    announcementFixturesTitle:"मैच कार्यक्रम और परिणाम",
+    announcementFixturesBody:"मैच कार्यक्रम और परिणाम तय होने के बाद PPL-2026 पोर्टल पर अपडेट किए जाएँगे।",
+    sectionLatest:"ताज़ा जानकारी", sectionUpdates:"टूर्नामेंट की सूचनाएँ",
+    announcementsFallback:"PPL-2026 से जुड़ी महत्वपूर्ण सूचनाएँ नीचे दी गई हैं।",
+    teamEntry:"टीम रजिस्ट्रेशन", teamRegistration:"टीम का रजिस्ट्रेशन",
+    registrationIntro:"रजिस्ट्रेशन के लिए OTP या खाता आवश्यक नहीं है। जमा करने के बाद निजी एडिट कोड सुरक्षित रखें, ताकि बाद में खिलाड़ी जोड़ सकें या टीम की जानकारी सुधार सकें।",
+    setupPending:"रजिस्ट्रेशन सेटअप बाकी है",
+    setupPendingHelp:"app.js में Supabase प्रोजेक्ट URL और पब्लिक की जोड़ें तथा no-OTP डेटाबेस माइग्रेशन चलाएँ। बैकएंड कनेक्ट होने तक रजिस्ट्रेशन उपलब्ध नहीं होगा।",
+    captainMobileLabel:"कप्तान का मोबाइल नंबर (भारत)", captainMobileHelp:"यह नंबर टूर्नामेंट से जुड़े संपर्क के लिए लिया जा रहा है। SMS या WhatsApp से सत्यापन नहीं होगा।",
     sportLabel:"खेल", selectSport:"खेल चुनें", teamNameLabel:"टीम का नाम", villageLabel:"गाँव",
     captainNameLabel:"कप्तान का नाम", playersHeading:"खिलाड़ी", addPlayer:"+ खिलाड़ी जोड़ें",
     submitTeam:"जाँचें और टीम जमा करें", saveEditDetails:"टीम में बदलाव के लिए ये विवरण सुरक्षित रखें",
-    registrationReference:"पंजीकरण संदर्भ:", privateEditCode:"निजी एडिट कोड:", copyCode:"कोड कॉपी करें",
+    registrationReference:"रजिस्ट्रेशन संदर्भ:", privateEditCode:"निजी एडिट कोड:", copyCode:"कोड कॉपी करें",
     editCodeHelp:"इस कोड को निजी रखें। भविष्य में टीम में बदलाव के लिए दोनों विवरण आवश्यक हैं। यह कोड केवल एक बार दिखाया जाएगा।",
     alreadyRegistered:"पहले से पंजीकृत हैं? टीम में बदलाव करें या खिलाड़ी जोड़ें",
-    editLookupIntro:"टीम पहली बार जमा करते समय मिला पंजीकरण संदर्भ और निजी एडिट कोड दर्ज करें।",
-    registrationReferenceLabel:"पंजीकरण संदर्भ", privateEditCodeLabel:"निजी एडिट कोड",
+    editLookupIntro:"टीम पहली बार जमा करते समय मिला रजिस्ट्रेशन संदर्भ और निजी एडिट कोड दर्ज करें।",
+    registrationReferenceLabel:"रजिस्ट्रेशन संदर्भ", privateEditCodeLabel:"निजी एडिट कोड",
     loadMyTeam:"मेरी टीम खोलें", sportPrefix:"खेल:", confirmedEditNotice:"। पुष्टि की गई टीम में बदलाव करने पर आयोजक की समीक्षा तक स्थिति लंबित हो जाएगी।",
     captainEditRosterDefault:"न्यूनतम खिलाड़ी: क्रिकेट 11, वॉलीबॉल 6 और शूटिंग बॉल 7। क्रिकेट में प्रत्येक खिलाड़ी का मोबाइल नंबर आवश्यक है।",
     noSportRosterHelp:"न्यूनतम खिलाड़ी: क्रिकेट 11, वॉलीबॉल 6 और शूटिंग बॉल 7। क्रिकेट में प्रत्येक खिलाड़ी का मोबाइल नंबर अनिवार्य है।",
     saveTeamChanges:"टीम में बदलाव सुरक्षित करें", restrictedAccess:"सीमित पहुँच",
     organiserLoginIntro:"यह अनुभाग केवल अधिकृत PPL आयोजकों के लिए है।", adminEmailLabel:"एडमिन ईमेल",
     passwordLabel:"पासवर्ड", signIn:"लॉगिन करें", backToPortal:"पोर्टल पर वापस जाएँ",
-    directoryEyebrow:"टीम सूची", registeredTeams:"पंजीकृत टीमें",
+    directoryEyebrow:"टीम सूची", registeredTeams:"रजिस्टर्ड टीमें",
     directoryIntro:"सार्वजनिक टीम सूची। किसी भी व्यक्ति का मोबाइल नंबर यहाँ प्रदर्शित नहीं किया जाता।",
     directoryPrivacy:"खेल के अनुसार पुष्टि की गई टीमों और खिलाड़ियों की सूची देखें। खिलाड़ियों और कप्तानों के मोबाइल नंबर तथा निजी पहचान संबंधी जानकारी सार्वजनिक नहीं की जाती।",
     matchDay:"मैच दिवस", fixturesTitle:"मैच कार्यक्रम", fixturesFallback:"मैच कार्यक्रम यहाँ प्रकाशित किए जाएँगे।",
     liveScores:"लाइव स्कोर", resultsTitle:"परिणाम और अंक तालिका", resultsFallback:"मैच परिणाम यहाँ प्रकाशित किए जाएँगे।",
-    adminPanel:"आयोजक पैनल", adminIntro:"पंजीकरण की समीक्षा करें, पुष्टि करें, अस्वीकार करें या हटाएँ। निजी प्रबंधन स्प्रेडशीट से भी इन्हीं रिकॉर्ड में बदलाव किया जा सकता है।",
+    adminPanel:"आयोजक पैनल", adminIntro:"रजिस्ट्रेशन की समीक्षा करें, पुष्टि करें, अस्वीकार करें या हटाएँ। निजी प्रबंधन स्प्रेडशीट से भी इन्हीं रिकॉर्ड में बदलाव किया जा सकता है।",
     allStatuses:"सभी स्थितियाँ", statusPending:"लंबित", statusConfirmed:"पुष्ट", statusRejected:"अस्वीकृत",
     duplicatePlayers:"संभावित डुप्लिकेट खिलाड़ी", duplicatePrivacy:"इन पहचान विवरणों को केवल आयोजक देख सकते हैं।",
     noDuplicateCases:"कोई डुप्लिकेट मामला उपलब्ध नहीं है।", organiserSignOut:"आयोजक लॉगआउट",
@@ -173,7 +183,7 @@ const LANGUAGE_TEXT = {
     playerMobileRequired:"मोबाइल नंबर (अनिवार्य)", playerMobileOptionalLabel:"मोबाइल नंबर (वैकल्पिक)",
     removePlayer:"खिलाड़ी हटाएँ", loadingTeam:"टीम लोड हो रही है…",
     checkingEditCode:"निजी एडिट कोड की जाँच हो रही है…",
-    needRegistrationAndCode:"पंजीकरण संदर्भ और निजी एडिट कोड दोनों दर्ज करें।",
+    needRegistrationAndCode:"रजिस्ट्रेशन संदर्भ और निजी एडिट कोड दोनों दर्ज करें।",
     loadedTeam:"टीम खुल गई है। वर्तमान स्थिति: {status}। विवरण जाँचें और बदलाव सुरक्षित करें।",
     loadFailed:"टीम नहीं खुल सकी।", enterCaptainMobile:"कप्तान का वैध 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
     editMinimumError:"{sport} में कम से कम {count} खिलाड़ी आवश्यक हैं। सुरक्षित करने से पहले और खिलाड़ी जोड़ें।",
@@ -187,7 +197,7 @@ const LANGUAGE_TEXT = {
     copied:"कॉपी हो गया", selectCopyCode:"निजी एडिट कोड चुनकर कॉपी करें और सुरक्षित रखें।",
     supabaseNotConfigured:"Supabase सेटअप नहीं है।", signingIn:"लॉगिन हो रहा है…",
     notAdmin:"यह खाता PPL आयोजक के रूप में अधिकृत नहीं है।", organiserSignedIn:"आयोजक लॉगिन सफल रहा।",
-    admin:"आयोजक", supabaseNotConnected:"Supabase कनेक्ट नहीं है। फिलहाल पंजीकरण केवल प्रीव्यू है।",
+    admin:"आयोजक", supabaseNotConnected:"Supabase कनेक्ट नहीं है। फिलहाल रजिस्ट्रेशन केवल प्रीव्यू है।",
     enterValidCaptainPhone:"वैध 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
     registrationMinimumError:"{sport} में कम से कम {count} खिलाड़ी आवश्यक हैं। जमा करने से पहले और खिलाड़ी जोड़ें।",
     completeAllPlayerDetails:"हर खिलाड़ी का नाम, पिता का नाम और गाँव भरें।",
@@ -195,11 +205,11 @@ const LANGUAGE_TEXT = {
     invalidMobileFormat:"हर दर्ज मोबाइल नंबर 10 से 15 अंकों का होना चाहिए। अन्य खेलों में इसे खाली छोड़ सकते हैं।",
     repeatedPlayerMobile:"इस टीम में एक मोबाइल नंबर दोहराया गया है। खिलाड़ी विवरण जाँचें।",
     completeTeamDetails:"जमा करने से पहले टीम की सभी जानकारी भरें।",
-    checkingSubmit:"जाँच और पंजीकरण जारी है…", checkingPlayerRecords:"तीनों खेलों में खिलाड़ी रिकॉर्ड की जाँच हो रही है…",
-    registrationReceived:"पंजीकरण प्राप्त हुआ। संदर्भ: {code}।",
+    checkingSubmit:"जाँच और रजिस्ट्रेशन जारी है…", checkingPlayerRecords:"तीनों खेलों में खिलाड़ी रिकॉर्ड की जाँच हो रही है…",
+    registrationReceived:"रजिस्ट्रेशन प्राप्त हुआ। संदर्भ: {code}।",
     duplicatePending:" संभावित डुप्लिकेट खिलाड़ी विवरण आयोजक की समीक्षा के लिए चिह्नित किए गए हैं।",
-    awaitingReview:" पंजीकरण आयोजक की समीक्षा की प्रतीक्षा में है।",
-    missingEditCode:"पंजीकरण प्राप्त हुआ, लेकिन निजी एडिट कोड नहीं मिला। स्वयं बदलाव करने से पहले आयोजकों से संपर्क करें।",
+    awaitingReview:" रजिस्ट्रेशन आयोजक की समीक्षा की प्रतीक्षा में है।",
+    missingEditCode:"रजिस्ट्रेशन प्राप्त हुआ, लेकिन निजी एडिट कोड नहीं मिला। स्वयं बदलाव करने से पहले आयोजकों से संपर्क करें।",
     directoryUnavailable:"टीम और खिलाड़ी सूची अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।",
     noAnnouncements:"अभी कोई नई सूचना प्रकाशित नहीं हुई है।", noFixtures:"अभी कोई मैच कार्यक्रम प्रकाशित नहीं हुआ है।",
     noResults:"अभी कोई परिणाम प्रकाशित नहीं हुआ है।", match:"मैच", toBeAnnounced:"जल्द घोषित किया जाएगा",
@@ -213,16 +223,16 @@ const LANGUAGE_TEXT = {
     confirmedTeamsAppear:"पुष्टि की गई टीमों और खिलाड़ियों की सूची यहाँ दिखाई देगी।",
     teamPlayersCount:"{count} खिलाड़ी", duplicateReviewFlag:" • ⚠ डुप्लिकेट समीक्षा आवश्यक",
     confirm:"पुष्टि करें", reject:"अस्वीकार करें", delete:"हटाएँ",
-    noRegistrations:"इस फ़िल्टर के लिए कोई पंजीकरण नहीं मिला।",
+    noRegistrations:"इस फ़िल्टर के लिए कोई रजिस्ट्रेशन नहीं मिला।",
     submittedIdentity:"जमा की गई खिलाड़ी जानकारी", possibleMatch:"संभावित पुराना रिकॉर्ड:",
     noMobileProvided:"मोबाइल नंबर नहीं दिया गया", unavailable:"उपलब्ध नहीं",
     noMobileOnRecord:"रिकॉर्ड में मोबाइल नंबर नहीं है", previousTeam:"पहली टीम",
     teamLabel:"टीम:", markDifferent:"अलग खिलाड़ी के रूप में चिह्नित करें",
     confirmDuplicate:"डुप्लिकेट की पुष्टि करें", noPendingDuplicates:"कोई लंबित डुप्लिकेट मामला नहीं है।",
-    deleteTeamConfirm:"क्या आप इस टीम और इसके सभी खिलाड़ियों का पंजीकरण स्थायी रूप से हटाना चाहते हैं? यह वापस नहीं किया जा सकेगा।",
-    deleteTeamFailed:"टीम हटाई नहीं जा सकी: ", teamDeleted:"टीम पंजीकरण और उससे जुड़े खिलाड़ी रिकॉर्ड हटा दिए गए।",
+    deleteTeamConfirm:"क्या आप इस टीम और इसके सभी खिलाड़ियों का रजिस्ट्रेशन स्थायी रूप से हटाना चाहते हैं? यह वापस नहीं किया जा सकेगा।",
+    deleteTeamFailed:"टीम हटाई नहीं जा सकी: ", teamDeleted:"टीम रजिस्ट्रेशन और उससे जुड़े खिलाड़ी रिकॉर्ड हटा दिए गए।",
     teamDeleteSuccess:"टीम और उससे जुड़े खिलाड़ी रिकॉर्ड हटा दिए गए।",
-    statusConfirmedAlert:"टीम की स्थिति अपडेट हो गई।", previewMode:"प्रीव्यू मोड: पुष्टि की गई टीमों को देखने और पंजीकरण सक्रिय करने के लिए Supabase कनेक्ट करें।"
+    statusConfirmedAlert:"टीम की स्थिति अपडेट हो गई।", previewMode:"प्रीव्यू मोड: पुष्टि की गई टीमों को देखने और रजिस्ट्रेशन सक्रिय करने के लिए Supabase कनेक्ट करें।"
   },
   en: {
     brandSubtitle:"Pushkarna Premier League 2026", navHome:"Overview", navTeams:"Teams",
@@ -258,6 +268,16 @@ const LANGUAGE_TEXT = {
     eventNoteEditCode:"Save the private edit code shown after submission; it is required to edit the team or add players later.",
     eventNoteDirectory:"Only teams confirmed by organisers will appear in the public team directory.",
     eventNoteFixtures:"Fixtures and results will be published on this portal as they are finalised.",
+    announcementRegistrationTitle:"Team registration dates",
+    announcementRegistrationBody:"Team registration for PPL-2026 will be open from 1 December to 15 December 2026. Teams are requested to complete registration within this period.",
+    announcementFeesTitle:"Entry fees for all three sports",
+    announcementFeesBody:"The Cricket entry fee is ₹1,100 per team. Volleyball and Shooting Ball entry fees are ₹500 per team.",
+    announcementSquadTitle:"Minimum players per team",
+    announcementSquadBody:"A minimum of 11 players is required for Cricket, 6 for Volleyball and 7 for Shooting Ball. A valid mobile number is mandatory for every Cricket player.",
+    announcementDirectoryTitle:"Team and player directory",
+    announcementDirectoryBody:"Teams confirmed by the organisers, along with their player lists, will be displayed on the portal under the respective sport.",
+    announcementFixturesTitle:"Fixtures and results",
+    announcementFixturesBody:"Match fixtures and results will be updated on the PPL-2026 portal once they are finalised.",
     sectionLatest:"LATEST", sectionUpdates:"Tournament updates",
     announcementsFallback:"Announcements will appear here after the tournament database is connected.",
     teamEntry:"TEAM ENTRY", teamRegistration:"Team registration",
@@ -595,7 +615,7 @@ function applyLanguage(language) {
     : "PPL-2026 | Pushkarna Premier League 2026";
   const description = document.querySelector('meta[name="description"]');
   if (description) description.content = currentLanguage === "hi"
-    ? "PPL 2026 टीम पंजीकरण, मैच कार्यक्रम, परिणाम और प्रतियोगिता की सूचनाएँ।"
+    ? "PPL 2026 टीम रजिस्ट्रेशन, मैच कार्यक्रम, परिणाम और टूर्नामेंट की सूचनाएँ।"
     : "PPL 2026 team registration, fixtures, results and tournament updates.";
 
   const languageButton = $("#languageToggle");
@@ -614,7 +634,7 @@ function applyLanguage(language) {
       loadDuplicateQueue();
     }
   } else {
-    $("#announcements").innerHTML = '<p class="muted">' + escapeHtml(t("announcementsFallback")) + '</p>';
+    renderAnnouncements([]);
     $("#fixtureList").innerHTML = '<p class="muted">' + escapeHtml(t("fixturesFallback")) + '</p>';
     $("#resultList").innerHTML = '<p class="muted">' + escapeHtml(t("resultsFallback")) + '</p>';
     $("#teamList").innerHTML = '<p class="muted">' + escapeHtml(t("previewMode")) + '</p>';
@@ -971,6 +991,21 @@ async function submitTeam(event) {
   }
 }
 
+function renderAnnouncements(items = []) {
+  const defaultAnnouncements = [
+    { title:t("announcementRegistrationTitle"), body:t("announcementRegistrationBody") },
+    { title:t("announcementFeesTitle"), body:t("announcementFeesBody") },
+    { title:t("announcementSquadTitle"), body:t("announcementSquadBody") },
+    { title:t("announcementDirectoryTitle"), body:t("announcementDirectoryBody") },
+    { title:t("announcementFixturesTitle"), body:t("announcementFixturesBody") }
+  ];
+  const announcements = Array.isArray(items) && items.length ? items : defaultAnnouncements;
+  $("#announcements").innerHTML = announcements.map((item) =>
+    '<article class="teamcard"><div><strong>' + escapeHtml(item.title) +
+    '</strong><p>' + escapeHtml(item.body) + '</p></div></article>'
+  ).join("");
+}
+
 async function loadPublicData() {
   if (!supabaseClient) return;
   try {
@@ -1011,9 +1046,7 @@ async function loadPublicData() {
     supabaseClient.from("ppl_fixtures").select("sport,round_name,team_a,team_b,match_date,venue").eq("published", true).order("match_date"),
     supabaseClient.from("ppl_results").select("sport,team_a,team_b,score_a,score_b,result_text,match_date").eq("published", true).order("match_date", { ascending: false })
   ]);
-  $("#announcements").innerHTML = announcements.data?.length ? announcements.data.map((item) =>
-    '<article class="teamcard"><div><strong>' + escapeHtml(item.title) + '</strong><p>' + escapeHtml(item.body) + '</p></div></article>'
-  ).join("") : '<p class="muted">' + t("noAnnouncements") + '</p>';
+  renderAnnouncements(announcements.data || []);
   $("#fixtureList").innerHTML = fixtures.data?.length ? fixtures.data.map((item) =>
     '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(item.round_name || t("match")) +
     '</strong><p>' + escapeHtml(item.team_a || t("toBeAnnounced")) + ' ' + escapeHtml(t("vs")) + ' ' + escapeHtml(item.team_b || t("toBeAnnounced")) +
