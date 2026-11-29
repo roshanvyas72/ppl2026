@@ -10,6 +10,8 @@ let currentSession = null;
 let isAdmin = false;
 let publicTeams = [];
 let publicPlayers = [];
+let publicFixtures = [];
+let publicResults = [];
 let activePublicSport = "Cricket";
 let activeDirectoryView = "teams";
 let adminDirectoryTeams = [];
@@ -1314,7 +1316,6 @@ async function loadPublicData() {
     $("#countCricket").textContent = sportTeamCounts.Cricket;
     $("#countVolleyball").textContent = sportTeamCounts.Volleyball;
     $("#countShootingBall").textContent = sportTeamCounts["Shooting Ball"];
-    await loadDirectoryTranslations();
   } catch (error) {
     $("#teamList").textContent = t("directoryUnavailable");
     console.error("Public directory:", error);
@@ -1325,18 +1326,24 @@ async function loadPublicData() {
     supabaseClient.from("ppl_fixtures").select("sport,round_name,team_a,team_b,match_date,venue").eq("published", true).order("match_date"),
     supabaseClient.from("ppl_results").select("sport,team_a,team_b,score_a,score_b,result_text,match_date").eq("published", true).order("match_date", { ascending: false })
   ]);
+  publicFixtures = fixtures.data || [];
+  publicResults = results.data || [];
   renderAnnouncements(announcements.data || []);
-  $("#fixtureList").innerHTML = fixtures.data?.length ? fixtures.data.map((item) =>
-    '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(item.round_name || t("match")) +
+  await loadDirectoryTranslations();
+}
+
+function renderPublicFixturesResults() {
+  $("#fixtureList").innerHTML = publicFixtures.length ? publicFixtures.map((item) =>
+    '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(directoryText(item.round_name || t("match"))) +
     '</strong><p>' + escapeHtml(directoryText(item.team_a || t("toBeAnnounced"))) + ' ' + escapeHtml(t("vs")) + ' ' + escapeHtml(directoryText(item.team_b || t("toBeAnnounced"))) +
     '</p><small>' + escapeHtml(item.match_date ? new Date(item.match_date).toLocaleString(currentLanguage === "hi" ? "hi-IN" : "en-IN") : t("toBeAnnounced")) +
-    ' • ' + escapeHtml(item.venue || t("toBeAnnounced")) + '</small></div></article>'
+    ' • ' + escapeHtml(directoryText(item.venue || t("toBeAnnounced"))) + '</small></div></article>'
   ).join("") : '<p class="muted">' + t("noFixtures") + '</p>';
-  $("#resultList").innerHTML = results.data?.length ? results.data.map((item) =>
+  $("#resultList").innerHTML = publicResults.length ? publicResults.map((item) =>
     '<article class="teamcard"><div><strong>' + escapeHtml(displaySport(item.sport)) + '</strong><p>' +
     escapeHtml(directoryText(item.team_a || t("teamA"))) + ' ' + escapeHtml(item.score_a || "") + ' ' + escapeHtml(t("vs")) + ' ' +
     escapeHtml(directoryText(item.team_b || t("teamB"))) + ' ' + escapeHtml(item.score_b || "") +
-    '</p><small>' + escapeHtml(item.result_text || "") + '</small></div></article>'
+    '</p><small>' + escapeHtml(directoryText(item.result_text || "")) + '</small></div></article>'
   ).join("") : '<p class="muted">' + t("noResults") + '</p>';
 }
 
@@ -1369,6 +1376,8 @@ async function loadDirectoryTranslations() {
   const status = $("#directoryTranslationStatus");
   const sourceTeams = [...publicTeams, ...(isAdmin ? adminDirectoryTeams : [])];
   const sourcePlayers = [...publicPlayers, ...(isAdmin ? adminDirectoryPlayers : [])];
+  const sourceFixtures = publicFixtures;
+  const sourceResults = publicResults;
   const strings = [];
   const seen = new Set();
   const add = (value) => {
@@ -1386,9 +1395,16 @@ async function loadDirectoryTranslations() {
   sourcePlayers.forEach((player) => {
     add(player.name); add(player.father_name); add(player.village);
   });
+  sourceFixtures.forEach((fixture) => {
+    add(fixture.round_name); add(fixture.team_a); add(fixture.team_b); add(fixture.venue);
+  });
+  sourceResults.forEach((result) => {
+    add(result.team_a); add(result.team_b); add(result.result_text);
+  });
   if (!strings.length) {
     if (status) { status.hidden = true; status.textContent = ""; }
     renderTeams();
+    renderPublicFixturesResults();
     if (isAdmin) renderAdminDirectory();
     return;
   }
@@ -1425,12 +1441,14 @@ async function loadDirectoryTranslations() {
       status.textContent = missing ? t("directoryTranslationUnavailable") : "";
     }
     renderTeams();
+    renderPublicFixturesResults();
     if (isAdmin) renderAdminDirectory();
   } catch (error) {
     if (requestId !== directoryTranslationRequestId) return;
     console.warn("PPL directory script conversion:", error);
     if (status) { status.hidden = false; status.textContent = t("directoryTranslationUnavailable"); }
     renderTeams();
+    renderPublicFixturesResults();
     if (isAdmin) renderAdminDirectory();
   }
 }
