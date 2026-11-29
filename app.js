@@ -47,11 +47,99 @@ function setBusy(button, busy, busyText = "Please wait…") {
   }
 }
 
+function rawMobileDigits(raw) {
+  return String(raw || "").replace(/\D/g, "");
+}
+
+function canonicalMobile(raw) {
+  const digits = rawMobileDigits(raw);
+  return digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+}
+
+function isPlaceholderMobile(raw) {
+  const digits = canonicalMobile(raw);
+  return Boolean(digits) && (
+    /^(\d)\1+$/.test(digits) ||
+    ["0123456789", "1234567890", "9876543210"].includes(digits)
+  );
+}
+
+function isValidPlayerMobile(raw) {
+  const digits = rawMobileDigits(raw);
+  if (!digits) return true;
+  if (digits.length < 10 || digits.length > 15 || isPlaceholderMobile(digits)) return false;
+  const canonical = canonicalMobile(digits);
+  if (canonical.length === 10 && !/^[6-9]\d{9}$/.test(canonical)) return false;
+  if (digits.length === 12 && digits.startsWith("91") && !/^[6-9]\d{9}$/.test(canonical)) return false;
+  return !digits.startsWith("0");
+}
+
 function normalisePhone(raw) {
-  const digits = String(raw || "").replace(/\D/g, "");
-  if (digits.length === 10) return "+91" + digits;
-  if (digits.length === 12 && digits.startsWith("91")) return "+" + digits;
+  const digits = rawMobileDigits(raw);
+  if (digits.length === 10 && /^[6-9]\d{9}$/.test(digits) && !isPlaceholderMobile(digits)) {
+    return "+91" + digits;
+  }
+  if (digits.length === 12 && digits.startsWith("91") &&
+      /^[6-9]\d{9}$/.test(digits.slice(2)) && !isPlaceholderMobile(digits)) {
+    return "+" + digits;
+  }
   return "";
+}
+
+function findRosterMobileIssue(players, captainPhone, captainName) {
+  const entries = [
+    { name: captainName || t("captain"), mobile: captainPhone },
+    ...players.map((player) => ({ name: player.name || t("anotherPlayer"), mobile: player.mobile }))
+  ];
+  const seen = new Map();
+  for (const entry of entries) {
+    const digits = canonicalMobile(entry.mobile);
+    if (!digits) continue;
+    if (!isValidPlayerMobile(entry.mobile)) return { type: "invalid", name: entry.name };
+    if (seen.has(digits)) return { type: "duplicate", first: seen.get(digits), second: entry.name };
+    seen.set(digits, entry.name);
+  }
+  return null;
+}
+
+function rosterMobileIssueText(issue) {
+  if (!issue) return "";
+  return issue.type === "duplicate"
+    ? t("duplicateMobileMessage", { first: issue.first, second: issue.second })
+    : t("invalidMobileForPerson", { name: issue.name });
+}
+
+function refreshMobileFeedback(rowsSelector, mobileSelector, nameSelector, captainPhoneSelector, captainNameSelector) {
+  const rows = $(rowsSelector);
+  const captainDigits = canonicalMobile($(captainPhoneSelector)?.value || "");
+  const captainName = $(captainNameSelector)?.value.trim() || t("captain");
+  rows.forEach((row) => {
+    const input = row.querySelector(mobileSelector);
+    const feedback = row.querySelector(".mobile-feedback");
+    if (!input || !feedback) return;
+    const digits = canonicalMobile(input.value);
+    let message = "";
+    if (digits && rawMobileDigits(input.value).length >= 10 && !isValidPlayerMobile(input.value)) {
+      message = t("invalidPlayerMobile");
+    } else if (digits && captainDigits && digits === captainDigits) {
+      message = t("mobileAlreadyCaptain", { name: captainName });
+    } else if (digits) {
+      const other = rows.find((candidate) =>
+        candidate !== row && canonicalMobile(candidate.querySelector(mobileSelector)?.value || "") === digits
+      );
+      if (other) {
+        const otherName = other.querySelector(nameSelector)?.value.trim() || t("anotherPlayer");
+        message = t("mobileAlreadyPlayer", { name: otherName });
+      }
+    }
+    feedback.textContent = message;
+    row.classList.toggle("mobile-entry-invalid", Boolean(message));
+  });
+}
+
+function refreshAllMobileFeedback() {
+  refreshMobileFeedback("#players .player-row", ".pmobile", ".pname", "#captainPhone", "#captainName");
+  refreshMobileFeedback("#captainEditPlayers .captain-edit-player-row", ".edit-pmobile", ".edit-pname", "#captainEditPhone", "#captainEditCaptainName");
 }
 
 function showMessage(selector, message, isError = false) {
@@ -107,7 +195,7 @@ function updateRosterMobileRequirements() {
 const LANGUAGE_TEXT = {
   hi: {
     brandSubtitle:"पुष्करणा प्रीमियर लीग 2026", navHome:"मुख्य पृष्ठ", navTeams:"टीमें",
-    navFixtures:"मैच कार्यक्रम", navResults:"परिणाम", organiserLogin:"आयोजक लॉगिन",
+    navFixtures:"कार्यक्रम", navResults:"परिणाम", organiserLogin:"आयोजक लॉगिन",
     registerTeam:"टीम पंजीकृत करें", registerSport:"टीम रजिस्ट्रेशन",
     heroEyebrow:"आयोजक: मेहरों का गुड़ा",
     memorialEyebrow:"स्मृति एवं श्रद्धांजलि",
@@ -137,6 +225,9 @@ const LANGUAGE_TEXT = {
     paymentTitle:"एंट्री फीस इन नंबरों पर जमा करें",
     paymentInstructions:"एंट्री फीस नीचे दिए गए किसी एक नंबर पर जमा करें। भुगतान करने के बाद इन्हीं नंबरों पर भुगतान की जानकारी दें।",
     paymentConfirmation:"ध्यान दें: केवल रजिस्ट्रेशन करने से टीम की एंट्री कन्फर्म नहीं होगी। पूरी टीम की खिलाड़ी सूची देने और एंट्री फीस जमा होने के बाद ही टीम की एंट्री कन्फर्म की जाएगी।",
+    paymentQrTitle:"8947075154 पर UPI से भुगतान करें",
+    paymentQrCaption:"स्कैन करके भुगतान करें",
+    paymentQrPayee:"प्राप्तकर्ता: ROSHAN VYAS • UPI: 8947075154@yescred",
     announcementPaymentTitle:"एंट्री फीस का भुगतान और टीम की पुष्टि",
     announcementPaymentBody:"एंट्री फीस 8107971532 या 8947075154 पर जमा करें और भुगतान की जानकारी आयोजकों को दें। पूरी टीम की खिलाड़ी सूची मिलने और एंट्री फीस जमा होने के बाद ही टीम की एंट्री कन्फर्म की जाएगी।",
     announcementRegistrationTitle:"टीम रजिस्ट्रेशन की तारीखें",
@@ -173,7 +264,7 @@ const LANGUAGE_TEXT = {
     directoryEyebrow:"टीम सूची", registeredTeams:"रजिस्टर्ड टीमें",
     directoryIntro:"सार्वजनिक टीम सूची। किसी भी व्यक्ति का मोबाइल नंबर यहाँ प्रदर्शित नहीं किया जाता।",
     directoryPrivacy:"खेल के अनुसार पुष्टि की गई टीमों और खिलाड़ियों की सूची देखें। खिलाड़ियों और कप्तानों के मोबाइल नंबर तथा निजी पहचान संबंधी जानकारी सार्वजनिक नहीं की जाती।",
-    matchDay:"मैच दिवस", fixturesTitle:"मैच कार्यक्रम", fixturesFallback:"मैच कार्यक्रम यहाँ प्रकाशित किए जाएँगे।",
+    matchDay:"टूर्नामेंट कार्यक्रम", fixturesTitle:"कार्यक्रम", fixturesIntro:"मैचों की तारीख, समय, टीमें और स्थान यहाँ प्रकाशित किए जाएँगे।", fixturesFallback:"मैचों का कार्यक्रम यहाँ प्रकाशित किया जाएगा।",
     liveScores:"लाइव स्कोर", resultsTitle:"परिणाम और अंक तालिका", resultsFallback:"मैच परिणाम यहाँ प्रकाशित किए जाएँगे।",
     adminPanel:"आयोजक पैनल", adminIntro:"रजिस्ट्रेशन की समीक्षा करें, पुष्टि करें, अस्वीकार करें या हटाएँ। निजी प्रबंधन स्प्रेडशीट से भी इन्हीं रिकॉर्ड में बदलाव किया जा सकता है।",
     allStatuses:"सभी स्थितियाँ", statusPending:"लंबित", statusConfirmed:"पुष्ट", statusRejected:"अस्वीकृत",
@@ -195,7 +286,12 @@ const LANGUAGE_TEXT = {
     editMinimumError:"{sport} में कप्तान सहित कुल {count} सदस्य आवश्यक हैं। कप्तान के अलावा {additional} और खिलाड़ी जोड़ें। बदलाव सुरक्षित करने से पहले खिलाड़ी जोड़ें।",
     completePlayerFields:"हर खिलाड़ी का नाम, पिता का नाम और गाँव भरें।",
     cricketMobileError:"क्रिकेट में हर खिलाड़ी का वैध मोबाइल नंबर (10 से 15 अंक) अनिवार्य है।",
-    invalidPlayerMobile:"प्रत्येक खिलाड़ी के लिए 10 से 15 अंकों का वैध मोबाइल नंबर दर्ज करें, या अन्य खेलों के लिए खाली छोड़ें।",
+    invalidPlayerMobile:"वैध मोबाइल नंबर दर्ज करें। 0000000000 या एक ही अंक बार-बार वाले नंबर मान्य नहीं हैं।",
+    mobileAlreadyCaptain:"यह नंबर कप्तान {name} के लिए पहले से दर्ज है। हर सदस्य का अलग नंबर दें।",
+    mobileAlreadyPlayer:"यह नंबर टीम में {name} के लिए पहले से दर्ज है। हर खिलाड़ी का अलग नंबर दें।",
+    duplicateMobileMessage:"एक ही मोबाइल नंबर दो बार दर्ज है: {first} और {second}। हर सदस्य के लिए अलग नंबर दर्ज करें।",
+    invalidMobileForPerson:"{name} के लिए मोबाइल नंबर गलत है। कृपया सही नंबर दर्ज करें।",
+    anotherPlayer:"दूसरा खिलाड़ी",
     repeatedMobile:"इस टीम में एक मोबाइल नंबर दोहराया गया है। कृपया जाँचें।",
     savingChanges:"बदलाव सुरक्षित हो रहे हैं…", checkingDuplicates:"टीम अपडेट हो रही है और डुप्लिकेट जाँचे जा रहे हैं…",
     changesSaved:"बदलाव सुरक्षित हो गए। अब टीम में कप्तान सहित कुल {count} सदस्य हैं। स्थिति: {status}। पुष्टि से पहले आयोजक टीम की समीक्षा करेंगे।",
@@ -204,7 +300,7 @@ const LANGUAGE_TEXT = {
     supabaseNotConfigured:"Supabase सेटअप नहीं है।", signingIn:"लॉगिन हो रहा है…",
     notAdmin:"यह खाता PPL आयोजक के रूप में अधिकृत नहीं है।", organiserSignedIn:"आयोजक लॉगिन सफल रहा।",
     admin:"आयोजक", supabaseNotConnected:"Supabase कनेक्ट नहीं है। फिलहाल रजिस्ट्रेशन केवल प्रीव्यू है।",
-    enterValidCaptainPhone:"वैध 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
+    enterValidCaptainPhone:"वैध 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें। 0000000000 जैसे नंबर मान्य नहीं हैं।",
     registrationMinimumError:"{sport} में कप्तान सहित कुल {count} सदस्य आवश्यक हैं। कप्तान के अलावा {additional} और खिलाड़ी जोड़ें।",
     completeAllPlayerDetails:"हर खिलाड़ी का नाम, पिता का नाम और गाँव भरें।",
     cricketRegistrationMobile:"क्रिकेट में प्रत्येक खिलाड़ी का वैध मोबाइल नंबर (10 से 15 अंक) अनिवार्य है।",
@@ -213,7 +309,7 @@ const LANGUAGE_TEXT = {
     completeTeamDetails:"जमा करने से पहले टीम की सभी जानकारी भरें।",
     checkingSubmit:"जाँच और रजिस्ट्रेशन जारी है…", checkingPlayerRecords:"तीनों खेलों में खिलाड़ी रिकॉर्ड की जाँच हो रही है…",
     registrationReceived:"रजिस्ट्रेशन प्राप्त हुआ। संदर्भ: {code}।",
-    duplicatePending:" संभावित डुप्लिकेट खिलाड़ी विवरण आयोजक की समीक्षा के लिए चिह्नित किए गए हैं।",
+    duplicatePending:"मोबाइल नंबर या खिलाड़ी की जानकारी किसी अन्य रजिस्ट्रेशन से मेल खा सकती है। इसे आयोजक की जाँच के लिए चिह्नित किया गया है।",
     awaitingReview:" रजिस्ट्रेशन आयोजक की समीक्षा की प्रतीक्षा में है।",
     missingEditCode:"रजिस्ट्रेशन प्राप्त हुआ, लेकिन निजी एडिट कोड नहीं मिला। स्वयं बदलाव करने से पहले आयोजकों से संपर्क करें।",
     directoryUnavailable:"टीम और खिलाड़ी सूची अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।",
@@ -242,7 +338,7 @@ const LANGUAGE_TEXT = {
   },
   en: {
     brandSubtitle:"Pushkarna Premier League 2026", navHome:"Overview", navTeams:"Teams",
-    navFixtures:"Fixtures", navResults:"Results", organiserLogin:"Organiser Login",
+    navFixtures:"Schedule", navResults:"Results", organiserLogin:"Organiser Login",
     registerTeam:"Register Team", registerSport:"Register Team",
     heroEyebrow:"Organised by: Mehro Ka Guda",
     memorialEyebrow:"In Remembrance",
@@ -272,6 +368,9 @@ const LANGUAGE_TEXT = {
     paymentTitle:"Pay the entry fee to either number below",
     paymentInstructions:"Deposit the entry fee to either of the numbers below. After making the payment, inform the organisers and share the payment details on these numbers.",
     paymentConfirmation:"Please note: Submitting the registration form alone does not confirm a team. A team's entry will be confirmed only after the complete player list is submitted and the entry fee is received.",
+    paymentQrTitle:"Pay by UPI to 8947075154",
+    paymentQrCaption:"Scan to pay",
+    paymentQrPayee:"Payee: ROSHAN VYAS • UPI: 8947075154@yescred",
     announcementPaymentTitle:"Entry fee payment and team confirmation",
     announcementPaymentBody:"Deposit the entry fee to 8107971532 or 8947075154 and inform the organisers with the payment details. A team's entry will be confirmed only after the complete player list is received and the entry fee is paid.",
     announcementRegistrationTitle:"Team registration dates",
@@ -308,7 +407,7 @@ const LANGUAGE_TEXT = {
     directoryEyebrow:"DIRECTORY", registeredTeams:"Registered teams",
     directoryIntro:"Public team directory. Personal mobile numbers are never displayed.",
     directoryPrivacy:"Browse confirmed teams and player lists by sport. Player and captain mobile numbers and private identity-check details are not published.",
-    matchDay:"MATCH DAY", fixturesTitle:"Fixtures", fixturesFallback:"Fixtures will be published here.",
+    matchDay:"TOURNAMENT SCHEDULE", fixturesTitle:"Schedule", fixturesIntro:"Match dates, times, teams and venues will be published here.", fixturesFallback:"The match schedule will be published here.",
     liveScores:"LIVE SCORES", resultsTitle:"Results & standings", resultsFallback:"Results will be published here.",
     adminPanel:"Admin panel", adminIntro:"Review, confirm, reject or delete registrations. The private management spreadsheet can also update or delete the same database records.",
     allStatuses:"All statuses", statusPending:"Pending", statusConfirmed:"Confirmed", statusRejected:"Rejected",
@@ -330,7 +429,12 @@ const LANGUAGE_TEXT = {
     editMinimumError:"{sport} requires at least {count} total team members, including the captain. Add {additional} more player(s) besides the captain before saving.",
     completePlayerFields:"Complete every player's name, father's name and village.",
     cricketMobileError:"Cricket requires a valid mobile number for every player (10 to 15 digits).",
-    invalidPlayerMobile:"Enter a valid 10 to 15 digit mobile number for each player, or leave it blank for this sport.",
+    invalidPlayerMobile:"Enter a valid mobile number. 0000000000 and numbers made of one repeated digit are not accepted.",
+    mobileAlreadyCaptain:"This number is already entered for captain {name}. Each team member must have a different number.",
+    mobileAlreadyPlayer:"This number is already entered for {name} in this team. Enter a different number for each player.",
+    duplicateMobileMessage:"The same mobile number is entered twice: {first} and {second}. Each team member must have a different number.",
+    invalidMobileForPerson:"The mobile number for {name} is not valid. Enter a correct number.",
+    anotherPlayer:"another player",
     repeatedMobile:"A player mobile number is repeated within this team. Please check the roster.",
     savingChanges:"Saving changes…", checkingDuplicates:"Updating team and checking player duplicates…",
     changesSaved:"Changes saved successfully. The team now has {count} total members, including the captain. Status: {status}. An organiser must review the updated team before confirmation.",
@@ -339,7 +443,7 @@ const LANGUAGE_TEXT = {
     supabaseNotConfigured:"Supabase is not configured.", signingIn:"Signing in…",
     notAdmin:"This account is not registered as a PPL administrator.", organiserSignedIn:"Organiser signed in.",
     admin:"Admin", supabaseNotConnected:"Supabase is not connected. Registration is currently in preview mode.",
-    enterValidCaptainPhone:"Enter a valid 10-digit Indian mobile number.",
+    enterValidCaptainPhone:"Enter a valid 10-digit Indian mobile number. Numbers such as 0000000000 are not accepted.",
     registrationMinimumError:"{sport} requires at least {count} total team members, including the captain. Add {additional} more player(s) besides the captain.",
     completeAllPlayerDetails:"Complete every player's name, father's name and village.",
     cricketRegistrationMobile:"Cricket requires a valid mobile number for every player (10 to 15 digits).",
@@ -348,7 +452,7 @@ const LANGUAGE_TEXT = {
     completeTeamDetails:"Complete all team details before submission.",
     checkingSubmit:"Checking and submitting…", checkingPlayerRecords:"Checking player records across all three sports…",
     registrationReceived:"Registration received. Reference: {code}.",
-    duplicatePending:" Potential duplicate player details have been flagged for organiser review.",
+    duplicatePending:"A mobile number or player detail may match another registration. It has been flagged for organiser review.",
     awaitingReview:" Your registration is awaiting organiser review.",
     missingEditCode:"Registration received, but the private edit code was not returned. Contact the organisers before relying on self-service editing.",
     directoryUnavailable:"Team and player directory is temporarily unavailable. Please try again later.",
@@ -440,6 +544,9 @@ function applyEntryInfoLanguage() {
     ["paymentTitle","paymentTitle"],
     ["paymentInstructions","paymentInstructions"],
     ["paymentConfirmation","paymentConfirmation"],
+    ["paymentQrTitle","paymentQrTitle"],
+    ["paymentQrCaption","paymentQrCaption"],
+    ["paymentQrPayee","paymentQrPayee"],
   ];
   entries.forEach(([id,key]) => {
     const element = document.getElementById(id);
@@ -507,6 +614,7 @@ function applyLanguage(language) {
     ["#teams .directory-note","directoryPrivacy"],
     ["#fixtures .page-head .eyebrow","matchDay"],
     ["#fixtures .page-head h1","fixturesTitle"],
+    ["#fixturesIntro","fixturesIntro"],
     ["#results .page-head .eyebrow","liveScores"],
     ["#results .page-head h1","resultsTitle"],
     ["#admin .page-head .eyebrow","restrictedAccess"],
@@ -630,6 +738,7 @@ function applyLanguage(language) {
   }
 
   updateRosterMobileRequirements();
+  refreshAllMobileFeedback();
   renderTeams();
   if (supabaseClient) {
     loadPublicData();
@@ -678,6 +787,12 @@ function addPlayerRow(player = {}) {
     if (required) input.required = true;
     if (key === "mobile") input.inputMode = "tel";
     wrapper.append(input);
+    if (key === "mobile") {
+      const feedback = document.createElement("small");
+      feedback.className = "mobile-feedback";
+      feedback.setAttribute("aria-live", "polite");
+      wrapper.append(feedback);
+    }
     row.append(wrapper);
   }
   const remove = document.createElement("button");
@@ -690,6 +805,7 @@ function addPlayerRow(player = {}) {
   row.append(remove);
   $("#players").append(row);
   updateRosterMobileRequirements();
+  refreshAllMobileFeedback();
 }
 
 function getPlayersFromForm() {
@@ -721,6 +837,12 @@ function addCaptainEditPlayerRow(player = {}) {
     if (required) input.required = true;
     if (key === "mobile") input.inputMode = "tel";
     wrapper.append(input);
+    if (key === "mobile") {
+      const feedback = document.createElement("small");
+      feedback.className = "mobile-feedback";
+      feedback.setAttribute("aria-live", "polite");
+      wrapper.append(feedback);
+    }
     row.append(wrapper);
   }
   const remove = document.createElement("button");
@@ -733,6 +855,7 @@ function addCaptainEditPlayerRow(player = {}) {
   row.append(remove);
   $("#captainEditPlayers").append(row);
   updateRosterMobileRequirements();
+  refreshAllMobileFeedback();
 }
 
 async function loadCaptainEditTeam() {
@@ -804,18 +927,19 @@ async function saveCaptainEdit(event) {
     showMessage("#captainEditLookupMsg",t("completePlayerFields"),true);
     return;
   }
-  if (editSport === "Cricket" && players.some(p=>!/^\d{10,15}$/.test(p.mobile.replace(/\D/g,"")))) {
-    showMessage("#captainEditLookupMsg",t("cricketMobileError"),true);
-    return;
-  }
-  const invalidEditMobile=players.find(p=>p.mobile && !/^\d{10,15}$/.test(p.mobile.replace(/\D/g,"")));
+  const invalidEditMobile=players.find(p=>p.mobile && !isValidPlayerMobile(p.mobile));
   if (invalidEditMobile) {
     showMessage("#captainEditLookupMsg",t("invalidPlayerMobile"),true);
     return;
   }
-  const mobiles=players.map(p=>p.mobile).filter(Boolean).map(p=>p.replace(/\D/g,""));
-  if (new Set(mobiles).size!==mobiles.length) {
-    showMessage("#captainEditLookupMsg",t("repeatedMobile"),true);
+  if (editSport === "Cricket" && players.some(p=>!p.mobile)) {
+    showMessage("#captainEditLookupMsg",t("cricketMobileError"),true);
+    return;
+  }
+  const mobileIssue=findRosterMobileIssue(players,phone,$("#captainEditCaptainName").value.trim());
+  if (mobileIssue) {
+    showMessage("#captainEditLookupMsg",rosterMobileIssueText(mobileIssue),true);
+    refreshAllMobileFeedback();
     return;
   }
   const button=$("#captainEditForm").querySelector('[type="submit"]');
@@ -937,18 +1061,19 @@ async function submitTeam(event) {
     showMessage("#regMsg", t("completeAllPlayerDetails"), true);
     return;
   }
-  if (sport === "Cricket" && players.some((p) => !/^\d{10,15}$/.test(p.mobile.replace(/\D/g, "")))) {
+  const invalidPlayerMobile = players.find((p) => p.mobile && !isValidPlayerMobile(p.mobile));
+  if (invalidPlayerMobile) {
+    showMessage("#regMsg", t("invalidPlayerMobile"), true);
+    return;
+  }
+  if (sport === "Cricket" && players.some((p) => !p.mobile)) {
     showMessage("#regMsg", t("cricketRegistrationMobile"), true);
     return;
   }
-  const invalidPlayerMobile = players.find((p) => p.mobile && !/^\d{10,15}$/.test(p.mobile.replace(/\D/g, "")));
-  if (invalidPlayerMobile) {
-    showMessage("#regMsg", t("invalidMobileFormat"), true);
-    return;
-  }
-  const mobileNumbers = players.map((p) => p.mobile).filter(Boolean).map((p) => p.replace(/\D/g, ""));
-  if (new Set(mobileNumbers).size !== mobileNumbers.length) {
-    showMessage("#regMsg", t("repeatedPlayerMobile"), true);
+  const mobileIssue = findRosterMobileIssue(players, captainPhone, $("#captainName").value.trim());
+  if (mobileIssue) {
+    showMessage("#regMsg", rosterMobileIssueText(mobileIssue), true);
+    refreshAllMobileFeedback();
     return;
   }
   const team = {
@@ -1189,6 +1314,10 @@ $("#adminLogout").addEventListener("click", async () => { if (supabaseClient) aw
 $("#teamForm").addEventListener("reset", () => { setTimeout(() => { $("#players").replaceChildren(); addPlayerRow(); updateRosterMobileRequirements(); }, 0); });
 $("#sport").addEventListener("change", updateRosterMobileRequirements);
 $("#teamForm").addEventListener("submit", submitTeam);
+$("#teamForm").addEventListener("input", refreshAllMobileFeedback);
+$("#captainEditForm").addEventListener("input", refreshAllMobileFeedback);
+$("#captainPhone").addEventListener("input", refreshAllMobileFeedback);
+$("#captainEditPhone").addEventListener("input", refreshAllMobileFeedback);
 
 $("#loadCaptainEdit").addEventListener("click",loadCaptainEditTeam);
 $("#captainEditForm").addEventListener("submit",saveCaptainEdit);
