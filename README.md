@@ -70,6 +70,7 @@ Run these migrations in Supabase SQL Editor, in this order:
 5. `supabase/migrations/20261129_captain_included_in_roster_minimum.sql` — includes the captain in the minimum team count.
 6. `supabase/migrations/20261129_mobile_number_validation.sql` — rejects invalid placeholder numbers, blocks repeated mobile numbers within a team (including the captain), and updates the deferred validation triggers.
 7. `supabase/migrations/20261129_captain_father_details.sql` — collects the captain's father's name, returns it through the public confirmed-team view, and includes the captain in the public roster with father name and village.
+8. `supabase/migrations/20261129_spreadsheet_captain_details.sql` — includes captain father's name in admin spreadsheet exports and updates.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names and villages only.
@@ -84,7 +85,7 @@ Organiser login uses Supabase email/password authentication and the `ppl_admins`
 
 ## Private Google Sheets management
 
-The workbook template is supplied separately as `PPL2026_Admin_Spreadsheet_Template.xlsx`. It has a Dashboard, separate Teams and Players tabs for each sport, plus Fixtures, Results, Announcements and Instructions tabs.
+The workbook template is supplied separately as `PPL2026_Admin_Spreadsheet_Template.xlsx`. It has a Dashboard, separate Teams and Players tabs for each sport, a consolidated `Captains` tab, plus Fixtures, Results, Announcements and Instructions tabs.
 
 Google Apps Script connector:
 `spreadsheet/PPL2026_Spreadsheet_Connector.gs`
@@ -106,6 +107,8 @@ Tabs:
 - Dashboard / Instructions
 
 The spreadsheet is a private management interface to the live database, not a disconnected copy. Refreshing replaces sheet contents with current server data, so apply pending edits before refreshing. Deleting a team also deletes linked player rows and duplicate flags.
+
+The `Captains` tab is generated during refresh from all three sports' team registrations. It groups records by captain mobile number so a person who captains more than one game appears once, with sports and team names combined. The `WhatsApp Copy Text` cell contains captain name, father's name, village, mobile, sports and teams in a copy-ready block. This tab is read-only; maintain captain details in the sport-wise Teams tabs.
 
 The workbook contains private mobile numbers and fathers' names. Share it only with trusted organisers. The Apps Script stores Supabase access/refresh tokens in the your Google account's User Properties and refreshes them when needed. Never use a service-role/secret key.
 
