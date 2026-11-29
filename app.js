@@ -246,7 +246,7 @@ const LANGUAGE_TEXT = {
     sectionLatest:"ताज़ा जानकारी", sectionUpdates:"टूर्नामेंट की सूचनाएँ",
     announcementsFallback:"PPL-2026 से जुड़ी महत्वपूर्ण सूचनाएँ नीचे दी गई हैं।",
     teamEntry:"टीम रजिस्ट्रेशन", teamRegistration:"टीम का रजिस्ट्रेशन",
-    registrationIntro:"रजिस्ट्रेशन के लिए OTP या खाता आवश्यक नहीं है। जमा करने के बाद निजी एडिट कोड सुरक्षित रखें, ताकि बाद में खिलाड़ी जोड़ सकें या टीम की जानकारी सुधार सकें।",
+    registrationIntro:"जमा करने के बाद निजी एडिट कोड सुरक्षित रखें, ताकि बाद में खिलाड़ी जोड़ सकें या टीम की जानकारी सुधार सकें।",
     setupPending:"रजिस्ट्रेशन सेटअप बाकी है",
     setupPendingHelp:"app.js में Supabase प्रोजेक्ट URL और पब्लिक की जोड़ें तथा no-OTP डेटाबेस माइग्रेशन चलाएँ। बैकएंड कनेक्ट होने तक रजिस्ट्रेशन उपलब्ध नहीं होगा।",
     captainMobileLabel:"कप्तान का मोबाइल नंबर (भारत)", captainMobileHelp:"यह नंबर टूर्नामेंट से जुड़े संपर्क के लिए लिया जा रहा है। SMS या WhatsApp से सत्यापन नहीं होगा।",
@@ -393,7 +393,7 @@ const LANGUAGE_TEXT = {
     sectionLatest:"LATEST", sectionUpdates:"Tournament updates",
     announcementsFallback:"Announcements will appear here after the tournament database is connected.",
     teamEntry:"TEAM ENTRY", teamRegistration:"Team registration",
-    registrationIntro:"No OTP or account is required. After submitting, save the private edit code to add missed players or correct team details later.",
+    registrationIntro:"After submitting, save the private edit code to add missed players or correct team details later.",
     setupPending:"Registration setup pending",
     setupPendingHelp:"Connect the Supabase project URL and public anon key in app.js, then run the no-OTP database migration. Registration is disabled until the backend is connected.",
     captainMobileLabel:"Captain's mobile number (India)", captainMobileHelp:"The number is collected for tournament communication. It is not verified by SMS or WhatsApp.",
@@ -665,13 +665,13 @@ function applyLanguage(language) {
   if (artLabel) artLabel.innerHTML = t("artLabelHtml");
 
   const registrationLabels = $$("#teamForm label");
-  ["captainMobileLabel","sportLabel","teamNameLabel","captainVillageLabel","captainNameLabel","captainFatherNameLabel"].forEach((key,index) =>
+  ["captainMobileLabel","sportLabel","teamNameLabel","captainNameLabel","captainFatherNameLabel","captainVillageLabel"].forEach((key,index) =>
     setLeadingLabel(registrationLabels[index],t(key))
   );
   const editLookupLabels = $$(".captain-edit-body > label");
   ["registrationReferenceLabel","privateEditCodeLabel"].forEach((key,index) => setLeadingLabel(editLookupLabels[index],t(key)));
   const editLabels = $$("#captainEditForm > label");
-  ["teamNameLabel","captainVillageLabel","captainNameLabel","captainFatherNameLabel","captainMobileLabel"].forEach((key,index) => setLeadingLabel(editLabels[index],t(key)));
+  ["teamNameLabel","captainNameLabel","captainFatherNameLabel","captainVillageLabel","captainMobileLabel"].forEach((key,index) => setLeadingLabel(editLabels[index],t(key)));
   const loginLabels = $$("#adminLoginForm label");
   ["adminEmailLabel","passwordLabel"].forEach((key,index) => setLeadingLabel(loginLabels[index],t(key)));
 
