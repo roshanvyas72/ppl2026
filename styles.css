@@ -117,9 +117,9 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .topbar,main,footer{position:relative;z-index:1}
 @media(max-width:700px){body::before{background-position:center 45%;background-size:min(88vw,440px);opacity:.045}}
 
-/* PPL-2026 emblem watermark — centred across the entire Overview hero box */
+/* Transparent PPL-2026 emblem watermark — centred without the peach artwork background */
 .hero{position:relative;isolation:isolate}
-.hero::before{content:"";position:absolute;z-index:0;pointer-events:none;width:min(44vw,400px);height:min(44vw,400px);left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);aspect-ratio:1;background:url("assets/ppl-2026-logo.webp?v=1") center/contain no-repeat;opacity:.56;mix-blend-mode:normal;filter:saturate(.82);mask-image:radial-gradient(ellipse 62% 62% at center,#000 70%,transparent 96%);-webkit-mask-image:radial-gradient(ellipse 62% 62% at center,#000 70%,transparent 96%)}
+.hero::before{content:"";position:absolute;z-index:0;pointer-events:none;width:min(36vw,350px);height:min(36vw,350px);left:50%;top:50%;transform:translate(-50%,-50%);background:url("assets/ppl-2026-watermark-transparent.webp?v=1") center/contain no-repeat;opacity:.42;mix-blend-mode:screen}
 .hero-copy,.hero-art{position:relative;z-index:1}
-@media(max-width:800px){.hero::before{width:min(62vw,300px);height:min(62vw,300px);left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);opacity:.52}}
-@media(max-width:480px){.hero::before{width:245px;height:245px;left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);opacity:.48}}
+@media(max-width:800px){.hero::before{width:min(58vw,300px);height:min(58vw,300px);left:50%;top:50%;transform:translate(-50%,-50%);opacity:.38}}
+@media(max-width:480px){.hero::before{width:235px;height:235px;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.34}}
