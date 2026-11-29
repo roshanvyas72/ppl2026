@@ -4,7 +4,7 @@ The PPL 2026 workbook template is supplied as a separate XLSX download. Convert 
 
 ## Required Supabase migration
 
-Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Supabase SQL Editor first. It creates the public confirmed-player view and the administrator-only spreadsheet export/apply RPCs.
+Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Supabase SQL Editor first. After the other PPL migrations, also run `supabase/migrations/20261129_spreadsheet_captain_details.sql` to include captain father's name in admin spreadsheet exports and updates.
 
 ## Workbook tabs
 
@@ -14,6 +14,7 @@ Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Su
 - Fixtures
 - Results
 - Announcements
+- Captains (auto-generated unique captain contacts across all sports)
 - Dashboard / Instructions
 
 ## Connect and sync
@@ -22,7 +23,7 @@ Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Su
 2. Paste `PPL2026_Spreadsheet_Connector.gs` into `Code.gs` and Save.
 3. Reload the spreadsheet.
 4. Use PPL Admin → Connect organiser account and sign in using the same Supabase organiser email/password as the portal.
-5. Use PPL Admin → Refresh from portal to download current database records.
+5. Use PPL Admin → Refresh from portal to download current database records, including the consolidated Captains tab.
 
 ## Apply changes
 
@@ -32,5 +33,7 @@ Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Su
 - Choose PPL Admin → Apply changes to portal. The script confirms before applying permanent deletions and then refreshes the workbook from Supabase.
 
 Changes are written to the same Supabase tables read by the public portal. Do not refresh before applying pending edits, because refresh replaces local sheet contents with the current database state.
+
+The Captains tab groups entries by mobile number across all three sports. Use its WhatsApp Copy Text cell when preparing the single captains group. The tab is generated on refresh and is not edited manually.
 
 The workbook is private and contains phone numbers and fathers' names. Share only with trusted organisers. The script stores the organiser's session tokens in per-user Apps Script Properties. Never put a Supabase service_role/secret key in the workbook or script.
