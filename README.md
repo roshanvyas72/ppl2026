@@ -31,8 +31,10 @@ Backend: Supabase PostgreSQL and Auth.
 
 ## Public team and player transparency
 
-- Public Teams has separate Cricket, Volleyball and Shooting Ball tabs.
-- Anyone can browse confirmed team names and the complete roster. The captain appears as the first roster entry with name, father's name and village, followed by the other players.
+- The public directory has separate **Teams** and **Players List** views, with Cricket, Volleyball and Shooting Ball filters.
+- **Teams** shows compact team-name and captain details (name, father's name and village), with a search field for team, captain or village.
+- **Players List** groups registered players by team. Visitors can filter by team and search player name, father's name or village. Player groups are collapsible to keep mobile browsing manageable.
+- Captain details are shown separately in Teams; player rows list the other registered members.
 - The existing Village field records the captain's village; the team name itself is shown without a repeated village label.
 - Captain/player mobile numbers remain private. The captain's father's name is mandatory for new registrations and captain edits.
 - Pending and rejected registrations remain private.
