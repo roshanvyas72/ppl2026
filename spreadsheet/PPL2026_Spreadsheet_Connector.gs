@@ -401,6 +401,10 @@ function pplReplaceCaptains_(rows) {
   setupPplCaptainsSheetIfMissing_();
   const sh=SpreadsheetApp.getActive().getSheetByName("Captains");
   sh.clearContents();
+  // Captains is a generated, read-only summary. Its Status cell may contain
+  // combined values across several teams (e.g. "Confirmed / Pending"), so it
+  // must not inherit the single-team status dropdown used on sport team tabs.
+  sh.getRange("H2:H1000").clearDataValidations();
   sh.getRange(1,1,1,PPL_CAPTAIN_HEADERS.length).setValues([PPL_CAPTAIN_HEADERS]);
   if(rows.length) sh.getRange(2,1,rows.length,PPL_CAPTAIN_HEADERS.length).setValues(rows);
   sh.setFrozenRows(1);
