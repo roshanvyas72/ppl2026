@@ -95,3 +95,7 @@ html[lang="hi"] .hero h1,html[lang="hi"] .page-head h1,html[lang="hi"] .section-
 html[lang="hi"] .event-info-header h2{font-family:'Noto Sans Devanagari',Manrope,sans-serif}
 @media(max-width:900px){.event-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.event-info-card--date{grid-column:1/-1;min-height:122px}}
 @media(max-width:520px){.event-info{padding:19px;border-radius:20px}.event-info-header{text-align:left;margin-bottom:18px}.event-info-grid{gap:9px}.event-info-card{padding:15px;min-height:118px}.event-info-card--date{min-height:112px}.event-info-card strong{font-size:23px}.event-info-notes{margin-top:19px;padding-top:17px}.event-info-notes ul{grid-template-columns:1fr;gap:8px}}
+
+/* PPL-2026 official tournament logo */
+.brandmark-image{display:block;width:56px;height:56px;flex:0 0 56px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.25);box-shadow:0 5px 14px rgba(0,0,0,.2)}
+@media(max-width:520px){.brandmark-image{width:48px;height:48px;flex-basis:48px;border-radius:12px}.brand{gap:9px}}
