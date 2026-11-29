@@ -137,7 +137,7 @@ const LANGUAGE_TEXT = {
     setupPendingHelp:"app.js में Supabase प्रोजेक्ट URL और पब्लिक की जोड़ें तथा no-OTP डेटाबेस माइग्रेशन चलाएँ। बैकएंड कनेक्ट होने तक पंजीकरण उपलब्ध नहीं होगा।",
     captainMobileLabel:"कप्तान का मोबाइल नंबर (भारत)", captainMobileHelp:"यह नंबर प्रतियोगिता से जुड़े संपर्क के लिए लिया जा रहा है। SMS या WhatsApp से सत्यापन नहीं होगा।",
     sportLabel:"खेल", selectSport:"खेल चुनें", teamNameLabel:"टीम का नाम", villageLabel:"गाँव",
-    captainNameLabel:"कप्तान / टीम समन्वयक का नाम", playersHeading:"खिलाड़ी", addPlayer:"+ खिलाड़ी जोड़ें",
+    captainNameLabel:"कप्तान का नाम", playersHeading:"खिलाड़ी", addPlayer:"+ खिलाड़ी जोड़ें",
     submitTeam:"जाँचें और टीम जमा करें", saveEditDetails:"टीम में बदलाव के लिए ये विवरण सुरक्षित रखें",
     registrationReference:"पंजीकरण संदर्भ:", privateEditCode:"निजी एडिट कोड:", copyCode:"कोड कॉपी करें",
     editCodeHelp:"इस कोड को निजी रखें। भविष्य में टीम में बदलाव के लिए दोनों विवरण आवश्यक हैं। यह कोड केवल एक बार दिखाया जाएगा।",
@@ -258,7 +258,7 @@ const LANGUAGE_TEXT = {
     setupPendingHelp:"Connect the Supabase project URL and public anon key in app.js, then run the no-OTP database migration. Registration is disabled until the backend is connected.",
     captainMobileLabel:"Captain's mobile number (India)", captainMobileHelp:"The number is collected for tournament communication. It is not verified by SMS or WhatsApp.",
     sportLabel:"Sport", selectSport:"Select sport", teamNameLabel:"Team name", villageLabel:"Village",
-    captainNameLabel:"Captain / Team coordinator name", playersHeading:"Players", addPlayer:"+ Add player",
+    captainNameLabel:"Captain Name", playersHeading:"Players", addPlayer:"+ Add player",
     submitTeam:"Check & submit team", saveEditDetails:"Save your private team-edit details",
     registrationReference:"Registration reference:", privateEditCode:"Private edit code:", copyCode:"Copy code",
     editCodeHelp:"Keep this code private. You need both values to edit this team later. It will only be shown once.",
@@ -383,6 +383,33 @@ function setLeadingLabel(label, text) {
   if (node) node.nodeValue = text + " ";
 }
 
+function applyEntryInfoLanguage() {
+  const entries = [
+    ["entryInfoEyebrow","entryInfoEyebrow"],
+    ["entryInfoTitle","entryInfoTitle"],
+    ["entryInfoIntro","entryInfoIntro"],
+    ["entryPeriodLabel","entryPeriodLabel"],
+    ["entryPeriodDates","entryPeriodDates"],
+    ["entryPeriodNote","entryPeriodNote"],
+    ["entryCricketLabel","entryCricketLabel"],
+    ["entryVolleyballLabel","entryVolleyballLabel"],
+    ["entryShootingBallLabel","entryShootingBallLabel"],
+    ["entryFeeLabel1","entryFeeLabel"],
+    ["entryFeeLabel2","entryFeeLabel"],
+    ["entryFeeLabel3","entryFeeLabel"],
+    ["eventNotesTitle","eventNotesTitle"],
+    ["eventNoteMinimums","eventNoteMinimums"],
+    ["eventNoteRegistration","eventNoteRegistration"],
+    ["eventNoteEditCode","eventNoteEditCode"],
+    ["eventNoteDirectory","eventNoteDirectory"],
+    ["eventNoteFixtures","eventNoteFixtures"]
+  ];
+  entries.forEach(([id,key]) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = t(key);
+  });
+}
+
 function applyLanguage(language) {
   currentLanguage = language === "en" ? "en" : "hi";
   document.documentElement.lang = currentLanguage;
@@ -410,24 +437,6 @@ function applyLanguage(language) {
     ["#home .sport:nth-child(2) p","volleyballRule"],
     ["#home .sport:nth-child(3) h3","sportShootingBall"],
     ["#home .sport:nth-child(3) p","shootingRule"],
-    ["#entryInfoEyebrow","entryInfoEyebrow"],
-    ["#entryInfoTitle","entryInfoTitle"],
-    ["#entryInfoIntro","entryInfoIntro"],
-    ["#entryPeriodLabel","entryPeriodLabel"],
-    ["#entryPeriodDates","entryPeriodDates"],
-    ["#entryPeriodNote","entryPeriodNote"],
-    ["#entryCricketLabel","entryCricketLabel"],
-    ["#entryVolleyballLabel","entryVolleyballLabel"],
-    ["#entryShootingBallLabel","entryShootingBallLabel"],
-    ["#entryFeeLabel1","entryFeeLabel"],
-    ["#entryFeeLabel2","entryFeeLabel"],
-    ["#entryFeeLabel3","entryFeeLabel"],
-    ["#eventNotesTitle","eventNotesTitle"],
-    ["#eventNoteMinimums","eventNoteMinimums"],
-    ["#eventNoteRegistration","eventNoteRegistration"],
-    ["#eventNoteEditCode","eventNoteEditCode"],
-    ["#eventNoteDirectory","eventNoteDirectory"],
-    ["#eventNoteFixtures","eventNoteFixtures"],
     ["#home .sport:nth-child(1) button","registerSport"],
     ["#home .sport:nth-child(2) button","registerSport"],
     ["#home .sport:nth-child(3) button","registerSport"],
@@ -479,6 +488,7 @@ function applyLanguage(language) {
     const element = $(selector);
     if (element) element.textContent = t(key);
   });
+  applyEntryInfoLanguage();
   const homeHeadings = $$("#home .section-head");
   if (homeHeadings[0]) {
     const eyebrow = homeHeadings[0].querySelector(".eyebrow");
@@ -1138,6 +1148,8 @@ $("#duplicateQueue").addEventListener("click", (event) => {
 });
 
 $("#languageToggle").addEventListener("click", () => applyLanguage(currentLanguage === "hi" ? "en" : "hi"));
+// Always land on the public Overview page on a fresh page load, including when an organiser session is remembered.
+setView("home");
 applyLanguage(currentLanguage);
 
 if (!$("#players").children.length) addPlayerRow();
@@ -1149,7 +1161,7 @@ if (supabaseClient) {
     if (session) {
       setTimeout(async () => {
         await checkAdminAccess();
-        if (isAdmin) setView("admin");
+        // A remembered organiser session reveals the Admin tab but does not replace the public Overview landing page.
       }, 0);
     } else {
       removeAdminNav();
