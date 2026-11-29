@@ -195,7 +195,7 @@ function updateRosterMobileRequirements() {
 
 const LANGUAGE_TEXT = {
   hi: {
-    brandSubtitle:"पुष्करणा प्रीमियर लीग 2026", navHome:"मुख्य पृष्ठ", navTeams:"टीमें",
+    brandSubtitle:"पुष्करणा प्रीमियर लीग 2026", navHome:"मुख्य पृष्ठ", navTeams:"टीम एवं खिलाड़ी",
     navFixtures:"कार्यक्रम", navResults:"परिणाम", organiserLogin:"आयोजक लॉगिन",
     registerTeam:"टीम पंजीकृत करें", registerSport:"टीम रजिस्ट्रेशन",
     heroEyebrow:"आयोजक: मेहरों का गुड़ा",
@@ -265,7 +265,7 @@ const LANGUAGE_TEXT = {
     saveTeamChanges:"टीम में बदलाव सुरक्षित करें", restrictedAccess:"सीमित पहुँच",
     organiserLoginIntro:"यह अनुभाग केवल अधिकृत PPL आयोजकों के लिए है।", adminEmailLabel:"एडमिन ईमेल",
     passwordLabel:"पासवर्ड", signIn:"लॉगिन करें", backToPortal:"पोर्टल पर वापस जाएँ",
-    directoryEyebrow:"टीम सूची", registeredTeams:"रजिस्टर्ड टीमें",
+    directoryEyebrow:"टीम सूची", registeredTeams:"टीम एवं खिलाड़ी",
     directoryIntro:"सार्वजनिक टीम सूची। किसी भी व्यक्ति का मोबाइल नंबर यहाँ प्रदर्शित नहीं किया जाता।",
     directoryPrivacy:"टीमों में टीम का नाम और कप्तान का विवरण देखें। अलग खिलाड़ी सूची में खिलाड़ी टीम के अनुसार उपलब्ध हैं। मोबाइल नंबर और निजी पहचान संबंधी जानकारी सार्वजनिक नहीं की जाती।",
     directoryTeamsTab:"टीमें", directoryPlayersTab:"खिलाड़ी सूची",
@@ -349,7 +349,7 @@ const LANGUAGE_TEXT = {
     statusConfirmedAlert:"टीम की स्थिति अपडेट हो गई।", previewMode:"प्रीव्यू मोड: पुष्टि की गई टीमों को देखने और रजिस्ट्रेशन सक्रिय करने के लिए Supabase कनेक्ट करें।"
   },
   en: {
-    brandSubtitle:"Pushkarna Premier League 2026", navHome:"Overview", navTeams:"Teams",
+    brandSubtitle:"Pushkarna Premier League 2026", navHome:"Overview", navTeams:"Teams & Players",
     navFixtures:"Schedule", navResults:"Results", organiserLogin:"Organiser Login",
     registerTeam:"Register Team", registerSport:"Register Team",
     heroEyebrow:"Organised by: Mehro Ka Guda",
@@ -419,7 +419,7 @@ const LANGUAGE_TEXT = {
     saveTeamChanges:"Save team changes", restrictedAccess:"RESTRICTED ACCESS",
     organiserLoginIntro:"This area is for authorised PPL tournament organisers only.", adminEmailLabel:"Admin email",
     passwordLabel:"Password", signIn:"Sign in", backToPortal:"Back to portal",
-    directoryEyebrow:"DIRECTORY", registeredTeams:"Registered teams",
+    directoryEyebrow:"DIRECTORY", registeredTeams:"Teams & Players",
     directoryIntro:"Public team directory. Personal mobile numbers are never displayed.",
     directoryPrivacy:"View team names and captain details in Teams. The separate Players List groups players by team. Mobile numbers and private identity-check details are not published.",
     directoryTeamsTab:"Teams", directoryPlayersTab:"Players List",
