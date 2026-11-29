@@ -15,6 +15,7 @@ let activeDirectoryView = "teams";
 let adminDirectoryTeams = [];
 let adminDirectoryPlayers = [];
 let directoryTextTranslations = new Map();
+let adminTranslations = [];
 let directoryTranslationRequestId = 0;
 const directoryTranslationInFlight = new Map();
 
@@ -282,6 +283,15 @@ const LANGUAGE_TEXT = {
     directoryTeamCount:"{count} टीमें", playerDirectorySummary:"{players} खिलाड़ी • {teams} टीमें",
     directoryTranslationUnavailable:"कुछ नामों का भाषा रूपांतरण अभी उपलब्ध नहीं है; मूल प्रविष्टि दिखाई जा रही है।",
     adminManagementTitle:"टीम और खिलाड़ी प्रबंधन", adminManagementIntro:"टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।",
+    adminTranslationsTitle:"नामों के भाषा रूपांतरण में सुधार",
+    adminTranslationsIntro:"मूल नाम खोजें और उसका हिंदी या English रूप सुधारें। एक ही मूल नाम की सभी प्रविष्टियों पर सुधार लागू होगा।",
+    adminTranslationsSearchPlaceholder:"मूल नाम या रूपांतरण खोजें",
+    adminTranslationOriginal:"मूल नाम", adminTranslationHindi:"हिंदी", adminTranslationEnglish:"English",
+    adminTranslationNotGenerated:"अभी उपलब्ध नहीं", adminSaveTranslation:"सहेजें",
+    adminTranslationAuto:"स्वचालित", adminTranslationCorrected:"आपके द्वारा सुधारा गया",
+    adminTranslationSaved:"रूपांतरण सुरक्षित हो गया।", adminTranslationSaveFailed:"रूपांतरण सुरक्षित नहीं हो सका: ",
+    adminTranslationsLoadFailed:"रूपांतरण सूची लोड नहीं हो सकी: ", adminTranslationCount:"{count} नाम",
+    adminNoTranslations:"कोई नाम नहीं मिला।",
     adminSportLabel:"खेल", adminSportAll:"सभी खेल", adminSearchLabel:"खोजें", adminSearchPlaceholder:"टीम, कप्तान या खिलाड़ी खोजें",
     adminEditTeam:"टीम एडिट करें", adminManagePlayers:"खिलाड़ी प्रबंधित करें", adminEditPlayer:"एडिट करें", adminDeletePlayer:"हटाएँ",
     adminTeamName:"टीम का नाम", adminTeamSport:"खेल", adminCaptainName:"कप्तान का नाम", adminCaptainFatherName:"कप्तान के पिता का नाम",
@@ -448,6 +458,15 @@ const LANGUAGE_TEXT = {
     directoryTeamCount:"{count} teams", playerDirectorySummary:"{players} players • {teams} teams",
     directoryTranslationUnavailable:"Some names could not be converted; their original entries are shown.",
     adminManagementTitle:"Manage teams and players", adminManagementIntro:"Edit team and captain details. View, edit or remove players within each team.",
+    adminTranslationsTitle:"Translation Corrections",
+    adminTranslationsIntro:"Search an original name and correct its Hindi or English version. A correction applies to every occurrence of that exact original name.",
+    adminTranslationsSearchPlaceholder:"Search original names or translations",
+    adminTranslationOriginal:"Original name", adminTranslationHindi:"Hindi", adminTranslationEnglish:"English",
+    adminTranslationNotGenerated:"Not generated yet", adminSaveTranslation:"Save",
+    adminTranslationAuto:"Automatic", adminTranslationCorrected:"Manually corrected",
+    adminTranslationSaved:"Translation correction saved.", adminTranslationSaveFailed:"Could not save correction: ",
+    adminTranslationsLoadFailed:"Could not load translation list: ", adminTranslationCount:"{count} names",
+    adminNoTranslations:"No names found.",
     adminSportLabel:"Sport", adminSportAll:"All sports", adminSearchLabel:"Search", adminSearchPlaceholder:"Search team, captain or player",
     adminEditTeam:"Edit team", adminManagePlayers:"Manage players", adminEditPlayer:"Edit", adminDeletePlayer:"Remove",
     adminTeamName:"Team name", adminTeamSport:"Sport", adminCaptainName:"Captain name", adminCaptainFatherName:"Captain's father's name",
@@ -810,6 +829,9 @@ function applyLanguage(language) {
 
   const adminSearch = $("#adminManageSearch");
   if (adminSearch) adminSearch.placeholder = t("adminSearchPlaceholder");
+  const adminTranslationsSearch = $("#adminTranslationsSearch");
+  if (adminTranslationsSearch) adminTranslationsSearch.placeholder = t("adminTranslationsSearchPlaceholder");
+  renderAdminTranslations();
   const teamSearch = $("#teamDirectorySearch");
   if (teamSearch) teamSearch.placeholder = t("teamSearchPlaceholder");
   const playerSearch = $("#playerDirectorySearch");
@@ -1501,6 +1523,81 @@ async function loadAdmin() {
   adminDirectoryPlayers = data?.players || [];
   renderAdminDirectory();
   loadDirectoryTranslations();
+  await loadAdminTranslations();
+}
+
+async function loadAdminTranslations() {
+  if (!supabaseClient || !isAdmin) return;
+  const { data, error } = await supabaseClient.rpc("ppl_admin_list_transliterations");
+  if (error) {
+    $("#adminTranslationsList").textContent = t("adminTranslationsLoadFailed") + error.message;
+    return;
+  }
+  adminTranslations = Array.isArray(data) ? data : [];
+  renderAdminTranslations();
+}
+
+function renderAdminTranslations() {
+  const list = $("#adminTranslationsList");
+  if (!list) return;
+  const query = ($("#adminTranslationsSearch")?.value || "").trim().toLocaleLowerCase();
+  const filtered = adminTranslations.filter((item) =>
+    [item.source_text, item.hindi_text, item.english_text]
+      .filter(Boolean).join(" ").toLocaleLowerCase().includes(query)
+  );
+  const count = $("#adminTranslationsCount");
+  if (count) count.textContent = t("adminTranslationCount", {count: filtered.length});
+  list.innerHTML = filtered.length ? filtered.map((item) =>
+    '<article class="admin-translation-row" data-translation-source="' + escapeHtml(item.source_text) + '">' +
+      '<div class="admin-translation-original"><span>' + escapeHtml(t("adminTranslationOriginal")) +
+      '</span><strong>' + escapeHtml(item.source_text) + '</strong></div>' +
+      '<label class="admin-translation-field"><span>' + escapeHtml(t("adminTranslationHindi")) +
+      (item.hindi_is_override ? ' <small class="translation-state corrected">' + escapeHtml(t("adminTranslationCorrected")) + '</small>' :
+        ' <small class="translation-state">' + escapeHtml(t("adminTranslationAuto")) + '</small>') +
+      '</span><div class="admin-translation-control"><input type="text" maxlength="500" data-translation-field="hi" value="' +
+      escapeHtml(item.hindi_text || "") + '" placeholder="' + escapeHtml(t("adminTranslationNotGenerated")) + '">' +
+      '<button type="button" class="small primary" data-save-translation="hi">' + escapeHtml(t("adminSaveTranslation")) + '</button></div></label>' +
+      '<label class="admin-translation-field"><span>' + escapeHtml(t("adminTranslationEnglish")) +
+      (item.english_is_override ? ' <small class="translation-state corrected">' + escapeHtml(t("adminTranslationCorrected")) + '</small>' :
+        ' <small class="translation-state">' + escapeHtml(t("adminTranslationAuto")) + '</small>') +
+      '</span><div class="admin-translation-control"><input type="text" maxlength="500" data-translation-field="en" value="' +
+      escapeHtml(item.english_text || "") + '" placeholder="' + escapeHtml(t("adminTranslationNotGenerated")) + '">' +
+      '<button type="button" class="small primary" data-save-translation="en">' + escapeHtml(t("adminSaveTranslation")) + '</button></div></label>' +
+    '</article>'
+  ).join("") : '<p class="muted">' + escapeHtml(t("adminNoTranslations")) + '</p>';
+}
+
+async function saveAdminTranslation(button) {
+  if (!isAdmin) return;
+  const row = button.closest("[data-translation-source]");
+  const sourceText = row?.dataset.translationSource || "";
+  const targetLanguage = button.dataset.saveTranslation;
+  const input = row?.querySelector('[data-translation-field="' + targetLanguage + '"]');
+  const translatedText = input?.value.trim() || "";
+  if (!sourceText || !["hi", "en"].includes(targetLanguage) || !translatedText) {
+    showMessage("#adminTranslationsMessage", t("adminTranslationSaveFailed") + t("adminTranslationNotGenerated"), true);
+    return;
+  }
+
+  setBusy(button, true, t("savingChanges"));
+  try {
+    const { error } = await supabaseClient.rpc("ppl_admin_save_transliteration", {
+      p_source_text: sourceText,
+      p_target_language: targetLanguage,
+      p_translated_text: translatedText
+    });
+    if (error) throw error;
+
+    directoryTextTranslations.set(targetLanguage + "::" + normalizeDirectoryText(sourceText), translatedText);
+    await loadAdminTranslations();
+    renderTeams();
+    if (isAdmin) renderAdminDirectory();
+    showMessage("#adminTranslationsMessage", t("adminTranslationSaved"));
+  } catch (error) {
+    showMessage("#adminTranslationsMessage", t("adminTranslationSaveFailed") + (error.message || ""), true);
+  } finally {
+    setBusy(button, false);
+  }
 }
 
 function renderAdminDirectory() {
@@ -1794,6 +1891,11 @@ $("#adminEditor").addEventListener("click", (event) => {
 $("#adminEditor").addEventListener("submit", (event) => {
   if (event.target.id === "adminTeamEditForm") submitAdminTeamEdit(event);
   if (event.target.id === "adminPlayerEditForm") submitAdminPlayerEdit(event);
+});
+$("#adminTranslationsSearch").addEventListener("input", renderAdminTranslations);
+$("#adminTranslationsList").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-save-translation]");
+  if (button) saveAdminTranslation(button);
 });
 $("#adminList").addEventListener("click", (event) => {
   const editTeamButton = event.target.closest("[data-admin-edit-team]");
