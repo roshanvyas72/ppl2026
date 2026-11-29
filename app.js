@@ -272,7 +272,7 @@ const LANGUAGE_TEXT = {
     passwordLabel:"पासवर्ड", signIn:"लॉगिन करें", backToPortal:"पोर्टल पर वापस जाएँ",
     directoryEyebrow:"टीम सूची", registeredTeams:"टीम एवं खिलाड़ी",
     directoryIntro:"सार्वजनिक टीम सूची। किसी भी व्यक्ति का मोबाइल नंबर यहाँ प्रदर्शित नहीं किया जाता।",
-    directoryPrivacy:"टीमों में टीम का नाम और कप्तान का विवरण देखें। अलग खिलाड़ी सूची में खिलाड़ी टीम के अनुसार उपलब्ध हैं। मोबाइल नंबर और निजी पहचान संबंधी जानकारी सार्वजनिक नहीं की जाती।",
+    directoryPrivacy:"टीमों में टीम का नाम और कप्तान का विवरण देखें। अलग खिलाड़ी सूची में खिलाड़ी टीम के अनुसार उपलब्ध हैं।",
     directoryTeamsTab:"टीमें", directoryPlayersTab:"खिलाड़ी सूची",
     teamSearchPlaceholder:"टीम का नाम, कप्तान या गाँव खोजें", allTeams:"सभी टीमें",
     playerSearchPlaceholder:"खिलाड़ी, पिता का नाम या गाँव खोजें",
@@ -439,7 +439,7 @@ const LANGUAGE_TEXT = {
     passwordLabel:"Password", signIn:"Sign in", backToPortal:"Back to portal",
     directoryEyebrow:"DIRECTORY", registeredTeams:"Teams & Players",
     directoryIntro:"Public team directory. Personal mobile numbers are never displayed.",
-    directoryPrivacy:"View team names and captain details in Teams. The separate Players List groups players by team. Mobile numbers and private identity-check details are not published.",
+    directoryPrivacy:"View team names and captain details in Teams. The separate Players List groups players by team.",
     directoryTeamsTab:"Teams", directoryPlayersTab:"Players List",
     teamSearchPlaceholder:"Search team name, captain or village", allTeams:"All teams",
     playerSearchPlaceholder:"Search player, father's name or village",
@@ -1340,7 +1340,7 @@ async function loadDirectoryTranslations() {
     if (isAdmin) renderAdminDirectory();
     return;
   }
-  if (status) { status.hidden = false; status.textContent = t("directoryTranslationLoading"); }
+  if (status) { status.hidden = true; status.textContent = ""; }
   renderTeams();
   try {
     const allTranslations = [];
