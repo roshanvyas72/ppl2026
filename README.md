@@ -83,7 +83,7 @@ The spreadsheet RPCs use the signed-in organiser's Supabase session. Captain edi
 
 ## Organiser panel
 
-Organiser login uses Supabase email/password authentication and the `ppl_admins` allowlist. The Admin panel supports Pending/Confirmed/Rejected status management, duplicate review, and permanent team deletion. Deleting a team cascades to its player entries and duplicate flags.
+Organiser login uses Supabase email/password authentication and the `ppl_admins` allowlist. The Admin panel supports Pending/Confirmed/Rejected status management, duplicate review, and permanent team deletion. It also supports direct editing of team name, sport, village, captain name, captain father's name, captain mobile and status. Organisers can expand a team's roster to edit or remove individual players (name, father's name, village and mobile). These actions use the administrator-checked `ppl_admin_sheet_apply()` RPC, retain database validation (including minimum squad size and Cricket mobile rules), and write to the audit table. Player transfers between teams are not exposed. Deleting a team cascades to its player entries and duplicate flags.
 
 ## Private Google Sheets management
 
@@ -109,6 +109,8 @@ Tabs:
 - Dashboard / Instructions
 
 The spreadsheet is a private management interface to the live database, not a disconnected copy. Refreshing replaces sheet contents with current server data, so apply pending edits before refreshing. Deleting a team also deletes linked player rows and duplicate flags.
+
+The public directory uses the Sarvam transliteration API through a server-side Supabase Edge Function. Set the Supabase Edge Function secret `SARVAM_API_KEY` before use. The function keeps the original registration text unchanged, caches each conversion in a private database table, and switches public team/player/captain/father/village text between Devanagari and Roman script according to the selected portal language. It is transliteration (pronunciation-preserving script conversion), not semantic translation.
 
 The `Captains` tab is generated during refresh from all three sports' team registrations. It groups records by captain mobile number so a person who captains more than one game appears once, with sports and team names combined. The `WhatsApp Copy Text` cell contains captain name, father's name, village, mobile, sports and teams in a copy-ready block. This tab is read-only; maintain captain details in the sport-wise Teams tabs.
 
