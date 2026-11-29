@@ -166,7 +166,7 @@ function setupPplManagementSheets() {
         ["17. Registration Ref is the team's short 8-character reference. Share this reference with the captain for team edits."],
         ["18. Security Key is the captain's 10-digit mobile number. It is shown in the Security Key / Mobile column; no separate random key is issued."],
         ["19. If the captain mobile number is changed in the portal or spreadsheet, the new number becomes the Security Key."],
-        ["20. There are three sport-wise setup tabs: Tournament Setup (Cricket), Tournament Setup (Volleyball) and Tournament Setup (Shootingball). Each automatically lists confirmed teams from its sport in registration order."],
+        ["20. There are three sport-wise setup tabs: Tournament Setup (Cricket), Tournament Setup (Volleyball) and Tournament Setup (Shootingball). Each automatically lists confirmed teams in the same order as its corresponding Teams tab."],
         ["21. After the tie/draw, choose Group A or Group B for each qualified team. Sequence follows the team list; Group Slot is numbered A1, A2… or B1, B2… automatically. Leave Group blank for a team that is not selected for the knockout."],
         ["22. BYE positions are calculated separately for Group A and Group B to complete each group bracket. BYE appears in the setup tab and as a BYE match in the public bracket. The bracket structure is prepared for Cricket, Volleyball and Shooting Ball even when team slots are empty."],
         ["23. After assigning teams, choose PPL Admin → Apply changes to portal. The fixtures/bracket are generated or updated automatically, and selected team names appear in the appropriate opening-round slots."],
@@ -592,10 +592,10 @@ function pplRefreshTournamentSetup_(teams) {
         if(id) existing.set(id,{group:String(row[4]||"").trim()});
       });
     }
+    // Keep precisely the same order as the corresponding sport Teams tab in the workbook.
     const confirmed=(teams||[])
       .filter(team=>team.sport===sport && team.status==="Confirmed")
-      .slice()
-      .sort((a,b)=>String(a.created_at||"").localeCompare(String(b.created_at||""))||String(a.team_name||"").localeCompare(String(b.team_name||"")));
+      .slice();
     const rows=confirmed.map((team,index)=>{
       const old=existing.get(String(team.id));
       const group=old && ["A","B"].includes(old.group) ? old.group : "";
