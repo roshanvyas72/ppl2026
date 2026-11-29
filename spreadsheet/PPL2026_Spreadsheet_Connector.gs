@@ -347,9 +347,11 @@ function pplBuildCaptainRows_(teams) {
   (teams||[]).forEach(team=>{
     const mobile=String(team.captain_phone||"").trim();
     const digits=mobile.replace(/\D/g,"");
+    const displayMobile=digits.length===10 ? "+91"+digits
+      : (digits.length===12 && digits.startsWith("91") ? "+"+digits : mobile);
     const key=digits || ("team:"+String(team.id||team.team_name));
     if(!groups.has(key)) groups.set(key,{
-      names:[],fathers:[],villages:[],sports:[],teams:[],statuses:[],mobile:mobile
+      names:[],fathers:[],villages:[],sports:[],teams:[],statuses:[],mobile:displayMobile
     });
     const group=groups.get(key);
     const add=(list,value)=>{
@@ -362,7 +364,7 @@ function pplBuildCaptainRows_(teams) {
     add(group.sports,team.sport);
     add(group.teams,team.team_name);
     add(group.statuses,team.status);
-    if(!group.mobile && mobile) group.mobile=mobile;
+    if(!group.mobile && displayMobile) group.mobile=displayMobile;
   });
   const sportOrder=s=>{const i=PPL_SPORTS.indexOf(s);return i<0?99:i;};
   return Array.from(groups.values()).map(group=>{
