@@ -278,7 +278,7 @@ const LANGUAGE_TEXT = {
     directoryTeamsTab:"टीमें", directoryPlayersTab:"खिलाड़ी सूची",
     teamSearchPlaceholder:"टीम का नाम, कप्तान या गाँव खोजें", allTeams:"सभी टीमें",
     playerSearchPlaceholder:"खिलाड़ी, पिता का नाम या गाँव खोजें",
-    playerDirectoryHint:"खिलाड़ी टीम के अनुसार सूचीबद्ध हैं। कप्तान का विवरण 'टीमें' टैब में देखें।",
+    playerDirectoryHint:"खिलाड़ी टीम के अनुसार सूचीबद्ध हैं। कप्तान भी सूची में 'कप्तान' के रूप में दिखेंगे।",
     teamCaptain:"कप्तान", teamMemberCount:"कुल {count} सदस्य (कप्तान सहित)",
     noTeamSearchResults:"इस खोज से कोई टीम नहीं मिली।", noPlayerSearchResults:"इस फ़िल्टर से कोई खिलाड़ी नहीं मिला।",
     directoryTeamCount:"{count} टीमें", playerDirectorySummary:"{players} खिलाड़ी • {teams} टीमें",
@@ -456,7 +456,7 @@ const LANGUAGE_TEXT = {
     directoryTeamsTab:"Teams", directoryPlayersTab:"Players List",
     teamSearchPlaceholder:"Search team name, captain or village", allTeams:"All teams",
     playerSearchPlaceholder:"Search player, father's name or village",
-    playerDirectoryHint:"Players are grouped by team. Captain details are shown in the Teams tab.",
+    playerDirectoryHint:"Players are grouped by team. The captain is included and marked as \"Captain\".",
     teamCaptain:"Captain", teamMemberCount:"{count} members (including captain)",
     noTeamSearchResults:"No teams match this search.", noPlayerSearchResults:"No players match this filter.",
     directoryTeamCount:"{count} teams", playerDirectorySummary:"{players} players • {teams} teams",
@@ -1486,18 +1486,22 @@ function renderPlayerDirectory(sportTeams) {
   const groups = [];
   sportTeams.forEach((team) => {
     if (selectedTeam && String(team.id) !== selectedTeam) return;
+    const captainName = String(team.captain_name || "").trim();
     const roster = publicPlayers
       .filter((player) => String(player.team_id) === String(team.id))
       .filter((player) => {
         if (!query) return true;
         const playerText = [player.name, player.father_name, player.village].map(directorySearchText).join(" ");
-        const teamText = [team.team_name, team.captain_name, team.village].map(directorySearchText).join(" ");
+        const teamText = [
+          team.team_name, team.captain_name, team.captain_father_name, team.village
+        ].map(directorySearchText).join(" ");
         return playerText.includes(query) || teamText.includes(query);
       });
-    if (roster.length) groups.push({team,roster});
+    if (roster.length || captainName) groups.push({team,roster});
   });
 
-  const playerCount = groups.reduce((total, group) => total + group.roster.length, 0);
+  const playerCount = groups.reduce((total, group) =>
+    total + group.roster.length + (String(group.team.captain_name || "").trim() ? 1 : 0), 0);
   const summary = $("#playerDirectoryCount");
   if (summary) summary.textContent = t("playerDirectorySummary",{players:playerCount,teams:groups.length});
 
@@ -1507,21 +1511,29 @@ function renderPlayerDirectory(sportTeams) {
   }
 
   const expandGroups = Boolean(query || selectedTeam);
-  $("#playerList").innerHTML = groups.map(({team,roster}) =>
-    '<details class="player-team-group"' + (expandGroups ? ' open' : '') + '><summary><span class="player-team-group-title">' +
-    '<strong>' + escapeHtml(directoryText(team.team_name)) + '</strong><small>' + escapeHtml(displaySport(team.sport)) +
-    '</small></span><span class="roster-count">' + roster.length + '</span></summary>' +
-    '<div class="player-team-group-body"><div class="public-player-table"><div class="public-player-table-head" aria-hidden="true"><span>' +
-    escapeHtml(t("playerName")) + '</span><span>' + escapeHtml(t("fatherName")) + '</span><span>' +
-    escapeHtml(t("playerVillage")) + '</span></div><ol class="public-player-list">' +
-    roster.map((player,index) =>
-      '<li><span class="public-player-name"><span class="player-index">' + (index+1) +
-      '</span><span class="public-player-name-text">' + escapeHtml(directoryText(player.name || "—")) +
-      '</span></span><span class="public-player-detail" data-label="' + escapeHtml(t("fatherName")) +
-      '">' + escapeHtml(directoryText(player.father_name || "—")) + '</span><span class="public-player-detail" data-label="' +
-      escapeHtml(t("playerVillage")) + '">' + escapeHtml(directoryText(player.village || "—")) + '</span></li>'
-    ).join("") + '</ol></div></div></details>'
-  ).join("");
+  $("#playerList").innerHTML = groups.map(({team,roster}) => {
+    const captainName = String(team.captain_name || "").trim();
+    const visibleRoster = captainName ? [{
+      name: team.captain_name,
+      father_name: team.captain_father_name,
+      village: team.village,
+      isCaptain: true
+    }, ...roster] : roster;
+    return '<details class="player-team-group"' + (expandGroups ? ' open' : '') + '><summary><span class="player-team-group-title">' +
+      '<strong>' + escapeHtml(directoryText(team.team_name)) + '</strong><small>' + escapeHtml(displaySport(team.sport)) +
+      '</small></span><span class="roster-count">' + visibleRoster.length + '</span></summary>' +
+      '<div class="player-team-group-body"><div class="public-player-table"><div class="public-player-table-head" aria-hidden="true"><span>' +
+      escapeHtml(t("playerName")) + '</span><span>' + escapeHtml(t("fatherName")) + '</span><span>' +
+      escapeHtml(t("playerVillage")) + '</span></div><ol class="public-player-list">' +
+      visibleRoster.map((player,index) =>
+        '<li' + (player.isCaptain ? ' class="public-captain-player"' : '') + '><span class="public-player-name"><span class="player-index">' + (index+1) +
+        '</span><span class="public-player-name-text">' + escapeHtml(directoryText(player.name || "—")) +
+        (player.isCaptain ? '<span class="public-captain-role">' + escapeHtml(t("teamCaptain")) + '</span>' : '') +
+        '</span></span><span class="public-player-detail" data-label="' + escapeHtml(t("fatherName")) +
+        '">' + escapeHtml(directoryText(player.father_name || "—")) + '</span><span class="public-player-detail" data-label="' +
+        escapeHtml(t("playerVillage")) + '">' + escapeHtml(directoryText(player.village || "—")) + '</span></li>'
+      ).join("") + '</ol></div></div></details>';
+  }).join("");
 }
 function setAdminTab(tab) {
   const allowed = ["management", "translations", "duplicates"];
