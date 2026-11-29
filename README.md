@@ -73,6 +73,7 @@ Run these migrations in Supabase SQL Editor, in this order:
 6. `supabase/migrations/20261129_mobile_number_validation.sql` — rejects invalid placeholder numbers, blocks repeated mobile numbers within a team (including the captain), and updates the deferred validation triggers.
 7. `supabase/migrations/20261129_captain_father_details.sql` — collects the captain's father's name, returns it through the public confirmed-team view, and includes the captain in the public roster with father name and village.
 8. `supabase/migrations/20261129_spreadsheet_captain_details.sql` — includes captain father's name in admin spreadsheet exports and updates.
+9. `supabase/migrations/20261129_public_transliteration_cache.sql` — creates the private server-only cache for Hindi/English name script conversion.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names and villages only.
