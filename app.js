@@ -1291,7 +1291,7 @@ async function loadPublicData() {
 function textNeedsScriptConversion(value, language = currentLanguage) {
   const text = String(value || "").trim();
   if (!text) return false;
-  const hasDevanagari = /[\\u0900-\\u097F]/u.test(text);
+  const hasDevanagari = /[\u0900-\u097F]/u.test(text);
   const hasLatin = /[A-Za-z]/.test(text);
   return language === "hi" ? hasLatin : hasDevanagari;
 }
