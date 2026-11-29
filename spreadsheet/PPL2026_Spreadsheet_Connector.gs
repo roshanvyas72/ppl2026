@@ -160,7 +160,7 @@ function setupPplManagementSheets() {
         ["19. If the captain mobile number is changed in the portal or spreadsheet, the new number becomes the Security Key."],
         ["20. Tournament Setup lists confirmed teams. Assign each team to Group A or B and set a unique seed within each group; Include must be TRUE."],
         ["21. Choose PPL Admin → Build knockout brackets, select a sport, then review generated matches and BYE advances on Fixtures."],
-        ["22. On Fixtures, fill Match Date & Time and Ground. Keep Published FALSE while preparing; set TRUE when each match is ready for the public schedule."],
+        ["22. Generated bracket rows are Published by default so Group A/B and the knockout path appear on the portal immediately. The public Schedule shows a match only after both Match Date & Time and Ground are entered. Set Published FALSE to hide a match or bracket item."],
         ["23. After a match, add/update its row on Results using the exact Match Key and enter scores plus the Winner. The winner advances automatically to its linked next match."],
         ["24. Each group bracket stops at two qualifiers. Semi-final 1 is Group A qualifier 1 vs Group B qualifier 2; Semi-final 2 is Group B qualifier 1 vs Group A qualifier 2. The winners advance to the Final."],
         ["25. The public Schedule is grouped by date and ground. The Results page shows Group A, Group B, semi-finals and final. For Cricket, set both semi-finals and the final to the third day."],
@@ -580,7 +580,7 @@ function buildPplKnockoutBrackets() {
     const key=code+"-"+group+"-R"+String(round).padStart(2,"0")+"-M"+String(matchNo).padStart(2,"0")+(isBye?"B":"");
     const fixture={action:"ADD",id:null,match_key:key,sport,group_name:group,round_name:roundName,
       round_order:round,match_number:matchNo,team_a:"",team_b:"",match_date:null,venue:"",
-      is_bye:Boolean(isBye),next_match_key:"",next_slot:"",published:false};
+      is_bye:Boolean(isBye),next_match_key:"",next_slot:"",published:true};
     const put=(descriptor,side)=>{
       if(descriptor.matchKey) {
         const source=map.get(descriptor.matchKey);
@@ -620,7 +620,7 @@ function buildPplKnockoutBrackets() {
   const sf2=addFixture("Knockout",90,2,"Semi-final",qb[0],qa[1],false);
   addFixture("Final",100,1,"Final",{name:"",matchKey:sf1.match_key},{name:"",matchKey:sf2.match_key},false);
   const output=generated.map(f=>[f.action,"",f.match_key,f.sport,f.group_name,f.round_name,f.round_order,f.match_number,
-    f.team_a,f.team_b,"",f.venue,f.is_bye,f.next_match_key,f.next_slot,false]);
+    f.team_a,f.team_b,"",f.venue,f.is_bye,f.next_match_key,f.next_slot,true]);
   const start=fixtureSheet.getLastRow()+1;
   fixtureSheet.getRange(start,1,output.length,PPL_FIXTURE_HEADERS.length).setValues(output);
   fixtureSheet.getRange(start,1,output.length,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["ADD","UPDATE","DELETE"],true).setAllowInvalid(false).build());
@@ -630,7 +630,7 @@ function buildPplKnockoutBrackets() {
   SpreadsheetApp.flush();
   const byeCount=generated.filter(x=>x.is_bye).length;
   ui.alert("Bracket rows generated for "+sport+".\nGroup A: "+groups.A.length+" teams\nGroup B: "+groups.B.length+
-    "\nMatch and BYE rows: "+generated.length+" ("+byeCount+" BYEs)\n\nFill Match Date & Time and Ground. Set Published TRUE when ready, then choose Apply changes to portal.");
+    "\nMatch and BYE rows: "+generated.length+" ("+byeCount+" BYEs)\n\nThe bracket will be published when you Apply changes. The Schedule page will show each played match after you assign both Match Date & Time and Ground.");
 }
 
 function pplRows_(sheet) {
