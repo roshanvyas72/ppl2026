@@ -645,13 +645,15 @@ function pplUpdateTournamentSetupDerived_(sport) {
     }
   });
   const groupSlots={A:0,B:0};
-  const computed=values.map(row=>{
+  const computed=values.map((row,index)=>{
+    const sequence=index+1;
     const group=String(row[4]||"").trim();
-    if(!["A","B"].includes(group) || !String(row[1]||"").trim()) return ["",""];
+    if(!["A","B"].includes(group) || !String(row[1]||"").trim()) return [sequence,"",""];
     const slot=++groupSlots[group];
-    return [slot,byeSeeds[group].has(slot)?"BYE":""];
+    return [sequence,slot,byeSeeds[group].has(slot)?"BYE":""];
   });
-  sh.getRange(2,6,computed.length,2).setValues(computed);
+  sh.getRange(2,1,computed.length,1).setValues(computed.map(row=>[row[0]]));
+  sh.getRange(2,6,computed.length,2).setValues(computed.map(row=>[row[1],row[2]]));
 }
 
 function pplTournamentCode_(sport) {
