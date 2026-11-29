@@ -318,7 +318,7 @@ const LANGUAGE_TEXT = {
     directoryUnavailable:"टीम और खिलाड़ी सूची अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।",
     noAnnouncements:"अभी कोई नई सूचना प्रकाशित नहीं हुई है।", noFixtures:"अभी कोई मैच कार्यक्रम प्रकाशित नहीं हुआ है।",
     noResults:"अभी कोई परिणाम प्रकाशित नहीं हुआ है।", match:"मैच", toBeAnnounced:"जल्द घोषित किया जाएगा",
-    captain:"कप्तान", confirmed:"पुष्ट", players:"कुल सदस्य (कप्तान सहित)", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
+    captain:"कप्तान", confirmed:"पुष्ट", players:"कुल सदस्य (कप्तान सहित)", fatherLabel:"पिता", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
     teamA:"टीम A", teamB:"टीम B", vs:"बनाम",
     duplicateSameMobile:"एक ही मोबाइल नंबर",
     duplicateExactIdentity:"नाम, पिता का नाम और गाँव एक जैसे",
@@ -464,7 +464,7 @@ const LANGUAGE_TEXT = {
     directoryUnavailable:"Team and player directory is temporarily unavailable. Please try again later.",
     noAnnouncements:"No published announcements yet.", noFixtures:"No published fixtures yet.",
     noResults:"No published results yet.", match:"Match", toBeAnnounced:"To be announced",
-    captain:"Captain", confirmed:"Confirmed", players:"Total members (captain included)", playerListPending:"Player list not added yet.",
+    captain:"Captain", confirmed:"Confirmed", players:"Total members (captain included)", fatherLabel:"Father", playerListPending:"Player list not added yet.",
     teamA:"Team A", teamB:"Team B", vs:"vs",
     duplicateSameMobile:"Same mobile number",
     duplicateExactIdentity:"Exact name, father name and village",
@@ -1156,7 +1156,7 @@ async function loadPublicData() {
   try {
     const [teamResult, playerResult] = await Promise.all([
       supabaseClient.from("ppl_public_teams").select("*").order("created_at", { ascending: false }),
-      supabaseClient.from("ppl_public_players").select("team_id,name,village").order("name")
+      supabaseClient.from("ppl_public_players").select("team_id,name,father_name,village").order("name")
     ]);
     if (teamResult.error) throw teamResult.error;
     if (playerResult.error) throw playerResult.error;
@@ -1222,7 +1222,7 @@ function renderTeams() {
     const roster = publicPlayers.filter((player) => player.team_id === team.id);
     const playerList = roster.length
       ? '<ol class="public-player-list">' + roster.map((player) =>
-          '<li><span>' + escapeHtml(player.name) + '</span><small>' + escapeHtml(player.village || "") + '</small></li>'
+          '<li><span>' + escapeHtml(player.name) + '</span><small>' + escapeHtml(t("fatherLabel")) + ': ' + escapeHtml(player.father_name || "") + ' • ' + escapeHtml(player.village || "") + '</small></li>'
         ).join("") + '</ol>'
       : '<p class="muted smalltext">' + escapeHtml(t("playerListPending")) + '</p>';
     return '<article class="public-team-card"><div class="public-team-heading"><div><h3>' + escapeHtml(team.team_name) +

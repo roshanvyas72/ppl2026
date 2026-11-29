@@ -32,8 +32,8 @@ Backend: Supabase PostgreSQL and Auth.
 ## Public team and player transparency
 
 - Public Teams has separate Cricket, Volleyball and Shooting Ball tabs.
-- Anyone can browse confirmed team names, villages, captain names and player name lists.
-- Public views do not expose captain/player mobile numbers or fathers' names.
+- Anyone can browse confirmed team names, captain names, and each listed player's name, father's name and village.
+- Captain/player mobile numbers remain private. The captain's father name is not separately collected; the public team card shows the captain name and team village.
 - Pending and rejected registrations remain private.
 
 ## Team roster requirements
