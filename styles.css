@@ -116,3 +116,10 @@ body{position:relative;isolation:isolate}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("assets/ppl-2026-logo.webp?v=1");background-repeat:no-repeat;background-position:center 54%;background-size:min(68vw,610px);opacity:.055;mix-blend-mode:multiply;filter:saturate(.72)}
 .topbar,main,footer{position:relative;z-index:1}
 @media(max-width:700px){body::before{background-position:center 45%;background-size:min(88vw,440px);opacity:.045}}
+
+/* PPL-2026 emblem watermark inside the main Overview hero card */
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;z-index:0;pointer-events:none;width:min(38%,360px);aspect-ratio:1;right:3%;top:50%;transform:translateY(-50%);background:url("assets/ppl-2026-logo.webp?v=1") center/contain no-repeat;opacity:.34;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse 54% 54% at center,#000 64%,transparent 84%);-webkit-mask-image:radial-gradient(ellipse 54% 54% at center,#000 64%,transparent 84%)}
+.hero-copy,.hero-art{position:relative;z-index:1}
+@media(max-width:800px){.hero::before{width:min(48%,320px);right:1%;top:57%;opacity:.30}}
+@media(max-width:480px){.hero::before{width:190px;right:4px;top:auto;bottom:0;transform:none;opacity:.28}}
