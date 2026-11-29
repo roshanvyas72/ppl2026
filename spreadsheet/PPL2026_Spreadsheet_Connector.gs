@@ -18,8 +18,8 @@ const PPL_PUBLISHABLE_KEY = "sb_publishable_R_SAmF6j2QxhHo5bvZo11Q_RIjRpVOm";
 const PPL_SPORTS = ["Cricket", "Volleyball", "Shooting Ball"];
 const PPL_TEAM_HEADERS = [
   "Action", "Team ID", "Sport", "Team Name", "Village",
-  "Captain Name", "Captain Father's Name", "Captain Mobile", "Status",
-  "Duplicate Review", "Created At", "Player Count"
+  "Captain Name", "Captain Mobile", "Status", "Duplicate Review",
+  "Created At", "Player Count", "Captain Father's Name"
 ];
 const PPL_CAPTAIN_HEADERS = [
   "Captain Name", "Father's Name", "Village", "Mobile Number",
@@ -153,7 +153,7 @@ function setupPplManagementSheets() {
       );
       sh.getRange(2,1,999,spec.headers.length).setWrap(true);
       sh.setRowHeight(1,34);
-      const widths=spec.name.endsWith("Teams")?[100,260,130,220,170,200,190,150,110,120,170,100]
+      const widths=spec.name.endsWith("Teams")?[100,260,130,220,170,200,150,110,120,170,100,200]
         :spec.name.endsWith("Players")?[100,260,260,220,130,220,220,170,150,170]
         :spec.name==="Fixtures"?[100,260,130,180,200,200,190,200,100]
         :spec.name==="Results"?[100,260,130,200,200,130,130,260,190,100]
@@ -161,7 +161,7 @@ function setupPplManagementSheets() {
       widths.forEach((w,i)=>sh.setColumnWidth(i+1,w));
       if(spec.name.endsWith("Teams")) {
         sh.getRange(2,2,999,1).setNumberFormat("@");
-        sh.getRange(2,9,999,1).setDataValidation(
+        sh.getRange(2,8,999,1).setDataValidation(
           SpreadsheetApp.newDataValidation().requireValueInList(["Pending","Confirmed","Rejected"],true).setAllowInvalid(false).build()
         );
       }
@@ -209,8 +209,8 @@ function refreshPplData() {
   const teams=data.teams||[], players=data.players||[];
   PPL_SPORTS.forEach(sport=>{
     const teamRows=teams.filter(t=>t.sport===sport).map(t=>[
-      "",String(t.id),t.sport,t.team_name,t.village,t.captain_name,t.captain_father_name||"",
-      t.captain_phone,t.status,Boolean(t.duplicate_review),t.created_at?new Date(t.created_at):"",Number(t.player_count||0)
+      "",String(t.id),t.sport,t.team_name,t.village,t.captain_name,t.captain_phone,
+      t.status,Boolean(t.duplicate_review),t.created_at?new Date(t.created_at):"",Number(t.player_count||0),t.captain_father_name||""
     ]);
     const playerRows=players.filter(p=>p.sport===sport).map(p=>[
       "",String(p.id),String(p.team_id),p.team_name,p.sport,p.name,p.father_name,p.village,p.mobile||"",
@@ -252,8 +252,8 @@ function applyPplChanges() {
       const item={id:id,action:action};
       if(action==="UPDATE") Object.assign(item,{sport:String(row[2]||"").trim(),team_name:String(row[3]||"").trim(),
         village:String(row[4]||"").trim(),captain_name:String(row[5]||"").trim(),
-        captain_father_name:String(row[6]||"").trim(),captain_phone:String(row[7]||"").trim(),
-        status:String(row[8]||"").trim()});
+        captain_phone:String(row[6]||"").trim(),status:String(row[7]||"").trim(),
+        captain_father_name:String(row[11]||"").trim()});
       teamChanges.push(item); if(action==="DELETE") deletingTeamIds.add(id);
     });
 
@@ -414,8 +414,7 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
   );
   if(sheetName.endsWith("Teams")) {
     const bodyRows=Math.max(1,sh.getMaxRows()-1);
-    sh.getRange(2,8,bodyRows,1).clearDataValidations();
-    sh.getRange(2,9,bodyRows,1).setDataValidation(
+    sh.getRange(2,8,bodyRows,1).setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(["Pending","Confirmed","Rejected"],true).setAllowInvalid(false).build()
     );
   }
