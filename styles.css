@@ -539,3 +539,62 @@ footer{display:block;padding:24px 18px 22px}
   .bracket-round-list{grid-template-columns:1fr}
   .bracket-match{padding:12px}
 }
+
+
+/* Connected knockout bracket: Group A and B converge on the final */
+.sport-bracket-section{margin:0 0 30px;padding:0 0 22px;border-bottom:1px solid var(--line)}
+.sport-bracket-section>h2{margin:0 0 14px;color:var(--navy);font-size:20px}
+.tournament-bracket{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(220px,250px) minmax(0,1fr);
+  align-items:center;
+  gap:14px;
+  overflow-x:auto;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:linear-gradient(135deg,#f7f9fc 0%,#fff 50%,#f7f9fc 100%);
+  scrollbar-width:thin;
+}
+.bracket-side{min-width:0;padding:12px;border:1px solid var(--line);border-radius:13px;background:#f8fafc}
+.bracket-side>h3,.bracket-final-column>h3{margin:0 0 12px;color:var(--navy);font-size:15px;font-weight:900}
+.bracket-stages{display:flex;align-items:stretch;gap:12px;min-width:0;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.bracket-side-b .bracket-stages{flex-direction:row-reverse}
+.bracket-stage-column{position:relative;display:flex;flex:0 0 168px;flex-direction:column;gap:10px;min-width:168px}
+.bracket-stage-column>h4{margin:0;min-height:34px;padding:8px 7px;border-radius:8px;background:#e9eef5;color:var(--navy);font-size:11px;line-height:1.35;text-align:center}
+.bracket-stage-matches{display:flex;flex:1;flex-direction:column;justify-content:space-around;gap:12px}
+.bracket-match-card{position:relative;min-width:0;padding:10px;border:1px solid #d9e1eb;border-radius:10px;background:#fff;box-shadow:0 2px 7px rgba(16,37,63,.045)}
+.bracket-stage-column:not(:last-child) .bracket-match-card:after{content:"";position:absolute;top:50%;right:-13px;width:12px;border-top:1.5px solid #9aabc0}
+.bracket-side-b .bracket-stage-column:not(:last-child) .bracket-match-card:after{right:auto;left:-13px}
+.bracket-match-head{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;margin-bottom:7px}
+.bracket-match-head strong{color:var(--navy);font-size:10px;font-weight:900}
+.bracket-match-head span{color:var(--muted);font-size:9px;font-weight:700;text-align:right}
+.bracket-team-slot{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;padding:7px 6px;border-top:1px solid #edf1f5;color:var(--ink);font-size:11px;font-weight:750;line-height:1.35}
+.bracket-team-slot span{min-width:0;overflow-wrap:anywhere}
+.bracket-team-slot b{flex:0 0 auto;min-width:18px;color:var(--muted);font-size:11px;text-align:right}
+.bracket-team-slot.is-winner{background:#edf8f1;color:#17633e}
+.bracket-team-slot.is-winner b{color:#17633e}
+.bracket-next-match{margin-top:8px;padding-top:7px;border-top:1px dashed #dce4ed;color:var(--muted);font-size:9px;line-height:1.45}
+.bracket-next-match strong{display:block;margin-top:2px;color:#315b86;font-size:10px}
+.bracket-winner{display:block;margin-top:7px;padding:6px 7px;border-radius:7px;background:#edf8f1;color:#17633e;font-size:10px;font-weight:900;overflow-wrap:anywhere}
+.bracket-match-card.bye{border-style:dashed;background:#fffaf0}
+.bracket-match-card.bye .bracket-match-head span{color:#93621c}
+.bracket-team-slot.bye-team{margin-top:7px;border-radius:7px;background:#fff2d7}
+.bracket-team-slot.bye-team b{color:#93621c}
+.bracket-final-column{min-width:0;padding:13px;border:1px solid #e7cf8a;border-radius:14px;background:#fffaf0;box-shadow:0 5px 18px rgba(130,94,20,.08)}
+.bracket-final-column>h3{text-align:center;color:#8b631a}
+.bracket-final-column .bracket-match-card{border-color:#e8d39b;box-shadow:0 3px 12px rgba(130,94,20,.08)}
+.bracket-final-column .bracket-match-head{justify-content:center}
+.bracket-final-column .bracket-match-head strong{font-size:12px;color:#8b631a}
+.bracket-final-column .bracket-match-head span{display:none}
+@media(max-width:760px){
+  .tournament-bracket{grid-template-columns:minmax(0,1fr);gap:12px;padding:9px;overflow:visible}
+  .bracket-side{padding:10px}
+  .bracket-stages{flex-direction:row;gap:9px}
+  .bracket-side-b .bracket-stages{flex-direction:row}
+  .bracket-stage-column{flex-basis:158px;min-width:158px}
+  .bracket-stage-column:not(:last-child) .bracket-match-card:after{right:-10px;width:9px}
+  .bracket-side-b .bracket-stage-column:not(:last-child) .bracket-match-card:after{right:-10px;left:auto}
+  .bracket-final-column{grid-row:2}
+  .bracket-side-b{grid-row:3}
+}
