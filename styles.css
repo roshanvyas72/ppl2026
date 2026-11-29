@@ -212,3 +212,49 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
   .player-directory-filters select{max-width:none;width:100%}
   .directory-result-count{font-size:11px}
 }
+
+
+/* PPL Admin: direct team and player maintenance */
+.admin-management-head{margin:20px 0 12px}
+.admin-management-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,1.4fr) minmax(160px,.8fr);gap:12px;margin:14px 0}
+.admin-management-toolbar label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:800}
+.admin-management-toolbar input,.admin-management-toolbar select,.admin-editor input,.admin-editor select{width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+.admin-management-list{display:grid;gap:12px;padding:14px}
+.admin-team-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,190px);gap:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.admin-team-main{min-width:0}
+.admin-team-main>strong{display:block;color:var(--ink);font-size:15px;overflow-wrap:anywhere}
+.admin-team-main p{margin:8px 0;color:var(--muted);font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.admin-team-main>small{color:var(--muted);font-size:11px}
+.admin-team-actions{display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.admin-team-actions .tag{align-self:flex-start}
+.admin-team-actions button{width:100%}
+.admin-roster{margin-top:13px;border-top:1px solid #edf1f5;padding-top:10px}
+.admin-roster>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;color:var(--navy);font-size:12px;font-weight:800;list-style:none}
+.admin-roster>summary::-webkit-details-marker{display:none}
+.admin-roster-list{display:grid;gap:8px;margin-top:10px}
+.admin-player-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid #edf1f5;border-radius:10px;background:#fafbfd}
+.admin-player-row>div:first-child{min-width:0}
+.admin-player-row strong{color:var(--ink);font-size:12px;overflow-wrap:anywhere}
+.admin-player-row p{margin:4px 0 0;font-size:11px;line-height:1.5}
+.admin-row-actions{display:flex;flex:0 0 auto;gap:6px}
+.admin-no-players{margin:12px 0 0;font-size:12px}
+.admin-editor{position:relative;margin:14px 0;padding:20px;border:1px solid #cbd8e5;scroll-margin-top:20px}
+.admin-editor h3{margin:0 0 8px;color:var(--navy)}
+.admin-editor form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-editor form label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:800}
+.admin-editor form .admin-editor-actions,.admin-editor form .message{grid-column:1/-1}
+.admin-editor-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-editor .smalltext{margin:6px 0 14px;line-height:1.55}
+.directory-translation-status{margin:-8px 0 14px;color:#8a5b13;font-size:12px;line-height:1.5}
+@media(max-width:700px){
+  .admin-management-toolbar{grid-template-columns:1fr 1fr}
+  .admin-management-toolbar label:nth-child(2){grid-column:1/-1;grid-row:1}
+  .admin-management-toolbar .admin-status-filter{grid-column:1/-1}
+  .admin-team-card{grid-template-columns:1fr}
+  .admin-team-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-team-actions .tag{grid-column:1/-1}
+  .admin-player-row{align-items:flex-start;flex-direction:column}
+  .admin-row-actions{width:100%}
+  .admin-row-actions button{flex:1}
+  .admin-editor form{grid-template-columns:1fr}
+}
