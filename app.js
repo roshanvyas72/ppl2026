@@ -104,6 +104,10 @@ const LANGUAGE_TEXT = {
     navFixtures:"मैच कार्यक्रम", navResults:"परिणाम", organiserLogin:"आयोजक लॉगिन",
     registerTeam:"टीम पंजीकृत करें", registerSport:"टीम पंजीकरण",
     heroEyebrow:"आयोजक: मेहरों का गुड़ा",
+    memorialEyebrow:"स्मृति एवं श्रद्धांजलि",
+    memorialTitle:"स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा",
+    memorialSubtitle:"उनकी पावन स्मृति को समर्पित",
+    memorialDedicated:"पुष्करणा प्रीमियर लीग 2026 (PPL-2026)",
     heroTitleHtml:"पुष्करणा प्रीमियर लीग<br><em>2026 (PPL-2026)</em>",
     memorialLine:"स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में",
     artLabelHtml:"3 खेल<br><strong>1 समुदाय</strong>",
@@ -225,6 +229,10 @@ const LANGUAGE_TEXT = {
     navFixtures:"Fixtures", navResults:"Results", organiserLogin:"Organiser Login",
     registerTeam:"Register Team", registerSport:"Register Team",
     heroEyebrow:"Organised by: Mehro Ka Guda",
+    memorialEyebrow:"In Remembrance",
+    memorialTitle:"Late Shri Lakshmilal Ji Pushkarna",
+    memorialSubtitle:"Dedicated to his revered memory",
+    memorialDedicated:"Pushkarna Premier League 2026 (PPL-2026)",
     heroTitleHtml:"Pushkarna Premier League<br><em>2026 (PPL-2026)</em>",
     memorialLine:"In memory of Late Shri Lakshmilal Ji Pushkarna",
     artLabelHtml:"3 SPORTS<br><strong>1 COMMUNITY</strong>",
@@ -379,6 +387,16 @@ function setLeadingLabel(label, text) {
 }
 
 function applyEntryInfoLanguage() {
+  const memorialEntries = [
+    ["memorialEyebrow","memorialEyebrow"],
+    ["memorialTitle","memorialTitle"],
+    ["memorialSubtitle","memorialSubtitle"],
+    ["memorialDedicated","memorialDedicated"]
+  ];
+  memorialEntries.forEach(([id,key]) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = t(key);
+  });
   const entries = [
     ["entryInfoEyebrow","entryInfoEyebrow"],
     ["entryInfoTitle","entryInfoTitle"],

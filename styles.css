@@ -99,3 +99,14 @@ html[lang="hi"] .event-info-header h2{font-family:'Noto Sans Devanagari',Manrope
 /* PPL-2026 official tournament logo */
 .brandmark-image{display:block;width:56px;height:56px;flex:0 0 56px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.25);box-shadow:0 5px 14px rgba(0,0,0,.2)}
 @media(max-width:520px){.brandmark-image{width:48px;height:48px;flex-basis:48px;border-radius:12px}.brand{gap:9px}}
+
+/* Respectful PPL-2026 memorial portrait feature */
+.memorial-feature{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;gap:clamp(22px,4vw,42px);margin:26px 0 8px;padding:22px clamp(20px,3vw,34px);border:1px solid rgba(210,178,124,.42);border-radius:24px;background:linear-gradient(115deg,#10253f 0%,#173b5a 65%,#204d68 100%);box-shadow:0 14px 32px rgba(16,37,63,.12);color:#fff}
+.memorial-photo-wrap{width:190px;max-width:100%;padding:6px;border:1px solid rgba(245,205,132,.8);border-radius:18px;background:linear-gradient(145deg,#f6d79a,#9d6e35);box-shadow:0 8px 22px rgba(0,0,0,.24)}
+.memorial-photo{display:block;width:100%;height:242px;object-fit:cover;object-position:center 22%;border-radius:13px}
+.memorial-copy .eyebrow{display:inline-block;color:#f3d39d;letter-spacing:1.5px}
+.memorial-copy h2{margin:12px 0 10px;font-family:'Noto Sans Devanagari',Manrope,sans-serif;font-size:clamp(23px,3vw,34px);line-height:1.45;color:#fff}
+.memorial-copy p{margin:6px 0;color:#dbe6f0;font-size:15px;line-height:1.7}
+.memorial-copy #memorialDedicated{display:inline-block;margin-top:8px;padding:8px 13px;border:1px solid rgba(245,205,132,.5);border-radius:99px;color:#f7dba8;font-weight:800;font-size:13px}
+html[lang="en"] .memorial-copy h2{font-family:Manrope,sans-serif}
+@media(max-width:620px){.memorial-feature{grid-template-columns:112px minmax(0,1fr);gap:16px;padding:16px;border-radius:20px}.memorial-photo-wrap{width:112px;padding:4px;border-radius:14px}.memorial-photo{height:148px;border-radius:10px}.memorial-copy h2{font-size:20px;margin:8px 0}.memorial-copy p{font-size:12px}.memorial-copy #memorialDedicated{font-size:11px;padding:6px 9px}}
