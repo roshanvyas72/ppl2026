@@ -54,7 +54,7 @@ const PPL_TOURNAMENT_SETUP_SHEETS = {
   "Shooting Ball": "Tournament Setup (Shootingball)"
 };
 const PPL_TOURNAMENT_SETUP_HEADERS = [
-  "Sequence","Team ID (do not edit)","Team Name","Village","Group (A/B)","Group Slot","BYE"
+  "Sequence (manual)","Team ID (do not edit)","Team Name","Village","Group (A/B)","Group Slot (auto)","BYE (manual: type BYE)"
 ];
 const PPL_ANNOUNCEMENT_HEADERS = ["Action","Announcement ID","Title","Body","Published","Created At"];
 
@@ -138,11 +138,21 @@ function setupPplManagementSheets() {
       sh.getRange(1,1,1,spec.headers.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
       sh.setRowHeight(1,36);
       [90,260,280,180,130,110,90].forEach((w,i)=>sh.setColumnWidth(i+1,w));
-      sh.getRange("A2:B1000").setNumberFormat("@");
+      sh.getRange("A2:A1000").setNumberFormat("0");
+      sh.getRange("A2:A1000").setDataValidation(
+        SpreadsheetApp.newDataValidation().requireNumberBetween(1,128).setAllowInvalid(false).build()
+      );
+      sh.getRange("B2:B1000").setNumberFormat("@");
       sh.getRange("E2:E1000").setDataValidation(
         SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(true).build()
       );
-      sh.getRange("F2:G1000").setBackground("#f1f5f9");
+      sh.getRange("G2:G1000").setDataValidation(
+        SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],true).setAllowInvalid(true).build()
+      );
+      sh.getRange("A2:A1000").setBackground("#ffffff");
+      sh.getRange("E2:E1000").setBackground("#ffffff");
+      sh.getRange("F2:F1000").setBackground("#f1f5f9");
+      sh.getRange("G2:G1000").setBackground("#ffffff");
     } else if (spec.name === "Instructions") {
       const rows = [
         ["PPL 2026 — ORGANISER SPREADSHEET"],
@@ -167,9 +177,9 @@ function setupPplManagementSheets() {
         ["18. Security Key is the captain's 10-digit mobile number. It is shown in the Security Key / Mobile column; no separate random key is issued."],
         ["19. If the captain mobile number is changed in the portal or spreadsheet, the new number becomes the Security Key."],
         ["20. There are three sport-wise setup tabs: Tournament Setup (Cricket), Tournament Setup (Volleyball) and Tournament Setup (Shootingball). Each automatically lists confirmed teams in the same order as its corresponding Teams tab."],
-        ["21. After the tie/draw, choose Group A or Group B for each qualified team. Sequence follows the team list; Group Slot is numbered A1, A2… or B1, B2… automatically. Leave Group blank for a team that is not selected for the knockout."],
-        ["22. BYE positions are calculated separately for Group A and Group B to complete each group bracket. BYE appears in the setup tab and as a BYE match in the public bracket. The bracket structure is prepared for Cricket, Volleyball and Shooting Ball even when team slots are empty."],
-        ["23. After assigning teams, choose PPL Admin → Apply changes to portal. The fixtures/bracket are generated or updated automatically, and selected team names appear in the appropriate opening-round slots."],
+        ["21. After the tie/draw, choose Group A or Group B for each qualified team. Manually enter Sequence 1, 2, 3… separately within each group. Group Slot displays A1, A2… or B1, B2… from your entries. Leave Group and Sequence blank for a team not selected for the knockout."],
+        ["22. Manually type BYE in the BYE column for each team you select to receive a bye. The required number is the next-power-of-two bracket size minus the number of teams in that group. The connector validates the count but never chooses the BYE teams or positions for you."],
+        ["23. After entering Group, Sequence and BYE positions, choose PPL Admin → Apply changes to portal. The fixtures/bracket are generated or updated using those exact manual entries, and selected team names appear in the appropriate opening-round slots."],
         ["24. Group A and Group B remain separate: no cross-group semi-finals. The Group A winner and Group B winner meet in the overall Final. The bracket uses Group A, Group B and Final in the Fixture Group field."],
         ["25. Winners and BYE teams do NOT move automatically. After each match, organisers manually enter the qualified team name in the next-round Team A or Team B slot on Fixtures, then enter the result."],
         ["26. Match Date, Match Time and Ground remain organiser-controlled. Enter these in Fixtures. The public Schedule shows a match after its date and ground are entered, grouped by date and then ground."],
@@ -572,11 +582,23 @@ function pplEnsureTournamentSetupSheets_() {
     sh.setFrozenRows(1);
     sh.getRange(1,1,1,PPL_TOURNAMENT_SETUP_HEADERS.length)
       .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
-    [90,260,280,180,130,110,90].forEach((width,index)=>sh.setColumnWidth(index+1,width));
+    [130,260,280,180,130,130,170].forEach((width,index)=>sh.setColumnWidth(index+1,width));
+    sh.getRange("A2:A1000").setNumberFormat("0");
+    sh.getRange("A2:A1000").setDataValidation(
+      SpreadsheetApp.newDataValidation().requireNumberBetween(1,128).setAllowInvalid(false).build()
+    );
+    sh.getRange("B2:B1000").setNumberFormat("@");
     sh.getRange("E2:E1000").setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(true).build()
     );
-    if(sh.getMaxRows()>1) sh.getRange(2,6,sh.getMaxRows()-1,2).setBackground("#f1f5f9");
+    sh.getRange("G2:G1000").setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],true).setAllowInvalid(true).build()
+    );
+    sh.getRange("A2:A1000").setBackground("#ffffff");
+    sh.getRange("E2:E1000").setBackground("#ffffff");
+    sh.getRange("F2:F1000").setBackground("#f1f5f9");
+    sh.getRange("G2:G1000").setBackground("#ffffff");
+    pplUpdateTournamentSetupDerived_(sport);
   });
 }
 
@@ -585,21 +607,34 @@ function pplRefreshTournamentSetup_(teams) {
   PPL_SPORTS.forEach(sport=>{
     const sheetName=pplSetupSheetName_(sport);
     const sh=ss.getSheetByName(sheetName)||ss.insertSheet(sheetName);
+    const isManualLayout=String(sh.getRange(1,1).getValue()||"").trim()===PPL_TOURNAMENT_SETUP_HEADERS[0];
     const existing=new Map();
     if(sh.getLastRow()>1) {
       sh.getRange(2,1,sh.getLastRow()-1,PPL_TOURNAMENT_SETUP_HEADERS.length).getValues().forEach(row=>{
         const id=String(row[1]||"").trim();
-        if(id) existing.set(id,{group:String(row[4]||"").trim()});
+        if(!id) return;
+        const rawSequence=row[0];
+        const sequence=isManualLayout && rawSequence!=="" && rawSequence!==null ? Number(rawSequence) : "";
+        const rawBye=String(row[6]||"").trim().toUpperCase();
+        existing.set(id,{
+          group:String(row[4]||"").trim(),
+          sequence:Number.isInteger(sequence)&&sequence>0?sequence:"",
+          bye:isManualLayout && (rawBye==="BYE" || row[6]===true) ? "BYE" : ""
+        });
       });
     }
-    // Keep precisely the same order as the corresponding sport Teams tab in the workbook.
+    // Preserve organiser-entered Group, Sequence and BYE assignments by Team ID.
+    // Old versions auto-filled Sequence/BYE, so those generated values are cleared once
+    // when the header is migrated from "Sequence" to "Sequence (manual)".
     const confirmed=(teams||[])
       .filter(team=>team.sport===sport && team.status==="Confirmed")
       .slice();
-    const rows=confirmed.map((team,index)=>{
+    const rows=confirmed.map(team=>{
       const old=existing.get(String(team.id));
       const group=old && ["A","B"].includes(old.group) ? old.group : "";
-      return [index+1,String(team.id),String(team.team_name||""),String(team.village||""),group,"",""];
+      const sequence=old ? old.sequence : "";
+      const bye=old ? old.bye : "";
+      return [sequence,String(team.id),String(team.team_name||""),String(team.village||""),group,"",bye];
     });
 
     sh.clearContents();
@@ -609,51 +644,34 @@ function pplRefreshTournamentSetup_(teams) {
     sh.getRange(1,1,1,PPL_TOURNAMENT_SETUP_HEADERS.length)
       .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
     sh.setRowHeight(1,36);
-    [90,260,280,180,130,110,90].forEach((width,index)=>sh.setColumnWidth(index+1,width));
-    sh.getRange("A2:B1000").setNumberFormat("@");
+    [130,260,280,180,130,130,170].forEach((width,index)=>sh.setColumnWidth(index+1,width));
+    sh.getRange("A2:A1000").setNumberFormat("0");
+    sh.getRange("A2:A1000").setDataValidation(
+      SpreadsheetApp.newDataValidation().requireNumberBetween(1,128).setAllowInvalid(false).build()
+    );
+    sh.getRange("B2:B1000").setNumberFormat("@");
     sh.getRange("E2:E1000").setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(true).build()
     );
-    if(sh.getMaxRows()>1) sh.getRange(2,6,sh.getMaxRows()-1,2).setBackground("#f1f5f9");
+    sh.getRange("G2:G1000").setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],true).setAllowInvalid(true).build()
+    );
+    sh.getRange("A2:A1000").setBackground("#ffffff");
+    sh.getRange("E2:E1000").setBackground("#ffffff");
+    sh.getRange("F2:F1000").setBackground("#f1f5f9");
+    sh.getRange("G2:G1000").setBackground("#ffffff");
     pplUpdateTournamentSetupDerived_(sport);
   });
 }
 
 function pplUpdateTournamentSetupDerived_(sport) {
   const sh=SpreadsheetApp.getActive().getSheetByName(pplSetupSheetName_(sport));
-  if(!sh || sh.getLastRow()<2) return;
-  const values=sh.getRange(2,1,sh.getLastRow()-1,PPL_TOURNAMENT_SETUP_HEADERS.length).getValues();
-  const counts={A:0,B:0};
-  const positions={A:[],B:[]};
-  values.forEach((row,index)=>{
-    const group=String(row[4]||"").trim();
-    if(["A","B"].includes(group) && String(row[1]||"").trim()) {
-      counts[group]++;
-      positions[group].push(index);
-    }
-  });
-  const byeSeeds={A:new Set(),B:new Set()};
-  ["A","B"].forEach(group=>{
-    const count=counts[group];
-    if(count<2) return;
-    const bracketSize=2**Math.ceil(Math.log2(count));
-    const order=pplSeedOrder_(bracketSize);
-    for(let index=0;index<order.length;index+=2) {
-      const left=order[index],right=order[index+1];
-      if(left<=count && right>count) byeSeeds[group].add(left);
-      else if(right<=count && left>count) byeSeeds[group].add(right);
-    }
-  });
-  const groupSlots={A:0,B:0};
-  const computed=values.map((row,index)=>{
-    const sequence=index+1;
-    const group=String(row[4]||"").trim();
-    if(!["A","B"].includes(group) || !String(row[1]||"").trim()) return [sequence,"",""];
-    const slot=++groupSlots[group];
-    return [sequence,slot,byeSeeds[group].has(slot)?"BYE":""];
-  });
-  sh.getRange(2,1,computed.length,1).setValues(computed.map(row=>[row[0]]));
-  sh.getRange(2,6,computed.length,2).setValues(computed.map(row=>[row[1],row[2]]));
+  if(!sh) return;
+  const rowCount=Math.max(1,sh.getMaxRows()-1);
+  // Group Slot is a display-only label; Sequence and BYE are organiser-controlled.
+  sh.getRange(2,6,rowCount,1).setFormulaR1C1(
+    '=IF(AND(RC[-5]<>"",RC[-1]<>""),RC[-1]&RC[-5],"")'
+  );
 }
 
 function pplTournamentCode_(sport) {
@@ -664,12 +682,49 @@ function pplTournamentEntries_(sport) {
   const sh=SpreadsheetApp.getActive().getSheetByName(pplSetupSheetName_(sport));
   const groups={A:[],B:[]};
   if(!sh || sh.getLastRow()<2) return groups;
-  sh.getRange(2,1,sh.getLastRow()-1,PPL_TOURNAMENT_SETUP_HEADERS.length).getValues().forEach(row=>{
+  sh.getRange(2,1,sh.getLastRow()-1,PPL_TOURNAMENT_SETUP_HEADERS.length).getValues().forEach((row,index)=>{
     const id=String(row[1]||"").trim();
     const name=String(row[2]||"").trim();
     const village=String(row[3]||"").trim();
-    const group=String(row[4]||"").trim();
-    if(id && name && ["A","B"].includes(group)) groups[group].push({id,name,village});
+    const group=String(row[4]||"").trim().toUpperCase();
+    const rawSequence=row[0];
+    const hasSequence=rawSequence!=="" && rawSequence!==null;
+    const sequence=hasSequence?Number(rawSequence):NaN;
+    const rawBye=row[6];
+    const isBye=rawBye===true || String(rawBye||"").trim().toUpperCase()==="BYE";
+    if(!id) return;
+    if(!group) {
+      if(hasSequence || isBye) {
+        throw new Error("Tournament Setup ("+sport+"), row "+(index+2)+": assign Group A/B before entering Sequence or BYE.");
+      }
+      return;
+    }
+    if(!["A","B"].includes(group)) {
+      throw new Error("Tournament Setup ("+sport+"), row "+(index+2)+": Group must be A or B.");
+    }
+    if(!Number.isInteger(sequence) || sequence<1) {
+      throw new Error("Tournament Setup ("+sport+"), row "+(index+2)+": enter a positive whole-number Sequence for Group "+group+".");
+    }
+    if(!name) throw new Error("Tournament Setup ("+sport+"), row "+(index+2)+": the team name is missing.");
+    groups[group].push({id,name,village,sequence,isBye});
+  });
+
+  ["A","B"].forEach(group=>{
+    const entries=groups[group].slice().sort((a,b)=>a.sequence-b.sequence);
+    entries.forEach((team,index)=>{
+      const requiredSequence=index+1;
+      if(team.sequence!==requiredSequence) {
+        throw new Error("Tournament Setup ("+sport+"), Group "+group+": Sequence must be consecutive from 1. Enter "+requiredSequence+" for "+team.name+".");
+      }
+    });
+    const count=entries.length;
+    const bracketSize=count<=1?1:2**Math.ceil(Math.log2(count));
+    const requiredByes=count<=1?0:bracketSize-count;
+    const markedByes=entries.filter(team=>team.isBye).length;
+    if(markedByes!==requiredByes) {
+      throw new Error("Tournament Setup ("+sport+"), Group "+group+": "+count+" teams require exactly "+requiredByes+" manually marked BYE position(s); currently "+markedByes+" marked.");
+    }
+    groups[group]=entries;
   });
   return groups;
 }
@@ -686,7 +741,6 @@ function pplBuildTournamentGroupFixtures_(sport,group,teams) {
   const code=pplTournamentCode_(sport);
   const fixtures=[];
   const prefix="BR-"+code+"-"+group+"-";
-  let groupSemiKey="";
   const makeKey=(round,matchNo)=>
     prefix+"R"+String(round).padStart(2,"0")+"-M"+String(matchNo).padStart(2,"0");
   const add=(round,matchNo,roundName,teamA,teamB,isBye)=>{
@@ -701,43 +755,41 @@ function pplBuildTournamentGroupFixtures_(sport,group,teams) {
     return fixture;
   };
 
-  if(teams.length<2) {
-    const onlyTeam=teams.length===1?teams[0].name:"";
+  const ordered=teams.slice().sort((a,b)=>a.sequence-b.sequence);
+  if(ordered.length<2) {
+    const onlyTeam=ordered.length===1?ordered[0].name:"";
     const semi=add(90,1,"Group Semi-final",onlyTeam,"",false);
-    groupSemiKey=semi.match_key;
-    return {fixtures,groupSemiKey,byeTeamIds:[]};
+    return {fixtures,groupSemiKey:semi.match_key,byeTeamIds:[]};
+  }
+  if(ordered.length===2) {
+    const semi=add(90,1,"Group Semi-final",ordered[0].name,ordered[1].name,false);
+    return {fixtures,groupSemiKey:semi.match_key,byeTeamIds:[]};
   }
 
-  if(teams.length===2) {
-    const semi=add(90,1,"Group Semi-final",teams[0].name,teams[1].name,false);
-    groupSemiKey=semi.match_key;
-    return {fixtures,groupSemiKey,byeTeamIds:[]};
-  }
-
-  const bracketSize=2**Math.ceil(Math.log2(teams.length));
-  const seedOrder=pplSeedOrder_(bracketSize);
-  const byeTeamIds=[];
-  const slots=seedOrder.map(seed=>{
-    if(seed<=teams.length) return {seed,team:teams[seed-1]};
-    return {seed,team:null};
+  // Organisers choose the BYE recipients themselves in the setup tab.
+  // Sequence determines their positions and the pairing/order of the remaining teams.
+  const byeTeams=ordered.filter(team=>team.isBye);
+  const playingTeams=ordered.filter(team=>!team.isBye);
+  const firstRoundSlots=[];
+  byeTeams.forEach(team=>{
+    firstRoundSlots.push({order:team.sequence,teamA:team.name,teamB:"",isBye:true});
   });
-  let current=[];
-  let matchNo=0;
-  for(let index=0;index<slots.length;index+=2) {
-    matchNo++;
-    const left=slots[index],right=slots[index+1];
-    const teamA=left.team?left.team.name:"";
-    const teamB=right.team?right.team.name:"";
-    const isBye=Boolean(teamA)!==Boolean(teamB);
-    if(isBye) {
-      const advancing=left.team||right.team;
-      if(advancing) byeTeamIds.push(advancing.id);
-    }
-    const match=add(1,matchNo,"Round 1",teamA,teamB,isBye);
-    current.push({match_key:match.match_key});
+  for(let index=0;index<playingTeams.length;index+=2) {
+    const left=playingTeams[index],right=playingTeams[index+1];
+    firstRoundSlots.push({
+      order:Math.min(left.sequence,right.sequence),
+      teamA:left.name,teamB:right.name,isBye:false
+    });
   }
+  firstRoundSlots.sort((a,b)=>a.order-b.order);
+  let current=[];
+  firstRoundSlots.forEach((slot,index)=>{
+    const match=add(1,index+1,"Round 1",slot.teamA,slot.teamB,slot.isBye);
+    current.push({match_key:match.match_key});
+  });
 
   let round=1;
+  let groupSemiKey="";
   while(current.length>1) {
     const isGroupSemi=current.length===2;
     const nextRound=round+1;
@@ -760,7 +812,7 @@ function pplBuildTournamentGroupFixtures_(sport,group,teams) {
     round=nextRound;
     if(isGroupSemi) groupSemiKey=current[0].match_key;
   }
-  return {fixtures,groupSemiKey,byeTeamIds};
+  return {fixtures,groupSemiKey,byeTeamIds:byeTeams.map(team=>team.id)};
 }
 
 function pplBracketFixtureKey_(sport,group,round,matchNo) {
@@ -781,7 +833,6 @@ function pplSyncTournamentBracketsToFixtures_() {
 
   const desired=[];
   const semiKeys={};
-  const byeIds={};
   PPL_SPORTS.forEach(sport=>{
     pplUpdateTournamentSetupDerived_(sport);
     const groups=pplTournamentEntries_(sport);
@@ -789,7 +840,6 @@ function pplSyncTournamentBracketsToFixtures_() {
     const groupB=pplBuildTournamentGroupFixtures_(sport,"B",groups.B);
     desired.push(...groupA.fixtures,...groupB.fixtures);
     semiKeys[sport]={A:groupA.groupSemiKey,B:groupB.groupSemiKey};
-    byeIds[sport]={A:groupA.byeTeamIds,B:groupB.byeTeamIds};
     const finalKey=pplBracketFixtureKey_(sport,"Final",100,1);
     const final={
       action:"",id:null,match_key:finalKey,sport,group_name:"Final",round_name:"Final",
@@ -837,7 +887,6 @@ function pplSyncTournamentBracketsToFixtures_() {
     let teamA=item.team_a,teamB=item.team_b;
     const isLaterRound=item.round_order>=90 || String(item.team_a).startsWith("Winner of ");
     if(isLaterRound && resultsByKey.has(item.match_key)) {
-      // A result already exists; do not rewrite its recorded participants.
       teamA=String(row[8]||"").trim();
       teamB=String(row[9]||"").trim();
     } else if(isLaterRound) {
