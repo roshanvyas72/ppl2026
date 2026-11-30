@@ -319,8 +319,8 @@ const LANGUAGE_TEXT = {
     matchDay:"टूर्नामेंट कार्यक्रम", fixturesTitle:"मैच समय-सारणी", fixturesIntro:"मैचों को तारीख और ग्राउंड के अनुसार देखें। प्रत्येक मैच का समय, समूह और राउंड यहाँ दिखेगा।", fixturesFallback:"मैचों की समय-सारणी जल्द प्रकाशित की जाएगी।",
     fixtureDateLabel:"टूर्नामेंट की तारीखें", fixtureDateValue:"1–3 जनवरी 2027", fixtureDateNote:"तीनों खेलों के मैच इन्हीं तारीखों के दौरान होंगे।",
     groundsLabel:"ग्राउंड", matchesLabel:"अनुमानित मैच",
-    cricketGroundsInfo:"4–5 ग्राउंड (अंतिम नाम तय होना बाकी है)", cricketMatchesInfo:"मैचों की संख्या शेड्यूल तय होने पर घोषित होगी",
-    volleyballGroundsInfo:"Ground A और Ground B", volleyballMatchesInfo:"48 या 64 मैच (अंतिम संख्या तय होना बाकी है)",
+    cricketGroundsInfo:"Maa Sukhdevi Khel Stadium - A|Maa Sukhdevi Khel Stadium - B|Maharana Pratap Khelgaon Stadium - A|Maharana Pratap Khelgaon Stadium - B", cricketMatchesInfo:"मैचों की संख्या शेड्यूल तय होने पर घोषित होगी",
+    volleyballGroundsInfo:"Ground A - Mehro Ka Guda|Ground B - Mehro Ka Guda", volleyballMatchesInfo:"48 या 64 मैच (अंतिम संख्या तय होना बाकी है)",
     shootingGroundsInfo:"Shootingball Ground Mehro ka Guda", shootingMatchesInfo:"लगभग 24 मैच (अनुमानित)",
     bracketTitle:"टूर्नामेंट ब्रैकेट", bracketPending:"हर खेल का ब्रैकेट तैयार है। Tournament Setup टैब में Group A/B चुनें, Sequence मैन्युअली भरें और चुनी हुई BYE पोज़िशन मैन्युअली दर्ज करें।",
 slotLabel:"स्लॉट",
@@ -513,8 +513,8 @@ slotLabel:"स्लॉट",
     matchDay:"TOURNAMENT SCHEDULE", fixturesTitle:"Match Schedule", fixturesIntro:"Browse matches by date and ground, with their times, groups and rounds.", fixturesFallback:"The match schedule will be published here.",
     fixtureDateLabel:"Tournament dates", fixtureDateValue:"1–3 January 2027", fixtureDateNote:"Matches across all three sports will be held during these dates.",
     groundsLabel:"Grounds", matchesLabel:"Planned matches",
-    cricketGroundsInfo:"4–5 grounds (final names to be confirmed)", cricketMatchesInfo:"Match count will be announced with the final schedule",
-    volleyballGroundsInfo:"Ground A and Ground B", volleyballMatchesInfo:"48 or 64 matches (final count pending)",
+    cricketGroundsInfo:"Maa Sukhdevi Khel Stadium - A|Maa Sukhdevi Khel Stadium - B|Maharana Pratap Khelgaon Stadium - A|Maharana Pratap Khelgaon Stadium - B", cricketMatchesInfo:"Match count will be announced with the final schedule",
+    volleyballGroundsInfo:"Ground A - Mehro Ka Guda|Ground B - Mehro Ka Guda", volleyballMatchesInfo:"48 or 64 matches (final count pending)",
     shootingGroundsInfo:"Shootingball Ground Mehro ka Guda", shootingMatchesInfo:"Approximately 24 matches (provisional)",
     bracketTitle:"Tournament bracket", bracketPending:"The bracket is ready for every sport. In each Tournament Setup tab, assign Group A/B, enter Sequence numbers manually and mark the selected BYE positions manually.",
 slotLabel:"Slot",
@@ -1439,9 +1439,13 @@ function renderFixtureSportInfo(sport) {
     "Shooting Ball": {grounds:t("shootingGroundsInfo"),matches:t("shootingMatchesInfo")}
   };
   const info = details[sport] || details.Cricket;
+  const groundNames = String(info.grounds || "").split("|").map(name => name.trim()).filter(Boolean);
+  const groundMarkup = groundNames.length > 1
+    ? '<div class="sport-detail-ground-list">' + groundNames.map(name => '<span>' + escapeHtml(name) + '</span>').join("") + '</div>'
+    : '<strong>' + escapeHtml(groundNames[0] || info.grounds) + '</strong>';
   $("#fixtureSportInfo").innerHTML =
     '<div class="sport-detail-grid">' +
-      '<article class="sport-detail-card"><span>' + escapeHtml(t("groundsLabel")) + '</span><strong>' + escapeHtml(info.grounds) + '</strong></article>' +
+      '<article class="sport-detail-card"><span>' + escapeHtml(t("groundsLabel")) + '</span>' + groundMarkup + '</article>' +
       '<article class="sport-detail-card"><span>' + escapeHtml(t("matchesLabel")) + '</span><strong>' + escapeHtml(info.matches) + '</strong></article>' +
     '</div>';
 }
