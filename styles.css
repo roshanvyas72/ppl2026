@@ -825,3 +825,36 @@ footer{display:block;padding:24px 18px 22px}
   .hero-art .b1{left:13%}
   .hero-art .b2{right:13%}
 }
+
+
+/* Compact the six Tournament Updates cards on phones only. */
+@media(max-width:600px){
+  #announcements{
+    padding:9px 11px;
+    border-radius:15px;
+  }
+  #announcements>.teamcard{
+    display:block;
+    min-width:0;
+    padding:9px 2px;
+    border-bottom:1px solid #e8edf3;
+  }
+  #announcements>.teamcard:last-child{
+    border-bottom:0;
+  }
+  #announcements>.teamcard>div{
+    width:100%;
+    min-width:0;
+  }
+  #announcements>.teamcard strong{
+    display:block;
+    font-size:13px;
+    line-height:1.35;
+    font-weight:800;
+  }
+  #announcements>.teamcard p{
+    margin:3px 0 0;
+    font-size:11px;
+    line-height:1.45;
+  }
+}
