@@ -628,3 +628,200 @@ footer{display:block;padding:24px 18px 22px}
   .sport-detail-grid{grid-template-columns:1fr}
   .fixture-bracket-panel{padding:11px}
 }
+
+
+/* PPL-2026 mobile polish — compact header and clearer hero artwork.
+   All rules are scoped to small screens; desktop layout remains unchanged. */
+@media(max-width:600px){
+  .topbar{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:8px 10px;
+    padding:9px 12px 10px;
+    position:relative;
+  }
+  .topbar .brand{
+    grid-column:1;
+    grid-row:1;
+    gap:8px;
+    min-width:0;
+  }
+  .topbar .brandmark-image{
+    width:42px;
+    height:42px;
+    flex:0 0 42px;
+    border-radius:11px;
+  }
+  .topbar .brand strong{
+    display:block;
+    font-size:14px;
+    line-height:1.2;
+  }
+  .topbar .brand small{
+    margin-top:2px;
+    font-size:10px;
+    line-height:1.25;
+    white-space:nowrap;
+  }
+  .topbar .topbar-actions{
+    grid-column:2;
+    grid-row:1;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:6px;
+    margin:0;
+    flex-wrap:nowrap;
+    min-width:0;
+  }
+  .topbar .topbar-actions .organiser-entry{
+    display:none!important;
+  }
+  .topbar .language-toggle{
+    min-height:38px;
+    padding:7px 10px;
+    border-radius:10px;
+    font-size:12px;
+  }
+  .topbar nav,
+  .topbar #nav{
+    grid-column:1/-1;
+    grid-row:2;
+    order:initial;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    align-items:stretch;
+    gap:5px;
+    width:100%;
+    min-width:0;
+    margin:0;
+    padding:0;
+    overflow:visible;
+  }
+  .topbar nav .navbtn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-width:0;
+    min-height:42px;
+    padding:6px 3px;
+    border-radius:9px;
+    font-size:11px;
+    line-height:1.2;
+    text-align:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .topbar nav .navbtn-register{
+    grid-column:1/-1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:43px;
+    margin:0;
+    padding:8px 12px;
+    border-radius:10px;
+    font-size:13px;
+    line-height:1.25;
+  }
+  footer .footer-organiser-entry{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:40px;
+  }
+
+  .hero{
+    grid-template-columns:minmax(0,1fr);
+    min-height:0;
+    gap:2px;
+    padding:19px 18px 10px;
+    border-radius:22px;
+  }
+  .hero-copy{
+    max-width:none;
+    min-width:0;
+  }
+  .hero .eyebrow{
+    font-size:10px;
+    letter-spacing:1.3px;
+  }
+  .hero h1{
+    max-width:100%;
+    margin:10px 0 10px;
+    font-size:clamp(27px,7.2vw,31px);
+    line-height:1.16;
+  }
+  .hero .memorial-line{
+    margin:8px 0 7px;
+    font-size:13px;
+    line-height:1.5;
+  }
+  .hero .hero-description{
+    max-width:100%;
+    margin:0;
+    font-size:13px;
+    line-height:1.52;
+  }
+  .hero-art{
+    min-height:112px;
+    height:112px;
+    margin-top:4px;
+    overflow:visible;
+  }
+  .hero-art .ball{
+    width:54px;
+    height:54px;
+    font-size:28px;
+    box-shadow:0 10px 22px #0003;
+  }
+  .hero-art .b1{
+    left:17%;
+    top:21%;
+    transform:rotate(-20deg);
+  }
+  .hero-art .b2{
+    right:17%;
+    top:15%;
+    transform:rotate(12deg);
+  }
+  .hero-art .b3{
+    left:calc(50% - 27px);
+    right:auto;
+    bottom:0;
+    transform:rotate(18deg);
+  }
+  .hero-art .art-label{
+    width:126px;
+    height:126px;
+    font-size:10px;
+    line-height:1.35;
+    letter-spacing:1.2px;
+    transform:rotate(-12deg);
+  }
+  .hero-art .art-label strong{
+    font-size:13px;
+  }
+  .hero::before{
+    width:190px;
+    height:190px;
+    left:50%;
+    top:46%;
+    transform:translate(-50%,-50%);
+    opacity:.27;
+  }
+}
+
+@media(max-width:380px){
+  .topbar{padding-left:10px;padding-right:10px;gap:7px 8px}
+  .topbar .brand{gap:7px}
+  .topbar .brand small{font-size:9px}
+  .topbar nav{gap:4px}
+  .topbar nav .navbtn{font-size:10px;padding:5px 2px}
+  .topbar nav .navbtn-register{font-size:12px}
+  .hero{padding:17px 15px 9px}
+  .hero h1{font-size:clamp(25px,7.5vw,29px)}
+  .hero-art .b1{left:13%}
+  .hero-art .b2{right:13%}
+}
