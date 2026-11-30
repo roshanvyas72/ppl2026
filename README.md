@@ -121,6 +121,13 @@ Each Tournament Setup tab automatically lists confirmed teams for that sport in 
 
 The database starts with blank bracket templates for Cricket, Volleyball and Shooting Ball, so the bracket layout is present before teams are selected. The fixtures retain the manual match date, time and ground fields.
 
+Pre-finalised ground options:
+- **Cricket:** Maa Sukhdevi Khel Stadium - A; Maa Sukhdevi Khel Stadium - B; Maharana Pratap Khelgaon Stadium - A; Maharana Pratap Khelgaon Stadium - B.
+- **Volleyball:** Ground A - Mehro Ka Guda; Ground B - Mehro Ka Guda.
+- **Shooting Ball:** Shootingball Ground Mehro ka Guda.
+
+The private spreadsheet's Fixtures → Ground dropdown is restricted to the options for the selected sport.
+
 The spreadsheet is a private management interface to the live database, not a disconnected copy. Refreshing replaces sheet contents with current server data, so apply pending edits before refreshing. Deleting a team also deletes linked player rows and duplicate flags.
 
 The public directory uses the Sarvam transliteration API through a server-side Supabase Edge Function. Before public language conversion can work, generate a Sarvam API key and add it in Supabase Dashboard → Project → Edge Functions → Secrets with the name `SARVAM_API_KEY`. Do not put this key in GitHub, app.js or a browser. The function keeps the original registration text unchanged, caches each conversion in a private database table, and switches public team/player/captain/father/village text between Devanagari and Roman script according to the selected portal language. It is transliteration (pronunciation-preserving script conversion), not semantic translation. If the secret is not configured, the directory safely shows the original registration text with a notice.
