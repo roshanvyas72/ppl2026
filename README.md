@@ -122,7 +122,7 @@ Each Tournament Setup tab automatically lists confirmed teams for that sport in 
 The database starts with blank bracket templates for Cricket, Volleyball and Shooting Ball, so the bracket layout is present before teams are selected. The fixtures retain the manual match date, time and ground fields.
 
 Pre-finalised ground options:
-- **Cricket:** Maa Sukhdevi Khel Stadium - A; Maa Sukhdevi Khel Stadium - B; Maharana Pratap Khelgaon Stadium - A; Maharana Pratap Khelgaon Stadium - B.
+- **Cricket:** Maa Sukhdevi Khel Stadium Bedla - A; Maa Sukhdevi Khel Stadium Bedla - B; Maharana Pratap Khelgaon Stadium - A; Maharana Pratap Khelgaon Stadium - B.
 - **Volleyball:** Ground A - Mehro Ka Guda; Ground B - Mehro Ka Guda.
 - **Shooting Ball:** Shootingball Ground Mehro ka Guda.
 
