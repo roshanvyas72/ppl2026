@@ -858,3 +858,20 @@ footer{display:block;padding:24px 18px 22px}
     line-height:1.45;
   }
 }
+
+
+/* Pre-finalised venue list in Fixtures → sport information. */
+.sport-detail-ground-list{
+  display:grid;
+  gap:5px;
+  color:var(--navy);
+  font-size:13px;
+  font-weight:800;
+  line-height:1.45;
+}
+.sport-detail-ground-list span{
+  overflow-wrap:anywhere;
+}
+@media(max-width:620px){
+  .sport-detail-ground-list{font-size:12px;gap:4px}
+}
