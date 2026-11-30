@@ -1310,10 +1310,9 @@ function renderAnnouncements(items = []) {
   const defaultAnnouncements = [
     { title:t("announcementRegistrationTitle"), body:t("announcementRegistrationBody") },
     { title:t("announcementFeesTitle"), body:t("announcementFeesBody") },
-    { title:t("announcementSquadTitle"), body:t("announcementSquadBody") },
+    { title:t("announcementPaymentTitle"), body:t("announcementPaymentBody") },
     { title:t("announcementDirectoryTitle"), body:t("announcementDirectoryBody") },
-    { title:t("announcementFixturesTitle"), body:t("announcementFixturesBody") },
-    { title:t("announcementPaymentTitle"), body:t("announcementPaymentBody") }
+    { title:t("announcementFixturesTitle"), body:t("announcementFixturesBody") }
   ];
   const announcements = Array.isArray(items) && items.length ? items : defaultAnnouncements;
   $("#announcements").innerHTML = announcements.map((item) =>
