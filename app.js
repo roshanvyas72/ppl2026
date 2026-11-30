@@ -323,7 +323,7 @@ const LANGUAGE_TEXT = {
     volleyballGroundsInfo:"Ground A और Ground B", volleyballMatchesInfo:"48 या 64 मैच (अंतिम संख्या तय होना बाकी है)",
     shootingGroundsInfo:"Shootingball Ground Mehro ka Guda", shootingMatchesInfo:"लगभग 24 मैच (अनुमानित)",
     bracketTitle:"टूर्नामेंट ब्रैकेट", bracketPending:"हर खेल का ब्रैकेट तैयार है। Tournament Setup टैब में Group A/B चुनें, Sequence मैन्युअली भरें और चुनी हुई BYE पोज़िशन मैन्युअली दर्ज करें।",
-    bracketNoCrossNote:"Group A और Group B के मुकाबले अलग रहेंगे; कोई cross-group semi-final नहीं होगा। BYE की टीमें और पोज़िशन आयोजक मैन्युअली चुनेंगे। अगले राउंड में क्वालिफाई टीम का नाम आयोजक मैन्युअली दर्ज करेंगे।", slotLabel:"स्लॉट",
+slotLabel:"स्लॉट",
     liveScores:"लाइव स्कोर", resultsTitle:"परिणाम और नॉकआउट क्रम", resultsFallback:"मैच परिणाम और ग्रुप ब्रैकेट जल्द प्रकाशित किए जाएँगे।",
     adminPanel:"आयोजक पैनल", adminIntro:"रजिस्ट्रेशन की समीक्षा करें, पुष्टि करें, अस्वीकार करें या हटाएँ। निजी प्रबंधन स्प्रेडशीट से भी इन्हीं रिकॉर्ड में बदलाव किया जा सकता है।",
     allStatuses:"सभी स्थितियाँ", statusPending:"लंबित", statusConfirmed:"पुष्ट", statusRejected:"अस्वीकृत",
@@ -517,7 +517,7 @@ const LANGUAGE_TEXT = {
     volleyballGroundsInfo:"Ground A and Ground B", volleyballMatchesInfo:"48 or 64 matches (final count pending)",
     shootingGroundsInfo:"Shootingball Ground Mehro ka Guda", shootingMatchesInfo:"Approximately 24 matches (provisional)",
     bracketTitle:"Tournament bracket", bracketPending:"The bracket is ready for every sport. In each Tournament Setup tab, assign Group A/B, enter Sequence numbers manually and mark the selected BYE positions manually.",
-    bracketNoCrossNote:"Group A and Group B fixtures remain separate; there are no cross-group semi-finals. Organisers manually choose the BYE teams/positions and enter each qualified team in the next round.", slotLabel:"Slot",
+slotLabel:"Slot",
     liveScores:"LIVE SCORES", resultsTitle:"Results & Knockout Brackets", resultsFallback:"Match results and group brackets will be published here.",
     adminPanel:"Admin panel", adminIntro:"Review, confirm, reject or delete registrations. The private management spreadsheet can also update or delete the same database records.",
     allStatuses:"All statuses", statusPending:"Pending", statusConfirmed:"Confirmed", statusRejected:"Rejected",
@@ -1530,8 +1530,7 @@ function renderSportBracket(sport) {
     : '<p class="muted">' + escapeHtml(t("bracketPending")) + '</p>';
 
   return '<section class="sport-bracket-section"><h2>' + escapeHtml(t("bracketTitle")) +
-    ' · ' + escapeHtml(displaySport(sport)) + '</h2><p class="bracket-routing-note">' +
-    escapeHtml(t("bracketNoCrossNote")) + '</p>' + bracketBody + '</section>';
+    ' · ' + escapeHtml(displaySport(sport)) + '</h2>' + bracketBody + '</section>';
 }
 
 function renderPublicFixturesResults() {
