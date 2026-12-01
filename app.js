@@ -1283,6 +1283,23 @@ async function submitTeam(event) {
     });
     if (error) throw error;
     const result = typeof data === "string" ? JSON.parse(data) : data;
+
+    // Trigger an organiser WhatsApp alert in the background. The Edge Function
+    // fetches the registration from Supabase and sends only a verified new team.
+    if (result?.team_id) {
+      supabaseClient.functions.invoke("ppl-whatsapp-notify", {
+        body: { team_id: result.team_id }
+      }).then(({ data: notification, error: notificationError }) => {
+        if (notificationError || !notification?.sent) {
+          console.warn("PPL WhatsApp notification was not sent:", notificationError?.message || notification?.error || notification?.message || "Unknown notification status.");
+        }
+      }).catch((notificationError) => {
+        console.warn("PPL WhatsApp notification request failed:", notificationError);
+      });
+    } else {
+      console.warn("PPL WhatsApp notification skipped: registration RPC did not return team_id.");
+    }
+
     const code = result?.registration_ref || result?.registration_code || "submitted";
     const duplicateText = result?.duplicate_review ? t("duplicatePending") : t("awaitingReview");
     showMessage("#regMsg", t("registrationReceived",{code:code}) + duplicateText);
