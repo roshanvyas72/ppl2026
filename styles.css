@@ -924,3 +924,98 @@ footer{display:block;padding:24px 18px 22px}
   .push-notifications-actions{display:grid;grid-template-columns:1fr}
   .push-notifications-actions button{width:100%}
 }
+
+
+/* Captain WhatsApp and entry-fee verification workflow. */
+.registration-result{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:10px;
+}
+.captain-whatsapp-verification-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:10px 16px;
+  border-radius:10px;
+  text-decoration:none;
+  font-weight:800;
+}
+.captain-whatsapp-verification-note{
+  margin:0;
+  color:var(--muted,#64748b);
+  font-size:12px;
+  line-height:1.55;
+}
+.team-verification-panel{
+  display:grid;
+  gap:9px;
+  margin:12px 0;
+  padding:11px;
+  border:1px solid #e1e8f0;
+  border-radius:12px;
+  background:#f8fafc;
+}
+.team-verification-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:9px;
+}
+.team-verification-row>div{
+  display:grid;
+  gap:3px;
+  min-width:0;
+}
+.team-verification-row strong{
+  font-size:12px;
+}
+.team-verification-row small{
+  font-size:11px;
+  color:#64748b;
+  line-height:1.4;
+}
+.verification-state{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:5px 8px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.verification-state.is-verified{
+  background:#e7f7ed;
+  color:#17643a;
+}
+.verification-state.is-pending{
+  background:#fff3d6;
+  color:#875b05;
+}
+.verification-blocked-note{
+  display:block;
+  color:#875b05;
+  font-size:11px;
+  font-weight:700;
+}
+.confirm-blocked,
+.admin-team-actions button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+@media(max-width:600px){
+  .team-verification-row{
+    grid-template-columns:minmax(0,1fr) auto;
+  }
+  .team-verification-row button{
+    grid-column:1 / -1;
+    width:100%;
+  }
+  .captain-whatsapp-verification-link{
+    width:100%;
+    text-align:center;
+  }
+}
