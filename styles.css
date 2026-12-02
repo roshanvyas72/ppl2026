@@ -1145,3 +1145,22 @@ footer{display:block;padding:24px 18px 22px}
   .admin-queue-card{min-height:96px;padding:10px}
   .admin-queue-card strong{font-size:24px}
 }
+
+
+.admin-tab-attention-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:20px;
+  height:20px;
+  margin-left:7px;
+  padding:0 6px;
+  border-radius:999px;
+  background:#b83232;
+  color:#fff;
+  font-size:10px;
+  font-weight:900;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.admin-tab-attention-badge[hidden]{display:none}
