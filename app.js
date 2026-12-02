@@ -277,7 +277,7 @@ const LANGUAGE_TEXT = {
     announcementDirectoryBody:"आयोजकों द्वारा पुष्टि की गई टीमों के नाम और उनकी खिलाड़ी सूची संबंधित खेल के अनुसार पोर्टल पर दिखाई जाएगी।",
     announcementFixturesTitle:"मैच कार्यक्रम और परिणाम",
     announcementFixturesBody:"मैच कार्यक्रम और परिणाम तय होने के बाद PPL-2026 पोर्टल पर अपडेट किए जाएँगे।",
-    sectionLatest:"ताज़ा जानकारी", sectionUpdates:"टूर्नामेंट की सूचनाएँ",
+    sectionLatest:"ताज़ा जानकारी", sectionUpdates:"टूर्नामेंट की सूचनाएँ", announcementsSectionIntro:"PPL-2026 की आधिकारिक सूचनाएँ और सभी प्रतिभागियों के लिए महत्वपूर्ण जानकारी।",
     announcementsFallback:"PPL-2026 से जुड़ी महत्वपूर्ण सूचनाएँ नीचे दी गई हैं।",
     teamEntry:"टीम रजिस्ट्रेशन", teamRegistration:"टीम का रजिस्ट्रेशन",
     registrationIntro:"अपनी टीम का 8 अक्षरों का रजिस्ट्रेशन रेफरेंस सुरक्षित रखें। टीम में बदलाव के लिए कप्तान का 10 अंकों का मोबाइल नंबर सुरक्षा कुंजी है।",
@@ -493,7 +493,7 @@ slotLabel:"स्लॉट",
     announcementDirectoryBody:"Teams confirmed by the organisers, along with their player lists, will be displayed on the portal under the respective sport.",
     announcementFixturesTitle:"Fixtures and results",
     announcementFixturesBody:"Match fixtures and results will be updated on the PPL-2026 portal once they are finalised.",
-    sectionLatest:"LATEST", sectionUpdates:"Tournament updates",
+    sectionLatest:"LATEST", sectionUpdates:"Tournament updates", announcementsSectionIntro:"Official notices and important information for all PPL-2026 participants.",
     announcementsFallback:"Announcements will appear here after the tournament database is connected.",
     teamEntry:"TEAM ENTRY", teamRegistration:"Team registration",
     registrationIntro:"Save your 8-character team reference. The captain's 10-digit mobile number is the security key for team edits.",
@@ -853,6 +853,8 @@ function applyLanguage(language) {
     if (eyebrow) eyebrow.textContent = t("sectionLatest");
     if (heading) heading.textContent = t("sectionUpdates");
   }
+  const announcementsIntro = $("#home .announcements-section-intro");
+  if (announcementsIntro) announcementsIntro.textContent = t("announcementsSectionIntro");
 
   const heroTitle = $("#home .hero h1");
   if (heroTitle) heroTitle.innerHTML = t("heroTitleHtml");
