@@ -99,34 +99,53 @@ async function restRequest(
   });
 }
 
+function getJwtSubject(authorization: string): string | null {
+  const token = authorization.replace(/^Bearer\\s+/i, "");
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const encoded = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = encoded + "=".repeat((4 - encoded.length % 4) % 4);
+    const claims = JSON.parse(atob(padded));
+    const subject = String(claims?.sub || "");
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(subject)
+      ? subject
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 async function requireAdmin(
   request: Request,
   supabaseUrl: string,
-  publishableKey: string,
-  secret: string
+  publishableKey: string
 ): Promise<{ id: string } | null> {
   const authorization = request.headers.get("authorization") || "";
-  if (!authorization.startsWith("Bearer ")) return null;
+  if (!/^Bearer\\s+\\S+/i.test(authorization)) return null;
 
-  const userResponse = await fetch(supabaseUrl + "/auth/v1/user", {
+  // Use the same database-side admin check as the portal's authenticated
+  // Supabase client. PostgREST validates the user JWT before auth.uid() is read.
+  const adminResponse = await fetch(supabaseUrl + "/rest/v1/rpc/ppl_is_admin", {
+    method: "POST",
     headers: {
       apikey: publishableKey,
-      Authorization: authorization
-    }
+      Authorization: authorization,
+      "Content-Type": "application/json"
+    },
+    body: "{}"
   });
-  if (!userResponse.ok) return null;
+  if (!adminResponse.ok) {
+    console.warn("PPL push organiser RPC rejected request:", adminResponse.status);
+    return null;
+  }
+  const isAdmin = await adminResponse.json().catch(() => false);
+  if (isAdmin !== true) return null;
 
-  const user = await userResponse.json().catch(() => null);
-  if (!user?.id) return null;
-
-  const adminResponse = await restRequest(
-    supabaseUrl,
-    secret,
-    "ppl_admins?user_id=eq." + encodeURIComponent(user.id) + "&select=user_id&limit=1"
-  );
-  if (!adminResponse.ok) return null;
-  const admins = await adminResponse.json().catch(() => []);
-  return Array.isArray(admins) && admins.length ? { id: user.id } : null;
+  // The JWT subject is used only after the database has validated this same
+  // bearer token and confirmed that auth.uid() is on the organiser allowlist.
+  const id = getJwtSubject(authorization);
+  return id ? { id } : null;
 }
 
 function base64Url(bytes: Uint8Array): string {
