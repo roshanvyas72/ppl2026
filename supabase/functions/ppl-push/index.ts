@@ -410,7 +410,7 @@ Deno.serve(async (request: Request) => {
         cleanText(team.team_name, 80) + " — " + cleanText(team.village, 80);
       const result = await sendToSubscriptions(
         subscriptions, serviceAccount, supabaseUrl, secret,
-        title, body, "https://ppl2026.pages.dev/#admin", "ppl-team-" + teamId
+        title, body, "https://ppl2026.pages.dev/", "ppl-team-" + teamId
       );
       const status = result.successCount === 0 ? "failed" :
         result.failureCount > 0 ? "partial" : "sent";
@@ -490,7 +490,7 @@ Deno.serve(async (request: Request) => {
         subscriptions, serviceAccount, supabaseUrl, secret,
         "PPL-2026: Test notification",
         "Browser notifications are working on your organiser device.",
-        "https://ppl2026.pages.dev/#admin", "ppl-test-" + admin.id
+        "https://ppl2026.pages.dev/", "ppl-test-" + admin.id
       );
       return jsonResponse({
         sent: result.successCount > 0,
