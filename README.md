@@ -132,6 +132,14 @@ The private spreadsheet's Fixtures → Ground dropdown is restricted to the opti
 
 The spreadsheet is a private management interface to the live database, not a disconnected copy. Refreshing replaces sheet contents with current server data, so apply pending edits before refreshing. Deleting a team also deletes linked player rows and duplicate flags.
 
+### Captain verification and entry-fee approval
+
+Public team registration does not authenticate ownership of the mobile number entered in the form. After a successful registration, the portal shows a click-to-chat link to the official PPL verification WhatsApp number **+91 89470 75154**. It opens a pre-filled message containing the team's registration reference, sport, team name, village and captain name.
+
+The captain must tap Send from their WhatsApp account. An organiser then compares the incoming WhatsApp sender number with the captain mobile number saved in the registration before marking **Captain Verified**. If the number cannot be matched through WhatsApp, the organiser can record verification by phone call, in person, or through a village representative. Opening the WhatsApp chat or sending an unmatched message does not automatically verify a captain.
+
+The organiser separately marks **Payment Verified** only after checking the entry-fee receipt/transaction. A database trigger prevents a new move to `Confirmed` until both captain verification and payment verification have been recorded. Changing the captain's name, father's name or phone number clears the previous captain verification; a previously confirmed registration returns to Pending. The verification records include organiser ID and timestamp.
+
 ### Free browser push alerts for new team registrations
 
 The portal now triggers the `ppl-push` Supabase Edge Function after a successful public team registration. The function fetches the saved team server-side, checks that it is a new Pending registration, and sends an alert to every organiser device that has enabled browser notifications.
