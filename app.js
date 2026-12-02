@@ -14,7 +14,7 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "556904175072",
   appId: "1:556904175072:web:c7f818eb1873b0e4328785"
 };
-const FIREBASE_VAPID_KEY = "REPLACE_WITH_FIREBASE_WEB_PUSH_PUBLIC_KEY";
+const FIREBASE_VAPID_KEY = "BA4ZbEbn1jhKZvc6PkAp6UMFdiJcVOakXB5VDwQb4xjDJX6SkydtEOzgV6eoz5El4zXCHH29IIyBEtuhTKCMcyk";
 let pplPushSdkPromise = null;
 let pplPushForegroundListenerAttached = false;
 
