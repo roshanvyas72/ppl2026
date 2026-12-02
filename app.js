@@ -1267,6 +1267,25 @@ async function getPplPushSdk() {
   return await pplPushSdkPromise;
 }
 
+async function ensurePplOrganiserSession() {
+  if (!supabaseClient) throw new Error("Supabase is not connected.");
+  const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+  if (sessionError) throw sessionError;
+  currentSession = sessionData?.session || null;
+  if (!currentSession?.access_token) {
+    isAdmin = false;
+    throw new Error("Your organiser session has expired. Sign out and sign in again.");
+  }
+  const { data: adminCheck, error: adminError } = await supabaseClient.rpc("ppl_is_admin");
+  if (adminError) throw new Error("Could not verify organiser access: " + adminError.message);
+  if (adminCheck !== true) {
+    isAdmin = false;
+    throw new Error("This account is signed in but is not on the PPL organiser allowlist.");
+  }
+  isAdmin = true;
+  return currentSession;
+}
+
 async function invokePplPush(body) {
   const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
   if (sessionError) throw sessionError;
@@ -1289,8 +1308,10 @@ async function invokePplPush(body) {
 }
 
 async function enablePplPushNotifications() {
-  if (!supabaseClient || !isAdmin || !currentSession) {
-    showMessage("#pushNotificationStatus", "Please sign in with an authorised organiser account first.", true);
+  try {
+    await ensurePplOrganiserSession();
+  } catch (sessionError) {
+    showMessage("#pushNotificationStatus", sessionError.message || "Organiser sign-in is required.", true);
     return;
   }
   if (!("Notification" in window) || !("serviceWorker" in navigator) || !window.isSecureContext) {
@@ -1342,8 +1363,10 @@ async function enablePplPushNotifications() {
 }
 
 async function testPplPushNotifications() {
-  if (!supabaseClient || !isAdmin || !currentSession) {
-    showMessage("#pushNotificationStatus", "Please sign in with an authorised organiser account first.", true);
+  try {
+    await ensurePplOrganiserSession();
+  } catch (sessionError) {
+    showMessage("#pushNotificationStatus", sessionError.message || "Organiser sign-in is required.", true);
     return;
   }
   const button = $("#testPplPush");
@@ -1360,8 +1383,10 @@ async function testPplPushNotifications() {
 }
 
 async function disablePplPushNotifications() {
-  if (!supabaseClient || !isAdmin || !currentSession) {
-    showMessage("#pushNotificationStatus", "Please sign in with an authorised organiser account first.", true);
+  try {
+    await ensurePplOrganiserSession();
+  } catch (sessionError) {
+    showMessage("#pushNotificationStatus", sessionError.message || "Organiser sign-in is required.", true);
     return;
   }
   const button = $("#disablePplPush");
