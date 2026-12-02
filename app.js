@@ -1314,8 +1314,24 @@ async function enablePplPushNotifications() {
     showMessage("#pushNotificationStatus", sessionError.message || "Organiser sign-in is required.", true);
     return;
   }
-  if (!("Notification" in window) || !("serviceWorker" in navigator) || !window.isSecureContext) {
-    showMessage("#pushNotificationStatus", "Browser notifications require a supported browser and a secure HTTPS connection.", true);
+  if (!window.isSecureContext) {
+    showMessage("#pushNotificationStatus", "PPL alerts require HTTPS. Please open https://ppl2026.pages.dev/ directly.", true);
+    return;
+  }
+  if (!("serviceWorker" in navigator)) {
+    showMessage("#pushNotificationStatus", "This in-app browser cannot run background notifications. Open the PPL link directly in Chrome (Android) or Safari (iPhone).", true);
+    return;
+  }
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isStandalonePwa = navigator.standalone === true ||
+    window.matchMedia("(display-mode: standalone)").matches;
+  if (isAppleMobile && !isStandalonePwa) {
+    showMessage("#pushNotificationStatus", "iPhone/iPad: first add PPL-2026 to your Home Screen using Safari (Share → Add to Home Screen). Then open PPL from its Home Screen icon and enable alerts. Requires iOS/iPadOS 16.4 or later.", true);
+    return;
+  }
+  if (!("Notification" in window) || !("PushManager" in window)) {
+    showMessage("#pushNotificationStatus", "This browser does not support web push notifications. Use the latest Chrome on Android, or an installed PPL Home Screen app on iPhone/iPad.", true);
     return;
   }
   const button = $("#enablePplPush");
@@ -1340,13 +1356,20 @@ async function enablePplPushNotifications() {
     });
     if (!data?.subscribed) throw new Error(data?.error || "This device could not be registered for PPL alerts.");
     if (!pplPushForegroundListenerAttached) {
-      sdk.onMessage(sdk.messaging, (payload) => {
+      sdk.onMessage(sdk.messaging, async (payload) => {
         const title = payload?.data?.title || payload?.notification?.title || "PPL-2026";
         const body = payload?.data?.body || payload?.notification?.body || "A new tournament update is available.";
         if (Notification.permission === "granted") {
           try {
-            new Notification(title, { body, icon: "/assets/ppl-2026-logo.webp" });
-          } catch (_) {
+            await serviceWorkerRegistration.showNotification(title, {
+              body,
+              icon: "/assets/ppl-2026-logo.webp",
+              badge: "/assets/ppl-2026-logo.webp",
+              tag: payload?.data?.tag || "ppl-2026-update",
+              data: { url: payload?.data?.url || "https://ppl2026.pages.dev/" }
+            });
+          } catch (error) {
+            console.warn("Could not display foreground PPL notification:", error);
             showMessage("#pushNotificationStatus", title + ": " + body);
           }
         }
