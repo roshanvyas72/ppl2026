@@ -7,7 +7,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_R_SAmF6j2QxhHo5bvZo11Q_RIjRpVOm";
 // Firebase Web App config and Web Push certificate key from Firebase Console.
 // Never place a Firebase service-account private key in this file.
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyB8tYgJA187zzIz91FEQroNfk9n0Hy0XZY",
+  apiKey: "AIzaSyB8tYgJA187zzIz91FEQroNfk9nOHy0XZY",
   authDomain: "ppl-2026-notifications.firebaseapp.com",
   projectId: "ppl-2026-notifications",
   storageBucket: "ppl-2026-notifications.firebasestorage.app",
