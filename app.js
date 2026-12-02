@@ -1267,6 +1267,27 @@ async function getPplPushSdk() {
   return await pplPushSdkPromise;
 }
 
+async function invokePplPush(body) {
+  const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+  if (sessionError) throw sessionError;
+  const accessToken = sessionData?.session?.access_token || currentSession?.access_token;
+  if (!accessToken) throw new Error("Your organiser login has expired. Sign out and sign in again.");
+  const response = await fetch(SUPABASE_URL + "/functions/v1/ppl-push", {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: "Bearer " + accessToken,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result?.error || ("PPL notification service returned HTTP " + response.status + "."));
+  }
+  return result;
+}
+
 async function enablePplPushNotifications() {
   if (!supabaseClient || !isAdmin || !currentSession) {
     showMessage("#pushNotificationStatus", "Please sign in with an authorised organiser account first.", true);
@@ -1291,14 +1312,11 @@ async function enablePplPushNotifications() {
       serviceWorkerRegistration
     });
     if (!token) throw new Error("Firebase did not return a device token. Check the Web Push certificate key and try again.");
-    const { data, error } = await supabaseClient.functions.invoke("ppl-push", {
-      body: {
-        action: "subscribe",
-        token,
-        device_label: (navigator.userAgent || "Organiser device").slice(0, 180)
-      }
+    const data = await invokePplPush({
+      action: "subscribe",
+      token,
+      device_label: (navigator.userAgent || "Organiser device").slice(0, 180)
     });
-    if (error) throw error;
     if (!data?.subscribed) throw new Error(data?.error || "This device could not be registered for PPL alerts.");
     if (!pplPushForegroundListenerAttached) {
       sdk.onMessage(sdk.messaging, (payload) => {
@@ -1331,10 +1349,7 @@ async function testPplPushNotifications() {
   const button = $("#testPplPush");
   setBusy(button, true, "Sending test…");
   try {
-    const { data, error } = await supabaseClient.functions.invoke("ppl-push", {
-      body: { action: "test" }
-    });
-    if (error) throw error;
+    const data = await invokePplPush({ action: "test" });
     if (!data?.sent) throw new Error(data?.error || "No test notification was delivered. Enable notifications on this device first.");
     showMessage("#pushNotificationStatus", "Test notification sent. Check this device's notification area.");
   } catch (error) {
@@ -1355,10 +1370,7 @@ async function disablePplPushNotifications() {
     const sdk = await getPplPushSdk();
     const token = await sdk.getToken(sdk.messaging, { vapidKey: FIREBASE_VAPID_KEY });
     if (token) {
-      const { error } = await supabaseClient.functions.invoke("ppl-push", {
-        body: { action: "unsubscribe", token }
-      });
-      if (error) throw error;
+      await invokePplPush({ action: "unsubscribe", token });
       await sdk.deleteToken(sdk.messaging);
     }
     showMessage("#pushNotificationStatus", "PPL alerts have been disabled for this device.");
