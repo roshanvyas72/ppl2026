@@ -825,8 +825,8 @@ function applyLanguage(language) {
     ['#adminTranslationTabs [data-translation-category="village"]',"adminTranslationTabVillage"],
     ["#adminSportLabel","adminSportLabel"],
     ["#adminSearchLabel","adminSearchLabel"],
-    ["#admin .section-head h2","duplicatePlayers"],
-    ["#admin .section-head p","duplicatePrivacy"],
+    ["#adminTabDuplicates .section-head h2","duplicatePlayers"],
+    ["#adminTabDuplicates .section-head p","duplicatePrivacy"],
     ["#adminLogout","organiserSignOut"],
     ["footer span","footerSubtitle"],
     ["footer small","footerSupport"],
@@ -1286,14 +1286,27 @@ async function restoreAdminSession(session, openAdminPanel = true) {
   }
 }
 
+function syncOrganiserLoginEntries() {
+  const shouldShowLogin = !isAdmin;
+  const entries = [
+    $(".topbar-actions [data-view='organiserLogin']"),
+    $("#footerOrganiserLogin")
+  ];
+  entries.forEach((entry) => {
+    if (entry) entry.hidden = !shouldShowLogin;
+  });
+}
+
 async function checkAdminAccess() {
   isAdmin = false;
+  syncOrganiserLoginEntries();
   const { data, error } = await supabaseClient.rpc("ppl_is_admin");
   if (error || data !== true) {
     removeAdminNav();
     return;
   }
   isAdmin = true;
+  syncOrganiserLoginEntries();
   if (!document.querySelector('[data-view="admin"]')) {
     const button = document.createElement("button");
     button.className = "navbtn";
@@ -1308,6 +1321,7 @@ async function checkAdminAccess() {
 function removeAdminNav() {
   document.querySelector('[data-view="admin"]')?.remove();
   isAdmin = false;
+  syncOrganiserLoginEntries();
 }
 
 async function getPplPushSdk() {
