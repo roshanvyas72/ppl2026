@@ -1222,3 +1222,10 @@ footer{display:block;padding:24px 18px 22px}
   .push-notifications-content .push-notifications-actions{display:grid;grid-template-columns:1fr}
   .push-notifications-content .push-notifications-actions button{width:100%}
 }
+
+
+/* Hide duplicate organiser-login entry points while an organiser is signed in. */
+.topbar-actions .organiser-entry[hidden],
+footer .footer-organiser-entry[hidden]{
+  display:none!important;
+}
