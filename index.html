@@ -138,22 +138,7 @@
   <div id="resultList" class="panel"><p class="muted">Results will be published here.</p></div>
 </section>
 <section id="admin" class="view"><div class="page-head"><span class="eyebrow">RESTRICTED</span><h1>Admin panel</h1><p>Review registrations, verify the captain through WhatsApp by matching the sender number, verify the entry-fee payment, then confirm the team. The private management spreadsheet can also update or delete records.</p></div>
-<section class="panel push-notifications-panel" aria-labelledby="pushNotificationsTitle">
-  <div class="push-notifications-heading">
-    <div>
-      <h2 id="pushNotificationsTitle">नए रजिस्ट्रेशन के मोबाइल अलर्ट</h2>
-      <p class="muted">इस डिवाइस पर PPL-2026 की ब्राउज़र नोटिफिकेशन चालू करें। हर आयोजक डिवाइस पर अलग से अनुमति देनी होगी।</p>
-    </div>
-    <span class="push-free-label">Free browser alerts</span>
-  </div>
-  <div class="push-notifications-actions">
-    <button type="button" id="enablePplPush" class="primary">इस डिवाइस पर अलर्ट चालू करें</button>
-    <button type="button" id="testPplPush" class="outline">टेस्ट नोटिफिकेशन भेजें</button>
-    <button type="button" id="disablePplPush" class="outline">इस डिवाइस पर अलर्ट बंद करें</button>
-  </div>
-  <p id="pushNotificationStatus" class="message" aria-live="polite">Firebase सेटअप पूरा होने के बाद यहाँ से अलर्ट चालू करें।</p>
-  <p class="muted smalltext">अलर्ट केवल उस डिवाइस पर आएँगे जहाँ अधिकृत आयोजक लॉगिन करके नोटिफिकेशन चालू करेगा।</p>
-</section>
+
 <div id="adminTabs" class="admin-tabs" role="tablist" aria-label="Admin sections">
   <button type="button" class="admin-tab active" role="tab" aria-selected="true" data-admin-tab="management"><span id="adminManagementTabLabel">टीम एवं खिलाड़ी</span><span id="adminTabAttentionBadge" class="admin-tab-attention-badge" hidden></span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="translations" tabindex="-1">भाषा रूपांतरण</button>
@@ -187,6 +172,25 @@
 <div id="adminTabDuplicates" class="admin-tab-panel" hidden>
 <div class="section-head"><div><h2>Potential duplicate players</h2><p class="muted">Only administrators can view these identity details.</p></div></div><div id="duplicateQueue" class="panel"><p class="muted">No duplicate cases loaded.</p></div>
 </div>
+<details class="panel push-notifications-panel" aria-labelledby="pushNotificationsTitle">
+  <summary class="push-notifications-summary">
+    <span class="push-notifications-summary-copy">
+      <strong id="pushNotificationsTitle">नए रजिस्ट्रेशन के मोबाइल अलर्ट</strong>
+      <small>इस डिवाइस की नोटिफिकेशन सेटिंग</small>
+    </span>
+    <span class="push-free-label">Free browser alerts</span>
+  </summary>
+  <div class="push-notifications-content">
+    <p class="muted">इस डिवाइस पर PPL-2026 की ब्राउज़र नोटिफिकेशन चालू करें। हर आयोजक डिवाइस पर अलग से अनुमति देनी होगी।</p>
+    <div class="push-notifications-actions">
+      <button type="button" id="enablePplPush" class="primary">इस डिवाइस पर अलर्ट चालू करें</button>
+      <button type="button" id="testPplPush" class="outline">टेस्ट नोटिफिकेशन भेजें</button>
+      <button type="button" id="disablePplPush" class="outline">इस डिवाइस पर अलर्ट बंद करें</button>
+    </div>
+    <p id="pushNotificationStatus" class="message" aria-live="polite">Firebase सेटअप पूरा होने के बाद यहाँ से अलर्ट चालू करें।</p>
+    <p class="muted smalltext">अलर्ट केवल उस डिवाइस पर आएँगे जहाँ अधिकृत आयोजक लॉगिन करके नोटिफिकेशन चालू करेगा।</p>
+  </div>
+</details>
 <button id="adminLogout" class="outline">Organiser sign out</button></section>
 </main><footer><div class="footer-inner"><div class="footer-emblem"><img src="assets/ppl-2026-logo.webp" alt="PPL-2026 logo" width="80" height="80" loading="lazy" decoding="async"></div><div class="footer-copy"><strong>PPL-2026</strong><span>पुष्करणा प्रीमियर लीग 2026</span><small>स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में • आयोजक: मेहरों का गुड़ा</small></div><div class="footer-memorial"><img src="assets/lakshmilal-ji-portrait.webp?v=2" alt="स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा" width="240" height="431" loading="lazy" decoding="async"></div></div><button id="footerOrganiserLogin" type="button" class="footer-organiser-entry" data-view="organiserLogin">आयोजक लॉगिन</button></footer>
 <div id="modal" class="modal" hidden><div class="modalbox"><button id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
