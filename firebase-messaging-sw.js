@@ -5,7 +5,7 @@ importScripts("https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"
 importScripts("https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js");
 
 const firebaseConfig = {
-  apiKey: "AIzaSyB8tYgJA187zzIz91FEQroNfk9n0Hy0XZY",
+  apiKey: "AIzaSyB8tYgJA187zzIz91FEQroNfk9nOHy0XZY",
   authDomain: "ppl-2026-notifications.firebaseapp.com",
   projectId: "ppl-2026-notifications",
   storageBucket: "ppl-2026-notifications.firebasestorage.app",
