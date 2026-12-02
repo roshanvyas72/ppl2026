@@ -2,6 +2,8 @@
 // Never put a Supabase service_role key in this file.
 const SUPABASE_URL = "https://jqmelxowahsrrgsdlbgg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_R_SAmF6j2QxhHo5bvZo11Q_RIjRpVOm";
+// Keep the same Supabase browser session key across refreshes and PWA launches.
+const SUPABASE_AUTH_STORAGE_KEY = "sb-jqmelxowahsrrgsdlbgg-auth-token";
 
 // Firebase Web Push configuration. Replace these public placeholders with the
 // Firebase Web App config and Web Push certificate key from Firebase Console.
@@ -38,6 +40,7 @@ let directoryTextTranslations = new Map();
 let scheduleTextTranslations = new Map();
 let adminTranslations = [];
 let activeAdminTab = "management";
+let adminSessionRestorePromise = null;
 let activeAdminQuickFilter = "all";
 let activeTranslationCategory = "team";
 let directoryTranslationRequestId = 0;
@@ -50,7 +53,7 @@ const backendReady = () =>
 
 if (backendReady()) {
   supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage, storageKey: SUPABASE_AUTH_STORAGE_KEY }
   });
 }
 
@@ -1242,14 +1245,44 @@ async function adminLogin(event) {
     });
     if (error) throw error;
     currentSession = data.session;
-    await checkAdminAccess();
-    if (!isAdmin) throw new Error(t("notAdmin"));
+    const authorised = await restoreAdminSession(data.session, true);
+    if (!authorised) throw new Error(t("notAdmin"));
     showMessage("#adminLoginMsg", t("organiserSignedIn"));
     setView("admin");
   } catch (error) {
     showMessage("#adminLoginMsg", error.message || "Organiser sign-in failed.", true);
   } finally {
     setBusy(button, false);
+  }
+}
+
+async function restoreAdminSession(session, openAdminPanel = true) {
+  if (!session?.access_token) {
+    currentSession = null;
+    removeAdminNav();
+    return false;
+  }
+  currentSession = session;
+
+  // Avoid duplicate organiser checks when Supabase emits INITIAL_SESSION
+  // while getSession() is also completing during page startup.
+  if (isAdmin && currentSession?.user?.id === session.user?.id) {
+    if (openAdminPanel) setView("admin");
+    return true;
+  }
+
+  if (!adminSessionRestorePromise) {
+    adminSessionRestorePromise = (async () => {
+      await checkAdminAccess();
+      return isAdmin;
+    })();
+  }
+  try {
+    const authorised = await adminSessionRestorePromise;
+    if (authorised && openAdminPanel) setView("admin");
+    return authorised;
+  } finally {
+    adminSessionRestorePromise = null;
   }
 }
 
@@ -2833,21 +2866,37 @@ if (!$("#players").children.length) addPlayerRow();
 
 if (supabaseClient) {
   $("#setupNotice").hidden = true;
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-    currentSession = session;
-    if (session) {
-      setTimeout(async () => {
-        await checkAdminAccess();
-        // A remembered organiser session reveals the Admin tab but does not replace the public Overview landing page.
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    currentSession = session || null;
+    if (event === "SIGNED_OUT") {
+      removeAdminNav();
+      setView("home");
+      return;
+    }
+    if (session && ["INITIAL_SESSION", "SIGNED_IN", "USER_UPDATED"].includes(event)) {
+      // Defer work until Supabase has finished its internal auth-state callback.
+      setTimeout(() => {
+        restoreAdminSession(session, true).catch((error) => {
+          console.warn("Could not restore the PPL organiser session:", error);
+        });
       }, 0);
+    }
+  });
+  supabaseClient.auth.getSession().then(async ({ data, error }) => {
+    if (error) {
+      console.warn("Could not read the saved PPL session:", error);
+    }
+    currentSession = data?.session || null;
+    if (currentSession) {
+      try {
+        await restoreAdminSession(currentSession, true);
+      } catch (restoreError) {
+        console.warn("Could not restore the PPL organiser session:", restoreError);
+      }
     } else {
       removeAdminNav();
     }
-  });
-  supabaseClient.auth.getSession().then(async ({ data }) => {
-    currentSession = data.session;
-    if (currentSession) await checkAdminAccess();
-    loadPublicData();
+    await loadPublicData();
   });
 } else {
   $("#setupNotice").hidden = false;
