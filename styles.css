@@ -875,3 +875,52 @@ footer{display:block;padding:24px 18px 22px}
 @media(max-width:620px){
   .sport-detail-ground-list{font-size:12px;gap:4px}
 }
+
+
+/* Organiser browser push notification controls. */
+.push-notifications-panel{
+  display:grid;
+  gap:13px;
+  margin:16px 0 20px;
+}
+.push-notifications-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+}
+.push-notifications-heading h2{
+  margin:0 0 5px;
+  color:var(--navy);
+  font-size:19px;
+}
+.push-notifications-heading p{
+  margin:0;
+}
+.push-free-label{
+  flex:0 0 auto;
+  padding:6px 10px;
+  border:1px solid #cfe5d7;
+  border-radius:999px;
+  background:#f0faf3;
+  color:#23623c;
+  font-size:11px;
+  font-weight:800;
+}
+.push-notifications-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+}
+.push-notifications-actions button{
+  min-height:42px;
+}
+.push-notifications-panel .message{
+  margin:0;
+}
+@media(max-width:600px){
+  .push-notifications-heading{display:grid;gap:8px}
+  .push-free-label{justify-self:start}
+  .push-notifications-actions{display:grid;grid-template-columns:1fr}
+  .push-notifications-actions button{width:100%}
+}
