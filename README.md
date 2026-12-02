@@ -79,7 +79,8 @@ Run these migrations in Supabase SQL Editor, in this order:
 12. `supabase/migrations/20261129_validate_match_winner.sql` — validates that a recorded winner belongs to the match.
 13. `supabase/migrations/20261129_manual_knockout_team_entry.sql` — disables automatic BYE and winner advancement so organisers enter each next-round team manually.
 14. `supabase/migrations/20261129_prepare_sport_bracket_templates.sql` — creates blank Group A, Group B and Final bracket templates for Cricket, Volleyball and Shooting Ball.
-15. `supabase/migrations/20261201_ppl_whatsapp_notification_log.sql` — adds a private, service-role-only delivery log to prevent duplicate WhatsApp alerts for the same registration.
+15. `supabase/migrations/20261201_ppl_whatsapp_notification_log.sql` — legacy WhatsApp alert log (the portal no longer invokes the WhatsApp function).
+16. `supabase/migrations/20261202_ppl_browser_push_notifications.sql` — creates private organiser-device subscription and notification log tables.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names and villages only.
@@ -131,25 +132,43 @@ The private spreadsheet's Fixtures → Ground dropdown is restricted to the opti
 
 The spreadsheet is a private management interface to the live database, not a disconnected copy. Refreshing replaces sheet contents with current server data, so apply pending edits before refreshing. Deleting a team also deletes linked player rows and duplicate flags.
 
-### WhatsApp alerts for new team registrations
+### Free browser push alerts for new team registrations
 
-The portal triggers the `ppl-whatsapp-notify` Supabase Edge Function after a successful public team registration. The function looks up the saved team server-side, checks that it is a new Pending registration, and uses a unique notification-log row to prevent repeat sends. WhatsApp credentials and the organiser's recipient number must remain in Supabase Edge Function Secrets; do not add them to `app.js`, GitHub or the public website.
+The portal now triggers the `ppl-push` Supabase Edge Function after a successful public team registration. The function fetches the saved team server-side, checks that it is a new Pending registration, and sends an alert to every organiser device that has enabled browser notifications.
 
-This integration uses Meta WhatsApp Cloud API and an approved Utility message template. Create a WhatsApp message template with:
-- Name: `ppl_new_team_registration`
-- Language: `en`
-- Category: Utility
-- Body: `New PPL-2026 team registration received. Sport: {{1}}. Team: {{2}}. Captain: {{3}}. Village: {{4}}. Registration Ref: {{5}}. Please review it in the PPL Admin panel.`
+This uses **Firebase Cloud Messaging (FCM)**. Firebase lists Cloud Messaging as a no-cost product on the Spark plan. Supabase database and Edge Function usage still remains subject to the existing Supabase project quotas. The previous Meta WhatsApp integration is no longer called by the portal; do not configure WhatsApp credentials for PPL alerts.
 
-After Meta approves the template, add these Supabase Edge Function Secrets:
-- `WHATSAPP_ACCESS_TOKEN`: a long-lived/system-user access token with WhatsApp Business Messaging permission.
-- `WHATSAPP_PHONE_NUMBER_ID`: the sender phone-number ID from WhatsApp Manager / Meta Developers.
-- `PPL_WHATSAPP_TO`: the organiser's WhatsApp number in international format, digits only (for India, start with 91; do not include +).
-- `PPL_WHATSAPP_TEMPLATE_NAME`: optional; defaults to `ppl_new_team_registration`.
-- `PPL_WHATSAPP_TEMPLATE_LANGUAGE`: optional; must match the approved template language; defaults to `en`.
-- `META_GRAPH_API_VERSION`: optional; defaults to `v27.0`.
+#### One-time Firebase setup
 
-The notification is best-effort and does not block a successful registration if WhatsApp is not configured or delivery fails. Check the `ppl_whatsapp_notification_log` table for delivery status. The Edge Function validates the public project key and allowed portal origins, fetches team details directly from Supabase, limits the notification window to newly-created registrations, and sends at most one notification attempt per team.
+1. Open [Firebase Console](https://console.firebase.google.com/) and create a project named `PPL 2026 Notifications`. The no-cost Spark plan is sufficient for Firebase Cloud Messaging.
+2. In the Firebase project, add a **Web App** named `PPL-2026 Portal`. Copy its Firebase config object.
+3. Paste the same public config values into `FIREBASE_CONFIG` in `app.js` and the `firebaseConfig` object in `firebase-messaging-sw.js`:
+   - `apiKey`
+   - `authDomain`
+   - `projectId`
+   - `storageBucket`
+   - `messagingSenderId`
+   - `appId`
+4. In Firebase Project settings → Cloud Messaging → Web Push certificates, click **Generate key pair**. Copy the public key into `FIREBASE_VAPID_KEY` in `app.js`.
+5. Ensure the **Firebase Cloud Messaging API (V1)** is enabled for the Google Cloud project.
+6. In Firebase Project settings → Service accounts, generate a private key JSON for the Firebase service account. In Google Cloud IAM, grant that service account the **Firebase Cloud Messaging API Admin** role if it does not already have permission to send FCM messages.
+7. In Supabase Dashboard → Project → Edge Functions → Secrets, add:
+   - `FIREBASE_SERVICE_ACCOUNT_JSON`: the complete service-account JSON file contents. This is a server secret; never commit it to GitHub or paste it into `app.js`.
+8. Commit/deploy the updated repository to Cloudflare Pages. The required migration and `ppl-push` Edge Function are already deployed to the PPL Supabase project.
+
+#### Enable organiser devices
+
+1. Open `https://ppl2026.pages.dev/` in Chrome or Edge on each organiser device.
+2. Sign in through **Organiser Login**.
+3. In the Admin panel, click **इस डिवाइस पर अलर्ट चालू करें** and allow browser notifications.
+4. Click **टेस्ट नोटिफिकेशन भेजें** to confirm the device receives the test alert.
+5. Repeat on any other organiser phone or computer that should receive PPL registration alerts.
+
+Only authorised users present in `ppl_admins` can register a device. Device tokens and notification logs are stored in private, RLS-protected tables; the service-account private key stays in Supabase Edge Function Secrets.
+
+On iPhone/iPad, install the portal to the Home Screen first and use a supported iOS/iPadOS version with Web Push enabled. On Android and desktop, use a supported browser and allow notifications for the portal. Push delivery also depends on the device/browser notification settings and network connection.
+
+The notification contains the sport, team name and village only. It does not include captain/player mobile numbers or other private roster data. A notification failure never blocks team registration.
 
 The public directory uses the Sarvam transliteration API through a server-side Supabase Edge Function. Before public language conversion can work, generate a Sarvam API key and add it in Supabase Dashboard → Project → Edge Functions → Secrets with the name `SARVAM_API_KEY`. Do not put this key in GitHub, app.js or a browser. The function keeps the original registration text unchanged, caches each conversion in a private database table, and switches public team/player/captain/father/village text between Devanagari and Roman script according to the selected portal language. It is transliteration (pronunciation-preserving script conversion), not semantic translation. If the secret is not configured, the directory safely shows the original registration text with a notice.
 
