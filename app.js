@@ -419,7 +419,9 @@ slotLabel:"स्लॉट",
     confirmationBlocked:"पुष्टि से पहले कप्तान का WhatsApp नंबर और भुगतान दोनों सत्यापित करें।",
     captainMatchInstruction:"WhatsApp भेजने वाले का नंबर नीचे दर्ज कप्तान के मोबाइल से मिलाएँ।",
     captainVerifyDone:"कप्तान का WhatsApp नंबर सत्यापित कर दिया गया।",
+    captainVerifyResetDone:"कप्तान का सत्यापन हटाया गया।",
     paymentVerifyDone:"एंट्री फीस प्राप्त होना सत्यापित कर दिया गया।",
+    paymentVerifyResetDone:"भुगतान सत्यापन हटाया गया।",
     verificationUpdateFailed:"सत्यापन अपडेट नहीं हो सका: ",
     noRegistrations:"इस फ़िल्टर के लिए कोई रजिस्ट्रेशन नहीं मिला।",
     submittedIdentity:"जमा की गई खिलाड़ी जानकारी", possibleMatch:"संभावित पुराना रिकॉर्ड:",
@@ -628,7 +630,9 @@ slotLabel:"Slot",
     confirmationBlocked:"Verify both the captain's WhatsApp number and the entry-fee payment before confirming.",
     captainMatchInstruction:"Match the WhatsApp sender's number against the captain mobile recorded below.",
     captainVerifyDone:"Captain's WhatsApp number has been verified.",
+    captainVerifyResetDone:"Captain verification has been removed.",
     paymentVerifyDone:"Entry-fee payment has been verified.",
+    paymentVerifyResetDone:"Payment verification has been removed.",
     verificationUpdateFailed:"Verification could not be updated: ",
     submittedIdentity:"submitted identity", possibleMatch:"Possible existing match:",
     noMobileProvided:"No mobile provided", unavailable:"Unavailable",
@@ -2611,7 +2615,7 @@ async function updateCaptainVerification(teamId, verified) {
     if (error) throw error;
     await loadAdmin();
     await loadPublicData();
-    showMessage("#adminLoginMsg", t(verified ? "captainVerifyDone" : "captainVerifyDone"));
+    showMessage("#adminVerificationMessage", t(verified ? "captainVerifyDone" : "captainVerifyResetDone"));
   } catch (error) {
     alert(t("verificationUpdateFailed") + (error.message || ""));
   }
@@ -2626,6 +2630,7 @@ async function updatePaymentVerification(teamId, verified) {
     if (error) throw error;
     await loadAdmin();
     await loadPublicData();
+    showMessage("#adminVerificationMessage", t(verified ? "paymentVerifyDone" : "paymentVerifyResetDone"));
   } catch (error) {
     alert(t("verificationUpdateFailed") + (error.message || ""));
   }
