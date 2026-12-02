@@ -827,37 +827,7 @@ footer{display:block;padding:24px 18px 22px}
 }
 
 
-/* Compact the six Tournament Updates cards on phones only. */
-@media(max-width:600px){
-  #announcements{
-    padding:9px 11px;
-    border-radius:15px;
-  }
-  #announcements>.teamcard{
-    display:block;
-    min-width:0;
-    padding:9px 2px;
-    border-bottom:1px solid #e8edf3;
-  }
-  #announcements>.teamcard:last-child{
-    border-bottom:0;
-  }
-  #announcements>.teamcard>div{
-    width:100%;
-    min-width:0;
-  }
-  #announcements>.teamcard strong{
-    display:block;
-    font-size:13px;
-    line-height:1.35;
-    font-weight:800;
-  }
-  #announcements>.teamcard p{
-    margin:3px 0 0;
-    font-size:11px;
-    line-height:1.45;
-  }
-}
+/* Tournament Updates is now a responsive PPL bulletin-card grid. */
 
 
 /* Pre-finalised venue list in Fixtures → sport information. */
@@ -1228,4 +1198,180 @@ footer{display:block;padding:24px 18px 22px}
 .topbar-actions .organiser-entry[hidden],
 footer .footer-organiser-entry[hidden]{
   display:none!important;
+}
+
+
+/* PPL-2026 — Tournament Updates bulletin board. */
+.announcements-section-head{
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+  margin-top:38px;
+  margin-bottom:16px;
+}
+.announcements-section-head>div{min-width:0}
+.announcements-section-intro{
+  margin:7px 0 0;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.55;
+}
+.announcements-season-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  flex:0 0 auto;
+  margin-bottom:3px;
+  padding:7px 11px;
+  border:1px solid #e6d29a;
+  border-radius:999px;
+  background:#fffaf0;
+  color:#8a641a;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.11em;
+}
+.announcements-season-tag strong{font-size:12px}
+.announcements-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:14px;
+  margin:0;
+  padding:0;
+  background:transparent;
+}
+.announcement-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:220px;
+  overflow:hidden;
+  padding:19px 19px 15px;
+  border:1px solid #e0e6ee;
+  border-top:3px solid #d7a52c;
+  border-radius:15px;
+  background:linear-gradient(155deg,#fff 0%,#fff 72%,#fafbfd 100%);
+  box-shadow:0 5px 18px rgba(16,37,63,.055);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.announcement-card:before{
+  content:"";
+  position:absolute;
+  right:-35px;
+  top:48px;
+  width:108px;
+  height:108px;
+  border:1px solid rgba(215,165,44,.12);
+  border-radius:50%;
+  pointer-events:none;
+}
+.announcement-card:hover{
+  transform:translateY(-3px);
+  border-color:#d7c18a;
+  box-shadow:0 10px 25px rgba(16,37,63,.09);
+}
+.announcement-card-top{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-bottom:17px;
+}
+.announcement-number{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+  border-radius:10px;
+  background:#10253f;
+  color:#f8d887;
+  font-family:Manrope,sans-serif;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.03em;
+}
+.announcement-kicker{
+  color:#8a641a;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.13em;
+  line-height:1.35;
+}
+.announcement-kicker i{
+  padding:0 2px;
+  color:#c69a37;
+  font-style:normal;
+}
+.announcement-card-accent{
+  width:24px;
+  height:2px;
+  margin-left:auto;
+  border-radius:2px;
+  background:#e2ba5e;
+}
+.announcement-title{
+  position:relative;
+  z-index:1;
+  display:block;
+  margin:0 0 8px;
+  color:#10253f;
+  font-size:16px;
+  font-weight:900;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.announcement-body{
+  position:relative;
+  z-index:1;
+  margin:0 0 18px;
+  color:#5c6b7e;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+.announcement-card-footer{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-top:auto;
+  padding-top:11px;
+  border-top:1px solid #edf0f4;
+  color:#8995a4;
+  font-family:Manrope,sans-serif;
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:.13em;
+}
+.announcement-card-footer span{
+  color:#a67a20;
+  font-size:9px;
+}
+@media(max-width:950px){
+  .announcements-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .announcements-section-head{
+    align-items:flex-start;
+    margin-top:27px;
+    margin-bottom:13px;
+  }
+  .announcements-section-intro{font-size:11px;line-height:1.5}
+  .announcements-season-tag{margin-top:7px;padding:6px 8px;font-size:9px}
+  .announcements-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .announcement-card{
+    min-height:0;
+    padding:14px 14px 12px;
+    border-radius:13px;
+  }
+  .announcement-card-top{gap:8px;margin-bottom:11px}
+  .announcement-number{width:30px;height:30px;flex-basis:30px;border-radius:9px}
+  .announcement-title{font-size:14px;line-height:1.4;margin-bottom:5px}
+  .announcement-body{font-size:11px;line-height:1.6;margin-bottom:12px}
+  .announcement-card-footer{padding-top:8px;font-size:7px}
 }
