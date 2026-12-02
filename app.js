@@ -3,6 +3,21 @@
 const SUPABASE_URL = "https://jqmelxowahsrrgsdlbgg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_R_SAmF6j2QxhHo5bvZo11Q_RIjRpVOm";
 
+// Firebase Web Push configuration. Replace these public placeholders with the
+// Firebase Web App config and Web Push certificate key from Firebase Console.
+// Never place a Firebase service-account private key in this file.
+const FIREBASE_CONFIG = {
+  apiKey: "REPLACE_WITH_FIREBASE_WEB_API_KEY",
+  authDomain: "REPLACE_WITH_FIREBASE_PROJECT_ID.firebaseapp.com",
+  projectId: "REPLACE_WITH_FIREBASE_PROJECT_ID",
+  storageBucket: "REPLACE_WITH_FIREBASE_STORAGE_BUCKET",
+  messagingSenderId: "REPLACE_WITH_FIREBASE_MESSAGING_SENDER_ID",
+  appId: "REPLACE_WITH_FIREBASE_APP_ID"
+};
+const FIREBASE_VAPID_KEY = "REPLACE_WITH_FIREBASE_WEB_PUSH_PUBLIC_KEY";
+let pplPushSdkPromise = null;
+let pplPushForegroundListenerAttached = false;
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 let supabaseClient = null;
@@ -1213,6 +1228,147 @@ function removeAdminNav() {
   isAdmin = false;
 }
 
+async function getPplPushSdk() {
+  const configured = FIREBASE_CONFIG.apiKey &&
+    !FIREBASE_CONFIG.apiKey.startsWith("REPLACE_") &&
+    FIREBASE_CONFIG.projectId &&
+    !FIREBASE_CONFIG.projectId.startsWith("REPLACE_") &&
+    FIREBASE_CONFIG.messagingSenderId &&
+    !FIREBASE_CONFIG.messagingSenderId.startsWith("REPLACE_") &&
+    FIREBASE_CONFIG.appId &&
+    !FIREBASE_CONFIG.appId.startsWith("REPLACE_") &&
+    FIREBASE_VAPID_KEY &&
+    !FIREBASE_VAPID_KEY.startsWith("REPLACE_");
+  if (!configured) {
+    throw new Error("Firebase setup is pending. Add the Firebase Web App config and Web Push public key first.");
+  }
+  if (!pplPushSdkPromise) {
+    pplPushSdkPromise = (async () => {
+      const [appSdk, messagingSdk] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js")
+      ]);
+      if (!(await messagingSdk.isSupported())) {
+        throw new Error("This browser does not support Firebase browser notifications.");
+      }
+      const existingApp = appSdk.getApps().find((item) => item.name === "ppl2026-push");
+      const app = existingApp || appSdk.initializeApp(FIREBASE_CONFIG, "ppl2026-push");
+      return {
+        messaging: messagingSdk.getMessaging(app),
+        getToken: messagingSdk.getToken,
+        deleteToken: messagingSdk.deleteToken,
+        onMessage: messagingSdk.onMessage
+      };
+    })().catch((error) => {
+      pplPushSdkPromise = null;
+      throw error;
+    });
+  }
+  return await pplPushSdkPromise;
+}
+
+async function enablePplPushNotifications() {
+  if (!supabaseClient || !isAdmin || !currentSession) {
+    showMessage("#pushNotificationStatus", "Please sign in with an authorised organiser account first.", true);
+    return;
+  }
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !window.isSecureContext) {
+    showMessage("#pushNotificationStatus", "Browser notifications require a supported browser and a secure HTTPS connection.", true);
+    return;
+  }
+  const button = $("#enablePplPush");
+  setBusy(button, true, "Enabling…");
+  try {
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      throw new Error("Notification permission was not granted. Allow notifications for this site in your browser settings.");
+    }
+    const sdk = await getPplPushSdk();
+    const serviceWorkerRegistration = await navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: "/" });
+    await navigator.serviceWorker.ready;
+    const token = await sdk.getToken(sdk.messaging, {
+      vapidKey: FIREBASE_VAPID_KEY,
+      serviceWorkerRegistration
+    });
+    if (!token) throw new Error("Firebase did not return a device token. Check the Web Push certificate key and try again.");
+    const { data, error } = await supabaseClient.functions.invoke("ppl-push", {
+      body: {
+        action: "subscribe",
+        token,
+        device_label: (navigator.userAgent || "Organiser device").slice(0, 180)
+      }
+    });
+    if (error) throw error;
+    if (!data?.subscribed) throw new Error(data?.error || "This device could not be registered for PPL alerts.");
+    if (!pplPushForegroundListenerAttached) {
+      sdk.onMessage(sdk.messaging, (payload) => {
+        const title = payload?.data?.title || payload?.notification?.title || "PPL-2026";
+        const body = payload?.data?.body || payload?.notification?.body || "A new tournament update is available.";
+        if (Notification.permission === "granted") {
+          try {
+            new Notification(title, { body, icon: "/assets/ppl-2026-logo.webp" });
+          } catch (_) {
+            showMessage("#pushNotificationStatus", title + ": " + body);
+          }
+        }
+      });
+      pplPushForegroundListenerAttached = true;
+    }
+    showMessage("#pushNotificationStatus", "PPL alerts are enabled on this device. You can also enable them separately on your other devices.");
+  } catch (error) {
+    console.error("PPL push enable failed:", error);
+    showMessage("#pushNotificationStatus", error.message || "Could not enable notifications on this device.", true);
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+async function testPplPushNotifications() {
+  if (!supabaseClient || !isAdmin || !currentSession) {
+    showMessage("#pushNotificationStatus", "Please sign in with an authorised organiser account first.", true);
+    return;
+  }
+  const button = $("#testPplPush");
+  setBusy(button, true, "Sending test…");
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("ppl-push", {
+      body: { action: "test" }
+    });
+    if (error) throw error;
+    if (!data?.sent) throw new Error(data?.error || "No test notification was delivered. Enable notifications on this device first.");
+    showMessage("#pushNotificationStatus", "Test notification sent. Check this device's notification area.");
+  } catch (error) {
+    showMessage("#pushNotificationStatus", error.message || "Could not send the test notification.", true);
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+async function disablePplPushNotifications() {
+  if (!supabaseClient || !isAdmin || !currentSession) {
+    showMessage("#pushNotificationStatus", "Please sign in with an authorised organiser account first.", true);
+    return;
+  }
+  const button = $("#disablePplPush");
+  setBusy(button, true, "Disabling…");
+  try {
+    const sdk = await getPplPushSdk();
+    const token = await sdk.getToken(sdk.messaging, { vapidKey: FIREBASE_VAPID_KEY });
+    if (token) {
+      const { error } = await supabaseClient.functions.invoke("ppl-push", {
+        body: { action: "unsubscribe", token }
+      });
+      if (error) throw error;
+      await sdk.deleteToken(sdk.messaging);
+    }
+    showMessage("#pushNotificationStatus", "PPL alerts have been disabled for this device.");
+  } catch (error) {
+    showMessage("#pushNotificationStatus", error.message || "Could not disable notifications on this device.", true);
+  } finally {
+    setBusy(button, false);
+  }
+}
+
 async function submitTeam(event) {
   event.preventDefault();
   if (!supabaseClient) {
@@ -1284,20 +1440,20 @@ async function submitTeam(event) {
     if (error) throw error;
     const result = typeof data === "string" ? JSON.parse(data) : data;
 
-    // Trigger an organiser WhatsApp alert in the background. The Edge Function
-    // fetches the registration from Supabase and sends only a verified new team.
+    // Trigger a best-effort organiser browser push alert. Registration succeeds
+    // even when push is not configured or no organiser device is subscribed.
     if (result?.team_id) {
-      supabaseClient.functions.invoke("ppl-whatsapp-notify", {
-        body: { team_id: result.team_id }
+      supabaseClient.functions.invoke("ppl-push", {
+        body: { action: "registration", team_id: result.team_id }
       }).then(({ data: notification, error: notificationError }) => {
         if (notificationError || !notification?.sent) {
-          console.warn("PPL WhatsApp notification was not sent:", notificationError?.message || notification?.error || notification?.message || "Unknown notification status.");
+          console.info("PPL browser push was not delivered:", notificationError?.message || notification?.error || notification?.message || "No subscribed organiser device.");
         }
       }).catch((notificationError) => {
-        console.warn("PPL WhatsApp notification request failed:", notificationError);
+        console.info("PPL browser push request did not complete:", notificationError);
       });
     } else {
-      console.warn("PPL WhatsApp notification skipped: registration RPC did not return team_id.");
+      console.info("PPL browser push skipped: registration RPC did not return team_id.");
     }
 
     const code = result?.registration_ref || result?.registration_code || "submitted";
@@ -2316,6 +2472,9 @@ async function deleteTeam(teamId) {
 }
 
 $("#adminLoginForm").addEventListener("submit", adminLogin);
+$("#enablePplPush").addEventListener("click", enablePplPushNotifications);
+$("#testPplPush").addEventListener("click", testPplPushNotifications);
+$("#disablePplPush").addEventListener("click", disablePplPushNotifications);
 $("#adminLogout").addEventListener("click", async () => { if (supabaseClient) await supabaseClient.auth.signOut(); setView("home"); });
 $("#teamForm").addEventListener("reset", () => { setTimeout(() => { $("#players").replaceChildren(); addPlayerRow(); updateRosterMobileRequirements(); }, 0); });
 $("#sport").addEventListener("change", updateRosterMobileRequirements);
