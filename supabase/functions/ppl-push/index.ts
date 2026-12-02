@@ -119,33 +119,47 @@ function getJwtSubject(authorization: string): string | null {
 async function requireAdmin(
   request: Request,
   supabaseUrl: string,
-  publishableKey: string
-): Promise<{ id: string } | null> {
+  publishableKey: string,
+  secret: string
+): Promise<{ admin: { id: string } | null; error?: string; status: number }> {
   const authorization = request.headers.get("authorization") || "";
-  if (!/^Bearer\\s+\\S+/i.test(authorization)) return null;
-
-  // Use the same database-side admin check as the portal's authenticated
-  // Supabase client. PostgREST validates the user JWT before auth.uid() is read.
-  const adminResponse = await fetch(supabaseUrl + "/rest/v1/rpc/ppl_is_admin", {
-    method: "POST",
-    headers: {
-      apikey: publishableKey,
-      Authorization: authorization,
-      "Content-Type": "application/json"
-    },
-    body: "{}"
-  });
-  if (!adminResponse.ok) {
-    console.warn("PPL push organiser RPC rejected request:", adminResponse.status);
-    return null;
+  if (!/^Bearer\\s+\\S+/i.test(authorization)) {
+    return { admin: null, error: "No organiser access token reached the PPL notification service. Refresh the portal and sign in again.", status: 401 };
   }
-  const isAdmin = await adminResponse.json().catch(() => false);
-  if (isAdmin !== true) return null;
 
-  // The JWT subject is used only after the database has validated this same
-  // bearer token and confirmed that auth.uid() is on the organiser allowlist.
-  const id = getJwtSubject(authorization);
-  return id ? { id } : null;
+  // First validate the exact access token with Supabase Auth.
+  const userResponse = await fetch(supabaseUrl + "/auth/v1/user", {
+    headers: { apikey: publishableKey, Authorization: authorization }
+  });
+  if (!userResponse.ok) {
+    const detail = await userResponse.json().catch(() => ({}));
+    console.warn("PPL push Supabase Auth check failed:", userResponse.status, detail?.msg || detail?.message || detail?.error || "");
+    return {
+      admin: null,
+      error: "Supabase rejected the organiser session (HTTP " + userResponse.status + "). Sign out of the PPL portal and sign in again.",
+      status: 401
+    };
+  }
+  const user = await userResponse.json().catch(() => null);
+  if (!user?.id) {
+    return { admin: null, error: "Supabase did not return a valid organiser user. Please sign in again.", status: 401 };
+  }
+
+  // Check membership using the private organiser allowlist and service credentials.
+  const adminResponse = await restRequest(
+    supabaseUrl,
+    secret,
+    "ppl_admins?user_id=eq." + encodeURIComponent(user.id) + "&select=user_id&limit=1"
+  );
+  if (!adminResponse.ok) {
+    console.error("PPL push organiser allowlist query failed:", adminResponse.status);
+    return { admin: null, error: "The PPL organiser allowlist could not be checked (HTTP " + adminResponse.status + ").", status: 503 };
+  }
+  const admins = await adminResponse.json().catch(() => []);
+  if (!Array.isArray(admins) || admins.length === 0) {
+    return { admin: null, error: "This account is signed in, but it is not on the PPL organiser allowlist.", status: 403 };
+  }
+  return { admin: { id: user.id }, status: 200 };
 }
 
 function base64Url(bytes: Uint8Array): string {
@@ -447,8 +461,9 @@ Deno.serve(async (request: Request) => {
       }, 200, origin);
     }
 
-    const admin = await requireAdmin(request, supabaseUrl, publishableKey, secret);
-    if (!admin) return jsonResponse({ error: "Organiser sign-in is required." }, 401, origin);
+    const adminCheck = await requireAdmin(request, supabaseUrl, publishableKey, secret);
+    const admin = adminCheck.admin;
+    if (!admin) return jsonResponse({ error: adminCheck.error || "Organiser sign-in is required." }, adminCheck.status || 401, origin);
     if (!serviceAccount) {
       return jsonResponse({ configured: false, error: "Firebase server credentials are not configured yet." }, 503, origin);
     }
