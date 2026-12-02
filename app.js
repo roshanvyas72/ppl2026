@@ -38,6 +38,7 @@ let directoryTextTranslations = new Map();
 let scheduleTextTranslations = new Map();
 let adminTranslations = [];
 let activeAdminTab = "management";
+let activeAdminQuickFilter = "all";
 let activeTranslationCategory = "team";
 let directoryTranslationRequestId = 0;
 const directoryTranslationInFlight = new Map();
@@ -305,7 +306,7 @@ const LANGUAGE_TEXT = {
     noTeamSearchResults:"इस खोज से कोई टीम नहीं मिली।", noPlayerSearchResults:"इस फ़िल्टर से कोई खिलाड़ी नहीं मिला।",
     directoryTeamCount:"{count} टीमें", playerDirectorySummary:"{players} खिलाड़ी • {teams} टीमें",
     directoryTranslationUnavailable:"कुछ नामों का भाषा रूपांतरण अभी उपलब्ध नहीं है; मूल प्रविष्टि दिखाई जा रही है।",
-    adminManagementTitle:"टीम और खिलाड़ी प्रबंधन", adminManagementIntro:"टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।",
+    adminManagementTitle:"टीम और खिलाड़ी प्रबंधन", adminQueueTitle:"रजिस्ट्रेशन की स्थिति और लंबित काम", adminQueueIntro:"किसी काउंट पर टैप करके संबंधित टीमों की सूची देखें।", adminNeedsAttention:"ध्यान देने योग्य टीमें", adminQueueAll:"कुल टीमें", adminQueueCaptainPending:"कप्तान सत्यापन बाकी", adminQueuePaymentPending:"फीस सत्यापन बाकी", adminQueueReady:"पुष्टि के लिए तैयार", adminQueueConfirmed:"कन्फर्म टीमें", adminQueueViewHint:"टीमों की सूची देखें", adminManagementIntro:"टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।",
     adminTabManagement:"टीम एवं खिलाड़ी",
     adminTabTranslations:"भाषा रूपांतरण",
     adminTabDuplicates:"डुप्लिकेट खिलाड़ी",
@@ -521,7 +522,7 @@ slotLabel:"स्लॉट",
     noTeamSearchResults:"No teams match this search.", noPlayerSearchResults:"No players match this filter.",
     directoryTeamCount:"{count} teams", playerDirectorySummary:"{players} players • {teams} teams",
     directoryTranslationUnavailable:"Some names could not be converted; their original entries are shown.",
-    adminManagementTitle:"Manage teams and players", adminManagementIntro:"Edit team and captain details. View, edit or remove players within each team.",
+    adminManagementTitle:"Manage teams and players", adminQueueTitle:"Registration status and pending work", adminQueueIntro:"Select a count to view the teams that need attention.", adminNeedsAttention:"Teams needing attention", adminQueueAll:"All teams", adminQueueCaptainPending:"Captain verification pending", adminQueuePaymentPending:"Entry fee pending", adminQueueReady:"Ready to confirm", adminQueueConfirmed:"Confirmed teams", adminQueueViewHint:"View matching teams", adminManagementIntro:"Edit team and captain details. View, edit or remove players within each team.",
     adminTabManagement:"Teams & Players",
     adminTabTranslations:"Translation Corrections",
     adminTabDuplicates:"Duplicate Players",
@@ -807,6 +808,8 @@ function applyLanguage(language) {
     ["#admin .page-head p","adminIntro"],
     ["#adminManagementTitle","adminManagementTitle"],
     ["#adminManagementIntro","adminManagementIntro"],
+    ["#adminQueueTitle","adminQueueTitle"],
+    ["#adminQueueIntro","adminQueueIntro"],
     ['#adminTabs [data-admin-tab="management"]',"adminTabManagement"],
     ['#adminTabs [data-admin-tab="translations"]',"adminTabTranslations"],
     ['#adminTabs [data-admin-tab="duplicates"]',"adminTabDuplicates"],
@@ -2363,11 +2366,41 @@ function formatVerificationTimestamp(value) {
   }).format(date);
 }
 
+function renderAdminQueueSummary() {
+  const sportFilter = $("#adminManageSport")?.value || "";
+  const teams = adminDirectoryTeams.filter((team) => !sportFilter || team.sport === sportFilter);
+  const inReview = teams.filter((team) => team.status !== "Rejected" && team.status !== "Confirmed");
+  const captainPending = inReview.filter((team) => !team.captain_verified_at).length;
+  const paymentPending = inReview.filter((team) => !team.payment_verified_at).length;
+  const ready = inReview.filter((team) => Boolean(team.captain_verified_at) && Boolean(team.payment_verified_at) && team.status === "Pending").length;
+  const confirmed = teams.filter((team) => team.status === "Confirmed").length;
+  const attention = inReview.filter((team) => !team.captain_verified_at || !team.payment_verified_at).length;
+  const badge = $("#adminNeedsAttention");
+  if (badge) badge.textContent = t("adminNeedsAttention") + ": " + attention;
+  const cards = [
+    { key: "all", label: "adminQueueAll", count: teams.length },
+    { key: "captain_pending", label: "adminQueueCaptainPending", count: captainPending },
+    { key: "payment_pending", label: "adminQueuePaymentPending", count: paymentPending },
+    { key: "ready", label: "adminQueueReady", count: ready },
+    { key: "confirmed", label: "adminQueueConfirmed", count: confirmed }
+  ];
+  const grid = $("#adminQueueGrid");
+  if (grid) grid.innerHTML = cards.map((card) =>
+    '<button type="button" class="admin-queue-card' + (activeAdminQuickFilter === card.key ? ' active' : '') + '" data-admin-quick-filter="' + card.key + '" aria-pressed="' + (activeAdminQuickFilter === card.key ? "true" : "false") + '">' +
+      '<span>' + escapeHtml(t(card.label)) + '</span><strong>' + card.count + '</strong><small>' + escapeHtml(t("adminQueueViewHint")) + '</small></button>'
+  ).join("");
+}
+
 function renderAdminDirectory() {
+  renderAdminQueueSummary();
   const statusFilter = $("#adminStatus")?.value || "";
   const sportFilter = $("#adminManageSport")?.value || "";
   const query = ($("#adminManageSearch")?.value || "").trim().toLocaleLowerCase();
   const teams = adminDirectoryTeams.filter((team) => {
+    if (activeAdminQuickFilter === "captain_pending" && (team.status === "Rejected" || team.status === "Confirmed" || team.captain_verified_at)) return false;
+    if (activeAdminQuickFilter === "payment_pending" && (team.status === "Rejected" || team.status === "Confirmed" || team.payment_verified_at)) return false;
+    if (activeAdminQuickFilter === "ready" && (team.status !== "Pending" || !team.captain_verified_at || !team.payment_verified_at)) return false;
+    if (activeAdminQuickFilter === "confirmed" && team.status !== "Confirmed") return false;
     if (statusFilter && team.status !== statusFilter) return false;
     if (sportFilter && team.sport !== sportFilter) return false;
     const players = adminDirectoryPlayers.filter((player) => String(player.team_id) === String(team.id));
@@ -2722,9 +2755,17 @@ $("#publicSportTabs").addEventListener("click", (event) => {
   activePublicSport = button.dataset.publicSport;
   loadDirectoryTranslations();
 });
-$("#adminStatus").addEventListener("change", renderAdminDirectory);
+$("#adminStatus").addEventListener("change", () => { activeAdminQuickFilter = "all"; renderAdminDirectory(); });
 $("#adminManageSport").addEventListener("change", renderAdminDirectory);
 $("#adminManageSearch").addEventListener("input", renderAdminDirectory);
+$("#adminQueueGrid").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-admin-quick-filter]");
+  if (!button || !isAdmin) return;
+  activeAdminQuickFilter = button.dataset.adminQuickFilter || "all";
+  $("#adminStatus").value = "";
+  renderAdminDirectory();
+  $("#adminList").scrollIntoView({ behavior: "smooth", block: "start" });
+});
 $("#adminEditor").addEventListener("click", (event) => {
   if (event.target.closest("[data-admin-cancel]")) closeAdminEditor();
 });
