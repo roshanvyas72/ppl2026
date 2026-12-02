@@ -409,6 +409,11 @@ slotLabel:"स्लॉट",
     teamPlayersCount:"कुल {count} सदस्य (कप्तान सहित)", duplicateReviewFlag:" • ⚠ डुप्लिकेट समीक्षा आवश्यक",
     confirm:"पुष्टि करें", reject:"अस्वीकार करें", delete:"हटाएँ",
     captainVerificationLabel:"कप्तान का WhatsApp सत्यापन",
+    verificationMethodLabel:"सत्यापन का तरीका",
+    verificationMethodWhatsApp:"WhatsApp नंबर मिलाया",
+    verificationMethodPhone:"फोन कॉल से पुष्टि",
+    verificationMethodInPerson:"आमने-सामने पुष्टि",
+    verificationMethodCommunity:"गाँव के प्रतिनिधि से पुष्टि",
     paymentVerificationLabel:"एंट्री फीस सत्यापन",
     verificationPending:"सत्यापन बाकी",
     verificationDone:"सत्यापित",
@@ -620,6 +625,11 @@ slotLabel:"Slot",
     teamPlayersCount:"{count} total members (captain included)", duplicateReviewFlag:" • ⚠ Duplicate review flagged",
     confirm:"Confirm", reject:"Reject", delete:"Delete", noRegistrations:"No registrations found for this filter.",
     captainVerificationLabel:"Captain WhatsApp verification",
+    verificationMethodLabel:"Verification method",
+    verificationMethodWhatsApp:"WhatsApp number matched",
+    verificationMethodPhone:"Confirmed by phone call",
+    verificationMethodInPerson:"Verified in person",
+    verificationMethodCommunity:"Confirmed by village representative",
     paymentVerificationLabel:"Entry-fee verification",
     verificationPending:"Not verified",
     verificationDone:"Verified",
@@ -2392,6 +2402,12 @@ function renderAdminDirectory() {
           (captainVerifiedDate ? '<small>' + escapeHtml(captainVerifiedDate) + (team.captain_verification_method ? ' · ' + escapeHtml(team.captain_verification_method) : '') + '</small>' : '') +
         '</div><span class="verification-state ' + (captainVerified ? 'is-verified' : 'is-pending') + '">' +
           escapeHtml(t(captainVerified ? "verificationDone" : "verificationPending")) + '</span>' +
+          (!captainVerified ? '<select class="verification-method-select" data-captain-method aria-label="' + escapeHtml(t("verificationMethodLabel")) + '">' +
+            '<option value="whatsapp">' + escapeHtml(t("verificationMethodWhatsApp")) + '</option>' +
+            '<option value="phone">' + escapeHtml(t("verificationMethodPhone")) + '</option>' +
+            '<option value="in_person">' + escapeHtml(t("verificationMethodInPerson")) + '</option>' +
+            '<option value="community_reference">' + escapeHtml(t("verificationMethodCommunity")) + '</option>' +
+          '</select>' : '') +
           '<button type="button" class="small ' + (captainVerified ? 'outline' : 'primary') + '" data-captain-verify="' + (!captainVerified) + '" data-id="' + escapeHtml(team.id) + '">' +
           escapeHtml(t(captainVerified ? "undoCaptainVerification" : "verifyCaptainAction")) + '</button></div>' +
         '<div class="team-verification-row"><div><strong>' + escapeHtml(t("paymentVerificationLabel")) + '</strong>' +
@@ -2605,12 +2621,12 @@ async function resolveDuplicateFlag(flagId, resolution) {
   await loadAdmin();
 }
 
-async function updateCaptainVerification(teamId, verified) {
+async function updateCaptainVerification(teamId, verified, method = "whatsapp") {
   try {
     const { error } = await supabaseClient.rpc("ppl_admin_set_captain_verification", {
       p_team_id: teamId,
       p_verified: verified,
-      p_method: "whatsapp"
+      p_method: method
     });
     if (error) throw error;
     await loadAdmin();
@@ -2732,7 +2748,8 @@ $("#adminTranslationsList").addEventListener("click", (event) => {
 $("#adminList").addEventListener("click", (event) => {
   const captainVerifyButton = event.target.closest("[data-captain-verify]");
   if (captainVerifyButton && isAdmin) {
-    updateCaptainVerification(captainVerifyButton.dataset.id, captainVerifyButton.dataset.captainVerify === "true");
+    const method = captainVerifyButton.closest(".team-verification-row")?.querySelector("[data-captain-method]")?.value || "whatsapp";
+    updateCaptainVerification(captainVerifyButton.dataset.id, captainVerifyButton.dataset.captainVerify === "true", method);
     return;
   }
   const paymentVerifyButton = event.target.closest("[data-payment-verify]");
