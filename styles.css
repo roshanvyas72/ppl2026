@@ -1164,3 +1164,61 @@ footer{display:block;padding:24px 18px 22px}
   font-variant-numeric:tabular-nums;
 }
 .admin-tab-attention-badge[hidden]{display:none}
+
+
+/* Keep notification controls out of the main organiser workspace. */
+.push-notifications-panel{
+  display:block;
+  margin:24px 0 14px;
+  padding:0;
+  overflow:hidden;
+}
+.push-notifications-summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:13px 16px;
+  cursor:pointer;
+  list-style:none;
+}
+.push-notifications-summary::-webkit-details-marker{display:none}
+.push-notifications-summary:after{
+  content:"+";
+  flex:0 0 auto;
+  color:var(--muted,#64748b);
+  font-size:21px;
+  font-weight:600;
+  line-height:1;
+}
+.push-notifications-panel[open] .push-notifications-summary:after{content:"−"}
+.push-notifications-summary-copy{
+  display:grid;
+  gap:3px;
+  min-width:0;
+}
+.push-notifications-summary-copy strong{
+  color:var(--navy);
+  font-size:14px;
+  line-height:1.4;
+}
+.push-notifications-summary-copy small{
+  color:var(--muted,#64748b);
+  font-size:11px;
+  line-height:1.4;
+}
+.push-notifications-content{
+  display:grid;
+  gap:12px;
+  padding:0 16px 15px;
+  border-top:1px solid var(--line,#dce4ee);
+}
+.push-notifications-content>p{margin:10px 0 0}
+.push-notifications-content .push-notifications-actions{margin-top:2px}
+@media(max-width:600px){
+  .push-notifications-summary{gap:9px;padding:12px}
+  .push-notifications-summary-copy strong{font-size:13px}
+  .push-notifications-content{padding:0 12px 13px}
+  .push-notifications-content .push-notifications-actions{display:grid;grid-template-columns:1fr}
+  .push-notifications-content .push-notifications-actions button{width:100%}
+}
