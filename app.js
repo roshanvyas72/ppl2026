@@ -7,12 +7,12 @@ const SUPABASE_ANON_KEY = "sb_publishable_R_SAmF6j2QxhHo5bvZo11Q_RIjRpVOm";
 // Firebase Web App config and Web Push certificate key from Firebase Console.
 // Never place a Firebase service-account private key in this file.
 const FIREBASE_CONFIG = {
-  apiKey: "REPLACE_WITH_FIREBASE_WEB_API_KEY",
-  authDomain: "REPLACE_WITH_FIREBASE_PROJECT_ID.firebaseapp.com",
-  projectId: "REPLACE_WITH_FIREBASE_PROJECT_ID",
-  storageBucket: "REPLACE_WITH_FIREBASE_STORAGE_BUCKET",
-  messagingSenderId: "REPLACE_WITH_FIREBASE_MESSAGING_SENDER_ID",
-  appId: "REPLACE_WITH_FIREBASE_APP_ID"
+  apiKey: "AIzaSyB8tYgJA187zzIz91FEQroNfk9n0Hy0XZY",
+  authDomain: "ppl-2026-notifications.firebaseapp.com",
+  projectId: "ppl-2026-notifications",
+  storageBucket: "ppl-2026-notifications.firebasestorage.app",
+  messagingSenderId: "556904175072",
+  appId: "1:556904175072:web:c7f818eb1873b0e4328785"
 };
 const FIREBASE_VAPID_KEY = "REPLACE_WITH_FIREBASE_WEB_PUSH_PUBLIC_KEY";
 let pplPushSdkPromise = null;
