@@ -100,7 +100,8 @@ async function restRequest(
 }
 
 function getJwtSubject(authorization: string): string | null {
-  const token = authorization.replace(/^Bearer\\s+/i, "");
+  if (authorization.slice(0, 7).toLowerCase() !== "bearer ") return null;
+  const token = authorization.slice(7).trim();
   const parts = token.split(".");
   if (parts.length !== 3) return null;
   try {
@@ -123,7 +124,8 @@ async function requireAdmin(
   secret: string
 ): Promise<{ admin: { id: string } | null; error?: string; status: number }> {
   const authorization = request.headers.get("authorization") || "";
-  if (!/^Bearer\\s+\\S+/i.test(authorization)) {
+  if (authorization.slice(0, 7).toLowerCase() !== "bearer " || !authorization.slice(7).trim()) {
+    console.warn("PPL push request did not include a Bearer authorisation header.");
     return { admin: null, error: "No organiser access token reached the PPL notification service. Refresh the portal and sign in again.", status: 401 };
   }
 
