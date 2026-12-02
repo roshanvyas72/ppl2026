@@ -1375,3 +1375,108 @@ footer .footer-organiser-entry[hidden]{
   .announcement-body{font-size:11px;line-height:1.6;margin-bottom:12px}
   .announcement-card-footer{padding-top:8px;font-size:7px}
 }
+
+
+/* Site-wide polish: make team registration easy to discover on desktop and mobile. */
+.navbtn-register{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  min-height:42px;
+  padding:9px 15px;
+  border:1px solid #e6ac25;
+  border-radius:11px;
+  background:#fbbf24;
+  color:#10253f;
+  font-weight:900;
+  box-shadow:0 3px 10px rgba(7,23,42,.14);
+}
+.navbtn-register:hover,
+.navbtn-register:focus-visible{
+  background:#fcd34d;
+  color:#10253f;
+}
+.hero-copy{position:relative;z-index:1}
+.hero-event-chip{
+  display:inline-flex;
+  flex-direction:column;
+  gap:3px;
+  margin:2px 0 17px;
+  padding:9px 13px;
+  border:1px solid rgba(248,216,135,.38);
+  border-radius:12px;
+  background:rgba(255,255,255,.075);
+  box-shadow:inset 3px 0 0 #fbbf24;
+}
+.hero-event-chip span{
+  color:#f6d99a;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.14em;
+  line-height:1.35;
+}
+.hero-event-chip strong{
+  color:#fff;
+  font-family:Manrope,'Noto Sans Devanagari',sans-serif;
+  font-size:16px;
+  font-weight:900;
+  letter-spacing:.01em;
+  line-height:1.35;
+}
+.hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:4px;
+}
+.hero-actions button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:46px;
+  padding:11px 16px;
+  border-radius:11px;
+  font-size:13px;
+  font-weight:900;
+  line-height:1.3;
+  transition:background .15s ease,transform .15s ease,box-shadow .15s ease;
+}
+.hero-actions button:hover{transform:translateY(-1px)}
+.hero-primary-action{
+  border:1px solid #fbbf24;
+  background:#fbbf24;
+  color:#10253f;
+  box-shadow:0 5px 14px rgba(0,0,0,.14);
+}
+.hero-primary-action:hover{background:#fcd34d}
+.hero-secondary-action{
+  border:1px solid rgba(226,237,249,.52);
+  background:rgba(255,255,255,.07);
+  color:#fff;
+}
+.hero-secondary-action:hover{background:rgba(255,255,255,.15)}
+#results .page-head p{
+  max-width:700px;
+  margin-top:8px;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.65;
+}
+@media(max-width:800px){
+  .navbtn-register{
+    flex:1 1 100%;
+    min-height:46px;
+    margin-top:3px;
+  }
+}
+@media(max-width:600px){
+  .hero-event-chip{margin:10px 0 12px;padding:8px 11px}
+  .hero-event-chip strong{font-size:15px}
+  .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:5px}
+  .hero-actions button{min-width:0;min-height:44px;padding:9px 8px;font-size:11px;white-space:normal}
+}
+@media(max-width:380px){
+  .hero-actions{grid-template-columns:1fr}
+  .hero-actions button{font-size:12px}
+}
