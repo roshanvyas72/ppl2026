@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "Pushkarna Premier League 2026",
+  "short_name": "PPL-2026",
+  "description": "Official Pushkarna Premier League 2026 tournament portal.",
+  "lang": "hi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7fb",
+  "theme_color": "#10253f",
+  "icons": [
+    {
+      "src": "/assets/ppl-2026-logo.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/ppl-2026-logo.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "purpose": "maskable"
+    }
+  ]
+}
