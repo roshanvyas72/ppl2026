@@ -1680,10 +1680,16 @@ function renderAnnouncements(items = []) {
     { title:t("announcementFixturesTitle"), body:t("announcementFixturesBody") }
   ];
   const announcements = Array.isArray(items) && items.length ? items : defaultAnnouncements;
-  $("#announcements").innerHTML = announcements.map((item) =>
-    '<article class="teamcard"><div><strong>' + escapeHtml(item.title) +
-    '</strong><p>' + escapeHtml(item.body) + '</p></div></article>'
-  ).join("");
+  $("#announcements").innerHTML = announcements.map((item, index) => {
+    const number = String(index + 1).padStart(2, "0");
+    return '<article class="announcement-card" aria-label="' + escapeHtml(item.title) + '">' +
+      '<div class="announcement-card-top"><span class="announcement-number">' + number +
+      '</span><span class="announcement-kicker">PPL 2026 <i>•</i> OFFICIAL UPDATE</span><span class="announcement-card-accent" aria-hidden="true"></span></div>' +
+      '<strong class="announcement-title">' + escapeHtml(item.title) + '</strong>' +
+      '<p class="announcement-body">' + escapeHtml(item.body) + '</p>' +
+      '<span class="announcement-card-footer">PUSHKARNA PREMIER LEAGUE <span>2026</span></span>' +
+      '</article>';
+  }).join("");
 }
 
 async function loadPublicData() {
