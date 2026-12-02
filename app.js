@@ -15,6 +15,7 @@ const FIREBASE_CONFIG = {
   appId: "1:556904175072:web:c7f818eb1873b0e4328785"
 };
 const FIREBASE_VAPID_KEY = "BA4ZbEbn1jhKZvc6PkAp6UMFdiJcVOakXB5VDwQb4xjDJX6SkydtEOzgV6eoz5El4zXCHH29IIyBEtuhTKCMcyk";
+const PPL_VERIFICATION_WHATSAPP = "918947075154";
 let pplPushSdkPromise = null;
 let pplPushForegroundListenerAttached = false;
 
@@ -386,6 +387,8 @@ slotLabel:"स्लॉट",
     registrationReceived:"रजिस्ट्रेशन प्राप्त हुआ। संदर्भ: {code}।",
     duplicatePending:"मोबाइल नंबर या खिलाड़ी की जानकारी किसी अन्य रजिस्ट्रेशन से मेल खा सकती है। इसे आयोजक की जाँच के लिए चिह्नित किया गया है।",
     awaitingReview:" रजिस्ट्रेशन आयोजक की समीक्षा की प्रतीक्षा में है।",
+    captainWhatsAppLinkLabel:"WhatsApp पर कप्तान की पुष्टि भेजें",
+    captainWhatsAppNote:"WhatsApp में संदेश भेजें। आयोजक आपके WhatsApp नंबर को रजिस्ट्रेशन में दर्ज कप्तान के मोबाइल नंबर से मिलाकर सत्यापित करेंगे। केवल संदेश खोलने से सत्यापन पूरा नहीं होगा। भुगतान अलग से जाँचा जाएगा।",
     missingEditCode:"रजिस्ट्रेशन प्राप्त हुआ, लेकिन सुरक्षा कुंजी नहीं मिली। आयोजकों से संपर्क करें।",
     directoryUnavailable:"टीम और खिलाड़ी सूची अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।",
     noAnnouncements:"अभी कोई नई सूचना प्रकाशित नहीं हुई है।", noFixtures:"अभी कोई मैच समय-सारणी प्रकाशित नहीं हुई है।",
@@ -405,6 +408,19 @@ slotLabel:"स्लॉट",
     confirmedTeamsAppear:"पुष्टि की गई टीमों और खिलाड़ियों की सूची यहाँ दिखाई देगी।",
     teamPlayersCount:"कुल {count} सदस्य (कप्तान सहित)", duplicateReviewFlag:" • ⚠ डुप्लिकेट समीक्षा आवश्यक",
     confirm:"पुष्टि करें", reject:"अस्वीकार करें", delete:"हटाएँ",
+    captainVerificationLabel:"कप्तान का WhatsApp सत्यापन",
+    paymentVerificationLabel:"एंट्री फीस सत्यापन",
+    verificationPending:"सत्यापन बाकी",
+    verificationDone:"सत्यापित",
+    verifyCaptainAction:"नंबर मिलाकर सत्यापित करें",
+    undoCaptainVerification:"कप्तान सत्यापन हटाएँ",
+    markPaymentVerified:"भुगतान प्राप्त सत्यापित करें",
+    undoPaymentVerification:"भुगतान सत्यापन हटाएँ",
+    confirmationBlocked:"पुष्टि से पहले कप्तान का WhatsApp नंबर और भुगतान दोनों सत्यापित करें।",
+    captainMatchInstruction:"WhatsApp भेजने वाले का नंबर नीचे दर्ज कप्तान के मोबाइल से मिलाएँ।",
+    captainVerifyDone:"कप्तान का WhatsApp नंबर सत्यापित कर दिया गया।",
+    paymentVerifyDone:"एंट्री फीस प्राप्त होना सत्यापित कर दिया गया।",
+    verificationUpdateFailed:"सत्यापन अपडेट नहीं हो सका: ",
     noRegistrations:"इस फ़िल्टर के लिए कोई रजिस्ट्रेशन नहीं मिला।",
     submittedIdentity:"जमा की गई खिलाड़ी जानकारी", possibleMatch:"संभावित पुराना रिकॉर्ड:",
     noMobileProvided:"मोबाइल नंबर नहीं दिया गया", unavailable:"उपलब्ध नहीं",
@@ -580,6 +596,8 @@ slotLabel:"Slot",
     registrationReceived:"Registration received. Reference: {code}.",
     duplicatePending:"A mobile number or player detail may match another registration. It has been flagged for organiser review.",
     awaitingReview:" Your registration is awaiting organiser review.",
+    captainWhatsAppLinkLabel:"Confirm captain details on WhatsApp",
+    captainWhatsAppNote:"Send the WhatsApp message. Organisers will compare the sender's WhatsApp number with the captain mobile number entered in this registration. Opening the chat alone does not complete verification. Payment is checked separately.",
     missingEditCode:"Registration was received, but the security key was not returned. Contact the organisers.",
     directoryUnavailable:"Team and player directory is temporarily unavailable. Please try again later.",
     noAnnouncements:"No published announcements yet.", noFixtures:"No published fixtures yet.",
@@ -599,6 +617,19 @@ slotLabel:"Slot",
     confirmedTeamsAppear:"Confirmed team and player rosters will appear here.",
     teamPlayersCount:"{count} total members (captain included)", duplicateReviewFlag:" • ⚠ Duplicate review flagged",
     confirm:"Confirm", reject:"Reject", delete:"Delete", noRegistrations:"No registrations found for this filter.",
+    captainVerificationLabel:"Captain WhatsApp verification",
+    paymentVerificationLabel:"Entry-fee verification",
+    verificationPending:"Not verified",
+    verificationDone:"Verified",
+    verifyCaptainAction:"Match number and verify",
+    undoCaptainVerification:"Undo captain verification",
+    markPaymentVerified:"Mark payment received",
+    undoPaymentVerification:"Undo payment verification",
+    confirmationBlocked:"Verify both the captain's WhatsApp number and the entry-fee payment before confirming.",
+    captainMatchInstruction:"Match the WhatsApp sender's number against the captain mobile recorded below.",
+    captainVerifyDone:"Captain's WhatsApp number has been verified.",
+    paymentVerifyDone:"Entry-fee payment has been verified.",
+    verificationUpdateFailed:"Verification could not be updated: ",
     submittedIdentity:"submitted identity", possibleMatch:"Possible existing match:",
     noMobileProvided:"No mobile provided", unavailable:"Unavailable",
     noMobileOnRecord:"No mobile on record", previousTeam:"Previous team",
@@ -1429,6 +1460,37 @@ async function disablePplPushNotifications() {
   }
 }
 
+function appendCaptainWhatsAppVerificationLink(team, registrationCode) {
+  const container = $("#regMsg");
+  if (!container) return;
+
+  const message = [
+    "Namaste PPL-2026 Organisers,",
+    "I am the captain of the team registered below. I confirm that I authorised this team registration and its submitted player list.",
+    "Registration reference: " + registrationCode,
+    "Team: " + team.team_name,
+    "Sport: " + team.sport,
+    "Village: " + team.village,
+    "Captain: " + team.captain_name,
+    "Please verify my registration by matching this WhatsApp sender number with the captain mobile entered in the registration."
+  ].join("\n");
+
+  const link = document.createElement("a");
+  link.href = "https://wa.me/" + PPL_VERIFICATION_WHATSAPP + "?text=" + encodeURIComponent(message);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.className = "primary captain-whatsapp-verification-link";
+  link.textContent = t("captainWhatsAppLinkLabel");
+
+  const note = document.createElement("p");
+  note.className = "captain-whatsapp-verification-note";
+  note.textContent = t("captainWhatsAppNote");
+
+  container.appendChild(document.createElement("br"));
+  container.appendChild(link);
+  container.appendChild(note);
+}
+
 async function submitTeam(event) {
   event.preventDefault();
   if (!supabaseClient) {
@@ -1519,6 +1581,7 @@ async function submitTeam(event) {
     const code = result?.registration_ref || result?.registration_code || "submitted";
     const duplicateText = result?.duplicate_review ? t("duplicatePending") : t("awaitingReview");
     showMessage("#regMsg", t("registrationReceived",{code:code}) + duplicateText);
+    appendCaptainWhatsAppVerificationLink(team, code);
     if (result?.security_key) {
       $("#editCodeReceipt").hidden = false;
       $("#newRegistrationCode").textContent = code;
@@ -2276,6 +2339,16 @@ async function saveAdminTranslation(button) {
   }
 }
 
+function formatVerificationTimestamp(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(currentLanguage === "hi" ? "hi-IN" : "en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(date);
+}
+
 function renderAdminDirectory() {
   const statusFilter = $("#adminStatus")?.value || "";
   const sportFilter = $("#adminManageSport")?.value || "";
@@ -2304,17 +2377,42 @@ function renderAdminDirectory() {
         escapeHtml(t("adminEditPlayer")) + '</button><button type="button" class="small danger-button" data-admin-delete-player="' +
         escapeHtml(player.id) + '">' + escapeHtml(t("adminDeletePlayer")) + '</button></div></article>'
       ).join("") + '</div></details>' : '<p class="muted admin-no-players">' + escapeHtml(t("adminNoPlayers")) + '</p>';
+    const captainVerified = Boolean(team.captain_verified_at);
+    const paymentVerified = Boolean(team.payment_verified_at);
+    const captainVerifiedDate = formatVerificationTimestamp(team.captain_verified_at);
+    const paymentVerifiedDate = formatVerificationTimestamp(team.payment_verified_at);
+    const verificationPanel =
+      '<div class="team-verification-panel">' +
+        '<div class="team-verification-row"><div><strong>' + escapeHtml(t("captainVerificationLabel")) + '</strong><small>' +
+          escapeHtml(t("captainMatchInstruction")) + '</small>' +
+          (captainVerifiedDate ? '<small>' + escapeHtml(captainVerifiedDate) + (team.captain_verification_method ? ' · ' + escapeHtml(team.captain_verification_method) : '') + '</small>' : '') +
+        '</div><span class="verification-state ' + (captainVerified ? 'is-verified' : 'is-pending') + '">' +
+          escapeHtml(t(captainVerified ? "verificationDone" : "verificationPending")) + '</span>' +
+          '<button type="button" class="small ' + (captainVerified ? 'outline' : 'primary') + '" data-captain-verify="' + (!captainVerified) + '" data-id="' + escapeHtml(team.id) + '">' +
+          escapeHtml(t(captainVerified ? "undoCaptainVerification" : "verifyCaptainAction")) + '</button></div>' +
+        '<div class="team-verification-row"><div><strong>' + escapeHtml(t("paymentVerificationLabel")) + '</strong>' +
+          (paymentVerifiedDate ? '<small>' + escapeHtml(paymentVerifiedDate) + '</small>' : '') +
+        '</div><span class="verification-state ' + (paymentVerified ? 'is-verified' : 'is-pending') + '">' +
+          escapeHtml(t(paymentVerified ? "verificationDone" : "verificationPending")) + '</span>' +
+          '<button type="button" class="small ' + (paymentVerified ? 'outline' : 'primary') + '" data-payment-verify="' + (!paymentVerified) + '" data-id="' + escapeHtml(team.id) + '">' +
+          escapeHtml(t(paymentVerified ? "undoPaymentVerification" : "markPaymentVerified")) + '</button></div>' +
+        ((!captainVerified || !paymentVerified) && team.status !== "Rejected"
+          ? '<small class="verification-blocked-note">' + escapeHtml(t("confirmationBlocked")) + '</small>'
+          : '') +
+      '</div>';
+    const canConfirm = captainVerified && paymentVerified;
     return '<article class="admincard admin-team-card"><div class="admin-team-main"><strong>' +
       escapeHtml(directoryText(team.team_name)) + ' • ' + escapeHtml(displaySport(team.sport)) + '</strong>' +
       '<p>' + escapeHtml(t("adminCaptainName")) + ': ' + escapeHtml(directoryText(team.captain_name)) +
       ' • ' + escapeHtml(t("adminCaptainFatherName")) + ': ' + escapeHtml(directoryText(team.captain_father_name || "—")) +
       '<br>' + escapeHtml(t("adminVillage")) + ': ' + escapeHtml(directoryText(team.village)) +
       ' • ' + escapeHtml(team.captain_phone) + '</p><small>' + escapeHtml(t("teamPlayersCount",{count:count})) +
-      (team.duplicate_review ? escapeHtml(t("duplicateReviewFlag")) : '') + '</small>' + roster + '</div>' +
+      (team.duplicate_review ? escapeHtml(t("duplicateReviewFlag")) : '') + '</small>' + verificationPanel + roster + '</div>' +
       '<div class="admin-team-actions"><span class="tag ' + escapeHtml(String(team.status).toLowerCase()) + '">' +
       escapeHtml(displayStatus(team.status)) + '</span><button type="button" class="small outline" data-admin-edit-team="' +
       escapeHtml(team.id) + '">' + escapeHtml(t("adminEditTeam")) + '</button>' +
-      (team.status !== "Confirmed" ? '<button class="small outline" data-status="Confirmed" data-id="' + escapeHtml(team.id) + '">' + escapeHtml(t("confirm")) + '</button> ' : '') +
+      (team.status !== "Confirmed" ? '<button class="small ' + (canConfirm ? 'outline' : 'outline confirm-blocked') + '" data-status="Confirmed" data-id="' + escapeHtml(team.id) + '"' +
+        (canConfirm ? '' : ' disabled title="' + escapeHtml(t("confirmationBlocked")) + '"') + '>' + escapeHtml(t("confirm")) + '</button> ' : '') +
       (team.status !== "Rejected" ? '<button class="small outline" data-status="Rejected" data-id="' + escapeHtml(team.id) + '">' + escapeHtml(t("reject")) + '</button> ' : '') +
       '<button class="small danger-button" data-delete-team="' + escapeHtml(team.id) + '">' + escapeHtml(t("delete")) + '</button></div></article>';
   }).join("") : '<p class="muted">' + escapeHtml(t("adminFilterEmpty")) + '</p>';
@@ -2503,6 +2601,36 @@ async function resolveDuplicateFlag(flagId, resolution) {
   await loadAdmin();
 }
 
+async function updateCaptainVerification(teamId, verified) {
+  try {
+    const { error } = await supabaseClient.rpc("ppl_admin_set_captain_verification", {
+      p_team_id: teamId,
+      p_verified: verified,
+      p_method: "whatsapp"
+    });
+    if (error) throw error;
+    await loadAdmin();
+    await loadPublicData();
+    showMessage("#adminLoginMsg", t(verified ? "captainVerifyDone" : "captainVerifyDone"));
+  } catch (error) {
+    alert(t("verificationUpdateFailed") + (error.message || ""));
+  }
+}
+
+async function updatePaymentVerification(teamId, verified) {
+  try {
+    const { error } = await supabaseClient.rpc("ppl_admin_set_payment_verification", {
+      p_team_id: teamId,
+      p_verified: verified
+    });
+    if (error) throw error;
+    await loadAdmin();
+    await loadPublicData();
+  } catch (error) {
+    alert(t("verificationUpdateFailed") + (error.message || ""));
+  }
+}
+
 async function updateTeamStatus(teamId, status) {
   const { error } = await supabaseClient.rpc("ppl_admin_set_status", { p_team_id: teamId, p_status: status });
   if (error) {
@@ -2597,6 +2725,16 @@ $("#adminTranslationsList").addEventListener("click", (event) => {
   if (button) saveAdminTranslation(button);
 });
 $("#adminList").addEventListener("click", (event) => {
+  const captainVerifyButton = event.target.closest("[data-captain-verify]");
+  if (captainVerifyButton && isAdmin) {
+    updateCaptainVerification(captainVerifyButton.dataset.id, captainVerifyButton.dataset.captainVerify === "true");
+    return;
+  }
+  const paymentVerifyButton = event.target.closest("[data-payment-verify]");
+  if (paymentVerifyButton && isAdmin) {
+    updatePaymentVerification(paymentVerifyButton.dataset.id, paymentVerifyButton.dataset.paymentVerify === "true");
+    return;
+  }
   const editTeamButton = event.target.closest("[data-admin-edit-team]");
   if (editTeamButton && isAdmin) { openAdminTeamEditor(editTeamButton.dataset.adminEditTeam); return; }
   const editPlayerButton = event.target.closest("[data-admin-edit-player]");
