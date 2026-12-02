@@ -808,6 +808,7 @@ function applyLanguage(language) {
     ["#admin .page-head p","adminIntro"],
     ["#adminManagementTitle","adminManagementTitle"],
     ["#adminManagementIntro","adminManagementIntro"],
+    ["#adminManagementTabLabel","adminTabManagement"],
     ["#adminQueueTitle","adminQueueTitle"],
     ["#adminQueueIntro","adminQueueIntro"],
     ['#adminTabs [data-admin-tab="management"]',"adminTabManagement"],
@@ -2377,6 +2378,11 @@ function renderAdminQueueSummary() {
   const attention = inReview.filter((team) => !team.captain_verified_at || !team.payment_verified_at).length;
   const badge = $("#adminNeedsAttention");
   if (badge) badge.textContent = t("adminNeedsAttention") + ": " + attention;
+  const tabBadge = $("#adminTabAttentionBadge");
+  if (tabBadge) {
+    tabBadge.textContent = attention;
+    tabBadge.hidden = attention === 0;
+  }
   const cards = [
     { key: "all", label: "adminQueueAll", count: teams.length },
     { key: "captain_pending", label: "adminQueueCaptainPending", count: captainPending },
