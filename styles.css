@@ -1028,3 +1028,20 @@ footer{display:block;padding:24px 18px 22px}
   filter:brightness(.96);
   color:#fff;
 }
+
+.team-verification-row .verification-method-select{
+  min-width:190px;
+  min-height:34px;
+  padding:6px 9px;
+  border:1px solid #d7e0eb;
+  border-radius:8px;
+  background:#fff;
+  color:#24364b;
+  font-size:11px;
+}
+@media(max-width:600px){
+  .team-verification-row .verification-method-select{
+    grid-column:1 / -1;
+    width:100%;
+  }
+}
