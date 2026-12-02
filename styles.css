@@ -1019,3 +1019,12 @@ footer{display:block;padding:24px 18px 22px}
     text-align:center;
   }
 }
+
+.captain-whatsapp-verification-link{
+  background:#176b43;
+  color:#fff;
+}
+.captain-whatsapp-verification-link:hover{
+  filter:brightness(.96);
+  color:#fff;
+}
