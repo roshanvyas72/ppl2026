@@ -349,7 +349,7 @@ slotLabel:"स्लॉट",
     adminPanel:"आयोजक पैनल", adminIntro:"रजिस्ट्रेशन की समीक्षा करें, पुष्टि करें, अस्वीकार करें या हटाएँ। निजी प्रबंधन स्प्रेडशीट से भी इन्हीं रिकॉर्ड में बदलाव किया जा सकता है।",
     allStatuses:"सभी स्थितियाँ", statusPending:"लंबित", statusConfirmed:"पुष्ट", statusRejected:"अस्वीकृत",
     duplicatePlayers:"संभावित डुप्लिकेट खिलाड़ी", duplicatePrivacy:"इन पहचान विवरणों को केवल आयोजक देख सकते हैं।",
-    noDuplicateCases:"कोई डुप्लिकेट मामला उपलब्ध नहीं है।", organiserSignOut:"आयोजक लॉगआउट",
+    noDuplicateCases:"कोई डुप्लिकेट मामला उपलब्ध नहीं है।", organiserSignOut:"लॉगआउट",
     footerSubtitle:"पुष्करणा प्रीमियर लीग 2026", footerSupport:"स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में • आयोजक: मेहरों का गुड़ा",
     duplicateModalIntro:"ये प्रविष्टियाँ पहले से मौजूद खिलाड़ी रिकॉर्ड से मेल खा सकती हैं। पुष्टि से पहले आयोजक को इनकी समीक्षा करनी चाहिए।",
     submitForReview:"आयोजक की समीक्षा के लिए जमा करें",
@@ -565,7 +565,7 @@ slotLabel:"Slot",
     adminPanel:"Admin panel", adminIntro:"Review, confirm, reject or delete registrations. The private management spreadsheet can also update or delete the same database records.",
     allStatuses:"All statuses", statusPending:"Pending", statusConfirmed:"Confirmed", statusRejected:"Rejected",
     duplicatePlayers:"Potential duplicate players", duplicatePrivacy:"Only administrators can view these identity details.",
-    noDuplicateCases:"No duplicate cases loaded.", organiserSignOut:"Organiser sign out",
+    noDuplicateCases:"No duplicate cases loaded.", organiserSignOut:"Logout",
     footerSubtitle:"Pushkarna Premier League 2026", footerSupport:"In memory of Late Shri Lakshmilal Ji Pushkarna • Organised by: Mehro Ka Guda",
     duplicateModalIntro:"These entries may match existing player records. An organiser should review them before approval.",
     submitForReview:"Submit for organiser review",
@@ -845,10 +845,9 @@ function applyLanguage(language) {
     ["#adminSearchLabel","adminSearchLabel"],
     ["#adminTabDuplicates .section-head h2","duplicatePlayers"],
     ["#adminTabDuplicates .section-head p","duplicatePrivacy"],
-    ["#adminLogout","organiserSignOut"],
+    ["#organiserLogoutTop","organiserSignOut"],
     ["footer span","footerSubtitle"],
     ["footer small","footerSupport"],
-    ["#footerOrganiserLogin","organiserLogin"],
     ["#modal h2","duplicatePlayers"],
     ["#modal p","duplicateModalIntro"],
     ["#submitAnyway","submitForReview"]
@@ -1315,14 +1314,10 @@ async function restoreAdminSession(session, openAdminPanel = true) {
 }
 
 function syncOrganiserLoginEntries() {
-  const shouldShowLogin = !isAdmin;
-  const entries = [
-    $(".topbar-actions [data-view='organiserLogin']"),
-    $("#footerOrganiserLogin")
-  ];
-  entries.forEach((entry) => {
-    if (entry) entry.hidden = !shouldShowLogin;
-  });
+  const loginButton = $(".topbar-actions [data-view='organiserLogin']");
+  const logoutButton = $("#organiserLogoutTop");
+  if (loginButton) loginButton.hidden = isAdmin;
+  if (logoutButton) logoutButton.hidden = !isAdmin;
 }
 
 async function checkAdminAccess() {
@@ -2813,7 +2808,7 @@ $("#adminLoginForm").addEventListener("submit", adminLogin);
 $("#enablePplPush").addEventListener("click", enablePplPushNotifications);
 $("#testPplPush").addEventListener("click", testPplPushNotifications);
 $("#disablePplPush").addEventListener("click", disablePplPushNotifications);
-$("#adminLogout").addEventListener("click", async () => { if (supabaseClient) await supabaseClient.auth.signOut(); setView("home"); });
+$("#organiserLogoutTop").addEventListener("click", async () => { if (supabaseClient) await supabaseClient.auth.signOut(); setView("home"); });
 $("#teamForm").addEventListener("reset", () => { setTimeout(() => { $("#players").replaceChildren(); addPlayerRow(); updateRosterMobileRequirements(); }, 0); });
 $("#sport").addEventListener("change", updateRosterMobileRequirements);
 $("#teamForm").addEventListener("submit", submitTeam);
