@@ -1480,3 +1480,27 @@ footer .footer-organiser-entry[hidden]{
   .hero-actions{grid-template-columns:1fr}
   .hero-actions button{font-size:12px}
 }
+
+
+/* Dedicated organiser-only Mobile Alerts navigation and settings view. */
+.admin-alerts-nav{border:1px solid rgba(215,165,44,.5)}
+.mobile-alert-settings-panel{
+  display:grid;gap:15px;margin:0 0 18px;padding:clamp(18px,3vw,26px);
+  overflow:visible;border:1px solid var(--line,#dce4ee);border-radius:16px;
+  background:linear-gradient(145deg,#fff 0%,#f8fafc 100%);
+  box-shadow:0 6px 22px rgba(16,37,63,.06)
+}
+.mobile-alert-settings-panel .push-notifications-heading{align-items:flex-start}
+.mobile-alert-settings-panel .push-notifications-heading h2{margin:0 0 6px}
+.mobile-alert-settings-panel .push-notifications-heading p{max-width:650px;font-size:13px;line-height:1.6}
+.mobile-alert-settings-panel .push-notifications-actions{margin-top:3px}
+.mobile-alert-settings-panel #pushNotificationStatus,
+.mobile-alert-settings-panel #pushNotificationDeviceNote{margin:0}
+.mobile-alert-settings-panel #pushNotificationDeviceNote{line-height:1.55}
+@media(max-width:600px){
+  .topbar nav .admin-alerts-nav,.topbar #nav .admin-alerts-nav{grid-column:span 2}
+  .mobile-alert-settings-panel{padding:15px;gap:13px}
+  .mobile-alert-settings-panel .push-notifications-heading{display:grid;gap:8px}
+  .mobile-alert-settings-panel .push-notifications-actions{display:grid;grid-template-columns:1fr}
+  .mobile-alert-settings-panel .push-notifications-actions button{width:100%}
+}
