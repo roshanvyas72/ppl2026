@@ -751,7 +751,7 @@ function applyLanguage(language) {
     ['#nav [data-view="results"]',"navResults"],
     ['#nav [data-view="adminNotifications"]',"navMobileAlerts"],
     ['#nav [data-view="register"]',"registerTeam"],
-    ['.topbar-actions [data-view="organiserLogin"]',"organiserLogin"],
+    ["#organiserSessionButton","organiserLogin"],
     ["#home .hero .eyebrow","heroEyebrow"],
     ["#home .hero .memorial-line","memorialLine"],
     ["#home .hero .hero-description","heroDescription"],
