@@ -845,7 +845,7 @@ function applyLanguage(language) {
     ["#adminSearchLabel","adminSearchLabel"],
     ["#adminTabDuplicates .section-head h2","duplicatePlayers"],
     ["#adminTabDuplicates .section-head p","duplicatePrivacy"],
-    ["#organiserLogoutTop","organiserSignOut"],
+    
     ["footer span","footerSubtitle"],
     ["footer small","footerSupport"],
     ["#modal h2","duplicatePlayers"],
@@ -856,6 +856,7 @@ function applyLanguage(language) {
     const element = $(selector);
     if (element) element.textContent = t(key);
   });
+  syncOrganiserLoginEntries();
   applyEntryInfoLanguage();
   const homeHeadings = $$("#home .section-head");
   if (homeHeadings[0]) {
@@ -1314,10 +1315,12 @@ async function restoreAdminSession(session, openAdminPanel = true) {
 }
 
 function syncOrganiserLoginEntries() {
-  const loginButton = $(".topbar-actions [data-view='organiserLogin']");
-  const logoutButton = $("#organiserLogoutTop");
-  if (loginButton) loginButton.hidden = isAdmin;
-  if (logoutButton) logoutButton.hidden = !isAdmin;
+  const button = $("#organiserSessionButton");
+  if (!button) return;
+  const label = isAdmin ? t("organiserSignOut") : t("organiserLogin");
+  button.textContent = label;
+  button.setAttribute("aria-label", label);
+  button.dataset.sessionAction = isAdmin ? "logout" : "login";
 }
 
 async function checkAdminAccess() {
@@ -2808,7 +2811,14 @@ $("#adminLoginForm").addEventListener("submit", adminLogin);
 $("#enablePplPush").addEventListener("click", enablePplPushNotifications);
 $("#testPplPush").addEventListener("click", testPplPushNotifications);
 $("#disablePplPush").addEventListener("click", disablePplPushNotifications);
-$("#organiserLogoutTop").addEventListener("click", async () => { if (supabaseClient) await supabaseClient.auth.signOut(); setView("home"); });
+$("#organiserSessionButton").addEventListener("click", async () => {
+  if (isAdmin) {
+    if (supabaseClient) await supabaseClient.auth.signOut();
+    setView("home");
+    return;
+  }
+  setView("organiserLogin");
+});
 $("#teamForm").addEventListener("reset", () => { setTimeout(() => { $("#players").replaceChildren(); addPlayerRow(); updateRosterMobileRequirements(); }, 0); });
 $("#sport").addEventListener("change", updateRosterMobileRequirements);
 $("#teamForm").addEventListener("submit", submitTeam);
