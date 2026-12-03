@@ -64,7 +64,8 @@ function escapeHtml(value) {
 }
 
 function setView(viewId) {
-  $$(".view").forEach((section) => section.classList.toggle("active", section.id === viewId));
+  if ((viewId === "admin" || viewId === "adminNotifications") && !isAdmin) return;
+  $(".view").forEach((section) => section.classList.toggle("active", section.id === viewId));
   $$(".navbtn").forEach((button) => button.classList.toggle("active", button.dataset.view === viewId));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -229,7 +230,7 @@ function updateRosterMobileRequirements() {
 const LANGUAGE_TEXT = {
   hi: {
     brandSubtitle:"पुष्करणा प्रीमियर लीग 2026", navHome:"मुख्य पृष्ठ", navTeams:"टीम एवं खिलाड़ी",
-    navFixtures:"मैच समय-सारणी", navResults:"परिणाम", organiserLogin:"आयोजक लॉगिन",
+    navFixtures:"मैच समय-सारणी", navResults:"परिणाम", navMobileAlerts:"मोबाइल अलर्ट", organiserLogin:"आयोजक लॉगिन",
     registerTeam:"टीम पंजीकृत करें", registerSport:"टीम रजिस्ट्रेशन",
     heroEyebrow:"आयोजक: मेहरों का गुड़ा", heroDateLabel:"टूर्नामेंट की तारीखें", heroDateValue:"1–3 जनवरी 2027", heroRegisterCta:"टीम रजिस्टर करें", heroScheduleCta:"मैच कार्यक्रम देखें",
     memorialEyebrow:"स्मृति एवं श्रद्धांजलि",
@@ -378,7 +379,7 @@ slotLabel:"स्लॉट",
     copied:"कॉपी हो गया", selectCopyCode:"कप्तान का मोबाइल नंबर चुनकर कॉपी करें। यही सुरक्षा कुंजी है।",
     supabaseNotConfigured:"Supabase सेटअप नहीं है।", signingIn:"लॉगिन हो रहा है…",
     notAdmin:"यह खाता PPL आयोजक के रूप में अधिकृत नहीं है।", organiserSignedIn:"आयोजक लॉगिन सफल रहा।",
-    admin:"आयोजक", supabaseNotConnected:"Supabase कनेक्ट नहीं है। फिलहाल रजिस्ट्रेशन केवल प्रीव्यू है।",
+    admin:"आयोजक", mobileAlertsEyebrow:"आयोजक सेटिंग्स", mobileAlertsTitle:"नए रजिस्ट्रेशन के मोबाइल अलर्ट", mobileAlertsIntro:"इस डिवाइस पर PPL-2026 की ब्राउज़र नोटिफिकेशन चालू करें। हर आयोजक डिवाइस पर अलग से अनुमति देनी होगी।", mobileAlertsEnable:"इस डिवाइस पर अलर्ट चालू करें", mobileAlertsTest:"टेस्ट नोटिफिकेशन भेजें", mobileAlertsDisable:"इस डिवाइस पर अलर्ट बंद करें", mobileAlertsDeviceNote:"अलर्ट केवल उस डिवाइस पर आएँगे जहाँ अधिकृत आयोजक लॉगिन करके नोटिफिकेशन चालू करेगा।", mobileAlertsBack:"आयोजक पैनल पर वापस जाएँ", mobileAlertsFree:"मुफ़्त ब्राउज़र अलर्ट", mobileAlertsInitialStatus:"यहाँ से इस डिवाइस के लिए अलर्ट चालू या टेस्ट करें।", supabaseNotConnected:"Supabase कनेक्ट नहीं है। फिलहाल रजिस्ट्रेशन केवल प्रीव्यू है।",
     enterValidCaptainPhone:"वैध 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें। 0000000000 जैसे नंबर मान्य नहीं हैं।",
     registrationMinimumError:"{sport} में कप्तान सहित कुल {count} सदस्य आवश्यक हैं। कप्तान के अलावा {additional} और खिलाड़ी जोड़ें।",
     completeAllPlayerDetails:"हर खिलाड़ी का नाम, पिता का नाम और गाँव भरें।",
@@ -445,7 +446,7 @@ slotLabel:"स्लॉट",
   },
   en: {
     brandSubtitle:"Pushkarna Premier League 2026", navHome:"Overview", navTeams:"Teams & Players",
-    navFixtures:"Schedule", navResults:"Results", organiserLogin:"Organiser Login",
+    navFixtures:"Schedule", navResults:"Results", navMobileAlerts:"Mobile Alerts", organiserLogin:"Organiser Login",
     registerTeam:"Register Team", registerSport:"Register Team",
     heroEyebrow:"Organised by: Mehro Ka Guda", heroDateLabel:"TOURNAMENT DATES", heroDateValue:"1–3 January 2027", heroRegisterCta:"Register a Team", heroScheduleCta:"View Match Schedule",
     memorialEyebrow:"In Remembrance",
@@ -594,7 +595,7 @@ slotLabel:"Slot",
     copied:"Copied", selectCopyCode:"Select and copy the captain's mobile number. This is the security key.",
     supabaseNotConfigured:"Supabase is not configured.", signingIn:"Signing in…",
     notAdmin:"This account is not registered as a PPL administrator.", organiserSignedIn:"Organiser signed in.",
-    admin:"Admin", supabaseNotConnected:"Supabase is not connected. Registration is currently in preview mode.",
+    admin:"Admin", mobileAlertsEyebrow:"ORGANISER SETTINGS", mobileAlertsTitle:"New Registration Mobile Alerts", mobileAlertsIntro:"Manage browser notifications for new PPL-2026 registrations on this device. Each organiser device must enable alerts separately.", mobileAlertsEnable:"Enable alerts on this device", mobileAlertsTest:"Send test notification", mobileAlertsDisable:"Disable alerts on this device", mobileAlertsDeviceNote:"Alerts will be delivered only to devices where an authorised organiser has enabled notifications.", mobileAlertsBack:"Back to Admin", mobileAlertsFree:"Free browser alerts", mobileAlertsInitialStatus:"Enable or test alerts for this device here.", supabaseNotConnected:"Supabase is not connected. Registration is currently in preview mode.",
     enterValidCaptainPhone:"Enter a valid 10-digit Indian mobile number. Numbers such as 0000000000 are not accepted.",
     registrationMinimumError:"{sport} requires at least {count} total team members, including the captain. Add {additional} more player(s) besides the captain.",
     completeAllPlayerDetails:"Complete every player's name, father's name and village.",
@@ -748,6 +749,7 @@ function applyLanguage(language) {
     ['#nav [data-view="teams"]',"navTeams"],
     ['#nav [data-view="fixtures"]',"navFixtures"],
     ['#nav [data-view="results"]',"navResults"],
+    ['#nav [data-view="adminNotifications"]',"navMobileAlerts"],
     ['#nav [data-view="register"]',"registerTeam"],
     ['.topbar-actions [data-view="organiserLogin"]',"organiserLogin"],
     ["#home .hero .eyebrow","heroEyebrow"],
@@ -814,6 +816,17 @@ function applyLanguage(language) {
     ["#admin .page-head .eyebrow","restrictedAccess"],
     ["#admin .page-head h1","adminPanel"],
     ["#admin .page-head p","adminIntro"],
+    ["#mobileAlertsEyebrow","mobileAlertsEyebrow"],
+    ["#mobileAlertsPageTitle","mobileAlertsTitle"],
+    ["#mobileAlertsPageIntro","mobileAlertsIntro"],
+    ["#pushNotificationsTitle","mobileAlertsTitle"],
+    ["#pushNotificationsIntro","mobileAlertsIntro"],
+    ["#enablePplPush","mobileAlertsEnable"],
+    ["#testPplPush","mobileAlertsTest"],
+    ["#disablePplPush","mobileAlertsDisable"],
+    ["#pushNotificationDeviceNote","mobileAlertsDeviceNote"],
+    ["#pushNotificationsFree","mobileAlertsFree"],
+    ["#pushNotificationBack","mobileAlertsBack"],
     ["#adminManagementTitle","adminManagementTitle"],
     ["#adminManagementIntro","adminManagementIntro"],
     ["#adminManagementTabLabel","adminTabManagement"],
@@ -997,6 +1010,10 @@ document.addEventListener("click", (event) => {
   const trigger = event.target.closest("[data-view]");
   if (!trigger) return;
   event.preventDefault();
+  if ((trigger.dataset.view === "admin" || trigger.dataset.view === "adminNotifications") && !isAdmin) {
+    setView("organiserLogin");
+    return;
+  }
   if (trigger.dataset.sport) {
     $("#sport").value = trigger.dataset.sport;
     updateRosterMobileRequirements();
@@ -1325,11 +1342,20 @@ async function checkAdminAccess() {
     button.textContent = t("admin");
     $("#nav").append(button);
   }
+  if (!document.querySelector('[data-view="adminNotifications"]')) {
+    const alertsButton = document.createElement("button");
+    alertsButton.className = "navbtn admin-alerts-nav";
+    alertsButton.dataset.view = "adminNotifications";
+    alertsButton.textContent = t("navMobileAlerts");
+    const adminButton = $('#nav [data-view="admin"]');
+    if (adminButton) adminButton.insertAdjacentElement("afterend", alertsButton);
+  }
   await loadAdmin();
   await loadDuplicateQueue();
 }
 
 function removeAdminNav() {
+  document.querySelector('[data-view="adminNotifications"]')?.remove();
   document.querySelector('[data-view="admin"]')?.remove();
   isAdmin = false;
   syncOrganiserLoginEntries();
