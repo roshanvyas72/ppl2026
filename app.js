@@ -65,7 +65,7 @@ function escapeHtml(value) {
 
 function setView(viewId) {
   if ((viewId === "admin" || viewId === "adminNotifications") && !isAdmin) return;
-  $(".view").forEach((section) => section.classList.toggle("active", section.id === viewId));
+  $$(".view").forEach((section) => section.classList.toggle("active", section.id === viewId));
   $$(".navbtn").forEach((button) => button.classList.toggle("active", button.dataset.view === viewId));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
