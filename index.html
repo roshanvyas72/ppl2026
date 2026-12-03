@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="PPL-2026">
 <link rel="apple-touch-icon" href="/assets/ppl-2026-logo.webp">
 <title>PPL-2026 | पुष्करणा प्रीमियर लीग 2026</title>
-<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261202-site-polish1">
+<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261203-alertmenu1">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#home" aria-label="PPL 2026 home"><img class="brandmark-image" src="assets/ppl-2026-logo.webp" alt="PPL-2026 official logo" width="56" height="56" decoding="async"><span><strong>PPL-2026</strong><small>पुष्करणा प्रीमियर लीग 2026</small></span></a><nav id="nav" aria-label="Main navigation"><button data-view="home" class="navbtn active">Overview</button><button data-view="teams" class="navbtn">Teams</button><button data-view="fixtures" class="navbtn">Fixtures</button><button data-view="results" class="navbtn">Results</button><button data-view="register" class="navbtn navbtn-register">टीम पंजीकृत करें</button></nav><div class="topbar-actions"><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch to English">English</button><button type="button" data-view="organiserLogin" class="organiser-entry">आयोजक लॉगिन</button></div></header>
@@ -172,27 +172,33 @@
 <div id="adminTabDuplicates" class="admin-tab-panel" hidden>
 <div class="section-head"><div><h2>Potential duplicate players</h2><p class="muted">Only administrators can view these identity details.</p></div></div><div id="duplicateQueue" class="panel"><p class="muted">No duplicate cases loaded.</p></div>
 </div>
-<details class="panel push-notifications-panel" aria-labelledby="pushNotificationsTitle">
-  <summary class="push-notifications-summary">
-    <span class="push-notifications-summary-copy">
-      <strong id="pushNotificationsTitle">नए रजिस्ट्रेशन के मोबाइल अलर्ट</strong>
-      <small>इस डिवाइस की नोटिफिकेशन सेटिंग</small>
-    </span>
-    <span class="push-free-label">Free browser alerts</span>
-  </summary>
-  <div class="push-notifications-content">
-    <p class="muted">इस डिवाइस पर PPL-2026 की ब्राउज़र नोटिफिकेशन चालू करें। हर आयोजक डिवाइस पर अलग से अनुमति देनी होगी।</p>
-    <div class="push-notifications-actions">
-      <button type="button" id="enablePplPush" class="primary">इस डिवाइस पर अलर्ट चालू करें</button>
-      <button type="button" id="testPplPush" class="outline">टेस्ट नोटिफिकेशन भेजें</button>
-      <button type="button" id="disablePplPush" class="outline">इस डिवाइस पर अलर्ट बंद करें</button>
-    </div>
-    <p id="pushNotificationStatus" class="message" aria-live="polite">Firebase सेटअप पूरा होने के बाद यहाँ से अलर्ट चालू करें।</p>
-    <p class="muted smalltext">अलर्ट केवल उस डिवाइस पर आएँगे जहाँ अधिकृत आयोजक लॉगिन करके नोटिफिकेशन चालू करेगा।</p>
-  </div>
-</details>
+
 <button id="adminLogout" class="outline">Organiser sign out</button></section>
+<section id="adminNotifications" class="view">
+  <div class="page-head">
+    <span class="eyebrow" id="mobileAlertsEyebrow">ORGANISER SETTINGS</span>
+    <h1 id="mobileAlertsPageTitle">New Registration Mobile Alerts</h1>
+    <p id="mobileAlertsPageIntro">Manage browser notifications for new PPL-2026 registrations on this device. Each organiser device must enable alerts separately.</p>
+  </div>
+  <section class="panel push-notifications-panel mobile-alert-settings-panel" aria-labelledby="pushNotificationsTitle">
+    <div class="push-notifications-heading">
+      <div>
+        <h2 id="pushNotificationsTitle">New Registration Mobile Alerts</h2>
+        <p id="pushNotificationsIntro" class="muted">Manage browser notifications for new PPL-2026 registrations on this device. Each organiser device must enable alerts separately.</p>
+      </div>
+      <span class="push-free-label" id="pushNotificationsFree">Free browser alerts</span>
+    </div>
+    <div class="push-notifications-actions">
+      <button type="button" id="enablePplPush" class="primary">Enable alerts on this device</button>
+      <button type="button" id="testPplPush" class="outline">Send test notification</button>
+      <button type="button" id="disablePplPush" class="outline">Disable alerts on this device</button>
+    </div>
+    <p id="pushNotificationStatus" class="message" aria-live="polite">Enable or test alerts for this device here.</p>
+    <p class="muted smalltext" id="pushNotificationDeviceNote">Alerts will be delivered only to devices where an authorised organiser has enabled notifications.</p>
+  </section>
+  <button type="button" id="pushNotificationBack" class="outline" data-view="admin">Back to Admin</button>
+</section>
 </main><footer><div class="footer-inner"><div class="footer-emblem"><img src="assets/ppl-2026-logo.webp" alt="PPL-2026 logo" width="80" height="80" loading="lazy" decoding="async"></div><div class="footer-copy"><strong>PPL-2026</strong><span>पुष्करणा प्रीमियर लीग 2026</span><small>स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में • आयोजक: मेहरों का गुड़ा</small></div><div class="footer-memorial"><img src="assets/lakshmilal-ji-portrait.webp?v=2" alt="स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा" width="240" height="431" loading="lazy" decoding="async"></div></div><button id="footerOrganiserLogin" type="button" class="footer-organiser-entry" data-view="organiserLogin">आयोजक लॉगिन</button></footer>
 <div id="modal" class="modal" hidden><div class="modalbox"><button id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261202-site-polish1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261203-alertmenu1"></script>
 </body></html>
