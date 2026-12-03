@@ -1498,6 +1498,7 @@ footer .footer-organiser-entry[hidden]{
 .mobile-alert-settings-panel #pushNotificationDeviceNote{margin:0}
 .mobile-alert-settings-panel #pushNotificationDeviceNote{line-height:1.55}
 @media(max-width:600px){
+  .topbar nav [data-view="admin"],.topbar #nav [data-view="admin"],
   .topbar nav .admin-alerts-nav,.topbar #nav .admin-alerts-nav{grid-column:span 2}
   .mobile-alert-settings-panel{padding:15px;gap:13px}
   .mobile-alert-settings-panel .push-notifications-heading{display:grid;gap:8px}
