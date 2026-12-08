@@ -143,6 +143,7 @@
   <button type="button" class="admin-tab active" role="tab" aria-selected="true" data-admin-tab="management"><span id="adminManagementTabLabel">टीम एवं खिलाड़ी</span><span id="adminTabAttentionBadge" class="admin-tab-attention-badge" hidden></span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="translations" tabindex="-1">भाषा रूपांतरण</button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="duplicates" tabindex="-1">डुप्लिकेट खिलाड़ी</button>
+  <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="whatsapp" tabindex="-1"><span id="whatsappEntryTabLabel">WhatsApp लिस्ट</span></button>
 </div>
 <div id="adminTabManagement" class="admin-tab-panel">
 <div class="section-head admin-management-head"><div><h2 id="adminManagementTitle">टीम और खिलाड़ी प्रबंधन</h2><p id="adminManagementIntro" class="muted">टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।</p></div></div>
@@ -172,6 +173,30 @@
 <div id="adminTabDuplicates" class="admin-tab-panel" hidden>
 <div class="section-head"><div><h2>Potential duplicate players</h2><p class="muted">Only administrators can view these identity details.</p></div></div><div id="duplicateQueue" class="panel"><p class="muted">No duplicate cases loaded.</p></div>
 </div>
+<div id="adminTabWhatsapp" class="admin-tab-panel" hidden>
+  <section class="whatsapp-entry-section" aria-labelledby="whatsappEntryTitle">
+    <div class="section-head admin-management-head"><div>
+      <h2 id="whatsappEntryTitle">WhatsApp Entry List</h2>
+      <p id="whatsappEntryIntro" class="muted">Generate the latest sport-wise team entry list, copy it, and paste it into any WhatsApp group.</p>
+    </div></div>
+    <div class="whatsapp-entry-toolbar">
+      <label for="whatsappEntryStatus"><span id="whatsappEntryStatusLabel">Include teams</span>
+        <select id="whatsappEntryStatus">
+          <option id="whatsappEntryAllActiveOption" value="active">All active entries (Pending + Confirmed)</option>
+          <option id="whatsappEntryConfirmedOption" value="Confirmed">Confirmed entries only</option>
+          <option id="whatsappEntryPendingOption" value="Pending">Pending entries only</option>
+        </select>
+      </label>
+      <div class="whatsapp-entry-actions">
+        <button type="button" id="refreshWhatsappEntryList" class="outline">Refresh list</button>
+        <button type="button" id="copyWhatsappEntryList" class="primary">Copy for WhatsApp</button>
+      </div>
+    </div>
+    <p id="whatsappEntryCounts" class="whatsapp-entry-counts" aria-live="polite"></p>
+    <textarea id="whatsappEntryText" class="whatsapp-entry-preview" rows="18" readonly spellcheck="false" aria-label="WhatsApp entry list preview"></textarea>
+    <p id="whatsappEntryFeedback" class="message" aria-live="polite"></p>
+  </section>
+</div>
 
 </section>
 <section id="adminNotifications" class="view">
@@ -200,5 +225,5 @@
 </section>
 </main><footer><div class="footer-inner"><div class="footer-emblem"><img src="assets/ppl-2026-logo.webp" alt="PPL-2026 logo" width="80" height="80" loading="lazy" decoding="async"></div><div class="footer-copy"><strong>PPL-2026</strong><span>पुष्करणा प्रीमियर लीग 2026</span><small>स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में • आयोजक: मेहरों का गुड़ा</small></div><div class="footer-memorial"><img src="assets/lakshmilal-ji-portrait.webp?v=2" alt="स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा" width="240" height="431" loading="lazy" decoding="async"></div></div></footer>
 <div id="modal" class="modal" hidden><div class="modalbox"><button id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261203-session-single-button2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261208-whatsapp-entry-list1"></script>
 </body></html>
