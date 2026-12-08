@@ -314,6 +314,21 @@ const LANGUAGE_TEXT = {
     adminTabManagement:"टीम एवं खिलाड़ी",
     adminTabTranslations:"भाषा रूपांतरण",
     adminTabDuplicates:"डुप्लिकेट खिलाड़ी",
+    adminTabWhatsapp:"WhatsApp लिस्ट",
+    whatsappEntryTitle:"व्हाट्सऐप एंट्री लिस्ट",
+    whatsappEntryIntro:"तीनों खेलों की ताज़ा टीम एंट्री लिस्ट तैयार करें, कॉपी करें और किसी भी WhatsApp ग्रुप में पेस्ट करें।",
+    whatsappEntryStatusLabel:"सूची में शामिल करें",
+    whatsappEntryAllActive:"सभी सक्रिय एंट्री (लंबित + कन्फर्म)",
+    whatsappEntryConfirmed:"केवल कन्फर्म एंट्री",
+    whatsappEntryPending:"केवल लंबित एंट्री",
+    whatsappEntryRefresh:"लिस्ट रिफ्रेश करें",
+    whatsappEntryCopy:"WhatsApp के लिए कॉपी करें",
+    whatsappEntryCopied:"लिस्ट कॉपी हो गई। अब इसे WhatsApp ग्रुप में पेस्ट करें।",
+    whatsappEntryCopyManual:"लिस्ट चुन ली गई है। Ctrl+C दबाकर कॉपी करें।",
+    whatsappEntryRefreshed:"लाइव पोर्टल से एंट्री लिस्ट अपडेट हो गई।",
+    whatsappEntryRefreshFailed:"एंट्री लिस्ट रिफ्रेश नहीं हो सकी।",
+    whatsappEntryEmpty:"अभी कोई एंट्री नहीं",
+    whatsappEntryCount:"क्रिकेट: {cricket} • वॉलीबॉल: {volleyball} • शूटिंगबॉल: {shooting}";
     adminTranslationsTitle:"नामों के भाषा रूपांतरण में सुधार",
     adminTranslationTabTeam:"टीम का नाम",
     adminTranslationTabPlayer:"खिलाड़ी का नाम",
@@ -530,6 +545,21 @@ slotLabel:"स्लॉट",
     adminTabManagement:"Teams & Players",
     adminTabTranslations:"Translation Corrections",
     adminTabDuplicates:"Duplicate Players",
+    adminTabWhatsapp:"WhatsApp List",
+    whatsappEntryTitle:"WhatsApp Entry List",
+    whatsappEntryIntro:"Generate the latest team entry list for all three sports, copy it, and paste it into any WhatsApp group.",
+    whatsappEntryStatusLabel:"Include teams",
+    whatsappEntryAllActive:"All active entries (Pending + Confirmed)",
+    whatsappEntryConfirmed:"Confirmed entries only",
+    whatsappEntryPending:"Pending entries only",
+    whatsappEntryRefresh:"Refresh list",
+    whatsappEntryCopy:"Copy for WhatsApp",
+    whatsappEntryCopied:"List copied. Paste it into a WhatsApp group.",
+    whatsappEntryCopyManual:"The list is selected. Press Ctrl+C to copy it.",
+    whatsappEntryRefreshed:"The entry list has been refreshed from the live portal.",
+    whatsappEntryRefreshFailed:"The entry list could not be refreshed.",
+    whatsappEntryEmpty:"No entries yet",
+    whatsappEntryCount:"Cricket: {cricket} • Volleyball: {volleyball} • Shooting Ball: {shooting}",
     adminTranslationsTitle:"Translation Corrections",
     adminTranslationTabTeam:"Team Name",
     adminTranslationTabPlayer:"Player Name",
@@ -835,6 +865,15 @@ function applyLanguage(language) {
     ['#adminTabs [data-admin-tab="management"]',"adminTabManagement"],
     ['#adminTabs [data-admin-tab="translations"]',"adminTabTranslations"],
     ['#adminTabs [data-admin-tab="duplicates"]',"adminTabDuplicates"],
+    ["#whatsappEntryTabLabel","adminTabWhatsapp"],
+    ["#whatsappEntryTitle","whatsappEntryTitle"],
+    ["#whatsappEntryIntro","whatsappEntryIntro"],
+    ["#whatsappEntryStatusLabel","whatsappEntryStatusLabel"],
+    ["#whatsappEntryAllActiveOption","whatsappEntryAllActive"],
+    ["#whatsappEntryConfirmedOption","whatsappEntryConfirmed"],
+    ["#whatsappEntryPendingOption","whatsappEntryPending"],
+    ["#refreshWhatsappEntryList","whatsappEntryRefresh"],
+    ["#copyWhatsappEntryList","whatsappEntryCopy"],
     ["#adminTranslationsTitle","adminTranslationsTitle"],
     ["#adminTranslationsIntro","adminTranslationsIntro"],
     ['#adminTranslationTabs [data-translation-category="team"]',"adminTranslationTabTeam"],
@@ -2297,7 +2336,7 @@ function renderPlayerDirectory(sportTeams) {
   }).join("");
 }
 function setAdminTab(tab) {
-  const allowed = ["management", "translations", "duplicates"];
+  const allowed = ["management", "translations", "duplicates", "whatsapp"];
   activeAdminTab = allowed.includes(tab) ? tab : "management";
   allowed.forEach((key) => {
     const panel = $("#adminTab" + key[0].toUpperCase() + key.slice(1));
@@ -2311,19 +2350,107 @@ function setAdminTab(tab) {
   });
 }
 
+function renderWhatsAppEntryList() {
+  const preview = $("#whatsappEntryText");
+  if (!preview) return;
+
+  const selectedStatus = $("#whatsappEntryStatus")?.value || "active";
+  const includedTeams = adminDirectoryTeams
+    .filter((team) => selectedStatus === "active"
+      ? ["Pending", "Confirmed"].includes(team.status)
+      : team.status === selectedStatus)
+    .slice()
+    .sort((a, b) => {
+      const aTime = Date.parse(a.created_at || "");
+      const bTime = Date.parse(b.created_at || "");
+      if (Number.isNaN(aTime) && Number.isNaN(bTime)) return 0;
+      if (Number.isNaN(aTime)) return 1;
+      if (Number.isNaN(bTime)) return -1;
+      return aTime - bTime;
+    });
+
+  const sections = [
+    { sport: "Cricket", heading: "क्रिकेट एंट्री लिस्ट" },
+    { sport: "Volleyball", heading: "वॉलीबॉल एंट्री लिस्ट" },
+    { sport: "Shooting Ball", heading: "शूटिंगबॉल एंट्री लिस्ट" }
+  ];
+
+  const counts = { Cricket: 0, Volleyball: 0, "Shooting Ball": 0 };
+  const messageSections = sections.map(({ sport, heading }) => {
+    const names = includedTeams
+      .filter((team) => team.sport === sport)
+      .map((team) => String(team.team_name || "").replace(/[\\r\\n]+/g, " ").replace(/\\s+/g, " ").trim())
+      .filter(Boolean);
+    counts[sport] = names.length;
+    const list = names.length
+      ? names.map((name, index) => (index + 1) + ". " + name).join("\\n")
+      : "अभी कोई एंट्री नहीं";
+    return heading + "\\n" + list;
+  });
+
+  preview.value = [
+    "अखिल मेवाड़ मालवा पुष्करणा प्रीमियर लीग 2026 - मेहरों का गुड़ा (PPL-16)",
+    "",
+    messageSections.join("\\n\\n")
+  ].join("\\n");
+
+  const countsElement = $("#whatsappEntryCounts");
+  if (countsElement) {
+    countsElement.textContent = t("whatsappEntryCount", {
+      cricket: counts.Cricket,
+      volleyball: counts.Volleyball,
+      shooting: counts["Shooting Ball"]
+    });
+  }
+}
+
+async function refreshWhatsAppEntryList() {
+  const button = $("#refreshWhatsappEntryList");
+  setBusy(button, true, t("loading"));
+  try {
+    const refreshed = await loadAdmin();
+    if (!refreshed) throw new Error(t("whatsappEntryRefreshFailed"));
+    showMessage("#whatsappEntryFeedback", t("whatsappEntryRefreshed"));
+  } catch (error) {
+    showMessage("#whatsappEntryFeedback", error.message || t("whatsappEntryRefreshFailed"), true);
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+async function copyWhatsAppEntryMessage() {
+  const preview = $("#whatsappEntryText");
+  if (!preview?.value) return;
+  try {
+    await navigator.clipboard.writeText(preview.value);
+    showMessage("#whatsappEntryFeedback", t("whatsappEntryCopied"));
+  } catch (_) {
+    preview.focus();
+    preview.select();
+    const copied = document.execCommand("copy");
+    showMessage(
+      "#whatsappEntryFeedback",
+      copied ? t("whatsappEntryCopied") : t("whatsappEntryCopyManual"),
+      !copied
+    );
+  }
+}
+
 async function loadAdmin() {
-  if (!supabaseClient || !isAdmin) return;
+  if (!supabaseClient || !isAdmin) return false;
   const { data: rawData, error } = await supabaseClient.rpc("ppl_admin_sheet_export");
   if (error) {
     $("#adminList").textContent = error.message;
-    return;
+    return false;
   }
   const data = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
   adminDirectoryTeams = data?.teams || [];
   adminDirectoryPlayers = data?.players || [];
   renderAdminDirectory();
+  renderWhatsAppEntryList();
   loadDirectoryTranslations();
   await loadAdminTranslations();
+  return true;
 }
 
 async function loadAdminTranslations() {
@@ -2878,6 +3005,9 @@ $("#adminTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-admin-tab]");
   if (button) setAdminTab(button.dataset.adminTab);
 });
+$("#whatsappEntryStatus").addEventListener("change", renderWhatsAppEntryList);
+$("#refreshWhatsappEntryList").addEventListener("click", refreshWhatsAppEntryList);
+$("#copyWhatsappEntryList").addEventListener("click", copyWhatsAppEntryMessage);
 $("#adminTranslationTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-translation-category]");
   if (button) setTranslationCategory(button.dataset.translationCategory);
