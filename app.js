@@ -321,14 +321,14 @@ const LANGUAGE_TEXT = {
     whatsappEntryAllActive:"सभी सक्रिय एंट्री (लंबित + कन्फर्म)",
     whatsappEntryConfirmed:"केवल कन्फर्म एंट्री",
     whatsappEntryPending:"केवल लंबित एंट्री",
-    whatsappEntryRefresh:"लिस्ट रिफ्रेश करें",
+    whatsappEntryRefresh:"लिस्ट रिफ्रेश करें",\n    whatsappEntryRefreshing:"रिफ्रेश हो रहा है…",
     whatsappEntryCopy:"WhatsApp के लिए कॉपी करें",
     whatsappEntryCopied:"लिस्ट कॉपी हो गई। अब इसे WhatsApp ग्रुप में पेस्ट करें।",
     whatsappEntryCopyManual:"लिस्ट चुन ली गई है। Ctrl+C दबाकर कॉपी करें।",
     whatsappEntryRefreshed:"लाइव पोर्टल से एंट्री लिस्ट अपडेट हो गई।",
     whatsappEntryRefreshFailed:"एंट्री लिस्ट रिफ्रेश नहीं हो सकी।",
     whatsappEntryEmpty:"अभी कोई एंट्री नहीं",
-    whatsappEntryCount:"क्रिकेट: {cricket} • वॉलीबॉल: {volleyball} • शूटिंगबॉल: {shooting}";
+    whatsappEntryCount:"क्रिकेट: {cricket} • वॉलीबॉल: {volleyball} • शूटिंगबॉल: {shooting}",
     adminTranslationsTitle:"नामों के भाषा रूपांतरण में सुधार",
     adminTranslationTabTeam:"टीम का नाम",
     adminTranslationTabPlayer:"खिलाड़ी का नाम",
@@ -552,7 +552,7 @@ slotLabel:"स्लॉट",
     whatsappEntryAllActive:"All active entries (Pending + Confirmed)",
     whatsappEntryConfirmed:"Confirmed entries only",
     whatsappEntryPending:"Pending entries only",
-    whatsappEntryRefresh:"Refresh list",
+    whatsappEntryRefresh:"Refresh list",\n    whatsappEntryRefreshing:"Refreshing…",
     whatsappEntryCopy:"Copy for WhatsApp",
     whatsappEntryCopied:"List copied. Paste it into a WhatsApp group.",
     whatsappEntryCopyManual:"The list is selected. Press Ctrl+C to copy it.",
@@ -896,7 +896,7 @@ function applyLanguage(language) {
     if (element) element.textContent = t(key);
   });
   syncOrganiserLoginEntries();
-  applyEntryInfoLanguage();
+  applyEntryInfoLanguage();\n  renderWhatsAppEntryList();
   const homeHeadings = $$("#home .section-head");
   if (homeHeadings[0]) {
     const eyebrow = homeHeadings[0].querySelector(".eyebrow");
@@ -2379,20 +2379,20 @@ function renderWhatsAppEntryList() {
   const messageSections = sections.map(({ sport, heading }) => {
     const names = includedTeams
       .filter((team) => team.sport === sport)
-      .map((team) => String(team.team_name || "").replace(/[\\r\\n]+/g, " ").replace(/\\s+/g, " ").trim())
+      .map((team) => String(team.team_name || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim())
       .filter(Boolean);
     counts[sport] = names.length;
     const list = names.length
-      ? names.map((name, index) => (index + 1) + ". " + name).join("\\n")
+      ? names.map((name, index) => (index + 1) + ". " + name).join("\n")
       : "अभी कोई एंट्री नहीं";
-    return heading + "\\n" + list;
+    return heading + "\n" + list;
   });
 
   preview.value = [
     "अखिल मेवाड़ मालवा पुष्करणा प्रीमियर लीग 2026 - मेहरों का गुड़ा (PPL-16)",
     "",
-    messageSections.join("\\n\\n")
-  ].join("\\n");
+    messageSections.join("\n\n")
+  ].join("\n");
 
   const countsElement = $("#whatsappEntryCounts");
   if (countsElement) {
@@ -2406,7 +2406,7 @@ function renderWhatsAppEntryList() {
 
 async function refreshWhatsAppEntryList() {
   const button = $("#refreshWhatsappEntryList");
-  setBusy(button, true, t("loading"));
+  setBusy(button, true, t("whatsappEntryRefreshing"));
   try {
     const refreshed = await loadAdmin();
     if (!refreshed) throw new Error(t("whatsappEntryRefreshFailed"));
