@@ -1540,8 +1540,8 @@ footer{display:block;padding:24px 18px 22px}
   font-family:'Noto Sans Devanagari','DM Sans',sans-serif;
   font-size:14px;
   line-height:1.8;
-  white-space:pre;
-  overflow-wrap:normal;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
 #whatsappEntryFeedback{margin:8px 0}
 @media(max-width:600px){
