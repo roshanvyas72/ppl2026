@@ -898,7 +898,8 @@ function applyLanguage(language) {
     if (element) element.textContent = t(key);
   });
   syncOrganiserLoginEntries();
-  applyEntryInfoLanguage();\n  renderWhatsAppEntryList();
+  applyEntryInfoLanguage();
+  renderWhatsAppEntryList();
   const homeHeadings = $$("#home .section-head");
   if (homeHeadings[0]) {
     const eyebrow = homeHeadings[0].querySelector(".eyebrow");
