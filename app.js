@@ -1032,6 +1032,7 @@ function applyLanguage(language) {
     if (sportOptions[1]) sportOptions[1].textContent = t("sportCricket");
     if (sportOptions[2]) sportOptions[2].textContent = t("sportVolleyball");
     if (sportOptions[3]) sportOptions[3].textContent = t("sportShootingBall");
+    if (sportOptions[4]) sportOptions[4].textContent = t("sportVolleyballGirls");
   }
   const adminSportOptions = $("#adminManageSport")?.options || [];
   if (adminSportOptions.length) {
