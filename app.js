@@ -1796,7 +1796,9 @@ function renderAnnouncements(items = []) {
     { title:t("announcementDirectoryTitle"), body:t("announcementDirectoryBody") },
     { title:t("announcementFixturesTitle"), body:t("announcementFixturesBody") }
   ];
-  const announcements = Array.isArray(items) && items.length ? items : defaultAnnouncements;
+  const publishedItems = Array.isArray(items) ? items : [];
+  const publishedTitles = new Set(publishedItems.map((item) => String(item.title || "").trim()));
+  const announcements = [...publishedItems, ...defaultAnnouncements.filter((item) => !publishedTitles.has(item.title))];
   $("#announcements").innerHTML = announcements.map((item, index) => {
     const number = String(index + 1).padStart(2, "0");
     const isGirlsVolleyballNotice = item.title === GIRLS_VOLLEY_ANNOUNCEMENT_TITLE;
