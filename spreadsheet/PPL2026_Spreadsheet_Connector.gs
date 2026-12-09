@@ -187,7 +187,7 @@ function setupPplManagementSheets() {
         ["24. Group A and Group B remain separate: no cross-group semi-finals. The Group A winner and Group B winner meet in the overall Final. The bracket uses Group A, Group B and Final in the Fixture Group field."],
         ["25. Winners and BYE teams do NOT move automatically. After each match, organisers manually enter the qualified team name in the next-round Team A or Team B slot on Fixtures, then enter the result."],
         ["26. Match Date, Match Time and Ground remain organiser-controlled. Enter these in Fixtures. The public Schedule shows a match after its date and ground are entered, grouped by date and then ground."],
-        ["27. Tournament dates are 1, 2 and 3 January 2027. Cricket ground dropdown: Maa Sukhdevi Khel Stadium Bedla - A, Maa Sukhdevi Khel Stadium Bedla - B, Maharana Pratap Khelgaon Stadium - A, Maharana Pratap Khelgaon Stadium - B. Volleyball ground dropdown: Ground A - Mehro Ka Guda, Ground B - Mehro Ka Guda. Shooting Ball ground: Shootingball Ground Mehro ka Guda."],
+        ["27. Tournament dates are 1, 2 and 3 January 2027. Cricket ground dropdown: Maa Sukhdevi Khel Stadium Bedla - A, Maa Sukhdevi Khel Stadium Bedla - B, Maharana Pratap Khelgaon Stadium - A, Maharana Pratap Khelgaon Stadium - B. Volleyball and Volleyball-Girls ground dropdown: Ground A - Mehro Ka Guda, Ground B - Mehro Ka Guda. Shooting Ball ground: Shootingball Ground Mehro ka Guda."],
         ["28. For any additional manual fixture, leave Match Key blank and the connector will generate a unique key. Use the exact key from Fixtures when entering its result."]
       ];
       sh.getRange(1,1,rows.length,1).setValues(rows);
@@ -579,7 +579,7 @@ function pplApplyFixtureGroundValidations_(sh,startRow=2,rowCount=null) {
     const cell=sh.getRange(start+i,13);
     let grounds=null;
     if(sport==="Cricket") grounds=PPL_CRICKET_GROUNDS;
-    else if(sport==="Volleyball") grounds=PPL_VOLLEYBALL_GROUNDS;
+    else if(sport==="Volleyball" || sport==="Volleyball-Girls") grounds=PPL_VOLLEYBALL_GROUNDS;
     else if(sport==="Shooting Ball") grounds=PPL_SHOOTING_BALL_GROUNDS;
 
     if(grounds) {
