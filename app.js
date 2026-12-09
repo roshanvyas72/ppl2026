@@ -1016,7 +1016,7 @@ function applyLanguage(language) {
   if (artLabel) artLabel.innerHTML = t("artLabelHtml");
 
   const registrationLabels = $$("#teamForm label");
-  ["captainMobileLabel","sportLabel","teamNameLabel","captainNameLabel","captainFatherNameLabel","captainVillageLabel"].forEach((key,index) =>
+  ["sportLabel","captainMobileLabel","teamNameLabel","captainNameLabel","captainFatherNameLabel","captainVillageLabel"].forEach((key,index) =>
     setLeadingLabel(registrationLabels[index],t(key))
   );
   const editLookupLabels = $$(".captain-edit-body > label");
