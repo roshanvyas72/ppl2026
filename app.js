@@ -349,7 +349,7 @@ const LANGUAGE_TEXT = {
     publicGirlsVolleyAnnouncementTitle:"बालिका वॉलीबॉल टीमों के लिए निःशुल्क पंजीकरण",
     publicGirlsVolleyAnnouncementBody:"PPL-16 में इस वर्ष बालिका वॉलीबॉल टीमों की एंट्री आमंत्रित है। बालिका टीमों के लिए पंजीकरण पूर्णतः निःशुल्क रहेगा। समाज के सभी परिवारों से अनुरोध है कि बेटियों को खेलों में भाग लेने के लिए प्रोत्साहित करें। आयोजक: पुष्करणा समाज – मेहरों का गुड़ा।",
     whatsappEntryTitle:"व्हाट्सऐप एंट्री लिस्ट",
-    whatsappEntryIntro:"डिफ़ॉल्ट सूची में लंबित और कन्फर्म टीमें शामिल होंगी; अस्वीकृत टीमें नहीं। स्थिति चुनें, सूची कॉपी करें और WhatsApp ग्रुप में पेस्ट करें।",
+    whatsappEntryIntro:"डिफ़ॉल्ट सूची में केवल कन्फर्म टीमें शामिल होंगी। लंबित या सभी सक्रिय एंट्री देखने के लिए दूसरी स्थिति चुनें, फिर सूची कॉपी करके WhatsApp ग्रुप में पेस्ट करें।",
     whatsappEntryStatusLabel:"सूची में शामिल करें",
     whatsappEntryAllActive:"सभी सक्रिय एंट्री (लंबित + कन्फर्म)",
     whatsappEntryConfirmed:"केवल कन्फर्म एंट्री",
@@ -609,7 +609,7 @@ slotLabel:"स्लॉट",
     publicGirlsVolleyAnnouncementTitle:"Free registration for girls’ volleyball teams",
     publicGirlsVolleyAnnouncementBody:"PPL-16 is inviting girls’ volleyball teams this year. Registration for all girls’ teams will be completely free. Families across the community are encouraged to support their daughters in participating. Organiser: Pushkarna Samaj – Mehro Ka Guda.",
     whatsappEntryTitle:"WhatsApp Entry List",
-    whatsappEntryIntro:"The default list includes Pending and Confirmed teams; Rejected teams are excluded. Choose a status, copy the list, and paste it into any WhatsApp group.",
+    whatsappEntryIntro:"By default, only Confirmed teams are included. Choose another status to include Pending or all active entries, then copy and paste the list into a WhatsApp group.",
     whatsappEntryStatusLabel:"Include teams",
     whatsappEntryAllActive:"All active entries (Pending + Confirmed)",
     whatsappEntryConfirmed:"Confirmed entries only",
@@ -2582,7 +2582,7 @@ function renderWhatsAppEntryList() {
   const preview = $("#whatsappEntryText");
   if (!preview) return;
 
-  const selectedStatus = $("#whatsappEntryStatus")?.value || "active";
+  const selectedStatus = $("#whatsappEntryStatus")?.value || "Confirmed";
   const includedTeams = adminDirectoryTeams
     .filter((team) => selectedStatus === "active"
       ? ["Pending", "Confirmed"].includes(team.status)
