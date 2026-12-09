@@ -2610,22 +2610,22 @@ function renderWhatsAppEntryList() {
   const messageSections = sections.map(({ sport, heading }) => {
     const names = includedTeams
       .filter((team) => team.sport === sport)
-      .map((team) => String(team.team_name || "").replace(/[\\r\\n]+/g, " ").replace(/\\s+/g, " ").trim())
+      .map((team) => String(team.team_name || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim())
       .filter(Boolean);
     counts[sport] = names.length;
     const list = names.length
-      ? names.map((name, index) => (index + 1) + ". " + name).join("\\n")
+      ? names.map((name, index) => (index + 1) + ". " + name).join("\n")
       : "अभी कोई एंट्री नहीं";
     visualSections.push({ heading, list });
     // WhatsApp renders text wrapped in single asterisks as bold.
-    return "*" + heading + "*\\n" + list;
+    return "*" + heading + "*\n" + list;
   });
 
   preview.value = [
     "*" + mainHeading + "*",
     "",
-    messageSections.join("\\n\\n")
-  ].join("\\n");
+    messageSections.join("\n\n")
+  ].join("\n");
 
   // Render a clean bold preview in the portal; keep WhatsApp markup in the
   // hidden textarea so the copied message retains native WhatsApp formatting.
