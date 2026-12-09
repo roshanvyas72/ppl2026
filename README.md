@@ -81,6 +81,8 @@ Run these migrations in Supabase SQL Editor, in this order:
 14. `supabase/migrations/20261129_prepare_sport_bracket_templates.sql` — creates blank Group A, Group B and Final bracket templates for Cricket, Volleyball and Shooting Ball.
 15. `supabase/migrations/20261201_ppl_whatsapp_notification_log.sql` — legacy WhatsApp alert log (the portal no longer invokes the WhatsApp function).
 16. `supabase/migrations/20261202_ppl_browser_push_notifications.sql` — creates private organiser-device subscription and notification log tables.
+17. `supabase/migrations/20261209122000_ppl_public_view_rls_and_rpc_hardening.sql` — changes public roster views to SECURITY INVOKER with confirmed-only RLS, restricts organiser RPC access, optimises published-content policies and indexes foreign keys.
+18. `supabase/migrations/20261209123000_ppl_public_actions_rate_limits_and_rpc_lockdown.sql` — adds a private persistent per-IP rate limiter and restricts public registration/captain-edit RPC execution to the server-side Edge Function.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names, fathers’ names and villages only. Captain/player mobile numbers and other private registration fields are excluded from this public view.
@@ -186,7 +188,7 @@ The workbook contains private mobile numbers and fathers' names. Share it only w
 
 ## Before wide public launch
 
-- Add CAPTCHA and request-rate controls to the public no-OTP form.
+- Add a Cloudflare Turnstile CAPTCHA for layered protection before wide public launch. Persistent per-IP rate limiting and a hidden honeypot are now implemented; Turnstile requires a site key and server-side secret from the Cloudflare account.
 - Confirm any additional eligibility rules and squad maximums beyond the minimum roster rules above.
 - Test registrations and cross-sport duplicate cases.
 - Configure backups and prepare a privacy notice/support contact.
