@@ -28,10 +28,10 @@ When using an existing workbook, replace the Apps Script with the latest `PPL202
 ## Connect and sync
 
 1. Open Extensions → Apps Script in the Google Sheet.
-2. Paste `PPL2026_Spreadsheet_Connector.gs` into `Code.gs` and Save.
-3. Reload the spreadsheet.
-4. Use PPL Admin → Connect organiser account and sign in using the same Supabase organiser email/password as the portal.
-5. Use PPL Admin → Refresh from portal to download current database records, including the consolidated Captains tab.
+2. Back up the existing `Code.gs` if you need a copy, then replace the **entire contents** of `Code.gs` with the latest `PPL2026_Spreadsheet_Connector.gs`. Do not append the new connector to the old script; constants such as `PPL_SPORTS` must be updated together.
+3. Save and reload the spreadsheet.
+4. Use PPL Admin → Connect organiser account if the organiser session is not already connected.
+5. Use PPL Admin → Refresh from portal. The current connector ensures the Girls' data/setup tabs and writes all four sport rows (including Girls' Volleyball) to Dashboard, with totals recalculated.
 
 ## Apply changes
 
