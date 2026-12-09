@@ -1551,3 +1551,25 @@ footer{display:block;padding:24px 18px 22px}
   .whatsapp-entry-actions button{width:100%;min-height:44px}
   .whatsapp-entry-preview{min-height:420px;padding:13px;font-size:13px}
 }
+
+
+/* Organiser-controlled website announcement approval */
+.website-announcement-section{margin:20px 0;max-width:920px}
+.website-announcement-reminder{margin:14px 0;padding:13px 16px;border:1px solid #ead3a2;border-left:4px solid #b77a2b;border-radius:12px;background:#fff9ed;color:#76521e;font-size:13px;line-height:1.65;font-weight:700}
+.website-announcement-preview-card{margin:14px 0;padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,#fff 0%,#f7f9fc 100%);box-shadow:0 8px 22px rgba(16,37,63,.06)}
+.website-announcement-preview-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.website-announcement-state{display:inline-flex;align-items:center;border-radius:999px;padding:7px 11px;background:#fff1d8;color:#875719;font-size:11px;font-weight:900}
+.website-announcement-state.is-published{background:#e8f6ed;color:#176b3a}
+.website-announcement-preview-tag{font-size:10px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+.website-announcement-preview-card h3{margin:0 0 9px;color:var(--navy);font-size:21px;line-height:1.4}
+.website-announcement-preview-card p{margin:0;color:var(--ink);font-size:14px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+.website-announcement-actions{display:flex;justify-content:flex-start;margin:16px 0 8px}
+.website-announcement-actions button{min-height:46px}
+#websiteAnnouncementFeedback{margin-top:8px}
+@media(max-width:600px){
+  .website-announcement-preview-card{padding:16px}
+  .website-announcement-preview-card h3{font-size:18px}
+  .website-announcement-preview-card p{font-size:13px;line-height:1.75}
+  .website-announcement-actions{display:grid}
+  .website-announcement-actions button{width:100%}
+}
