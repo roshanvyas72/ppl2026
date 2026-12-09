@@ -1957,7 +1957,7 @@ async function loadPublicData() {
   // error must never prevent an approved homepage banner from appearing.
   const announcementsPromise = supabaseClient
     .from("ppl_announcements")
-    .select("title,body,created_at,published_at")
+    .select("title,body,created_at,published_at,published")
     .eq("published", true)
     .order("created_at", { ascending: false });
 
