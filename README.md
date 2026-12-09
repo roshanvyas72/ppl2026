@@ -59,6 +59,8 @@ After the captain-edit migration is applied, every new registration receives a p
 
 Edits to a confirmed team automatically return it to Pending for organiser review. Rejected teams must contact the organisers. Existing teams registered before the edit-code migration do not receive edit codes retroactively; organisers can update those records from the Admin panel or private spreadsheet. A lost edit code cannot be recovered by public users; the organiser must assist.
 
+Public registration and captain self-edit requests are sent through the `ppl-public-actions` Supabase Edge Function. It validates the portal origin and public project key, enforces persistent per-IP rate limits (stored as keyed hashes rather than raw IP addresses), and rejects submissions that fill the off-screen honeypot field. Direct anonymous execution of the underlying `ppl_submit_team`, `ppl_captain_edit_load` and `ppl_captain_edit_team` database RPCs is disabled. A Cloudflare Turnstile CAPTCHA is still recommended for stronger bot protection before broad public promotion.
+
 ## Supabase setup
 
 The original schema and no-OTP migration have already been applied to the PPL 2026 project.
