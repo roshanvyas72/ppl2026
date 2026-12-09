@@ -18,6 +18,8 @@ const FIREBASE_CONFIG = {
 };
 const FIREBASE_VAPID_KEY = "BA4ZbEbn1jhKZvc6PkAp6UMFdiJcVOakXB5VDwQb4xjDJX6SkydtEOzgV6eoz5El4zXCHH29IIyBEtuhTKCMcyk";
 const PPL_VERIFICATION_WHATSAPP = "918947075154";
+const GIRLS_VOLLEY_ANNOUNCEMENT_TITLE = "बालिका वॉलीबॉल टीमों के लिए निःशुल्क पंजीकरण";
+const GIRLS_VOLLEY_ANNOUNCEMENT_BODY = "PPL-16 में इस वर्ष बालिका वॉलीबॉल टीमों की एंट्री आमंत्रित है। बालिका टीमों के लिए पंजीकरण पूर्णतः निःशुल्क रहेगा। समाज के सभी परिवारों से अनुरोध है कि बेटियों को खेलों में भाग लेने के लिए प्रोत्साहित करें। आयोजक: पुष्करणा समाज – मेहरों का गुड़ा।";
 let pplPushSdkPromise = null;
 let pplPushForegroundListenerAttached = false;
 
@@ -36,6 +38,7 @@ let activeResultSport = "Cricket";
 let activeDirectoryView = "teams";
 let adminDirectoryTeams = [];
 let adminDirectoryPlayers = [];
+let adminAnnouncements = [];
 let directoryTextTranslations = new Map();
 let scheduleTextTranslations = new Map();
 let adminTranslations = [];
@@ -315,6 +318,24 @@ const LANGUAGE_TEXT = {
     adminTabTranslations:"भाषा रूपांतरण",
     adminTabDuplicates:"डुप्लिकेट खिलाड़ी",
     adminTabWhatsapp:"WhatsApp लिस्ट",
+    adminTabAnnouncements:"वेबसाइट सूचना",
+    websiteAnnouncementPanelTitle:"वेबसाइट घोषणा की मंजूरी",
+    websiteAnnouncementIntro:"WhatsApp पर पूरा संदेश पोस्ट करने के बाद ही इस छोटी सूचना को वेबसाइट पर प्रकाशित करें।",
+    websiteAnnouncementWhatsAppReminder:"पहले अखिल समाज WhatsApp ग्रुप में पूरा संदेश भेजें। उसके बाद नीचे दिए गए बटन से वेबसाइट पर प्रकाशित करने की मंजूरी दें।",
+    websiteAnnouncementDraft:"ड्राफ्ट • सार्वजनिक वेबसाइट पर दिखाई नहीं दे रहा",
+    websiteAnnouncementLive:"प्रकाशित • अब सार्वजनिक वेबसाइट पर दिखाई दे रहा है",
+    websiteAnnouncementApprove:"मंजूरी दें और वेबसाइट पर प्रकाशित करें",
+    websiteAnnouncementHide:"वेबसाइट से हटाएँ",
+    websiteAnnouncementPublishing:"प्रकाशित किया जा रहा है…",
+    websiteAnnouncementHiding:"हटाया जा रहा है…",
+    websiteAnnouncementConfirmPublish:"क्या आपने अखिल समाज WhatsApp ग्रुप में पूरा संदेश पोस्ट कर दिया है? मंजूरी देने पर छोटी सूचना PPL वेबसाइट पर प्रकाशित हो जाएगी।",
+    websiteAnnouncementConfirmHide:"क्या आप इस सूचना को सार्वजनिक PPL वेबसाइट से हटाना चाहते हैं?",
+    websiteAnnouncementPublished:"सूचना अब PPL वेबसाइट पर प्रकाशित है।",
+    websiteAnnouncementHidden:"सूचना वेबसाइट से हटा दी गई है और ड्राफ्ट में रहेगी।",
+    websiteAnnouncementUnavailable:"घोषणा का ड्राफ्ट नहीं मिला। आयोजक से संपर्क करें।",
+    websiteAnnouncementSaveFailed:"घोषणा की स्थिति अपडेट नहीं हो सकी: ",
+    publicGirlsVolleyAnnouncementTitle:"बालिका वॉलीबॉल टीमों के लिए निःशुल्क पंजीकरण",
+    publicGirlsVolleyAnnouncementBody:"PPL-16 में इस वर्ष बालिका वॉलीबॉल टीमों की एंट्री आमंत्रित है। बालिका टीमों के लिए पंजीकरण पूर्णतः निःशुल्क रहेगा। समाज के सभी परिवारों से अनुरोध है कि बेटियों को खेलों में भाग लेने के लिए प्रोत्साहित करें। आयोजक: पुष्करणा समाज – मेहरों का गुड़ा।",
     whatsappEntryTitle:"व्हाट्सऐप एंट्री लिस्ट",
     whatsappEntryIntro:"डिफ़ॉल्ट सूची में लंबित और कन्फर्म टीमें शामिल होंगी; अस्वीकृत टीमें नहीं। स्थिति चुनें, सूची कॉपी करें और WhatsApp ग्रुप में पेस्ट करें।",
     whatsappEntryStatusLabel:"सूची में शामिल करें",
@@ -547,6 +568,24 @@ slotLabel:"स्लॉट",
     adminTabTranslations:"Translation Corrections",
     adminTabDuplicates:"Duplicate Players",
     adminTabWhatsapp:"WhatsApp List",
+    adminTabAnnouncements:"Website Notice",
+    websiteAnnouncementPanelTitle:"Website announcement approval",
+    websiteAnnouncementIntro:"Publish this short notice on the website only after you have posted the full announcement in the WhatsApp group.",
+    websiteAnnouncementWhatsAppReminder:"First post the complete message in the All Samaj WhatsApp group. Then approve publication on the website using the button below.",
+    websiteAnnouncementDraft:"Draft • hidden from the public website",
+    websiteAnnouncementLive:"Published • visible on the public website",
+    websiteAnnouncementApprove:"Approve & Publish on Website",
+    websiteAnnouncementHide:"Hide from Website",
+    websiteAnnouncementPublishing:"Publishing…",
+    websiteAnnouncementHiding:"Hiding…",
+    websiteAnnouncementConfirmPublish:"Have you posted the full announcement in the All Samaj WhatsApp group? Approving will publish the short notice on the PPL website.",
+    websiteAnnouncementConfirmHide:"Do you want to hide this notice from the public PPL website?",
+    websiteAnnouncementPublished:"The notice is now published on the PPL website.",
+    websiteAnnouncementHidden:"The notice has been hidden from the website and remains a draft.",
+    websiteAnnouncementUnavailable:"The announcement draft was not found. Please contact the organiser.",
+    websiteAnnouncementSaveFailed:"Could not update the announcement: ",
+    publicGirlsVolleyAnnouncementTitle:"Free registration for girls’ volleyball teams",
+    publicGirlsVolleyAnnouncementBody:"PPL-16 is inviting girls’ volleyball teams this year. Registration for all girls’ teams will be completely free. Families across the community are encouraged to support their daughters in participating. Organiser: Pushkarna Samaj – Mehro Ka Guda.",
     whatsappEntryTitle:"WhatsApp Entry List",
     whatsappEntryIntro:"The default list includes Pending and Confirmed teams; Rejected teams are excluded. Choose a status, copy the list, and paste it into any WhatsApp group.",
     whatsappEntryStatusLabel:"Include teams",
@@ -868,6 +907,10 @@ function applyLanguage(language) {
     ['#adminTabs [data-admin-tab="translations"]',"adminTabTranslations"],
     ['#adminTabs [data-admin-tab="duplicates"]',"adminTabDuplicates"],
     ["#whatsappEntryTabLabel","adminTabWhatsapp"],
+    ["#websiteAnnouncementTabLabel","adminTabAnnouncements"],
+    ["#websiteAnnouncementPanelTitle","websiteAnnouncementPanelTitle"],
+    ["#websiteAnnouncementIntro","websiteAnnouncementIntro"],
+    ["#websiteAnnouncementWhatsAppReminder","websiteAnnouncementWhatsAppReminder"],
     ["#whatsappEntryTitle","whatsappEntryTitle"],
     ["#whatsappEntryIntro","whatsappEntryIntro"],
     ["#whatsappEntryStatusLabel","whatsappEntryStatusLabel"],
@@ -900,7 +943,8 @@ function applyLanguage(language) {
   syncOrganiserLoginEntries();
   applyEntryInfoLanguage();
   renderWhatsAppEntryList();
-  const homeHeadings = $$("#home .section-head");
+  renderWebsiteAnnouncementApproval();
+  const homeHeadings = $("#home .section-head");
   if (homeHeadings[0]) {
     const eyebrow = homeHeadings[0].querySelector(".eyebrow");
     const heading = homeHeadings[0].querySelector("h2");
@@ -1755,11 +1799,14 @@ function renderAnnouncements(items = []) {
   const announcements = Array.isArray(items) && items.length ? items : defaultAnnouncements;
   $("#announcements").innerHTML = announcements.map((item, index) => {
     const number = String(index + 1).padStart(2, "0");
-    return '<article class="announcement-card" aria-label="' + escapeHtml(item.title) + '">' +
+    const isGirlsVolleyballNotice = item.title === GIRLS_VOLLEY_ANNOUNCEMENT_TITLE;
+    const displayTitle = isGirlsVolleyballNotice && currentLanguage === "en" ? t("publicGirlsVolleyAnnouncementTitle") : item.title;
+    const displayBody = isGirlsVolleyballNotice && currentLanguage === "en" ? t("publicGirlsVolleyAnnouncementBody") : item.body;
+    return '<article class="announcement-card" aria-label="' + escapeHtml(displayTitle) + '">' +
       '<div class="announcement-card-top"><span class="announcement-number">' + number +
       '</span><span class="announcement-kicker">PPL 2026 <i>•</i> OFFICIAL UPDATE</span><span class="announcement-card-accent" aria-hidden="true"></span></div>' +
-      '<strong class="announcement-title">' + escapeHtml(item.title) + '</strong>' +
-      '<p class="announcement-body">' + escapeHtml(item.body) + '</p>' +
+      '<strong class="announcement-title">' + escapeHtml(displayTitle) + '</strong>' +
+      '<p class="announcement-body">' + escapeHtml(displayBody) + '</p>' +
       '<span class="announcement-card-footer">PUSHKARNA PREMIER LEAGUE <span>2026</span></span>' +
       '</article>';
   }).join("");
@@ -2339,7 +2386,7 @@ function renderPlayerDirectory(sportTeams) {
   }).join("");
 }
 function setAdminTab(tab) {
-  const allowed = ["management", "translations", "duplicates", "whatsapp"];
+  const allowed = ["management", "translations", "duplicates", "whatsapp", "announcements"];
   activeAdminTab = allowed.includes(tab) ? tab : "management";
   allowed.forEach((key) => {
     const panel = $("#adminTab" + key[0].toUpperCase() + key.slice(1));
@@ -2439,6 +2486,79 @@ async function copyWhatsAppEntryMessage() {
   }
 }
 
+function getGirlsVolleyballAnnouncement() {
+  return adminAnnouncements.find((item) => item.title === GIRLS_VOLLEY_ANNOUNCEMENT_TITLE) || null;
+}
+
+function renderWebsiteAnnouncementApproval() {
+  const button = $("#websiteAnnouncementPublishToggle");
+  if (!button) return;
+  const record = getGirlsVolleyballAnnouncement();
+  const title = $("#websiteAnnouncementPreviewTitle");
+  const body = $("#websiteAnnouncementPreviewBody");
+  const state = $("#websiteAnnouncementState");
+  if (!record) {
+    if (title) title.textContent = GIRLS_VOLLEY_ANNOUNCEMENT_TITLE;
+    if (body) body.textContent = GIRLS_VOLLEY_ANNOUNCEMENT_BODY;
+    if (state) state.textContent = t("websiteAnnouncementUnavailable");
+    button.disabled = true;
+    button.textContent = t("websiteAnnouncementUnavailable");
+    return;
+  }
+  if (title) title.textContent = record.title;
+  if (body) body.textContent = record.body;
+  if (state) {
+    state.textContent = record.published ? t("websiteAnnouncementLive") : t("websiteAnnouncementDraft");
+    state.classList.toggle("is-published", Boolean(record.published));
+  }
+  button.disabled = false;
+  button.dataset.announcementId = record.id;
+  button.textContent = record.published ? t("websiteAnnouncementHide") : t("websiteAnnouncementApprove");
+  button.classList.toggle("primary", !record.published);
+  button.classList.toggle("outline", Boolean(record.published));
+}
+
+async function toggleWebsiteAnnouncementPublication() {
+  if (!isAdmin) return;
+  const record = getGirlsVolleyballAnnouncement();
+  if (!record?.id) {
+    showMessage("#websiteAnnouncementFeedback", t("websiteAnnouncementUnavailable"), true);
+    return;
+  }
+  const publish = !record.published;
+  const confirmationKey = publish ? "websiteAnnouncementConfirmPublish" : "websiteAnnouncementConfirmHide";
+  if (!window.confirm(t(confirmationKey))) return;
+
+  const button = $("#websiteAnnouncementPublishToggle");
+  setBusy(button, true, t(publish ? "websiteAnnouncementPublishing" : "websiteAnnouncementHiding"));
+  try {
+    const { error } = await supabaseClient.rpc("ppl_admin_sheet_apply", {
+      p_team_changes: [],
+      p_player_changes: [],
+      p_fixture_changes: [],
+      p_result_changes: [],
+      p_announcement_changes: [{
+        id: record.id,
+        action: "UPDATE",
+        title: record.title,
+        body: record.body,
+        published: publish
+      }]
+    });
+    if (error) throw error;
+    await loadAdmin();
+    await loadPublicData();
+    showMessage("#websiteAnnouncementFeedback", t(publish ? "websiteAnnouncementPublished" : "websiteAnnouncementHidden"));
+  } catch (error) {
+    showMessage("#websiteAnnouncementFeedback", t("websiteAnnouncementSaveFailed") + (error.message || ""), true);
+  } finally {
+    if (button?.isConnected) {
+      setBusy(button, false);
+      renderWebsiteAnnouncementApproval();
+    }
+  }
+}
+
 async function loadAdmin() {
   if (!supabaseClient || !isAdmin) return false;
   const { data: rawData, error } = await supabaseClient.rpc("ppl_admin_sheet_export");
@@ -2449,8 +2569,10 @@ async function loadAdmin() {
   const data = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
   adminDirectoryTeams = data?.teams || [];
   adminDirectoryPlayers = data?.players || [];
+  adminAnnouncements = data?.announcements || [];
   renderAdminDirectory();
   renderWhatsAppEntryList();
+  renderWebsiteAnnouncementApproval();
   loadDirectoryTranslations();
   await loadAdminTranslations();
   return true;
@@ -3011,6 +3133,7 @@ $("#adminTabs").addEventListener("click", (event) => {
 $("#whatsappEntryStatus").addEventListener("change", renderWhatsAppEntryList);
 $("#refreshWhatsappEntryList").addEventListener("click", refreshWhatsAppEntryList);
 $("#copyWhatsappEntryList").addEventListener("click", copyWhatsAppEntryMessage);
+$("#websiteAnnouncementPublishToggle").addEventListener("click", toggleWebsiteAnnouncementPublication);
 $("#adminTranslationTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-translation-category]");
   if (button) setTranslationCategory(button.dataset.translationCategory);
