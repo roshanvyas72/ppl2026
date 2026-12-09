@@ -76,6 +76,25 @@ function setView(viewId) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+async function invokePplPublicAction(action, payload = {}) {
+  const { data, error } = await supabaseClient.functions.invoke("ppl-public-actions", {
+    body: { action, ...payload }
+  });
+  if (error) {
+    let message = data?.error || "";
+    const response = error.context;
+    if (!message && response && typeof response.clone === "function") {
+      try {
+        const detail = await response.clone().json();
+        message = detail?.error || detail?.message || "";
+      } catch (_) {}
+    }
+    throw new Error(message || error.message || t("loadFailed"));
+  }
+  if (data?.error) throw new Error(String(data.error));
+  return data;
+}
+
 function setBusy(button, busy, busyText = "Please wait…") {
   if (!button) return;
   if (busy) {
@@ -1304,11 +1323,11 @@ async function loadCaptainEditTeam() {
   showMessage("#captainEditLookupMsg",t("checkingEditCode"));
   $("#captainEditForm").hidden=true;
   try {
-    const {data,error}=await supabaseClient.rpc("ppl_captain_edit_load",{
-      p_registration_code:registrationCode,
-      p_edit_code:securityKey
+    const data=await invokePplPublicAction("captain_edit_load",{
+      registration_code:registrationCode,
+      edit_code:securityKey,
+      website:$("#captainEditWebsite").value
     });
-    if(error) throw error;
     const result=typeof data==="string"?JSON.parse(data):data;
     const team=result.team;
     $("#captainEditSport").textContent=displaySport(team.sport);
@@ -1386,19 +1405,19 @@ async function saveCaptainEdit(event) {
   setBusy(button,true,t("savingChanges"));
   showMessage("#captainEditLookupMsg",t("checkingDuplicates"));
   try {
-    const {data,error}=await supabaseClient.rpc("ppl_captain_edit_team",{
-      p_registration_code:$("#captainEditRef").value.trim().toUpperCase(),
-      p_edit_code:$("#captainEditCode").value.trim(),
-      p_team:{
+    const data=await invokePplPublicAction("captain_edit_save",{
+      registration_code:$("#captainEditRef").value.trim().toUpperCase(),
+      edit_code:$("#captainEditCode").value.trim(),
+      team:{
         team_name:$("#captainEditTeamName").value.trim(),
         village:$("#captainEditVillage").value.trim(),
         captain_name:$("#captainEditCaptainName").value.trim(),
         captain_father_name:captainFatherName,
         captain_phone:phone
       },
-      p_players:players
+      players,
+      website:$("#captainEditWebsite").value
     });
-    if(error) throw error;
     const result=typeof data==="string"?JSON.parse(data):data;
     if (result.security_key) $("#captainEditCode").value = result.security_key;
     const duplicateText = result.duplicate_review ? t("duplicateFlagNotice") : "";
@@ -1825,16 +1844,10 @@ async function submitTeam(event) {
   showMessage("#regMsg", t("checkingPlayerRecords"));
   try {
     // Public registration: captain mobile is collected but is not ownership-verified.
-    const { data, error } = await supabaseClient.rpc("ppl_submit_team", {
-      p_sport: team.sport,
-      p_team_name: team.team_name,
-      p_village: team.village,
-      p_captain_name: team.captain_name,
-      p_captain_father_name: team.captain_father_name,
-      p_captain_phone: team.captain_phone,
-      p_players: team.players
+    const data = await invokePplPublicAction("register_team", {
+      team,
+      website:$("#registrationWebsite").value
     });
-    if (error) throw error;
     const result = typeof data === "string" ? JSON.parse(data) : data;
 
     // Trigger a best-effort organiser browser push alert. Registration succeeds
