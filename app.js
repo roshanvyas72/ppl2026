@@ -811,10 +811,12 @@ function applyEntryInfoLanguage() {
     ["entryPeriodNote","entryPeriodNote"],
     ["entryCricketLabel","entryCricketLabel"],
     ["entryVolleyballLabel","entryVolleyballLabel"],
+    ["entryVolleyballGirlsLabel","entryVolleyballGirlsLabel"],
     ["entryShootingBallLabel","entryShootingBallLabel"],
     ["entryFeeLabel1","entryFeeLabel"],
     ["entryFeeLabel2","entryFeeLabel"],
     ["entryFeeLabel3","entryFeeLabel"],
+    ["entryFeeLabel4","entryFeeNoCharge"],
     ["paymentEyebrow","paymentEyebrow"],
     ["paymentTitle","paymentTitle"],
     ["paymentInstructions","paymentInstructions"],
@@ -826,6 +828,8 @@ function applyEntryInfoLanguage() {
     ["paymentQrSanjayCaption","paymentQrSanjayCaption"],
     ["paymentQrSanjayPayee","paymentQrSanjayPayee"],
   ];
+  const girlsOption = document.querySelector("#sport option[value='Volleyball-Girls']");
+  if (girlsOption) girlsOption.textContent = t("sportVolleyballGirls");
   entries.forEach(([id,key]) => {
     const element = document.getElementById(id);
     if (element) element.textContent = t(key);
@@ -867,6 +871,7 @@ function applyLanguage(language) {
     ["#home .stats article:nth-child(2) span","sportCricket"],
     ["#home .stats article:nth-child(3) span","sportVolleyball"],
     ["#home .stats article:nth-child(4) span","sportShootingBall"],
+    ["#home .stats article:nth-child(5) span","sportVolleyballGirls"],
     ["#home .section-head:nth-of-type(1) .eyebrow","sectionTournament"],
     ["#home .section-head:nth-of-type(1) h2","sectionOurSports"],
     ["#home .sport:nth-child(1) h3","sportCricket"],
@@ -875,9 +880,12 @@ function applyLanguage(language) {
     ["#home .sport:nth-child(2) p","volleyballRule"],
     ["#home .sport:nth-child(3) h3","sportShootingBall"],
     ["#home .sport:nth-child(3) p","shootingRule"],
+    ["#home .sport:nth-child(4) h3","sportVolleyballGirls"],
+    ["#home .sport:nth-child(4) p","volleyballGirlsRule"],
     ["#home .sport:nth-child(1) button","registerSport"],
     ["#home .sport:nth-child(2) button","registerSport"],
     ["#home .sport:nth-child(3) button","registerSport"],
+    ["#home .sport:nth-child(4) button","registerSport"],
     ["#home .section-head:nth-of-type(2) .eyebrow","sectionLatest"],
     ["#home .section-head:nth-of-type(2) h2","sectionUpdates"],
     ["#register .page-head .eyebrow","teamEntry"],
@@ -1031,6 +1039,7 @@ function applyLanguage(language) {
     if (adminSportOptions[1]) adminSportOptions[1].textContent = t("sportCricket");
     if (adminSportOptions[2]) adminSportOptions[2].textContent = t("sportVolleyball");
     if (adminSportOptions[3]) adminSportOptions[3].textContent = t("sportShootingBall");
+    if (adminSportOptions[4]) adminSportOptions[4].textContent = t("sportVolleyballGirls");
   }
   const statusLabel = $("#adminStatusLabel");
   if (statusLabel) statusLabel.textContent = t("adminStatusLabel");
@@ -1045,12 +1054,15 @@ function applyLanguage(language) {
     ["#publicSportTabs [data-public-sport='Cricket']","sportCricket","🏏 "],
     ["#publicSportTabs [data-public-sport='Volleyball']","sportVolleyball","🏐 "],
     ["#publicSportTabs [data-public-sport='Shooting Ball']","sportShootingBall",""],
+    ["#publicSportTabs [data-public-sport='Volleyball-Girls']","sportVolleyballGirls","🏐 "],
     ["#fixtureSportTabs [data-fixture-sport='Cricket']","sportCricket","🏏 "],
     ["#fixtureSportTabs [data-fixture-sport='Volleyball']","sportVolleyball","🏐 "],
     ["#fixtureSportTabs [data-fixture-sport='Shooting Ball']","sportShootingBall",""],
+    ["#fixtureSportTabs [data-fixture-sport='Volleyball-Girls']","sportVolleyballGirls","🏐 "],
     ["#resultSportTabs [data-result-sport='Cricket']","sportCricket","🏏 "],
     ["#resultSportTabs [data-result-sport='Volleyball']","sportVolleyball","🏐 "],
-    ["#resultSportTabs [data-result-sport='Shooting Ball']","sportShootingBall",""]
+    ["#resultSportTabs [data-result-sport='Shooting Ball']","sportShootingBall",""],
+    ["#resultSportTabs [data-result-sport='Volleyball-Girls']","sportVolleyballGirls","🏐 "]
   ];
   sportTabLabels.forEach(([selector,key,prefix]) => {
     const button = $(selector);
@@ -1940,17 +1952,20 @@ async function loadPublicData() {
     const sportTeamCounts = {
       Cricket: publicTeams.filter((team) => team.sport === "Cricket").length,
       Volleyball: publicTeams.filter((team) => team.sport === "Volleyball").length,
+      "Volleyball-Girls": publicTeams.filter((team) => team.sport === "Volleyball-Girls").length,
       "Shooting Ball": publicTeams.filter((team) => team.sport === "Shooting Ball").length
     };
     const totalSportRegistrations =
-      sportTeamCounts.Cricket + sportTeamCounts.Volleyball + sportTeamCounts["Shooting Ball"];
+      sportTeamCounts.Cricket + sportTeamCounts.Volleyball + sportTeamCounts["Volleyball-Girls"] + sportTeamCounts["Shooting Ball"];
 
     $("#statTeams").textContent = totalSportRegistrations;
     $("#statCricket").textContent = sportTeamCounts.Cricket;
     $("#statVolley").textContent = sportTeamCounts.Volleyball;
+    $("#statVolleyGirls").textContent = sportTeamCounts["Volleyball-Girls"];
     $("#statShoot").textContent = sportTeamCounts["Shooting Ball"];
     $("#countCricket").textContent = sportTeamCounts.Cricket;
     $("#countVolleyball").textContent = sportTeamCounts.Volleyball;
+    $("#countVolleyballGirls").textContent = sportTeamCounts["Volleyball-Girls"];
     $("#countShootingBall").textContent = sportTeamCounts["Shooting Ball"];
   } catch (error) {
     $("#teamList").textContent = t("directoryUnavailable");
@@ -2559,10 +2574,11 @@ function renderWhatsAppEntryList() {
   const sections = [
     { sport: "Cricket", heading: "क्रिकेट एंट्री लिस्ट" },
     { sport: "Volleyball", heading: "वॉलीबॉल एंट्री लिस्ट" },
+    { sport: "Volleyball-Girls", heading: "बालिका वॉलीबॉल एंट्री लिस्ट" },
     { sport: "Shooting Ball", heading: "शूटिंगबॉल एंट्री लिस्ट" }
   ];
 
-  const counts = { Cricket: 0, Volleyball: 0, "Shooting Ball": 0 };
+  const counts = { Cricket: 0, Volleyball: 0, "Volleyball-Girls": 0, "Shooting Ball": 0 };
   const messageSections = sections.map(({ sport, heading }) => {
     const names = includedTeams
       .filter((team) => team.sport === sport)
@@ -2586,6 +2602,7 @@ function renderWhatsAppEntryList() {
     countsElement.textContent = t("whatsappEntryCount", {
       cricket: counts.Cricket,
       volleyball: counts.Volleyball,
+      volleyballGirls: counts["Volleyball-Girls"],
       shooting: counts["Shooting Ball"]
     });
   }
@@ -2857,11 +2874,12 @@ function renderAdminQueueSummary() {
   const sportFilter = $("#adminManageSport")?.value || "";
   const teams = adminDirectoryTeams.filter((team) => !sportFilter || team.sport === sportFilter);
   const inReview = teams.filter((team) => team.status !== "Rejected" && team.status !== "Confirmed");
+  const requiresPayment = (team) => team.sport !== "Volleyball-Girls";
   const captainPending = inReview.filter((team) => !team.captain_verified_at).length;
-  const paymentPending = inReview.filter((team) => !team.payment_verified_at).length;
-  const ready = inReview.filter((team) => Boolean(team.captain_verified_at) && Boolean(team.payment_verified_at) && team.status === "Pending").length;
+  const paymentPending = inReview.filter((team) => requiresPayment(team) && !team.payment_verified_at).length;
+  const ready = inReview.filter((team) => Boolean(team.captain_verified_at) && (!requiresPayment(team) || Boolean(team.payment_verified_at)) && team.status === "Pending").length;
   const confirmed = teams.filter((team) => team.status === "Confirmed").length;
-  const attention = inReview.filter((team) => !team.captain_verified_at || !team.payment_verified_at).length;
+  const attention = inReview.filter((team) => !team.captain_verified_at || (requiresPayment(team) && !team.payment_verified_at)).length;
   const badge = $("#adminNeedsAttention");
   if (badge) badge.textContent = t("adminNeedsAttention") + ": " + attention;
   const tabBadge = $("#adminTabAttentionBadge");
@@ -2890,8 +2908,8 @@ function renderAdminDirectory() {
   const query = ($("#adminManageSearch")?.value || "").trim().toLocaleLowerCase();
   const teams = adminDirectoryTeams.filter((team) => {
     if (activeAdminQuickFilter === "captain_pending" && (team.status === "Rejected" || team.status === "Confirmed" || team.captain_verified_at)) return false;
-    if (activeAdminQuickFilter === "payment_pending" && (team.status === "Rejected" || team.status === "Confirmed" || team.payment_verified_at)) return false;
-    if (activeAdminQuickFilter === "ready" && (team.status !== "Pending" || !team.captain_verified_at || !team.payment_verified_at)) return false;
+    if (activeAdminQuickFilter === "payment_pending" && (team.status === "Rejected" || team.status === "Confirmed" || team.sport === "Volleyball-Girls" || team.payment_verified_at)) return false;
+    if (activeAdminQuickFilter === "ready" && (team.status !== "Pending" || !team.captain_verified_at || (team.sport !== "Volleyball-Girls" && !team.payment_verified_at))) return false;
     if (activeAdminQuickFilter === "confirmed" && team.status !== "Confirmed") return false;
     if (statusFilter && team.status !== statusFilter) return false;
     if (sportFilter && team.sport !== sportFilter) return false;
@@ -2916,36 +2934,43 @@ function renderAdminDirectory() {
         escapeHtml(t("adminEditPlayer")) + '</button><button type="button" class="small danger-button" data-admin-delete-player="' +
         escapeHtml(player.id) + '">' + escapeHtml(t("adminDeletePlayer")) + '</button></div></article>'
       ).join("") + '</div></details>' : '<p class="muted admin-no-players">' + escapeHtml(t("adminNoPlayers")) + '</p>';
+    const noEntryFee = team.sport === "Volleyball-Girls";
     const captainVerified = Boolean(team.captain_verified_at);
     const paymentVerified = Boolean(team.payment_verified_at);
+    const paymentSatisfied = noEntryFee || paymentVerified;
     const captainVerifiedDate = formatVerificationTimestamp(team.captain_verified_at);
     const paymentVerifiedDate = formatVerificationTimestamp(team.payment_verified_at);
-    const verificationPanel =
-      '<div class="team-verification-panel">' +
-        '<div class="team-verification-row"><div><strong>' + escapeHtml(t("captainVerificationLabel")) + '</strong><small>' +
-          escapeHtml(t("captainMatchInstruction")) + '</small>' +
-          (captainVerifiedDate ? '<small>' + escapeHtml(captainVerifiedDate) + (team.captain_verification_method ? ' · ' + escapeHtml(team.captain_verification_method) : '') + '</small>' : '') +
-        '</div><span class="verification-state ' + (captainVerified ? 'is-verified' : 'is-pending') + '">' +
-          escapeHtml(t(captainVerified ? "verificationDone" : "verificationPending")) + '</span>' +
-          (!captainVerified ? '<select class="verification-method-select" data-captain-method aria-label="' + escapeHtml(t("verificationMethodLabel")) + '">' +
-            '<option value="whatsapp">' + escapeHtml(t("verificationMethodWhatsApp")) + '</option>' +
-            '<option value="phone">' + escapeHtml(t("verificationMethodPhone")) + '</option>' +
-            '<option value="in_person">' + escapeHtml(t("verificationMethodInPerson")) + '</option>' +
-            '<option value="community_reference">' + escapeHtml(t("verificationMethodCommunity")) + '</option>' +
-          '</select>' : '') +
-          '<button type="button" class="small ' + (captainVerified ? 'outline' : 'primary') + '" data-captain-verify="' + (!captainVerified) + '" data-id="' + escapeHtml(team.id) + '">' +
-          escapeHtml(t(captainVerified ? "undoCaptainVerification" : "verifyCaptainAction")) + '</button></div>' +
-        '<div class="team-verification-row"><div><strong>' + escapeHtml(t("paymentVerificationLabel")) + '</strong>' +
+    const captainVerificationRow =
+      '<div class="team-verification-row"><div><strong>' + escapeHtml(t("captainVerificationLabel")) + '</strong><small>' +
+        escapeHtml(t("captainMatchInstruction")) + '</small>' +
+        (captainVerifiedDate ? '<small>' + escapeHtml(captainVerifiedDate) + (team.captain_verification_method ? ' · ' + escapeHtml(team.captain_verification_method) : '') + '</small>' : '') +
+      '</div><span class="verification-state ' + (captainVerified ? 'is-verified' : 'is-pending') + '">' +
+        escapeHtml(t(captainVerified ? "verificationDone" : "verificationPending")) + '</span>' +
+        (!captainVerified ? '<select class="verification-method-select" data-captain-method aria-label="' + escapeHtml(t("verificationMethodLabel")) + '">' +
+          '<option value="whatsapp">' + escapeHtml(t("verificationMethodWhatsApp")) + '</option>' +
+          '<option value="phone">' + escapeHtml(t("verificationMethodPhone")) + '</option>' +
+          '<option value="in_person">' + escapeHtml(t("verificationMethodInPerson")) + '</option>' +
+          '<option value="community_reference">' + escapeHtml(t("verificationMethodCommunity")) + '</option>' +
+        '</select>' : '') +
+        '<button type="button" class="small ' + (captainVerified ? 'outline' : 'primary') + '" data-captain-verify="' + (!captainVerified) + '" data-id="' + escapeHtml(team.id) + '">' +
+        escapeHtml(t(captainVerified ? "undoCaptainVerification" : "verifyCaptainAction")) + '</button></div>';
+    const paymentVerificationRow = noEntryFee
+      ? '<div class="team-verification-row"><div><strong>' + escapeHtml(t("paymentVerificationLabel")) + '</strong><small>' +
+          escapeHtml(t("noEntryFeeHelp")) + '</small></div><span class="verification-state is-verified">' +
+          escapeHtml(t("noEntryFeeStatus")) + '</span></div>'
+      : '<div class="team-verification-row"><div><strong>' + escapeHtml(t("paymentVerificationLabel")) + '</strong>' +
           (paymentVerifiedDate ? '<small>' + escapeHtml(paymentVerifiedDate) + '</small>' : '') +
         '</div><span class="verification-state ' + (paymentVerified ? 'is-verified' : 'is-pending') + '">' +
           escapeHtml(t(paymentVerified ? "verificationDone" : "verificationPending")) + '</span>' +
           '<button type="button" class="small ' + (paymentVerified ? 'outline' : 'primary') + '" data-payment-verify="' + (!paymentVerified) + '" data-id="' + escapeHtml(team.id) + '">' +
-          escapeHtml(t(paymentVerified ? "undoPaymentVerification" : "markPaymentVerified")) + '</button></div>' +
-        ((!captainVerified || !paymentVerified) && team.status !== "Rejected"
-          ? '<small class="verification-blocked-note">' + escapeHtml(t("confirmationBlocked")) + '</small>'
+          escapeHtml(t(paymentVerified ? "undoPaymentVerification" : "markPaymentVerified")) + '</button></div>';
+    const verificationPanel =
+      '<div class="team-verification-panel">' + captainVerificationRow + paymentVerificationRow +
+        ((!captainVerified || !paymentSatisfied) && team.status !== "Rejected"
+          ? '<small class="verification-blocked-note">' + escapeHtml(t(noEntryFee ? "confirmationCaptainOnly" : "confirmationBlocked")) + '</small>'
           : '') +
       '</div>';
-    const canConfirm = captainVerified && paymentVerified;
+    const canConfirm = captainVerified && paymentSatisfied;
     return '<article class="admincard admin-team-card"><div class="admin-team-main"><strong>' +
       escapeHtml(directoryText(team.team_name)) + ' • ' + escapeHtml(displaySport(team.sport)) + '</strong>' +
       '<p>' + escapeHtml(t("adminCaptainName")) + ': ' + escapeHtml(directoryText(team.captain_name)) +
@@ -2983,7 +3008,7 @@ function openAdminTeamEditor(teamId) {
     escapeHtml(t("adminOriginalTextNote")) + '</p><form id="adminTeamEditForm">' +
     renderAdminEditorField(t("adminTeamName"),"adminEditTeamName",team.team_name,80) +
     '<label>' + escapeHtml(t("adminTeamSport")) + '<select id="adminEditTeamSport" required>' +
-    ['Cricket','Volleyball','Shooting Ball'].map((sport) => '<option value="' + sport + '"' +
+    ['Cricket','Volleyball','Volleyball-Girls','Shooting Ball'].map((sport) => '<option value="' + sport + '"' +
       (team.sport === sport ? ' selected' : '') + '>' + escapeHtml(displaySport(sport)) + '</option>').join("") + '</select></label>' +
     renderAdminEditorField(t("adminCaptainName"),"adminEditCaptainName",team.captain_name,100) +
     renderAdminEditorField(t("adminCaptainFatherName"),"adminEditCaptainFather",team.captain_father_name,100) +
