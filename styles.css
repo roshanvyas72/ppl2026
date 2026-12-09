@@ -1648,17 +1648,36 @@ footer{display:block;padding:24px 18px 22px}
 }
 
 
-/* CricHeroes public tournament iframe page (free public-page attempt) */
-.cricheroes-live-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 15px}
-.cricheroes-open-full{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
-.cricheroes-embed-shell{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 10px 28px rgba(16,37,63,.07)}
-.cricheroes-embed-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 17px;border-bottom:1px solid var(--line);color:var(--navy);font-size:13px}
-.cricheroes-embed-heading span{color:var(--muted);font-size:11px;font-weight:700}
-#cricheroesTournamentFrame{display:block;width:100%;height:min(82vh,1000px);min-height:680px;border:0;background:#fff}
-.cricheroes-embed-note{margin:12px 2px;color:var(--muted);font-size:12px;line-height:1.65}
-@media(max-width:600px){
-  .cricheroes-live-actions{display:grid;grid-template-columns:1fr}
-  .cricheroes-open-full{width:100%;text-align:center}
-  .cricheroes-embed-heading{padding:11px 13px}
-  #cricheroesTournamentFrame{height:78vh;min-height:620px}
+/* PPL-16 CricHeroes live match centre — external page link, no blocked iframe */
+.cricheroes-live-card{
+  position:relative;display:grid;grid-template-columns:220px minmax(0,1fr);align-items:center;gap:28px;
+  max-width:980px;min-height:300px;margin:12px 0 16px;padding:30px;overflow:hidden;
+  border:1px solid rgba(218,174,106,.55);border-radius:22px;color:#fff;
+  background:radial-gradient(circle at 15% 45%,rgba(242,201,143,.18),transparent 28%),linear-gradient(115deg,#10253f 0%,#173b5d 62%,#28516e 100%);
+  box-shadow:0 16px 38px rgba(16,37,63,.14)
+}
+.cricheroes-live-card-art{position:relative;display:grid;place-items:center;min-height:210px}
+.cricheroes-live-orbit{position:absolute;width:190px;height:190px;border:1px solid rgba(255,255,255,.17);border-radius:50%;box-shadow:0 0 0 20px rgba(255,255,255,.025),0 0 0 42px rgba(255,255,255,.02)}
+.cricheroes-live-ball{position:relative;z-index:1;display:grid;place-items:center;width:130px;height:130px;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:linear-gradient(145deg,#294e6e,#10253f);font-size:76px;box-shadow:0 16px 35px rgba(0,0,0,.22)}
+.cricheroes-live-spark{position:absolute;z-index:2;top:18px;right:16px;color:#f4d19b;font-size:34px}
+.cricheroes-live-card-content{position:relative;z-index:1;max-width:650px}
+.cricheroes-live-card-eyebrow{display:inline-block;margin-bottom:11px;color:#f2c98f;font-size:10px;font-weight:900;letter-spacing:.1em}
+.cricheroes-live-card h2{margin:0 0 10px;color:#fff;font-size:clamp(22px,3vw,31px);line-height:1.35}
+.cricheroes-live-card p{margin:0;color:#e1ebf4;font-size:14px;line-height:1.75}
+.cricheroes-open-full{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;margin-top:20px;padding:12px 20px;border:1px solid #f1d2a2;border-radius:11px;background:linear-gradient(135deg,#ffdfa9,#edbd78);color:#18344e;font-size:14px;font-weight:900;text-decoration:none;box-shadow:0 7px 18px rgba(0,0,0,.16);transition:transform .15s ease,box-shadow .15s ease}
+.cricheroes-open-full:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.2)}
+.cricheroes-live-card .cricheroes-live-card-note{margin-top:12px;color:#b9cad9;font-size:11px;line-height:1.6}
+.cricheroes-live-secondary{display:flex;gap:10px;flex-wrap:wrap;max-width:980px}
+.cricheroes-live-secondary span{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);font-size:11px;font-weight:800}
+@media(max-width:700px){
+  .cricheroes-live-card{grid-template-columns:1fr;gap:14px;padding:21px 18px;min-height:0;border-radius:18px}
+  .cricheroes-live-card-art{min-height:116px}
+  .cricheroes-live-orbit{width:108px;height:108px;box-shadow:0 0 0 12px rgba(255,255,255,.025),0 0 0 25px rgba(255,255,255,.02)}
+  .cricheroes-live-ball{width:82px;height:82px;font-size:48px}
+  .cricheroes-live-spark{top:0;right:calc(50% - 75px);font-size:26px}
+  .cricheroes-live-card h2{font-size:21px}
+  .cricheroes-live-card p{font-size:12px;line-height:1.7}
+  .cricheroes-open-full{display:flex;width:100%;min-height:48px;margin-top:16px}
+  .cricheroes-live-secondary{gap:7px}
+  .cricheroes-live-secondary span{padding:8px 10px;font-size:10px}
 }
