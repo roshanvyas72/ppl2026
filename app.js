@@ -1909,17 +1909,41 @@ async function loadPublicData() {
     console.error("Public directory:", error);
   }
 
-  const [announcements, fixtures, results] = await Promise.all([
-    supabaseClient.from("ppl_announcements").select("title,body,created_at,published_at").eq("published", true).order("created_at", { ascending: false }),
-    supabaseClient.from("ppl_fixtures").select("sport,group_name,round_name,round_order,match_number,match_key,team_a,team_b,match_date,match_time,venue,published,is_bye,next_match_key,next_slot").eq("published", true).order("match_date"),
-    supabaseClient.from("ppl_results").select("sport,match_key,winner_team,team_a,team_b,score_a,score_b,result_text,match_date,published").eq("published", true).order("match_date", { ascending: false })
-  ]);
+  // Load the public announcement independently. A fixtures or results API
+  // error must never prevent an approved homepage banner from appearing.
+  const announcementsPromise = supabaseClient
+    .from("ppl_announcements")
+    .select("title,body,created_at,published_at")
+    .eq("published", true)
+    .order("created_at", { ascending: false });
+
+  const fixturesPromise = supabaseClient
+    .from("ppl_fixtures")
+    .select("sport,group_name,round_name,round_order,match_number,match_key,team_a,team_b,match_date,match_time,venue,published,is_bye,next_match_key,next_slot")
+    .eq("published", true)
+    .order("match_date");
+
+  const resultsPromise = supabaseClient
+    .from("ppl_results")
+    .select("sport,match_key,winner_team,team_a,team_b,score_a,score_b,result_text,match_date,published")
+    .eq("published", true)
+    .order("match_date", { ascending: false });
+
+  try {
+    const announcements = await announcementsPromise;
+    if (announcements.error) throw announcements.error;
+    publicAnnouncements = announcements.data || [];
+  } catch (announcementError) {
+    publicAnnouncements = [];
+    console.error("Could not load PPL public announcements:", announcementError);
+  }
+  renderAnnouncements(publicAnnouncements);
+  renderGirlsVolleyballTemporaryBanner(publicAnnouncements);
+
+  const [fixtures, results] = await Promise.all([fixturesPromise, resultsPromise]);
   publicFixtures = fixtures.data || [];
   publicResults = results.data || [];
   renderPublicFixturesResults();
-  publicAnnouncements = announcements.data || [];
-  renderAnnouncements(publicAnnouncements);
-  renderGirlsVolleyballTemporaryBanner(publicAnnouncements);
   await loadDirectoryTranslations();
 }
 
