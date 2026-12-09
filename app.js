@@ -2597,6 +2597,7 @@ function renderWhatsAppEntryList() {
       return aTime - bTime;
     });
 
+  const mainHeading = "अखिल मेवाड़ मालवा पुष्करणा प्रीमियर लीग 2026 - मेहरों का गुड़ा (PPL-16)";
   const sections = [
     { sport: "Cricket", heading: "क्रिकेट एंट्री लिस्ट" },
     { sport: "Volleyball", heading: "वॉलीबॉल एंट्री लिस्ट" },
@@ -2605,23 +2606,46 @@ function renderWhatsAppEntryList() {
   ];
 
   const counts = { Cricket: 0, Volleyball: 0, "Volleyball-Girls": 0, "Shooting Ball": 0 };
+  const visualSections = [];
   const messageSections = sections.map(({ sport, heading }) => {
     const names = includedTeams
       .filter((team) => team.sport === sport)
-      .map((team) => String(team.team_name || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim())
+      .map((team) => String(team.team_name || "").replace(/[\\r\\n]+/g, " ").replace(/\\s+/g, " ").trim())
       .filter(Boolean);
     counts[sport] = names.length;
     const list = names.length
-      ? names.map((name, index) => (index + 1) + ". " + name).join("\n")
+      ? names.map((name, index) => (index + 1) + ". " + name).join("\\n")
       : "अभी कोई एंट्री नहीं";
-    return heading + "\n" + list;
+    visualSections.push({ heading, list });
+    // WhatsApp renders text wrapped in single asterisks as bold.
+    return "*" + heading + "*\\n" + list;
   });
 
   preview.value = [
-    "अखिल मेवाड़ मालवा पुष्करणा प्रीमियर लीग 2026 - मेहरों का गुड़ा (PPL-16)",
+    "*" + mainHeading + "*",
     "",
-    messageSections.join("\n\n")
-  ].join("\n");
+    messageSections.join("\\n\\n")
+  ].join("\\n");
+
+  // Render a clean bold preview in the portal; keep WhatsApp markup in the
+  // hidden textarea so the copied message retains native WhatsApp formatting.
+  const visualPreview = $("#whatsappEntryPreview");
+  if (visualPreview) {
+    const fragment = document.createDocumentFragment();
+    const mainTitle = document.createElement("strong");
+    mainTitle.className = "whatsapp-entry-main-heading";
+    mainTitle.textContent = mainHeading;
+    fragment.append(mainTitle, document.createElement("br"), document.createElement("br"));
+
+    visualSections.forEach(({ heading, list }, index) => {
+      if (index > 0) fragment.append(document.createElement("br"), document.createElement("br"));
+      const sectionTitle = document.createElement("strong");
+      sectionTitle.className = "whatsapp-entry-sport-heading";
+      sectionTitle.textContent = heading;
+      fragment.append(sectionTitle, document.createElement("br"), document.createTextNode(list));
+    });
+    visualPreview.replaceChildren(fragment);
+  }
 
   const countsElement = $("#whatsappEntryCounts");
   if (countsElement) {
@@ -2633,7 +2657,6 @@ function renderWhatsAppEntryList() {
     });
   }
 }
-
 async function refreshWhatsAppEntryList() {
   const button = $("#refreshWhatsappEntryList");
   setBusy(button, true, t("whatsappEntryRefreshing"));
