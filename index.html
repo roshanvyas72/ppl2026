@@ -144,6 +144,7 @@
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="translations" tabindex="-1">भाषा रूपांतरण</button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="duplicates" tabindex="-1">डुप्लिकेट खिलाड़ी</button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="whatsapp" tabindex="-1"><span id="whatsappEntryTabLabel">WhatsApp लिस्ट</span></button>
+  <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="announcements" tabindex="-1"><span id="websiteAnnouncementTabLabel">वेबसाइट सूचना</span></button>
 </div>
 <div id="adminTabManagement" class="admin-tab-panel">
 <div class="section-head admin-management-head"><div><h2 id="adminManagementTitle">टीम और खिलाड़ी प्रबंधन</h2><p id="adminManagementIntro" class="muted">टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।</p></div></div>
@@ -195,6 +196,24 @@
     <p id="whatsappEntryCounts" class="whatsapp-entry-counts" aria-live="polite"></p>
     <textarea id="whatsappEntryText" class="whatsapp-entry-preview" rows="18" readonly spellcheck="false" aria-label="WhatsApp entry list preview"></textarea>
     <p id="whatsappEntryFeedback" class="message" aria-live="polite"></p>
+  </section>
+</div>
+<div id="adminTabAnnouncements" class="admin-tab-panel" hidden>
+  <section class="website-announcement-section" aria-labelledby="websiteAnnouncementPanelTitle">
+    <div class="section-head admin-management-head"><div>
+      <h2 id="websiteAnnouncementPanelTitle">वेबसाइट घोषणा की मंजूरी</h2>
+      <p id="websiteAnnouncementIntro" class="muted">WhatsApp पर पूरा संदेश पोस्ट करने के बाद ही इस छोटी सूचना को वेबसाइट पर प्रकाशित करें।</p>
+    </div></div>
+    <div class="website-announcement-reminder" id="websiteAnnouncementWhatsAppReminder">पहले अखिल समाज WhatsApp ग्रुप में पूरा संदेश भेजें। उसके बाद नीचे दिए गए बटन से वेबसाइट पर प्रकाशित करने की मंजूरी दें।</div>
+    <article class="website-announcement-preview-card" aria-live="polite">
+      <div class="website-announcement-preview-top"><span id="websiteAnnouncementState" class="website-announcement-state">ड्राफ्ट • सार्वजनिक वेबसाइट पर दिखाई नहीं दे रहा</span><span class="website-announcement-preview-tag">PPL-16</span></div>
+      <h3 id="websiteAnnouncementPreviewTitle">बालिका वॉलीबॉल टीमों के लिए निःशुल्क पंजीकरण</h3>
+      <p id="websiteAnnouncementPreviewBody">PPL-16 में इस वर्ष बालिका वॉलीबॉल टीमों की एंट्री आमंत्रित है। बालिका टीमों के लिए पंजीकरण पूर्णतः निःशुल्क रहेगा। समाज के सभी परिवारों से अनुरोध है कि बेटियों को खेलों में भाग लेने के लिए प्रोत्साहित करें। आयोजक: पुष्करणा समाज – मेहरों का गुड़ा।</p>
+    </article>
+    <div class="website-announcement-actions">
+      <button type="button" id="websiteAnnouncementPublishToggle" class="primary">मंजूरी दें और वेबसाइट पर प्रकाशित करें</button>
+    </div>
+    <p id="websiteAnnouncementFeedback" class="message" aria-live="polite"></p>
   </section>
 </div>
 
