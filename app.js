@@ -246,7 +246,7 @@ const LANGUAGE_TEXT = {
     heroTitleHtml:"पुष्करणा प्रीमियर लीग<br><em>2026 (PPL-2026)</em>",
     memorialLine:"स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में",
     artLabelHtml:"पुष्करणा समाज<br><strong>एकता • खेल • गौरव</strong>",
-    heroDescription:"क्रिकेट, वॉलीबॉल, बालिका वॉलीबॉल और शूटिंग बॉल की टीमों के रजिस्ट्रेशन, मैच कार्यक्रम और परिणामों के लिए आधिकारिक पोर्टल।",
+    heroDescription:"क्रिकेट, वॉलीबॉल, शूटिंग बॉल और बालिका वॉलीबॉल की टीमों के रजिस्ट्रेशन, मैच कार्यक्रम और परिणामों के लिए आधिकारिक पोर्टल।",
     statRegisteredTeams:"रजिस्टर्ड टीमें", sportCricket:"क्रिकेट", sportVolleyball:"वॉलीबॉल", sportVolleyballGirls:"बालिका वॉलीबॉल",
     sportShootingBall:"शूटिंग बॉल", sectionTournament:"टूर्नामेंट", sectionOurSports:"हमारे खेल",
     cricketRule:"कम से कम 11 खिलाड़ी • प्रत्येक खिलाड़ी का मोबाइल नंबर अनिवार्य",
@@ -280,7 +280,7 @@ const LANGUAGE_TEXT = {
     announcementFeesTitle:"चारों प्रतियोगिता श्रेणियों की एंट्री फीस",
     announcementFeesBody:"क्रिकेट ₹1,100, वॉलीबॉल ₹500, शूटिंग बॉल ₹500 प्रति टीम है। बालिका वॉलीबॉल टीमों के लिए एंट्री निःशुल्क है।",
     announcementSquadTitle:"टीम में न्यूनतम खिलाड़ी",
-    announcementSquadBody:"न्यूनतम टीम सदस्य संख्या में कप्तान शामिल हैं: क्रिकेट 11, वॉलीबॉल 6, बालिका वॉलीबॉल 6 और शूटिंग बॉल 7। क्रिकेट में कप्तान सहित प्रत्येक खिलाड़ी का वैध मोबाइल नंबर अनिवार्य है।",
+    announcementSquadBody:"न्यूनतम टीम सदस्य संख्या में कप्तान शामिल हैं: क्रिकेट 11, वॉलीबॉल 6, शूटिंग बॉल 7 और बालिका वॉलीबॉल 6। क्रिकेट में कप्तान सहित प्रत्येक खिलाड़ी का वैध मोबाइल नंबर अनिवार्य है।",
     announcementDirectoryTitle:"टीम और खिलाड़ी सूची",
     announcementDirectoryBody:"आयोजकों द्वारा पुष्टि की गई टीमों के नाम और उनकी खिलाड़ी सूची संबंधित खेल के अनुसार पोर्टल पर दिखाई जाएगी।",
     announcementFixturesTitle:"मैच कार्यक्रम और परिणाम",
@@ -301,8 +301,8 @@ const LANGUAGE_TEXT = {
     editLookupIntro:"टीम खोलने के लिए 8 अक्षरों का रजिस्ट्रेशन रेफरेंस और कप्तान का 10 अंकों का मोबाइल नंबर दर्ज करें।",
     registrationReferenceLabel:"रजिस्ट्रेशन रेफरेंस (8 अक्षर)", privateEditCodeLabel:"सुरक्षा कुंजी (10 अंकों का मोबाइल)",
     loadMyTeam:"मेरी टीम खोलें", sportPrefix:"खेल:", confirmedEditNotice:"। पुष्टि की गई टीम में बदलाव करने पर आयोजक की समीक्षा तक स्थिति लंबित हो जाएगी।",
-    captainEditRosterDefault:"न्यूनतम कुल सदस्य (कप्तान सहित): क्रिकेट 11, वॉलीबॉल 6, बालिका वॉलीबॉल 6 और शूटिंग बॉल 7। क्रिकेट में सभी खिलाड़ियों का मोबाइल नंबर अनिवार्य है।",
-    noSportRosterHelp:"न्यूनतम कुल सदस्य (कप्तान सहित): क्रिकेट 11, वॉलीबॉल 6, बालिका वॉलीबॉल 6 और शूटिंग बॉल 7। बालिका वॉलीबॉल निःशुल्क है। क्रिकेट में सभी खिलाड़ियों का मोबाइल नंबर अनिवार्य है।",
+    captainEditRosterDefault:"न्यूनतम कुल सदस्य (कप्तान सहित): क्रिकेट 11, वॉलीबॉल 6, शूटिंग बॉल 7 और बालिका वॉलीबॉल 6। क्रिकेट में सभी खिलाड़ियों का मोबाइल नंबर अनिवार्य है।",
+    noSportRosterHelp:"न्यूनतम कुल सदस्य (कप्तान सहित): क्रिकेट 11, वॉलीबॉल 6, शूटिंग बॉल 7 और बालिका वॉलीबॉल 6। बालिका वॉलीबॉल निःशुल्क है। क्रिकेट में सभी खिलाड़ियों का मोबाइल नंबर अनिवार्य है।",
     saveTeamChanges:"टीम में बदलाव सुरक्षित करें", restrictedAccess:"सीमित पहुँच",
     organiserLoginIntro:"यह अनुभाग केवल अधिकृत PPL आयोजकों के लिए है।", adminEmailLabel:"एडमिन ईमेल",
     passwordLabel:"पासवर्ड", signIn:"लॉगिन करें", backToPortal:"पोर्टल पर वापस जाएँ",
@@ -449,7 +449,7 @@ slotLabel:"स्लॉट",
     noResults:"अभी कोई परिणाम प्रकाशित नहीं हुआ है।", match:"मैच", toBeAnnounced:"जल्द घोषित किया जाएगा",
     dateToBeAnnounced:"तारीख जल्द घोषित होगी", groundToBeAnnounced:"ग्राउंड जल्द घोषित होगा",
     schedulePending:"मैचों की तारीख और ग्राउंड तय होते ही समय-सारणी यहाँ दिखाई जाएगी।",
-    groupA:"ग्रुप A", groupB:"ग्रुप B", knockoutStage:"सेमीफाइनल", finalStage:"फाइनल",
+    groupA:"ग्रुप A", groupB:"ग्रुप B", knockoutStage:"नॉकआउट", singleKnockoutTitle:"सीधा नॉकआउट", finalStage:"फाइनल",
     byeAdvance:"बाई — अगले राउंड में आयोजक टीम दर्ज करेंगे", winnerLabel:"विजेता", upcomingMatch:"आगामी मैच",
     winnerAdvancesTo:"अगले मैच में आयोजक टीम दर्ज करेंगे:", groupWinner:"ग्रुप का विजेता",
     captain:"कप्तान", confirmed:"पुष्ट", players:"कुल सदस्य (कप्तान सहित)", fatherLabel:"पिता", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
@@ -506,7 +506,7 @@ slotLabel:"स्लॉट",
     heroTitleHtml:"Pushkarna Premier League<br><em>2026 (PPL-2026)</em>",
     memorialLine:"In memory of Late Shri Lakshmilal Ji Pushkarna",
     artLabelHtml:"PUSHKARNA SAMAJ<br><strong>UNITY • SPORTS • PRIDE</strong>",
-    heroDescription:"The official portal for Cricket, Volleyball, Girls’ Volleyball and Shooting Ball team registration, fixtures and results.",
+    heroDescription:"The official portal for Cricket, Volleyball, Shooting Ball and Girls’ Volleyball team registration, fixtures and results.",
     statRegisteredTeams:"Registered Teams", sportCricket:"Cricket", sportVolleyball:"Volleyball", sportVolleyballGirls:"Volleyball – Girls",
     sportShootingBall:"Shooting Ball", sectionTournament:"TOURNAMENT", sectionOurSports:"Our sports",
     cricketRule:"Minimum 11 players • Player mobile numbers required",
@@ -540,7 +540,7 @@ slotLabel:"स्लॉट",
     announcementFeesTitle:"Entry fees by competition category",
     announcementFeesBody:"Cricket: ₹1,100; Volleyball: ₹500; Shooting Ball: ₹500 per team. Girls’ Volleyball teams have no entry fee.",
     announcementSquadTitle:"Minimum players per team",
-    announcementSquadBody:"Minimum total team size includes the captain: Cricket 11, Volleyball 6, Volleyball – Girls 6 and Shooting Ball 7. Every Cricket player, including the captain, must have a valid mobile number.",
+    announcementSquadBody:"Minimum total team size includes the captain: Cricket 11, Volleyball 6, Shooting Ball 7 and Volleyball – Girls 6. Every Cricket player, including the captain, must have a valid mobile number.",
     announcementDirectoryTitle:"Team and player directory",
     announcementDirectoryBody:"Teams confirmed by the organisers, along with their player lists, will be displayed on the portal under the respective sport.",
     announcementFixturesTitle:"Fixtures and results",
@@ -561,8 +561,8 @@ slotLabel:"स्लॉट",
     editLookupIntro:"Enter the 8-character registration reference and the captain's 10-digit mobile number to edit this team.",
     registrationReferenceLabel:"Registration Ref (8 characters)", privateEditCodeLabel:"Security Key (10-digit mobile)",
     loadMyTeam:"Load my team", sportPrefix:"Sport:", confirmedEditNotice:". Changes to a confirmed team go back to Pending until an organiser reviews them.",
-    captainEditRosterDefault:"Minimum total team members (captain included): Cricket 11, Volleyball 6, Volleyball – Girls 6 and Shooting Ball 7. Every Cricket player must have a mobile number.",
-    noSportRosterHelp:"Minimum total team members (captain included): Cricket 11, Volleyball 6, Volleyball – Girls 6 and Shooting Ball 7. Girls’ Volleyball has no entry fee. Every Cricket player must provide a mobile number.",
+    captainEditRosterDefault:"Minimum total team members (captain included): Cricket 11, Volleyball 6, Shooting Ball 7 and Volleyball – Girls 6. Every Cricket player must have a mobile number.",
+    noSportRosterHelp:"Minimum total team members (captain included): Cricket 11, Volleyball 6, Shooting Ball 7 and Volleyball – Girls 6. Girls’ Volleyball has no entry fee. Every Cricket player must provide a mobile number.",
     saveTeamChanges:"Save team changes", restrictedAccess:"RESTRICTED ACCESS",
     organiserLoginIntro:"This area is for authorised PPL tournament organisers only.", adminEmailLabel:"Admin email",
     passwordLabel:"Password", signIn:"Sign in", backToPortal:"Back to portal",
@@ -709,7 +709,7 @@ slotLabel:"Slot",
     noResults:"No published results yet.", match:"Match", toBeAnnounced:"To be announced",
     dateToBeAnnounced:"Date to be announced", groundToBeAnnounced:"Ground to be announced",
     schedulePending:"The schedule will appear here as soon as match dates and grounds are assigned.",
-    groupA:"Group A", groupB:"Group B", knockoutStage:"Semi-finals", finalStage:"Final",
+    groupA:"Group A", groupB:"Group B", knockoutStage:"Knockout", singleKnockoutTitle:"Single Knockout", finalStage:"Final",
     byeAdvance:"BYE — organiser enters the team in the next round", winnerLabel:"Winner", upcomingMatch:"Upcoming match",
     winnerAdvancesTo:"Organiser will enter the team in:", groupWinner:"Group winner",
     captain:"Captain", confirmed:"Confirmed", players:"Total members (captain included)", fatherLabel:"Father", playerListPending:"Player list not added yet.",
@@ -1949,7 +1949,7 @@ async function loadPublicData() {
     publicPlayers = playerResult.data || [];
 
     // Count each sport registration separately. A team using the same name in
-    // Cricket, Volleyball and Shooting Ball represents three registrations.
+    // Each sport category is counted as a separate team registration.
     const sportTeamCounts = {
       Cricket: publicTeams.filter((team) => team.sport === "Cricket").length,
       Volleyball: publicTeams.filter((team) => team.sport === "Volleyball").length,
@@ -2183,7 +2183,7 @@ function renderSportBracket(sport) {
       '</div></section>'
     ).join("");
     return '<div class="tournament-bracket tournament-bracket-single-knockout">' +
-      '<section class="bracket-side bracket-side-knockout"><h3>' + escapeHtml(t("knockoutStage")) +
+      '<section class="bracket-side bracket-side-knockout"><h3>' + escapeHtml(t("singleKnockoutTitle")) +
       '</h3><div class="bracket-stages">' + columns + '</div></section></div>';
   };
 
