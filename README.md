@@ -93,6 +93,15 @@ It creates:
 
 The spreadsheet RPCs use the signed-in organiser's Supabase session. Captain edit RPCs use the one-time private registration reference/edit-code pair. A service-role/secret key is not required or permitted in the frontend or spreadsheet.
 
+### Public data and function security
+
+- `ppl_public_teams` and `ppl_public_players` are `SECURITY INVOKER` views. Their underlying table grants expose only public team/player name, father-name and village fields; private mobile numbers and captain edit-code hashes are not granted to public roles.
+- Public team/player rows are visible only when the parent team is `Confirmed`. Do not add public policies or broad table grants to the private registration tables.
+- Public registration and captain self-edit requests must go through the `ppl-public-actions` Edge Function. The underlying `ppl_submit_team`, `ppl_captain_edit_load` and `ppl_captain_edit_team` RPCs are executable only with the server-side service role. The Edge Function applies persistent per-IP limits and a honeypot check; raw IP addresses are not stored.
+- Organiser RPCs remain available to the signed-in `authenticated` role for the portal and spreadsheet connector, but each privileged function checks `ppl_is_admin()` against the `ppl_admins` allowlist. Anonymous execution is revoked. Keep these checks in place.
+- Several internal tables intentionally have RLS enabled without any public policy. This is a default-deny privacy boundary, not a missing public-access configuration.
+
+
 ## Organiser panel
 
 Organiser login uses Supabase email/password authentication and the `ppl_admins` allowlist. The Admin panel supports Pending/Confirmed/Rejected status management, duplicate review, and permanent team deletion. It also supports direct editing of team name, sport, village, captain name, captain father's name, captain mobile and status. Organisers can expand a team's roster to edit or remove individual players (name, father's name, village and mobile). These actions use the administrator-checked `ppl_admin_sheet_apply()` RPC, retain database validation (including minimum squad size and Cricket mobile rules), and write to the audit table. Player transfers between teams are not exposed. Deleting a team cascades to its player entries and duplicate flags.
