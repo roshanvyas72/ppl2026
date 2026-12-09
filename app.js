@@ -386,13 +386,13 @@ const LANGUAGE_TEXT = {
     adminEditorPlayerTitle:"खिलाड़ी का विवरण एडिट करें", adminPlayersCount:"{count} खिलाड़ी", adminNoPlayers:"इस टीम में अलग खिलाड़ी प्रविष्टियाँ नहीं हैं।",
     adminFilterEmpty:"इस फ़िल्टर के लिए कोई टीम नहीं मिली।", adminSaveSuccess:"बदलाव सुरक्षित हो गए।", adminDeletePlayerConfirm:"क्या आप इस खिलाड़ी को टीम से हटाना चाहते हैं? यह बदलाव वापस नहीं किया जा सकता।",
     adminPlayerDeleteSuccess:"खिलाड़ी हटा दिया गया।", adminMobileError:"वैध भारतीय मोबाइल नंबर दर्ज करें।", adminPlayerMobileError:"मोबाइल नंबर 10 से 15 अंकों का होना चाहिए।",
-    matchDay:"टूर्नामेंट कार्यक्रम", fixturesTitle:"मैच समय-सारणी", fixturesIntro:"मैचों को तारीख और ग्राउंड के अनुसार देखें। प्रत्येक मैच का समय, समूह और राउंड यहाँ दिखेगा।", fixturesFallback:"मैचों की समय-सारणी जल्द प्रकाशित की जाएगी।",
+    matchDay:"टूर्नामेंट कार्यक्रम", fixturesTitle:"मैच समय-सारणी", fixturesIntro:"मैचों को तारीख और ग्राउंड के अनुसार देखें। प्रत्येक मैच का समय और राउंड यहाँ दिखेगा; जहाँ लागू हो, समूह भी दिखेगा।", fixturesFallback:"मैचों की समय-सारणी जल्द प्रकाशित की जाएगी।",
     fixtureDateLabel:"टूर्नामेंट की तारीखें", fixtureDateValue:"1–3 जनवरी 2027", fixtureDateNote:"चारों प्रतियोगिता श्रेणियों के मैच इन्हीं तारीखों के दौरान होंगे।",
     groundsLabel:"ग्राउंड", matchesLabel:"अनुमानित मैच",
     cricketGroundsInfo:"Maa Sukhdevi Khel Stadium Bedla - A|Maa Sukhdevi Khel Stadium Bedla - B|Maharana Pratap Khelgaon Stadium - A|Maharana Pratap Khelgaon Stadium - B", cricketMatchesInfo:"मैचों की संख्या शेड्यूल तय होने पर घोषित होगी",
     volleyballGroundsInfo:"Ground A - Mehro Ka Guda|Ground B - Mehro Ka Guda", volleyballMatchesInfo:"48 या 64 मैच (अंतिम संख्या तय होना बाकी है)", volleyballGirlsMatchesInfo:"सीधा नॉकआउट • 4 से अधिकतम 8 टीमें • कोई ग्रुप नहीं",
     shootingGroundsInfo:"Shootingball Ground Mehro ka Guda", shootingMatchesInfo:"लगभग 24 मैच (अनुमानित)",
-    bracketTitle:"टूर्नामेंट ब्रैकेट", bracketPending:"हर खेल का ब्रैकेट तैयार है। Tournament Setup टैब में Group A/B चुनें, Sequence मैन्युअली भरें और चुनी हुई BYE पोज़िशन मैन्युअली दर्ज करें।",
+    bracketTitle:"टूर्नामेंट ब्रैकेट", bracketPending:"ब्रैकेट अभी प्रकाशित नहीं हुआ है। आयोजक संबंधित Tournament Setup टैब में टीमों का क्रम और BYE पोज़िशन तय करके Apply changes to portal करें।", girlsBracketPending:"बालिका वॉलीबॉल का नॉकआउट ब्रैकेट अभी प्रकाशित नहीं हुआ है। 4–8 पुष्ट टीमों का क्रम और BYE स्थान Tournament Setup (Volleyball Girls) में तय करके आयोजक Apply changes to portal करें।",
 slotLabel:"स्लॉट",
     liveScores:"लाइव स्कोर", resultsTitle:"परिणाम और नॉकआउट क्रम", resultsIntro:"मैच के स्कोर, विजेता और नॉकआउट की प्रगति यहाँ देखें। आधिकारिक परिणाम अपडेट होने पर इस पेज पर दिखाई देंगे।", resultsFallback:"मैच परिणाम और ग्रुप ब्रैकेट जल्द प्रकाशित किए जाएँगे।",
     adminPanel:"आयोजक पैनल", adminIntro:"रजिस्ट्रेशन की समीक्षा करें, पुष्टि करें, अस्वीकार करें या हटाएँ। निजी प्रबंधन स्प्रेडशीट से भी इन्हीं रिकॉर्ड में बदलाव किया जा सकता है।",
@@ -646,13 +646,13 @@ slotLabel:"स्लॉट",
     adminEditorPlayerTitle:"Edit player details", adminPlayersCount:"{count} players", adminNoPlayers:"There are no separate player entries for this team.",
     adminFilterEmpty:"No teams match these filters.", adminSaveSuccess:"Changes saved successfully.", adminDeletePlayerConfirm:"Remove this player from the team? This action cannot be undone.",
     adminPlayerDeleteSuccess:"Player removed.", adminMobileError:"Enter a valid Indian mobile number.", adminPlayerMobileError:"Mobile number must contain 10 to 15 digits.",
-    matchDay:"TOURNAMENT SCHEDULE", fixturesTitle:"Match Schedule", fixturesIntro:"Browse matches by date and ground, with their times, groups and rounds.", fixturesFallback:"The match schedule will be published here.",
+    matchDay:"TOURNAMENT SCHEDULE", fixturesTitle:"Match Schedule", fixturesIntro:"Browse matches by date and ground, with their times and rounds; groups are shown where applicable.", fixturesFallback:"The match schedule will be published here.",
     fixtureDateLabel:"Tournament dates", fixtureDateValue:"1–3 January 2027", fixtureDateNote:"Matches across all four competition categories will be held during these dates.",
     groundsLabel:"Grounds", matchesLabel:"Planned matches",
     cricketGroundsInfo:"Maa Sukhdevi Khel Stadium Bedla - A|Maa Sukhdevi Khel Stadium Bedla - B|Maharana Pratap Khelgaon Stadium - A|Maharana Pratap Khelgaon Stadium - B", cricketMatchesInfo:"Match count will be announced with the final schedule",
     volleyballGroundsInfo:"Ground A - Mehro Ka Guda|Ground B - Mehro Ka Guda", volleyballMatchesInfo:"48 or 64 matches (final count pending)", volleyballGirlsMatchesInfo:"Single knockout • 4 to 8 teams • no groups",
     shootingGroundsInfo:"Shootingball Ground Mehro ka Guda", shootingMatchesInfo:"Approximately 24 matches (provisional)",
-    bracketTitle:"Tournament bracket", bracketPending:"The bracket is ready for every sport. In each Tournament Setup tab, assign Group A/B, enter Sequence numbers manually and mark the selected BYE positions manually.",
+    bracketTitle:"Tournament bracket", bracketPending:"The bracket has not been published yet. Organisers should set team order and BYE positions in the relevant Tournament Setup tab, then choose Apply changes to portal.", girlsBracketPending:"The Girls’ Volleyball knockout bracket has not been published yet. Organisers must sequence 4–8 confirmed teams and mark any BYE positions in Tournament Setup (Volleyball Girls), then choose Apply changes to portal.",
 slotLabel:"Slot",
     liveScores:"LIVE SCORES", resultsTitle:"Results & Knockout Brackets", resultsIntro:"Follow match scores, winners and knockout progress here. Official results will appear on this page once published.", resultsFallback:"Match results and group brackets will be published here.",
     adminPanel:"Admin panel", adminIntro:"Review, confirm, reject or delete registrations. The private management spreadsheet can also update or delete the same database records.",
@@ -2170,7 +2170,7 @@ function renderSportBracket(sport) {
     const items = bracketFixtures.filter(item => item.group_name === "Knockout")
       .sort((a,b) => (Number(a.round_order || 0) - Number(b.round_order || 0)) ||
         (Number(a.match_number || 0) - Number(b.match_number || 0)));
-    if (!items.length) return '<p class="muted">' + escapeHtml(t("bracketPending")) + '</p>';
+    if (!items.length) return '<p class="muted">' + escapeHtml(t("girlsBracketPending")) + '</p>';
     const rounds = new Map();
     items.forEach(item => {
       const key = String(item.round_order ?? item.round_name ?? "0");
