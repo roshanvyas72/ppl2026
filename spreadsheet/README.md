@@ -10,18 +10,18 @@ Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Su
 
 - Cricket Teams / Cricket Players
 - Volleyball Teams / Volleyball Players
-- Volleyball Girls Teams / Volleyball Girls Players (separate, free-entry category)
 - Shooting Ball Teams / Shooting Ball Players
+- Volleyball Girls Teams / Volleyball Girls Players (separate, free-entry category)
 - Fixtures
 - Results
 - Announcements
 - Captains (auto-generated unique captain contacts across all sports)
-- Tournament Setup (Cricket / Volleyball / Volleyball Girls / Shooting Ball)
+- Tournament Setup (Cricket / Volleyball / Shooting Ball / Volleyball Girls)
 - Dashboard / Instructions
 
 ## Girls’ Volleyball category
 
-Girls’ Volleyball is stored separately as `Volleyball-Girls`. It has its own Teams and Players tabs, its own Tournament Setup tab and independent dashboard counts. The minimum team size is 6 including the captain. Entry is free, so organiser confirmation requires captain verification but not payment verification. It uses the same volleyball grounds as the regular Volleyball category.
+Girls’ Volleyball is stored separately as `Volleyball-Girls` and appears last after Shooting Ball. It has its own Teams and Players tabs, independent dashboard counts, and a separate Tournament Setup tab with no Group A/B columns. It uses one direct knockout bracket for up to 8 teams: 4 teams play semi-finals and a final; 5–8 teams use quarter-finals, semi-finals and a final with manually assigned BYE positions as needed. Sequence controls the opening-round positions. The minimum team size is 6 including the captain. Entry is free, so organiser confirmation requires captain verification but not payment verification. It uses the same Volleyball grounds (Ground A and Ground B - Mehro Ka Guda).
 
 When using an existing workbook, replace the Apps Script with the latest `PPL2026_Spreadsheet_Connector.gs`, Save, then use **PPL Admin → Refresh from portal**. The connector adds the two girls’ data tabs and the Tournament Setup (Volleyball Girls) tab without rebuilding or clearing the existing workbook.
 
