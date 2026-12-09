@@ -221,13 +221,13 @@
   <section class="whatsapp-entry-section" aria-labelledby="whatsappEntryTitle">
     <div class="section-head admin-management-head"><div>
       <h2 id="whatsappEntryTitle">WhatsApp Entry List</h2>
-      <p id="whatsappEntryIntro" class="muted">Generate the latest sport-wise team entry list, copy it, and paste it into any WhatsApp group.</p>
+      <p id="whatsappEntryIntro" class="muted">By default, only Confirmed teams are included. Choose another status to include Pending or all active entries, then copy and paste the list into a WhatsApp group.</p>
     </div></div>
     <div class="whatsapp-entry-toolbar">
       <label for="whatsappEntryStatus"><span id="whatsappEntryStatusLabel">Include teams</span>
         <select id="whatsappEntryStatus">
+          <option id="whatsappEntryConfirmedOption" value="Confirmed" selected>Confirmed entries only</option>
           <option id="whatsappEntryAllActiveOption" value="active">All active entries (Pending + Confirmed)</option>
-          <option id="whatsappEntryConfirmedOption" value="Confirmed">Confirmed entries only</option>
           <option id="whatsappEntryPendingOption" value="Pending">Pending entries only</option>
         </select>
       </label>
@@ -299,5 +299,5 @@
   </section>
 </div>
 <div id="modal" class="modal" hidden><div class="modalbox"><button id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261209-girls-public-draw-status1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261209-whatsapp-confirmed-default1"></script>
 </body></html>
