@@ -1,6 +1,6 @@
 # PPL 2026 — Community Sports Tournament Portal
 
-Portal: https://roshanvyas72.github.io/ppl2026/  
+Portal: https://ppl2026.pages.dev/  
 Repository: https://github.com/roshanvyas72/ppl2026  
 Backend: Supabase PostgreSQL and Auth.
 
@@ -83,7 +83,7 @@ Run these migrations in Supabase SQL Editor, in this order:
 16. `supabase/migrations/20261202_ppl_browser_push_notifications.sql` — creates private organiser-device subscription and notification log tables.
 
 It creates:
-- `ppl_public_players`, a public view showing confirmed player names and villages only.
+- `ppl_public_players`, a public view showing confirmed player names, fathers’ names and villages only. Captain/player mobile numbers and other private registration fields are excluded from this public view.
 - `ppl_admin_sheet_export()`, an administrator-checked export of private team/player and tournament content records.
 - `ppl_admin_sheet_apply()`, an administrator-checked batch add/update/delete function for tournament content and update/delete function for existing teams/players.
 
