@@ -4,7 +4,7 @@ The PPL 2026 workbook template is supplied as a separate XLSX download. Convert 
 
 ## Required Supabase migration
 
-Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Supabase SQL Editor first. After the other PPL migrations, also run `supabase/migrations/20261129_spreadsheet_captain_details.sql` to include captain father's name in admin spreadsheet exports and updates. Run `supabase/migrations/20261209_add_volleyball_girls_category.sql` to enable the separate fee-free Girls’ Volleyball category in registration, admin updates and spreadsheet imports. This migration has already been applied to the current PPL Supabase project.
+Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Supabase SQL Editor first. After the other PPL migrations, also run `supabase/migrations/20261129_spreadsheet_captain_details.sql` to include captain father's name in admin spreadsheet exports and updates. Run `supabase/migrations/20261209_add_volleyball_girls_category.sql` to enable the separate fee-free Girls’ Volleyball category in registration, admin updates and spreadsheet imports. This migration has already been applied to the current PPL Supabase project. Also run `supabase/migrations/20261209_allow_volleyball_girls_fixtures_results.sql` so fixture and result records accept this category. Both migrations have already been applied to the current PPL Supabase project.
 
 ## Workbook tabs
 
