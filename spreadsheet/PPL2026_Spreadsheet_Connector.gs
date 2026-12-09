@@ -15,7 +15,7 @@
 const PPL_SUPABASE_URL = "https://jqmelxowahsrrgsdlbgg.supabase.co";
 const PPL_PUBLISHABLE_KEY = "sb_publishable_R_SAmF6j2QxhHo5bvZo11Q_RIjRpVOm";
 
-const PPL_SPORTS = ["Cricket", "Volleyball", "Shooting Ball"];
+const PPL_SPORTS = ["Cricket", "Volleyball", "Volleyball-Girls", "Shooting Ball"];
 const PPL_TEAM_HEADERS = [
   "Action", "Database Team ID (do not edit)", "Registration Ref",
   "Security Key / Captain Mobile (10 digits)", "Sport", "Team Name",
@@ -33,11 +33,13 @@ const PPL_PLAYER_HEADERS = [
 const PPL_TEAM_SHEETS = {
   "Cricket": "Cricket Teams",
   "Volleyball": "Volleyball Teams",
+  "Volleyball-Girls": "Volleyball Girls Teams",
   "Shooting Ball": "Shooting Ball Teams"
 };
 const PPL_PLAYER_SHEETS = {
   "Cricket": "Cricket Players",
   "Volleyball": "Volleyball Players",
+  "Volleyball-Girls": "Volleyball Girls Players",
   "Shooting Ball": "Shooting Ball Players"
 };
 const PPL_FIXTURE_HEADERS = [
@@ -51,6 +53,7 @@ const PPL_RESULT_HEADERS = [
 const PPL_TOURNAMENT_SETUP_SHEETS = {
   "Cricket": "Tournament Setup (Cricket)",
   "Volleyball": "Tournament Setup (Volleyball)",
+  "Volleyball-Girls": "Tournament Setup (Volleyball Girls)",
   "Shooting Ball": "Tournament Setup (Shootingball)"
 };
 const PPL_TOURNAMENT_SETUP_HEADERS = [
@@ -98,7 +101,7 @@ function setupPplManagementSheets() {
       sh.getRange("A1:H1").merge();
       sh.getRange("A1").setValue("PPL 2026 — ORGANISER DASHBOARD");
       sh.getRange("A3:H3").setValues([spec.headers]);
-      sh.getRange("A4:A6").setValues(PPL_SPORTS.map(s => [s]));
+      sh.getRange(4,1,PPL_SPORTS.length,1).setValues(PPL_SPORTS.map(s => [s]));
       PPL_SPORTS.forEach((sport, i) => {
         const row=i+4, ts="'"+PPL_TEAM_SHEETS[sport]+"'", ps="'"+PPL_PLAYER_SHEETS[sport]+"'";
         sh.getRange(row,2,1,7).setFormulas([[
@@ -112,11 +115,12 @@ function setupPplManagementSheets() {
         ]]);
       });
       sh.getRange("A8").setValue("TOTAL");
-      sh.getRange("B8:H8").setFormulas([["=SUM(B4:B6)","=SUM(C4:C6)","=SUM(D4:D6)","=SUM(E4:E6)","=SUM(F4:F6)","=SUM(G4:G6)","=SUM(H4:H6)"]]);
+      const lastSportRow = 3 + PPL_SPORTS.length;
+      sh.getRange("B8:H8").setFormulas([["=SUM(B4:B"+lastSportRow+")","=SUM(C4:C"+lastSportRow+")","=SUM(D4:D"+lastSportRow+")","=SUM(E4:E"+lastSportRow+")","=SUM(F4:F"+lastSportRow+")","=SUM(G4:G"+lastSportRow+")","=SUM(H4:H"+lastSportRow+")"]]);
       sh.getRange("A10").setValue("Published announcements");
       sh.getRange("B10").setFormula('=COUNTIFS(Announcements!E2:E1000,TRUE,Announcements!C2:C1000,"<>")');
       sh.getRange("A11:H12").merge();
-      sh.getRange("A11").setValue("Live workbook counts from the sport-wise tabs and tournament content tabs. Use PPL Admin → Refresh from portal for current database records.");
+      sh.getRange("A11").setValue("Live workbook counts from the four competition-category tabs and tournament content tabs. Girls’ Volleyball is maintained separately and has no entry fee. Use PPL Admin → Refresh from portal for current database records.");
       sh.getRange("A11:H12").setWrap(true);
       sh.setFrozenRows(3);
       sh.setColumnWidths(1,8,140);
@@ -166,17 +170,17 @@ function setupPplManagementSheets() {
         ["7. Run PPL Admin → Apply changes to portal to write marked rows to the live database."],
         ["8. Refresh from portal replaces sheet contents with current database data. Apply pending edits first."],
         ["9. Private team/player tabs contain mobile numbers and fathers' names. Share only with trusted organisers."],
-        ["10. The Captains tab consolidates contacts by mobile number across Cricket, Volleyball and Shooting Ball. Copy its WhatsApp Copy Text cell when preparing one common captains group."],
+        ["10. The Captains tab consolidates contacts by mobile number across Cricket, Volleyball, Volleyball-Girls and Shooting Ball. Copy its WhatsApp Copy Text cell when preparing one common captains group."],
         ["11. The Captains tab is generated during Refresh from portal and is read-only. Maintain captain details in each sport's Teams tab."],
         ["12. Public team directory shows confirmed team/player names only; mobile numbers and father's names stay private."],
         ["13. Do not edit Team ID, Player ID or the Player Team ID. New team registrations should use the public portal."],
-        ["14. Minimum total team size includes the captain: Cricket 11 (captain + 10 player rows), Volleyball 6 (captain + 5 player rows), Shooting Ball 7 (captain + 6 player rows). The captain is stored on the Teams tab and is not repeated in the Players tab. Every Cricket member, including the captain, must have a valid mobile number; player mobile is optional for the other two sports."],
+        ["14. Minimum total team size includes the captain: Cricket 11 (captain + 10 player rows), Volleyball 6 (captain + 5 player rows), Volleyball-Girls 6 (captain + 5 player rows), Shooting Ball 7 (captain + 6 player rows). Volleyball-Girls registration is free; no entry-fee verification is required. The captain is stored on the Teams tab and is not repeated in the Players tab. Every Cricket member, including the captain, must have a valid mobile number; player mobile is optional for the other categories."],
         ["15. Do not delete player rows or change a team's sport if player rows plus the separately recorded captain would fall below the minimum or leave a Cricket member without a mobile number."],
         ["16. Never enter a Supabase service_role/secret key. The connector uses the publishable key and your organiser login."],
         ["17. Registration Ref is the team's short 8-character reference. Share this reference with the captain for team edits."],
         ["18. Security Key is the captain's 10-digit mobile number. It is shown in the Security Key / Mobile column; no separate random key is issued."],
         ["19. If the captain mobile number is changed in the portal or spreadsheet, the new number becomes the Security Key."],
-        ["20. There are three sport-wise setup tabs: Tournament Setup (Cricket), Tournament Setup (Volleyball) and Tournament Setup (Shootingball). Each automatically lists confirmed teams in the same order as its corresponding Teams tab."],
+        ["20. There are four competition setup tabs: Tournament Setup (Cricket), Tournament Setup (Volleyball), Tournament Setup (Volleyball Girls) and Tournament Setup (Shootingball). Each automatically lists confirmed teams in the same order as its corresponding Teams tab."],
         ["21. After the tie/draw, choose Group A or Group B for each qualified team. Manually enter Sequence 1, 2, 3… separately within each group. Group Slot displays A1, A2… or B1, B2… from your entries. Leave Group and Sequence blank for a team not selected for the knockout."],
         ["22. Manually type BYE in the BYE column for each team you select to receive a bye. The required number is the next-power-of-two bracket size minus the number of teams in that group. The connector validates the count but never chooses the BYE teams or positions for you."],
         ["23. After entering Group, Sequence and BYE positions, choose PPL Admin → Apply changes to portal. The fixtures/bracket are generated or updated using those exact manual entries, and selected team names appear in the appropriate opening-round slots."],
@@ -407,7 +411,29 @@ function setupPplSheetsIfMissing_() {
     setupPplManagementSheets();
   }
   setupPplCaptainsSheetIfMissing_();
+  pplEnsureSportDataSheets_();
   pplEnsureTournamentSetupSheets_();
+}
+
+function pplEnsureSportDataSheets_() {
+  const ss=SpreadsheetApp.getActive();
+  const required=[
+    {template:PPL_TEAM_SHEETS["Volleyball"],name:PPL_TEAM_SHEETS["Volleyball-Girls"],headers:PPL_TEAM_HEADERS},
+    {template:PPL_PLAYER_SHEETS["Volleyball"],name:PPL_PLAYER_SHEETS["Volleyball-Girls"],headers:PPL_PLAYER_HEADERS}
+  ];
+  required.forEach(item=>{
+    if(ss.getSheetByName(item.name)) return;
+    const template=ss.getSheetByName(item.template);
+    if(!template) throw new Error("Template sheet "+item.template+" is missing. Refresh the workbook structure before continuing.");
+    const sh=template.copyTo(ss).setName(item.name);
+    const filter=sh.getFilter();
+    if(filter) filter.remove();
+    sh.clearContents();
+    sh.getRange(1,1,1,item.headers.length).setValues([item.headers]);
+    sh.setFrozenRows(1);
+    sh.getRange(1,1,1,item.headers.length)
+      .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
+  });
 }
 
 function setupPplCaptainsSheetIfMissing_() {
@@ -572,15 +598,39 @@ function pplApplyFixtureGroundValidations_(sh,startRow=2,rowCount=null) {
 function pplUpdateDashboardFormulas_() {
   const sh=SpreadsheetApp.getActive().getSheetByName("Dashboard");
   if(!sh) return;
+  const firstSportRow=4;
+  const lastSportRow=firstSportRow+PPL_SPORTS.length-1;
+  sh.getRange(firstSportRow,1,PPL_SPORTS.length,1).setValues(PPL_SPORTS.map(sport=>[sport]));
   PPL_SPORTS.forEach((sport,index)=>{
-    const row=index+4;
-    sh.getRange(row,7).setFormula('=COUNTIFS(Fixtures!D2:D1000,"'+sport+'",Fixtures!N2:N1000,FALSE)');
-    sh.getRange(row,8).setFormula('=COUNTIF(Results!D2:D1000,"'+sport+'")');
+    const row=firstSportRow+index;
+    const teamSheet="'"+PPL_TEAM_SHEETS[sport]+"'";
+    const playerSheet="'"+PPL_PLAYER_SHEETS[sport]+"'";
+    sh.getRange(row,2,1,7).setFormulas([[
+      '=COUNTIF('+teamSheet+'!F2:F1000,"<>")',
+      '=COUNTIF('+teamSheet+'!I2:I1000,"Confirmed")',
+      '=COUNTIF('+teamSheet+'!I2:I1000,"Pending")',
+      '=COUNTIF('+teamSheet+'!I2:I1000,"Rejected")',
+      '=COUNTIF('+playerSheet+'!F2:F1000,"<>")',
+      '=COUNTIFS(Fixtures!D2:D1000,"'+sport+'",Fixtures!N2:N1000,FALSE)',
+      '=COUNTIF(Results!D2:D1000,"'+sport+'")'
+    ]]);
   });
+  const totalRow=lastSportRow+1;
+  sh.getRange(totalRow,1).setValue("TOTAL");
+  sh.getRange(totalRow,2,1,7).setFormulas([[
+    '=SUM(B'+firstSportRow+':B'+lastSportRow+')',
+    '=SUM(C'+firstSportRow+':C'+lastSportRow+')',
+    '=SUM(D'+firstSportRow+':D'+lastSportRow+')',
+    '=SUM(E'+firstSportRow+':E'+lastSportRow+')',
+    '=SUM(F'+firstSportRow+':F'+lastSportRow+')',
+    '=SUM(G'+firstSportRow+':G'+lastSportRow+')',
+    '=SUM(H'+firstSportRow+':H'+lastSportRow+')'
+  ]]);
+  sh.getRange(totalRow,1,1,8).setBackground("#e8eef5").setFontWeight("bold");
 }
 
 function pplNewManualFixtureMatchKey_(sport) {
-  const code=sport==="Cricket"?"CRI":sport==="Volleyball"?"VOL":sport==="Shooting Ball"?"SHO":"PPL";
+  const code=sport==="Cricket"?"CRI":sport==="Volleyball"?"VOL":sport==="Volleyball-Girls"?"VGL":sport==="Shooting Ball"?"SHO":"PPL";
   return code+"-MAN-"+Utilities.getUuid().replace(/-/g,"").toUpperCase();
 }
 
@@ -694,7 +744,7 @@ function pplUpdateTournamentSetupDerived_(sport) {
 }
 
 function pplTournamentCode_(sport) {
-  return sport==="Cricket"?"CRI":sport==="Volleyball"?"VOL":"SHO";
+  return sport==="Cricket"?"CRI":sport==="Volleyball"?"VOL":sport==="Volleyball-Girls"?"VGL":"SHO";
 }
 
 function pplTournamentEntries_(sport) {
