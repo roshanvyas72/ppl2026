@@ -20,6 +20,9 @@ const FIREBASE_VAPID_KEY = "BA4ZbEbn1jhKZvc6PkAp6UMFdiJcVOakXB5VDwQb4xjDJX6Skydt
 const PPL_VERIFICATION_WHATSAPP = "918947075154";
 const GIRLS_VOLLEY_ANNOUNCEMENT_TITLE = "बालिका वॉलीबॉल टीमों के लिए निःशुल्क पंजीकरण";
 const GIRLS_VOLLEY_ANNOUNCEMENT_BODY = "PPL-16 में इस वर्ष बालिका वॉलीबॉल टीमों की एंट्री आमंत्रित है। बालिका टीमों के लिए पंजीकरण पूर्णतः निःशुल्क रहेगा। समाज के सभी परिवारों से अनुरोध है कि बेटियों को खेलों में भाग लेने के लिए प्रोत्साहित करें। आयोजक: पुष्करणा समाज – मेहरों का गुड़ा।";
+const GIRLS_VOLLEY_BANNER_DURATION_MS = 48 * 60 * 60 * 1000;
+let girlsVolleyBannerExpiryTimer = null;
+let publicAnnouncements = [];
 let pplPushSdkPromise = null;
 let pplPushForegroundListenerAttached = false;
 
@@ -333,6 +336,12 @@ const LANGUAGE_TEXT = {
     websiteAnnouncementPublished:"सूचना अब PPL वेबसाइट पर प्रकाशित है।",
     websiteAnnouncementHidden:"सूचना वेबसाइट से हटा दी गई है और ड्राफ्ट में रहेगी।",
     websiteAnnouncementUnavailable:"घोषणा का ड्राफ्ट नहीं मिला। आयोजक से संपर्क करें।",
+    websiteAnnouncementExpired:"48 घंटे पूरे • बैनर अब वेबसाइट पर दिखाई नहीं दे रहा",
+    websiteAnnouncementRepublish:"फिर से 48 घंटे के लिए प्रकाशित करें",
+    girlsVolleyBannerEyebrow:"विशेष घोषणा • अगले 48 घंटे",
+    girlsVolleyBannerTitle:"बेटियों के लिए विशेष अवसर!",
+    girlsVolleyBannerBody:"PPL-16 में बालिका वॉलीबॉल टीमों की एंट्री आमंत्रित है। बालिका टीमों के लिए कोई एंट्री फीस नहीं है।",
+    girlsVolleyBannerCta:"वॉलीबॉल टीम रजिस्टर करें",
     websiteAnnouncementSaveFailed:"घोषणा की स्थिति अपडेट नहीं हो सकी: ",
     publicGirlsVolleyAnnouncementTitle:"बालिका वॉलीबॉल टीमों के लिए निःशुल्क पंजीकरण",
     publicGirlsVolleyAnnouncementBody:"PPL-16 में इस वर्ष बालिका वॉलीबॉल टीमों की एंट्री आमंत्रित है। बालिका टीमों के लिए पंजीकरण पूर्णतः निःशुल्क रहेगा। समाज के सभी परिवारों से अनुरोध है कि बेटियों को खेलों में भाग लेने के लिए प्रोत्साहित करें। आयोजक: पुष्करणा समाज – मेहरों का गुड़ा।",
@@ -583,6 +592,12 @@ slotLabel:"स्लॉट",
     websiteAnnouncementPublished:"The notice is now published on the PPL website.",
     websiteAnnouncementHidden:"The notice has been hidden from the website and remains a draft.",
     websiteAnnouncementUnavailable:"The announcement draft was not found. Please contact the organiser.",
+    websiteAnnouncementExpired:"48 hours complete • banner is no longer visible on the website",
+    websiteAnnouncementRepublish:"Publish again for 48 hours",
+    girlsVolleyBannerEyebrow:"SPECIAL ANNOUNCEMENT • 48 HOURS",
+    girlsVolleyBannerTitle:"A special opportunity for girls!",
+    girlsVolleyBannerBody:"PPL-16 is inviting girls’ volleyball teams this year. There is no entry fee for girls’ teams.",
+    girlsVolleyBannerCta:"Register a volleyball team",
     websiteAnnouncementSaveFailed:"Could not update the announcement: ",
     publicGirlsVolleyAnnouncementTitle:"Free registration for girls’ volleyball teams",
     publicGirlsVolleyAnnouncementBody:"PPL-16 is inviting girls’ volleyball teams this year. Registration for all girls’ teams will be completely free. Families across the community are encouraged to support their daughters in participating. Organiser: Pushkarna Samaj – Mehro Ka Guda.",
@@ -911,6 +926,10 @@ function applyLanguage(language) {
     ["#websiteAnnouncementPanelTitle","websiteAnnouncementPanelTitle"],
     ["#websiteAnnouncementIntro","websiteAnnouncementIntro"],
     ["#websiteAnnouncementWhatsAppReminder","websiteAnnouncementWhatsAppReminder"],
+    ["#girlsVolleyBannerEyebrow","girlsVolleyBannerEyebrow"],
+    ["#girlsVolleyBannerTitle","girlsVolleyBannerTitle"],
+    ["#girlsVolleyBannerBody","girlsVolleyBannerBody"],
+    ["#girlsVolleyBannerRegister","girlsVolleyBannerCta"],
     ["#whatsappEntryTitle","whatsappEntryTitle"],
     ["#whatsappEntryIntro","whatsappEntryIntro"],
     ["#whatsappEntryStatusLabel","whatsappEntryStatusLabel"],
@@ -944,6 +963,7 @@ function applyLanguage(language) {
   applyEntryInfoLanguage();
   renderWhatsAppEntryList();
   renderWebsiteAnnouncementApproval();
+  renderGirlsVolleyballTemporaryBanner(publicAnnouncements);
   const homeHeadings = $("#home .section-head");
   if (homeHeadings[0]) {
     const eyebrow = homeHeadings[0].querySelector(".eyebrow");
@@ -1788,6 +1808,37 @@ async function submitTeam(event) {
   }
 }
 
+function renderGirlsVolleyballTemporaryBanner(items = publicAnnouncements) {
+  const banner = $("#girlsVolleyTemporaryBanner");
+  if (!banner) return;
+  if (girlsVolleyBannerExpiryTimer) {
+    window.clearTimeout(girlsVolleyBannerExpiryTimer);
+    girlsVolleyBannerExpiryTimer = null;
+  }
+  const notice = (Array.isArray(items) ? items : []).find(
+    (item) => item.title === GIRLS_VOLLEY_ANNOUNCEMENT_TITLE && item.published
+  );
+  const publishedAt = Date.parse(notice?.published_at || "");
+  const elapsed = Number.isFinite(publishedAt) ? Date.now() - publishedAt : Number.POSITIVE_INFINITY;
+  const remaining = GIRLS_VOLLEY_BANNER_DURATION_MS - elapsed;
+  const isVisible = Boolean(notice) && Number.isFinite(publishedAt) && elapsed >= 0 && remaining > 0;
+  banner.hidden = !isVisible;
+  if (!isVisible) return;
+  const bannerText = [
+    ["#girlsVolleyBannerEyebrow", "girlsVolleyBannerEyebrow"],
+    ["#girlsVolleyBannerTitle", "girlsVolleyBannerTitle"],
+    ["#girlsVolleyBannerBody", "girlsVolleyBannerBody"],
+    ["#girlsVolleyBannerRegister", "girlsVolleyBannerCta"]
+  ];
+  bannerText.forEach(([selector, key]) => {
+    const element = $(selector);
+    if (element) element.textContent = t(key);
+  });
+  girlsVolleyBannerExpiryTimer = window.setTimeout(() => {
+    banner.hidden = true;
+    girlsVolleyBannerExpiryTimer = null;
+  }, Math.max(0, remaining) + 50);
+}
 function renderAnnouncements(items = []) {
   const defaultAnnouncements = [
     { title:t("announcementRegistrationTitle"), body:t("announcementRegistrationBody") },
@@ -1849,14 +1900,16 @@ async function loadPublicData() {
   }
 
   const [announcements, fixtures, results] = await Promise.all([
-    supabaseClient.from("ppl_announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }),
+    supabaseClient.from("ppl_announcements").select("title,body,created_at,published_at").eq("published", true).order("created_at", { ascending: false }),
     supabaseClient.from("ppl_fixtures").select("sport,group_name,round_name,round_order,match_number,match_key,team_a,team_b,match_date,match_time,venue,published,is_bye,next_match_key,next_slot").eq("published", true).order("match_date"),
     supabaseClient.from("ppl_results").select("sport,match_key,winner_team,team_a,team_b,score_a,score_b,result_text,match_date,published").eq("published", true).order("match_date", { ascending: false })
   ]);
   publicFixtures = fixtures.data || [];
   publicResults = results.data || [];
   renderPublicFixturesResults();
-  renderAnnouncements(announcements.data || []);
+  publicAnnouncements = announcements.data || [];
+  renderAnnouncements(publicAnnouncements);
+  renderGirlsVolleyballTemporaryBanner(publicAnnouncements);
   await loadDirectoryTranslations();
 }
 
@@ -2509,15 +2562,21 @@ function renderWebsiteAnnouncementApproval() {
   }
   if (title) title.textContent = record.title;
   if (body) body.textContent = record.body;
+  const publishedAt = Date.parse(record.published_at || "");
+  const elapsed = Number.isFinite(publishedAt) ? Date.now() - publishedAt : Number.POSITIVE_INFINITY;
+  const isCurrentlyLive = Boolean(record.published) && elapsed >= 0 && elapsed < GIRLS_VOLLEY_BANNER_DURATION_MS;
+  const isExpired = Boolean(record.published) && !isCurrentlyLive;
   if (state) {
-    state.textContent = record.published ? t("websiteAnnouncementLive") : t("websiteAnnouncementDraft");
-    state.classList.toggle("is-published", Boolean(record.published));
+    state.textContent = isCurrentlyLive ? t("websiteAnnouncementLive") :
+      (isExpired ? t("websiteAnnouncementExpired") : t("websiteAnnouncementDraft"));
+    state.classList.toggle("is-published", isCurrentlyLive);
   }
   button.disabled = false;
   button.dataset.announcementId = record.id;
-  button.textContent = record.published ? t("websiteAnnouncementHide") : t("websiteAnnouncementApprove");
-  button.classList.toggle("primary", !record.published);
-  button.classList.toggle("outline", Boolean(record.published));
+  button.textContent = isCurrentlyLive ? t("websiteAnnouncementHide") :
+    (isExpired ? t("websiteAnnouncementRepublish") : t("websiteAnnouncementApprove"));
+  button.classList.toggle("primary", !isCurrentlyLive);
+  button.classList.toggle("outline", isCurrentlyLive);
 }
 
 async function toggleWebsiteAnnouncementPublication() {
@@ -2527,25 +2586,19 @@ async function toggleWebsiteAnnouncementPublication() {
     showMessage("#websiteAnnouncementFeedback", t("websiteAnnouncementUnavailable"), true);
     return;
   }
-  const publish = !record.published;
+  const publishedAt = Date.parse(record.published_at || "");
+  const elapsed = Number.isFinite(publishedAt) ? Date.now() - publishedAt : Number.POSITIVE_INFINITY;
+  const isCurrentlyLive = Boolean(record.published) && elapsed >= 0 && elapsed < GIRLS_VOLLEY_BANNER_DURATION_MS;
+  const publish = !isCurrentlyLive;
   const confirmationKey = publish ? "websiteAnnouncementConfirmPublish" : "websiteAnnouncementConfirmHide";
   if (!window.confirm(t(confirmationKey))) return;
 
   const button = $("#websiteAnnouncementPublishToggle");
   setBusy(button, true, t(publish ? "websiteAnnouncementPublishing" : "websiteAnnouncementHiding"));
   try {
-    const { error } = await supabaseClient.rpc("ppl_admin_sheet_apply", {
-      p_team_changes: [],
-      p_player_changes: [],
-      p_fixture_changes: [],
-      p_result_changes: [],
-      p_announcement_changes: [{
-        id: record.id,
-        action: "UPDATE",
-        title: record.title,
-        body: record.body,
-        published: publish
-      }]
+    const { error } = await supabaseClient.rpc("ppl_admin_set_announcement_publication", {
+      p_announcement_id: record.id,
+      p_published: publish
     });
     if (error) throw error;
     await loadAdmin();
@@ -2571,7 +2624,16 @@ async function loadAdmin() {
   const data = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
   adminDirectoryTeams = data?.teams || [];
   adminDirectoryPlayers = data?.players || [];
-  adminAnnouncements = data?.announcements || [];
+  const { data: announcementRows, error: announcementError } = await supabaseClient
+    .from("ppl_announcements")
+    .select("id,title,body,published,published_at,created_at")
+    .order("created_at", { ascending: false });
+  if (announcementError) {
+    adminAnnouncements = [];
+    showMessage("#websiteAnnouncementFeedback", announcementError.message || t("websiteAnnouncementUnavailable"), true);
+  } else {
+    adminAnnouncements = announcementRows || [];
+  }
   renderAdminDirectory();
   renderWhatsAppEntryList();
   renderWebsiteAnnouncementApproval();
