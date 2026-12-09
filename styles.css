@@ -1787,3 +1787,19 @@ footer{display:block;padding:24px 18px 22px}
   .ppl-cricket-empty-state{min-height:190px;padding:17px 13px}
 }
 @media(prefers-reduced-motion:reduce){.ppl-cricket-primary-link,.ppl-cricket-empty-state a{transition:none}}
+
+
+/* Off-screen honeypots: visible to simple bots, invisible to visitors. */
+.ppl-honeypot {
+  position: absolute !important;
+  left: -10000px !important;
+  top: auto !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
