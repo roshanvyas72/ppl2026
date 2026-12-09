@@ -463,8 +463,11 @@ function pplMoveSheetAfter_(sheetName, afterSheetName) {
   const sheet=ss.getSheetByName(sheetName);
   const anchor=ss.getSheetByName(afterSheetName);
   if(!sheet || !anchor || sheet.getSheetId()===anchor.getSheetId()) return;
+  const sheetIndex=sheet.getIndex();
+  const anchorIndex=anchor.getIndex();
+  const targetIndex=anchorIndex+(sheetIndex<anchorIndex?0:1);
   ss.setActiveSheet(sheet);
-  ss.moveActiveSheet(anchor.getIndex()+1);
+  ss.moveActiveSheet(targetIndex);
 }
 
 function setupPplCaptainsSheetIfMissing_() {
