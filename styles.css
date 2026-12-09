@@ -1646,3 +1646,19 @@ footer{display:block;padding:24px 18px 22px}
   .cricheroes-nav-link{min-height:44px;padding:10px 12px}
   .cricheroes-card-link{width:100%;margin-top:10px}
 }
+
+
+/* CricHeroes public tournament iframe page (free public-page attempt) */
+.cricheroes-live-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 15px}
+.cricheroes-open-full{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
+.cricheroes-embed-shell{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 10px 28px rgba(16,37,63,.07)}
+.cricheroes-embed-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 17px;border-bottom:1px solid var(--line);color:var(--navy);font-size:13px}
+.cricheroes-embed-heading span{color:var(--muted);font-size:11px;font-weight:700}
+#cricheroesTournamentFrame{display:block;width:100%;height:min(82vh,1000px);min-height:680px;border:0;background:#fff}
+.cricheroes-embed-note{margin:12px 2px;color:var(--muted);font-size:12px;line-height:1.65}
+@media(max-width:600px){
+  .cricheroes-live-actions{display:grid;grid-template-columns:1fr}
+  .cricheroes-open-full{width:100%;text-align:center}
+  .cricheroes-embed-heading{padding:11px 13px}
+  #cricheroesTournamentFrame{height:78vh;min-height:620px}
+}
