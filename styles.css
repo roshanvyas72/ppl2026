@@ -1543,7 +1543,6 @@ footer{display:block;padding:24px 18px 22px}
   min-height:380px;
   margin:0;
   padding:16px;
-  resize:vertical;
   border:1px solid var(--line);
   border-radius:14px;
   background:#fff;
@@ -1553,6 +1552,20 @@ footer{display:block;padding:24px 18px 22px}
   line-height:1.8;
   white-space:pre-wrap;
   overflow-wrap:anywhere;
+}
+.whatsapp-entry-preview .whatsapp-entry-main-heading,
+.whatsapp-entry-preview .whatsapp-entry-sport-heading{font-weight:900}
+.whatsapp-entry-preview .whatsapp-entry-main-heading{font-size:15px}
+.whatsapp-entry-copy-source{
+  position:fixed;
+  left:-10000px;
+  top:0;
+  width:1px;
+  height:1px;
+  padding:0;
+  border:0;
+  opacity:0;
+  pointer-events:none;
 }
 #whatsappEntryFeedback{margin:8px 0}
 @media(max-width:600px){
