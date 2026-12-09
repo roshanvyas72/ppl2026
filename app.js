@@ -1508,6 +1508,7 @@ async function checkAdminAccess() {
   syncOrganiserLoginEntries();
   if (!document.querySelector('[data-view="admin"]')) {
     const button = document.createElement("button");
+    button.type = "button";
     button.className = "navbtn";
     button.dataset.view = "admin";
     button.textContent = t("admin");
@@ -1515,6 +1516,7 @@ async function checkAdminAccess() {
   }
   if (!document.querySelector('[data-view="adminNotifications"]')) {
     const alertsButton = document.createElement("button");
+    alertsButton.type = "button";
     alertsButton.className = "navbtn admin-alerts-nav";
     alertsButton.dataset.view = "adminNotifications";
     alertsButton.textContent = t("navMobileAlerts");
