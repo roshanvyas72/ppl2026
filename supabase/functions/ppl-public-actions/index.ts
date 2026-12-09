@@ -68,11 +68,12 @@ function requestIp(request: Request): string {
   const cloudflareIp = request.headers.get("cf-connecting-ip")?.trim();
   if (cloudflareIp) return cloudflareIp;
 
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
   const forwarded = request.headers.get("x-forwarded-for") || "";
   const forwardedParts = forwarded.split(",").map((value) => value.trim()).filter(Boolean);
-  if (forwardedParts.length) return forwardedParts[forwardedParts.length - 1];
-
-  return request.headers.get("x-real-ip")?.trim() || "";
+  return forwardedParts[0] || "";
 }
 
 async function sha256(value: string): Promise<string> {
@@ -109,7 +110,9 @@ async function consumeRateLimit(
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
     console.error("PPL public rate-limit check failed:", response.status, detail.slice(0, 250));
-    throw new Error("The registration service is temporarily unavailable. Please retry shortly.");
+    const unavailable = new Error("The registration service is temporarily unavailable. Please retry shortly.") as Error & { httpStatus?: number };
+    unavailable.httpStatus = 503;
+    throw unavailable;
   }
 
   const allowed = await response.json().catch(() => null);
@@ -257,6 +260,7 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(result, 200, origin);
   } catch (error) {
     const message = error instanceof Error ? error.message : "The PPL request could not be completed.";
-    return jsonResponse({ error: message.slice(0, 450) }, 400, origin);
+    const status = Number((error as Error & { httpStatus?: number })?.httpStatus) || 400;
+    return jsonResponse({ error: message.slice(0, 450) }, status, origin);
   }
 });
