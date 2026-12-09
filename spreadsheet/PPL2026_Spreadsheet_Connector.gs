@@ -851,7 +851,7 @@ function pplTournamentEntries_(sport) {
     });
     entries.sort((a,b)=>a.sequence-b.sequence);
     if(entries.length>8) throw new Error("Volleyball-Girls supports a maximum of 8 teams.");
-    if(entries.length===1) throw new Error("The Girls’ Volleyball knockout bracket needs at least 2 selected teams.");
+    if(entries.length<4) throw new Error("The Girls’ Volleyball knockout bracket requires at least 4 selected teams.");
     entries.forEach((team,index)=>{
       const expected=index+1;
       if(team.sequence!==expected) {
@@ -1000,7 +1000,7 @@ function pplBuildTournamentGroupFixtures_(sport,group,teams) {
 function pplBuildTournamentKnockoutFixtures_(sport,teams) {
   const ordered=(teams||[]).slice().sort((a,b)=>a.sequence-b.sequence);
   if(!ordered.length) return [];
-  if(ordered.length<2) throw new Error("The Girls’ Volleyball knockout bracket needs at least 2 selected teams.");
+  if(ordered.length<4) throw new Error("The Girls’ Volleyball knockout bracket requires at least 4 selected teams.");
   if(ordered.length>8) throw new Error("Volleyball-Girls supports a maximum of 8 teams.");
 
   const bracketSize=2**Math.ceil(Math.log2(ordered.length));
