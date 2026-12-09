@@ -10,12 +10,20 @@ Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Su
 
 - Cricket Teams / Cricket Players
 - Volleyball Teams / Volleyball Players
+- Volleyball Girls Teams / Volleyball Girls Players (separate, free-entry category)
 - Shooting Ball Teams / Shooting Ball Players
 - Fixtures
 - Results
 - Announcements
 - Captains (auto-generated unique captain contacts across all sports)
+- Tournament Setup (Cricket / Volleyball / Volleyball Girls / Shooting Ball)
 - Dashboard / Instructions
+
+## Girls’ Volleyball category
+
+Girls’ Volleyball is stored separately as `Volleyball-Girls`. It has its own Teams and Players tabs, its own Tournament Setup tab and independent dashboard counts. The minimum team size is 6 including the captain. Entry is free, so organiser confirmation requires captain verification but not payment verification. It uses the same volleyball grounds as the regular Volleyball category.
+
+When using an existing workbook, replace the Apps Script with the latest `PPL2026_Spreadsheet_Connector.gs`, Save, then use **PPL Admin → Refresh from portal**. The connector adds the two girls’ data tabs and the Tournament Setup (Volleyball Girls) tab without rebuilding or clearing the existing workbook.
 
 ## Connect and sync
 
@@ -34,6 +42,6 @@ Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Su
 
 Changes are written to the same Supabase tables read by the public portal. Do not refresh before applying pending edits, because refresh replaces local sheet contents with the current database state.
 
-The Captains tab groups entries by mobile number across all three sports. Use its WhatsApp Copy Text cell when preparing the single captains group. The tab is generated on refresh and is not edited manually.
+The Captains tab groups entries by mobile number across all four competition categories. Use its WhatsApp Copy Text cell when preparing the single captains group. The tab is generated on refresh and is not edited manually.
 
 The workbook is private and contains phone numbers and fathers' names. Share only with trusted organisers. The script stores the organiser's session tokens in per-user Apps Script Properties. Never put a Supabase service_role/secret key in the workbook or script.
