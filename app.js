@@ -236,7 +236,7 @@ function updateRosterMobileRequirements() {
 const LANGUAGE_TEXT = {
   hi: {
     brandSubtitle:"पुष्करणा प्रीमियर लीग 2026", navHome:"मुख्य पृष्ठ", navTeams:"टीम एवं खिलाड़ी",
-    navFixtures:"मैच समय-सारणी", navResults:"परिणाम", navMobileAlerts:"मोबाइल अलर्ट", organiserLogin:"आयोजक लॉगिन",
+    navFixtures:"मैच समय-सारणी", navResults:"परिणाम", cricheroesNavLabel:"क्रिकेट लाइव", cricheroesCardLabel:"क्रिकेट लाइव स्कोर और टूर्नामेंट देखें", navMobileAlerts:"मोबाइल अलर्ट", organiserLogin:"आयोजक लॉगिन",
     registerTeam:"टीम पंजीकृत करें", registerSport:"टीम रजिस्ट्रेशन",
     heroEyebrow:"आयोजक: मेहरों का गुड़ा", heroDateLabel:"टूर्नामेंट की तारीखें", heroDateValue:"1–3 जनवरी 2027", heroRegisterCta:"टीम रजिस्टर करें", heroScheduleCta:"मैच कार्यक्रम देखें",
     memorialEyebrow:"स्मृति एवं श्रद्धांजलि",
@@ -492,7 +492,7 @@ slotLabel:"स्लॉट",
   },
   en: {
     brandSubtitle:"Pushkarna Premier League 2026", navHome:"Overview", navTeams:"Teams & Players",
-    navFixtures:"Schedule", navResults:"Results", navMobileAlerts:"Mobile Alerts", organiserLogin:"Organiser Login",
+    navFixtures:"Schedule", navResults:"Results", cricheroesNavLabel:"Cricket Live", cricheroesCardLabel:"View cricket live scores & tournament", navMobileAlerts:"Mobile Alerts", organiserLogin:"Organiser Login",
     registerTeam:"Register Team", registerSport:"Register Team",
     heroEyebrow:"Organised by: Mehro Ka Guda", heroDateLabel:"TOURNAMENT DATES", heroDateValue:"1–3 January 2027", heroRegisterCta:"Register a Team", heroScheduleCta:"View Match Schedule",
     memorialEyebrow:"In Remembrance",
@@ -835,6 +835,8 @@ function applyLanguage(language) {
     ['#nav [data-view="teams"]',"navTeams"],
     ['#nav [data-view="fixtures"]',"navFixtures"],
     ['#nav [data-view="results"]',"navResults"],
+    ["#cricheroesNavLink","cricheroesNavLabel"],
+    ["#cricheroesCricketLink","cricheroesCardLabel"],
     ['#nav [data-view="adminNotifications"]',"navMobileAlerts"],
     ['#nav [data-view="register"]',"registerTeam"],
     ["#organiserSessionButton","organiserLogin"],
