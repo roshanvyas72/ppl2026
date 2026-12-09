@@ -454,6 +454,17 @@ function pplEnsureSportDataSheets_() {
     sh.getRange(1,1,1,item.headers.length)
       .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
   });
+  pplMoveSheetAfter_(PPL_TEAM_SHEETS["Volleyball-Girls"], PPL_TEAM_SHEETS["Shooting Ball"]);
+  pplMoveSheetAfter_(PPL_PLAYER_SHEETS["Volleyball-Girls"], PPL_PLAYER_SHEETS["Shooting Ball"]);
+}
+
+function pplMoveSheetAfter_(sheetName, afterSheetName) {
+  const ss=SpreadsheetApp.getActive();
+  const sheet=ss.getSheetByName(sheetName);
+  const anchor=ss.getSheetByName(afterSheetName);
+  if(!sheet || !anchor || sheet.getSheetId()===anchor.getSheetId()) return;
+  ss.setActiveSheet(sheet);
+  ss.moveActiveSheet(anchor.getIndex()+1);
 }
 
 function setupPplCaptainsSheetIfMissing_() {
@@ -700,6 +711,7 @@ function pplEnsureTournamentSetupSheets_() {
     }
     pplUpdateTournamentSetupDerived_(sport);
   });
+  pplMoveSheetAfter_(PPL_TOURNAMENT_SETUP_SHEETS["Volleyball-Girls"], PPL_TOURNAMENT_SETUP_SHEETS["Shooting Ball"]);
 }
 
 function pplMigrateGirlsTournamentSetupSheet_(sh) {
