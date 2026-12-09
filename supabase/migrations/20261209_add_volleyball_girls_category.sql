@@ -146,8 +146,7 @@ begin
     'security_key', v_edit_code
   );
 end;
-$function$
-
+$function$;
 CREATE OR REPLACE FUNCTION public.ppl_assert_team_roster_rules(p_team_id uuid)
  RETURNS void
  LANGUAGE plpgsql
@@ -268,8 +267,7 @@ begin
     raise exception 'A mobile number is repeated within this team, including the captain. Enter a separate valid number for each person.';
   end if;
 end;
-$function$
-
+$function$;
 CREATE OR REPLACE FUNCTION public.ppl_admin_sheet_apply(p_team_changes jsonb DEFAULT '[]'::jsonb, p_player_changes jsonb DEFAULT '[]'::jsonb, p_fixture_changes jsonb DEFAULT '[]'::jsonb, p_result_changes jsonb DEFAULT '[]'::jsonb, p_announcement_changes jsonb DEFAULT '[]'::jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -572,8 +570,7 @@ begin
     'announcements_changed',v_announcement_count
   );
 end;
-$function$
-
+$function$;
 CREATE OR REPLACE FUNCTION public.ppl_enforce_team_confirmation_verification()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -600,8 +597,7 @@ begin
 
   return new;
 end;
-$function$
-
+$function$;
 
 comment on function public.ppl_submit_team(text,text,text,text,text,text,jsonb) is
   'Public PPL registration; includes Volleyball-Girls as a separate fee-free category.';
