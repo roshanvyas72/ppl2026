@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="PPL-2026">
 <link rel="apple-touch-icon" href="/assets/ppl-2026-logo.webp">
 <title>PPL-2026 | पुष्करणा प्रीमियर लीग 2026</title>
-<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261209-volleyball-girls1">
+<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261209-girls-knockout-order1">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#home" aria-label="PPL 2026 home"><img class="brandmark-image" src="assets/ppl-2026-logo.webp" alt="PPL-2026 official logo" width="56" height="56" decoding="async"><span><strong>PPL-2026</strong><small>पुष्करणा प्रीमियर लीग 2026</small></span></a><nav id="nav" aria-label="Main navigation"><button data-view="home" class="navbtn active">Overview</button><button data-view="teams" class="navbtn">Teams</button><button data-view="fixtures" class="navbtn">Fixtures</button><button data-view="results" class="navbtn">Results</button><button type="button" id="cricheroesNavLink" class="navbtn cricheroes-nav-link" data-view="cricketLive" aria-label="Open CricHeroes cricket live centre">🏏 क्रिकेट लाइव</button><button data-view="register" class="navbtn navbtn-register">टीम पंजीकृत करें</button></nav><div class="topbar-actions"><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch to English">English</button><button type="button" id="organiserSessionButton" class="organiser-entry" aria-label="आयोजक लॉगिन">आयोजक लॉगिन</button></div></header>
@@ -60,15 +60,15 @@
       <strong>₹500</strong>
       <small id="entryFeeLabel2">Entry fee</small>
     </article>
-    <article class="event-info-card event-info-card--volleyball-girls">
-      <span id="entryVolleyballGirlsLabel">Volleyball – Girls</span>
-      <strong>₹0</strong>
-      <small id="entryFeeLabel4">No entry fee</small>
-    </article>
     <article class="event-info-card event-info-card--shooting">
       <span id="entryShootingBallLabel">Shooting Ball</span>
       <strong>₹500</strong>
       <small id="entryFeeLabel3">Entry fee</small>
+    </article>
+    <article class="event-info-card event-info-card--volleyball-girls">
+      <span id="entryVolleyballGirlsLabel">Volleyball – Girls</span>
+      <strong>₹0</strong>
+      <small id="entryFeeLabel4">No entry fee</small>
     </article>
   </div>
   <div class="entry-payment-panel">
@@ -127,7 +127,7 @@
 </details>
 </div></section>
 <section id="organiserLogin" class="view"><div class="page-head"><span class="eyebrow">RESTRICTED ACCESS</span><h1>Organiser login</h1><p>This area is for authorised PPL tournament organisers only.</p></div><div class="panel narrow organiser-login-panel"><form id="adminLoginForm"><label>Admin email<input id="adminEmail" type="email" autocomplete="username" required></label><label>Password<input id="adminPassword" type="password" autocomplete="current-password" required></label><button type="submit" class="primary full">Sign in</button><p id="adminLoginMsg" class="message" aria-live="polite"></p></form><button type="button" class="textbtn" data-view="home">Back to portal</button></div></section>
-<section id="teams" class="view"><div class="page-head"><span class="eyebrow">DIRECTORY</span><h1>Registered teams</h1><p>Public team directory. Personal mobile numbers are never displayed.</p></div><div class="directory-switch" id="directoryTabs" role="tablist" aria-label="Directory type"><button type="button" class="directory-switch-tab active" role="tab" aria-selected="true" data-directory-view="teams">टीमें</button><button type="button" class="directory-switch-tab" role="tab" aria-selected="false" data-directory-view="players">खिलाड़ी सूची</button></div><div class="sport-tabs" id="publicSportTabs" role="tablist" aria-label="Choose a sport"><button type="button" class="sport-tab active" role="tab" aria-selected="true" data-public-sport="Cricket">🏏 Cricket <span id="countCricket">0</span></button><button type="button" class="sport-tab" role="tab" aria-selected="false" data-public-sport="Volleyball">🏐 Volleyball <span id="countVolleyball">0</span></button><button type="button" class="sport-tab" role="tab" aria-selected="false" data-public-sport="Volleyball-Girls">🏐🌸 Volleyball – Girls <span id="countVolleyballGirls">0</span></button><button type="button" class="sport-tab" role="tab" aria-selected="false" data-public-sport="Shooting Ball"><svg class="shooting-ball-mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="43" fill="#c98a50" stroke="#63391f" stroke-width="3.5"/><path d="M23 16 C42 35 43 65 24 84 M77 16 C58 35 57 65 76 84 M8 48 C30 41 70 41 92 48" fill="none" stroke="#63391f" stroke-width="4" stroke-linecap="round"/><path d="M20 26 C36 39 37 61 22 75 M80 26 C64 39 63 61 78 75 M14 56 C34 50 66 50 86 56" fill="none" stroke="#f2d0a7" stroke-width="1.7" stroke-dasharray="3 4" stroke-linecap="round"/><path d="M30 15 C38 10 48 7 59 9" fill="none" stroke="#f6dfc2" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg> Shooting Ball <span id="countShootingBall">0</span></button></div><p class="muted directory-note">View team and captain details separately from the player list.</p><p id="directoryTranslationStatus" class="directory-translation-status" hidden aria-live="polite"></p><div id="teamDirectoryPanel"><div class="directory-filter-row"><input id="teamDirectorySearch" type="search" aria-label="Search teams" placeholder="टीम का नाम, कप्तान या गाँव खोजें"><span id="teamDirectoryCount" class="directory-result-count"></span></div><div id="teamList" class="team-directory"><p class="muted">Team directory will be available when the database is connected.</p></div></div><div id="playerDirectoryPanel" hidden><p id="playerDirectoryHint" class="muted player-directory-hint">खिलाड़ी टीम के अनुसार सूचीबद्ध हैं। कप्तान का विवरण 'टीमें' टैब में देखें।</p><div class="directory-filter-row player-directory-filters"><select id="playerTeamFilter" aria-label="Filter by team"><option value="">सभी टीमें</option></select><input id="playerDirectorySearch" type="search" aria-label="Search players" placeholder="खिलाड़ी, पिता का नाम या गाँव खोजें"></div><div id="playerDirectoryCount" class="directory-result-count player-directory-count"></div><div id="playerList" class="player-directory-list"><p class="muted">Player list will be available when the database is connected.</p></div></div></section>
+<section id="teams" class="view"><div class="page-head"><span class="eyebrow">DIRECTORY</span><h1>Registered teams</h1><p>Public team directory. Personal mobile numbers are never displayed.</p></div><div class="directory-switch" id="directoryTabs" role="tablist" aria-label="Directory type"><button type="button" class="directory-switch-tab active" role="tab" aria-selected="true" data-directory-view="teams">टीमें</button><button type="button" class="directory-switch-tab" role="tab" aria-selected="false" data-directory-view="players">खिलाड़ी सूची</button></div><div class="sport-tabs" id="publicSportTabs" role="tablist" aria-label="Choose a sport"><button type="button" class="sport-tab active" role="tab" aria-selected="true" data-public-sport="Cricket">🏏 Cricket <span id="countCricket">0</span></button><button type="button" class="sport-tab" role="tab" aria-selected="false" data-public-sport="Volleyball">🏐 Volleyball <span id="countVolleyball">0</span></button><button type="button" class="sport-tab" role="tab" aria-selected="false" data-public-sport="Volleyball-Girls">🏐🌸 Volleyball – Girls <span id="countVolleyballGirls">0</span></button></div><p class="muted directory-note">View team and captain details separately from the player list.</p><p id="directoryTranslationStatus" class="directory-translation-status" hidden aria-live="polite"></p><div id="teamDirectoryPanel"><div class="directory-filter-row"><input id="teamDirectorySearch" type="search" aria-label="Search teams" placeholder="टीम का नाम, कप्तान या गाँव खोजें"><span id="teamDirectoryCount" class="directory-result-count"></span></div><div id="teamList" class="team-directory"><p class="muted">Team directory will be available when the database is connected.</p></div></div><div id="playerDirectoryPanel" hidden><p id="playerDirectoryHint" class="muted player-directory-hint">खिलाड़ी टीम के अनुसार सूचीबद्ध हैं। कप्तान का विवरण 'टीमें' टैब में देखें।</p><div class="directory-filter-row player-directory-filters"><select id="playerTeamFilter" aria-label="Filter by team"><option value="">सभी टीमें</option></select><input id="playerDirectorySearch" type="search" aria-label="Search players" placeholder="खिलाड़ी, पिता का नाम या गाँव खोजें"></div><div id="playerDirectoryCount" class="directory-result-count player-directory-count"></div><div id="playerList" class="player-directory-list"><p class="muted">Player list will be available when the database is connected.</p></div></div></section>
 <section id="fixtures" class="view">
   <div class="page-head"><span class="eyebrow">टूर्नामेंट कार्यक्रम</span><h1>कार्यक्रम</h1><p id="fixturesIntro">मैचों की तारीख, समय, टीमें और स्थान यहाँ प्रकाशित किए जाएँगे।</p></div>
   <div class="tournament-date-banner">
@@ -137,8 +137,8 @@
   <div class="sport-tabs fixture-sport-tabs" id="fixtureSportTabs" role="tablist" aria-label="Choose a sport for fixtures">
     <button type="button" class="sport-tab active" role="tab" aria-selected="true" data-fixture-sport="Cricket">🏏 Cricket</button>
     <button type="button" class="sport-tab" role="tab" aria-selected="false" data-fixture-sport="Volleyball">🏐 Volleyball</button>
-    <button type="button" class="sport-tab" role="tab" aria-selected="false" data-fixture-sport="Volleyball-Girls">🏐🌸 Volleyball – Girls</button>
     <button type="button" class="sport-tab" role="tab" aria-selected="false" data-fixture-sport="Shooting Ball">Shooting Ball</button>
+    <button type="button" class="sport-tab" role="tab" aria-selected="false" data-fixture-sport="Volleyball-Girls">🏐🌸 Volleyball – Girls</button>
   </div>
   <div id="fixtureSportInfo" class="fixture-sport-info"></div>
   <div id="fixtureBracket" class="panel fixture-bracket-panel"></div>
@@ -149,8 +149,8 @@
   <div class="sport-tabs result-sport-tabs" id="resultSportTabs" role="tablist" aria-label="Choose a sport for results">
     <button type="button" class="sport-tab active" role="tab" aria-selected="true" data-result-sport="Cricket">🏏 Cricket</button>
     <button type="button" class="sport-tab" role="tab" aria-selected="false" data-result-sport="Volleyball">🏐 Volleyball</button>
-    <button type="button" class="sport-tab" role="tab" aria-selected="false" data-result-sport="Volleyball-Girls">🏐🌸 Volleyball – Girls</button>
     <button type="button" class="sport-tab" role="tab" aria-selected="false" data-result-sport="Shooting Ball">Shooting Ball</button>
+    <button type="button" class="sport-tab" role="tab" aria-selected="false" data-result-sport="Volleyball-Girls">🏐🌸 Volleyball – Girls</button>
   </div>
   <div id="resultList" class="panel"><p class="muted">Results will be published here.</p></div>
 </section>
@@ -299,5 +299,5 @@
   </section>
 </div>
 <div id="modal" class="modal" hidden><div class="modalbox"><button id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261209-registration-label-fix1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261209-girls-knockout-order1"></script>
 </body></html>
