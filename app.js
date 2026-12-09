@@ -390,7 +390,7 @@ const LANGUAGE_TEXT = {
     fixtureDateLabel:"टूर्नामेंट की तारीखें", fixtureDateValue:"1–3 जनवरी 2027", fixtureDateNote:"चारों प्रतियोगिता श्रेणियों के मैच इन्हीं तारीखों के दौरान होंगे।",
     groundsLabel:"ग्राउंड", matchesLabel:"अनुमानित मैच",
     cricketGroundsInfo:"Maa Sukhdevi Khel Stadium Bedla - A|Maa Sukhdevi Khel Stadium Bedla - B|Maharana Pratap Khelgaon Stadium - A|Maharana Pratap Khelgaon Stadium - B", cricketMatchesInfo:"मैचों की संख्या शेड्यूल तय होने पर घोषित होगी",
-    volleyballGroundsInfo:"Ground A - Mehro Ka Guda|Ground B - Mehro Ka Guda", volleyballMatchesInfo:"48 या 64 मैच (अंतिम संख्या तय होना बाकी है)",
+    volleyballGroundsInfo:"Ground A - Mehro Ka Guda|Ground B - Mehro Ka Guda", volleyballMatchesInfo:"48 या 64 मैच (अंतिम संख्या तय होना बाकी है)", volleyballGirlsMatchesInfo:"सीधा नॉकआउट • 4 से अधिकतम 8 टीमें • कोई ग्रुप नहीं",
     shootingGroundsInfo:"Shootingball Ground Mehro ka Guda", shootingMatchesInfo:"लगभग 24 मैच (अनुमानित)",
     bracketTitle:"टूर्नामेंट ब्रैकेट", bracketPending:"हर खेल का ब्रैकेट तैयार है। Tournament Setup टैब में Group A/B चुनें, Sequence मैन्युअली भरें और चुनी हुई BYE पोज़िशन मैन्युअली दर्ज करें।",
 slotLabel:"स्लॉट",
@@ -650,7 +650,7 @@ slotLabel:"स्लॉट",
     fixtureDateLabel:"Tournament dates", fixtureDateValue:"1–3 January 2027", fixtureDateNote:"Matches across all four competition categories will be held during these dates.",
     groundsLabel:"Grounds", matchesLabel:"Planned matches",
     cricketGroundsInfo:"Maa Sukhdevi Khel Stadium Bedla - A|Maa Sukhdevi Khel Stadium Bedla - B|Maharana Pratap Khelgaon Stadium - A|Maharana Pratap Khelgaon Stadium - B", cricketMatchesInfo:"Match count will be announced with the final schedule",
-    volleyballGroundsInfo:"Ground A - Mehro Ka Guda|Ground B - Mehro Ka Guda", volleyballMatchesInfo:"48 or 64 matches (final count pending)",
+    volleyballGroundsInfo:"Ground A - Mehro Ka Guda|Ground B - Mehro Ka Guda", volleyballMatchesInfo:"48 or 64 matches (final count pending)", volleyballGirlsMatchesInfo:"Single knockout • 4 to 8 teams • no groups",
     shootingGroundsInfo:"Shootingball Ground Mehro ka Guda", shootingMatchesInfo:"Approximately 24 matches (provisional)",
     bracketTitle:"Tournament bracket", bracketPending:"The bracket is ready for every sport. In each Tournament Setup tab, assign Group A/B, enter Sequence numbers manually and mark the selected BYE positions manually.",
 slotLabel:"Slot",
@@ -1953,11 +1953,11 @@ async function loadPublicData() {
     const sportTeamCounts = {
       Cricket: publicTeams.filter((team) => team.sport === "Cricket").length,
       Volleyball: publicTeams.filter((team) => team.sport === "Volleyball").length,
-      "Volleyball-Girls": publicTeams.filter((team) => team.sport === "Volleyball-Girls").length,
-      "Shooting Ball": publicTeams.filter((team) => team.sport === "Shooting Ball").length
+      "Shooting Ball": publicTeams.filter((team) => team.sport === "Shooting Ball").length,
+      "Volleyball-Girls": publicTeams.filter((team) => team.sport === "Volleyball-Girls").length
     };
     const totalSportRegistrations =
-      sportTeamCounts.Cricket + sportTeamCounts.Volleyball + sportTeamCounts["Volleyball-Girls"] + sportTeamCounts["Shooting Ball"];
+      sportTeamCounts.Cricket + sportTeamCounts.Volleyball + sportTeamCounts["Shooting Ball"] + sportTeamCounts["Volleyball-Girls"];
 
     $("#statTeams").textContent = totalSportRegistrations;
     $("#statCricket").textContent = sportTeamCounts.Cricket;
@@ -2080,7 +2080,8 @@ function renderFixtureSportInfo(sport) {
   const details = {
     Cricket: {grounds:t("cricketGroundsInfo"),matches:t("cricketMatchesInfo")},
     Volleyball: {grounds:t("volleyballGroundsInfo"),matches:t("volleyballMatchesInfo")},
-    "Shooting Ball": {grounds:t("shootingGroundsInfo"),matches:t("shootingMatchesInfo")}
+    "Shooting Ball": {grounds:t("shootingGroundsInfo"),matches:t("shootingMatchesInfo")},
+    "Volleyball-Girls": {grounds:t("volleyballGroundsInfo"),matches:t("volleyballGirlsMatchesInfo")}
   };
   const info = details[sport] || details.Cricket;
   const groundNames = String(info.grounds || "").split("|").map(name => name.trim()).filter(Boolean);
@@ -2106,7 +2107,7 @@ function renderSportBracket(sport) {
     const winner = String(result?.winner_team || "").trim();
     const target = item.next_match_key ? fixtureByKey.get(item.next_match_key) : null;
     const targetLabel = target
-      ? (target.group_name === "Final" ? t("finalStage") :
+      ? (target.group_name === "Final" || target.round_name === "Final" ? t("finalStage") :
         displayScheduleRound(target.round_name || t("match")) + (target.match_number ? " · Match " + target.match_number : ""))
       : "";
     const targetSlot = target && item.next_slot ? t("slotLabel") + " " + item.next_slot : "";
@@ -2165,17 +2166,40 @@ function renderSportBracket(sport) {
       columns + '</div></section>';
   };
 
+  const renderSingleKnockout = () => {
+    const items = bracketFixtures.filter(item => item.group_name === "Knockout")
+      .sort((a,b) => (Number(a.round_order || 0) - Number(b.round_order || 0)) ||
+        (Number(a.match_number || 0) - Number(b.match_number || 0)));
+    if (!items.length) return '<p class="muted">' + escapeHtml(t("bracketPending")) + '</p>';
+    const rounds = new Map();
+    items.forEach(item => {
+      const key = String(item.round_order ?? item.round_name ?? "0");
+      if (!rounds.has(key)) rounds.set(key,{name:item.round_name || t("match"),items:[]});
+      rounds.get(key).items.push(item);
+    });
+    const columns = [...rounds.values()].map(round =>
+      '<section class="bracket-stage-column"><h4>' + escapeHtml(displayScheduleRound(round.name)) +
+      '</h4><div class="bracket-stage-matches">' + round.items.map(renderMatchCard).join("") +
+      '</div></section>'
+    ).join("");
+    return '<div class="tournament-bracket tournament-bracket-single-knockout">' +
+      '<section class="bracket-side bracket-side-knockout"><h3>' + escapeHtml(t("knockoutStage")) +
+      '</h3><div class="bracket-stages">' + columns + '</div></section></div>';
+  };
+
   const finalFixture = bracketFixtures.find(item => item.group_name === "Final");
   const finalCard = finalFixture
     ? renderMatchCard(finalFixture)
     : '<p class="muted">' + escapeHtml(t("upcomingMatch")) + '</p>';
-  const bracketBody = bracketFixtures.length
-    ? '<div class="tournament-bracket">' +
-        renderGroupSide("A","bracket-side-a") +
-        '<section class="bracket-final-column"><h3>' + escapeHtml(t("finalStage")) + '</h3>' + finalCard + '</section>' +
-        renderGroupSide("B","bracket-side-b") +
-      '</div>'
-    : '<p class="muted">' + escapeHtml(t("bracketPending")) + '</p>';
+  const bracketBody = sport === "Volleyball-Girls"
+    ? renderSingleKnockout()
+    : bracketFixtures.length
+      ? '<div class="tournament-bracket">' +
+          renderGroupSide("A","bracket-side-a") +
+          '<section class="bracket-final-column"><h3>' + escapeHtml(t("finalStage")) + '</h3>' + finalCard + '</section>' +
+          renderGroupSide("B","bracket-side-b") +
+        '</div>'
+      : '<p class="muted">' + escapeHtml(t("bracketPending")) + '</p>';
 
   return '<section class="sport-bracket-section"><h2>' + escapeHtml(t("bracketTitle")) +
     ' · ' + escapeHtml(displaySport(sport)) + '</h2>' + bracketBody + '</section>';
@@ -2218,7 +2242,8 @@ function renderPublicFixturesResults() {
         Number(a.match_number || 0) - Number(b.match_number || 0)
       ).map(item => {
         const time = formatScheduleTime(item.match_time);
-        const groupLabel = item.group_name ? displayBracketGroup(item.group_name) : "";
+        const groupLabel = item.group_name && !(activeFixtureSport === "Volleyball-Girls" && item.group_name === "Knockout")
+          ? displayBracketGroup(item.group_name) : "";
         const round = displayScheduleRound(item.round_name || t("match"));
         const matchNo = item.match_number ? " · " + (currentLanguage === "hi" ? "मैच " : "Match ") + item.match_number : "";
         return '<article class="schedule-match-card"><div class="schedule-match-meta"><strong>' +
@@ -2575,8 +2600,8 @@ function renderWhatsAppEntryList() {
   const sections = [
     { sport: "Cricket", heading: "क्रिकेट एंट्री लिस्ट" },
     { sport: "Volleyball", heading: "वॉलीबॉल एंट्री लिस्ट" },
-    { sport: "Volleyball-Girls", heading: "बालिका वॉलीबॉल एंट्री लिस्ट" },
-    { sport: "Shooting Ball", heading: "शूटिंगबॉल एंट्री लिस्ट" }
+    { sport: "Shooting Ball", heading: "शूटिंगबॉल एंट्री लिस्ट" },
+    { sport: "Volleyball-Girls", heading: "बालिका वॉलीबॉल एंट्री लिस्ट" }
   ];
 
   const counts = { Cricket: 0, Volleyball: 0, "Volleyball-Girls": 0, "Shooting Ball": 0 };
@@ -3009,7 +3034,7 @@ function openAdminTeamEditor(teamId) {
     escapeHtml(t("adminOriginalTextNote")) + '</p><form id="adminTeamEditForm">' +
     renderAdminEditorField(t("adminTeamName"),"adminEditTeamName",team.team_name,80) +
     '<label>' + escapeHtml(t("adminTeamSport")) + '<select id="adminEditTeamSport" required>' +
-    ['Cricket','Volleyball','Volleyball-Girls','Shooting Ball'].map((sport) => '<option value="' + sport + '"' +
+    ['Cricket','Volleyball','Shooting Ball','Volleyball-Girls'].map((sport) => '<option value="' + sport + '"' +
       (team.sport === sport ? ' selected' : '') + '>' + escapeHtml(displaySport(sport)) + '</option>').join("") + '</select></label>' +
     renderAdminEditorField(t("adminCaptainName"),"adminEditCaptainName",team.captain_name,100) +
     renderAdminEditorField(t("adminCaptainFatherName"),"adminEditCaptainFather",team.captain_father_name,100) +
