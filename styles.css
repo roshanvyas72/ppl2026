@@ -1573,3 +1573,39 @@ footer{display:block;padding:24px 18px 22px}
   .website-announcement-actions{display:grid}
   .website-announcement-actions button{width:100%}
 }
+
+
+/* Temporary, organiser-approved girls volleyball homepage banner */
+.girls-volley-banner{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;
+  overflow:hidden;margin:0 0 24px;padding:25px 30px;border:1px solid rgba(218,174,106,.48);border-radius:22px;
+  color:#fff;background:radial-gradient(circle at 88% 20%,rgba(240,190,126,.24),transparent 25%),linear-gradient(112deg,#10253f 0%,#173a5b 58%,#244c69 100%);
+  box-shadow:0 15px 35px rgba(16,37,63,.16);
+}
+.girls-volley-banner[hidden]{display:none!important}
+.girls-volley-banner:before{content:"";position:absolute;width:230px;height:230px;right:70px;top:-145px;border:1px solid rgba(255,255,255,.14);border-radius:50%;pointer-events:none}
+.girls-volley-banner-copy{position:relative;z-index:1;max-width:760px}
+.girls-volley-banner-eyebrow{display:inline-flex;align-items:center;gap:7px;margin-bottom:9px;color:#f2c98f;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.girls-volley-banner-eyebrow:before{content:"✦";font-size:13px}
+.girls-volley-banner h2{margin:0 0 8px;color:#fff;font-size:clamp(21px,2.5vw,30px);line-height:1.32;letter-spacing:-.02em}
+.girls-volley-banner p{max-width:700px;margin:0;color:#e2edf6;font-size:14px;line-height:1.75}
+.girls-volley-banner-cta{margin-top:17px;min-height:44px;padding:11px 18px;border:1px solid #f2d5a9;border-radius:10px;color:#18344e;background:linear-gradient(135deg,#ffdfa9,#edbd78);font:inherit;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.13);transition:transform .16s ease,box-shadow .16s ease}
+.girls-volley-banner-cta:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.girls-volley-banner-art{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:150px;color:#f6d6a7}
+.girls-volley-banner-art span:first-child{font-size:76px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
+.girls-volley-banner-art span:last-child{align-self:flex-start;margin-top:3px;font-size:34px}
+@media(max-width:760px){
+  .girls-volley-banner{grid-template-columns:minmax(0,1fr) 66px;gap:8px;padding:19px 18px;margin-bottom:18px;border-radius:18px}
+  .girls-volley-banner-eyebrow{font-size:9px;margin-bottom:7px}
+  .girls-volley-banner h2{font-size:19px;line-height:1.4}
+  .girls-volley-banner p{font-size:12px;line-height:1.65}
+  .girls-volley-banner-cta{width:100%;min-height:44px;margin-top:13px;padding:10px 12px;font-size:12px}
+  .girls-volley-banner-art{min-width:0;flex-direction:column;gap:0}
+  .girls-volley-banner-art span:first-child{font-size:43px}
+  .girls-volley-banner-art span:last-child{align-self:flex-end;margin:-3px 0 0;font-size:23px}
+}
+@media(max-width:380px){
+  .girls-volley-banner{grid-template-columns:minmax(0,1fr) 48px;padding:15px 13px}
+  .girls-volley-banner h2{font-size:17px}
+  .girls-volley-banner p{font-size:11px}
+}
