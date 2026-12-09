@@ -579,6 +579,17 @@ footer{display:block;padding:24px 18px 22px}
   .bracket-side-b{grid-row:3}
 }
 
+/* Girls' Volleyball: one direct knockout bracket, with no A/B group columns */
+.tournament-bracket-single-knockout{display:block;grid-template-columns:minmax(0,1fr);padding:14px}
+.tournament-bracket-single-knockout .bracket-side-knockout{width:100%;padding:10px 12px;border:0;background:transparent}
+.tournament-bracket-single-knockout .bracket-side-knockout>h3{margin:0 0 13px;color:var(--navy);font-size:16px}
+.tournament-bracket-single-knockout .bracket-stages{justify-content:flex-start;gap:16px}
+@media(max-width:760px){
+  .tournament-bracket-single-knockout{display:block;padding:8px}
+  .tournament-bracket-single-knockout .bracket-side-knockout{padding:8px}
+  .tournament-bracket-single-knockout .bracket-stages{justify-content:flex-start;gap:10px}
+}
+
 /* Sport-separated tournament schedule and results */
 .tournament-date-banner{
   display:flex;align-items:center;justify-content:space-between;gap:18px;
