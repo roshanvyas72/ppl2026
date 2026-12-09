@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="PPL-2026">
 <link rel="apple-touch-icon" href="/assets/ppl-2026-logo.webp">
 <title>PPL-2026 | पुष्करणा प्रीमियर लीग 2026</title>
-<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261209-whatsapp-bold-format1">
+<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261209-cricket-live-centre1">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#home" aria-label="PPL 2026 home"><img class="brandmark-image" src="assets/ppl-2026-logo.webp" alt="PPL-2026 official logo" width="56" height="56" decoding="async"><span><strong>PPL-2026</strong><small>पुष्करणा प्रीमियर लीग 2026</small></span></a><nav id="nav" aria-label="Main navigation"><button data-view="home" class="navbtn active">Overview</button><button data-view="teams" class="navbtn">Teams</button><button data-view="fixtures" class="navbtn">Fixtures</button><button data-view="results" class="navbtn">Results</button><button type="button" id="cricheroesNavLink" class="navbtn cricheroes-nav-link" data-view="cricketLive" aria-label="Open CricHeroes cricket live centre">🏏 क्रिकेट लाइव</button><button data-view="register" class="navbtn navbtn-register">टीम पंजीकृत करें</button></nav><div class="topbar-actions"><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch to English">English</button><button type="button" id="organiserSessionButton" class="organiser-entry" aria-label="आयोजक लॉगिन">आयोजक लॉगिन</button></div></header>
@@ -158,26 +158,89 @@
   <div class="page-head">
     <span class="eyebrow" id="cricheroesLiveEyebrow">CRICKET LIVE CENTRE</span>
     <h1 id="cricheroesLiveTitle">PPL-16 क्रिकेट लाइव सेंटर</h1>
-    <p id="cricheroesLiveIntro">CricHeroes के सार्वजनिक टूर्नामेंट पेज को यहीं देखने का प्रयास करें।</p>
+    <p id="cricheroesLiveIntro">PPL-16 क्रिकेट के लाइव मैच, स्कोर और परिणाम देखने का केंद्र। आधिकारिक स्कोरिंग CricHeroes पर होगी।</p>
   </div>
-  <div class="cricheroes-live-card">
-    <div class="cricheroes-live-card-art" aria-hidden="true">
-      <div class="cricheroes-live-orbit"></div>
-      <span class="cricheroes-live-ball">🏏</span>
-      <span class="cricheroes-live-spark">✦</span>
-    </div>
-    <div class="cricheroes-live-card-content">
-      <span id="cricheroesLiveCardEyebrow" class="cricheroes-live-card-eyebrow">OFFICIAL CRICHEROES MATCH CENTRE</span>
-      <h2 id="cricheroesLiveCardTitle">मेवाड़-मालवा पुष्करणा प्रीमियर लीग • PPL-16</h2>
-      <p id="cricheroesLiveCardBody">लाइव क्रिकेट मैच और उपलब्ध स्कोरकार्ड देखने के लिए CricHeroes के आधिकारिक टूर्नामेंट पेज पर जाएँ।</p>
-      <a id="cricheroesOpenFull" class="cricheroes-open-full" href="https://cricheroes.com/tournament/2302492/mewad-malwa-pushkarna-premier-league-mehro-ka-guda-2026-ppl-16/matches/live-matches" target="_blank" rel="noopener noreferrer">
-        <span id="cricheroesOpenFullLabel">लाइव मैच देखें</span><span aria-hidden="true">↗</span>
+
+  <div class="ppl-cricket-live-hero">
+    <div class="ppl-cricket-live-hero-copy">
+      <div class="ppl-cricket-live-topline">
+        <span class="ppl-cricket-source-tag" id="cricketLiveSourceTag">OFFICIAL SCORING: CRICHEROES</span>
+        <span class="ppl-cricket-state-pill"><i aria-hidden="true"></i><span id="cricketLiveState">टूर्नामेंट शुरू होने की प्रतीक्षा</span></span>
+      </div>
+      <span class="ppl-cricket-live-kicker" id="cricketLiveKicker">MEWAD–MALWA PUSHKARNA PREMIER LEAGUE</span>
+      <h2 id="cricketLiveTournamentName">PPL-16 Cricket</h2>
+      <p id="cricketLiveTournamentDescription">1–3 जनवरी 2027 • मेहरों का गुड़ा</p>
+      <a id="cricheroesOpenFull" class="ppl-cricket-primary-link" href="https://cricheroes.com/tournament/2302492/mewad-malwa-pushkarna-premier-league-mehro-ka-guda-2026-ppl-16/matches/live-matches" target="_blank" rel="noopener noreferrer">
+        <span id="cricheroesOpenFullLabel">CricHeroes पर लाइव मैच देखें</span><span aria-hidden="true">↗</span>
       </a>
-      <p id="cricheroesLiveCardNote" class="cricheroes-live-card-note">मैच की लाइव जानकारी CricHeroes पर उपलब्ध होगी। लिंक एक नए टैब में खुलेगा।</p>
+      <p class="ppl-cricket-hero-note" id="cricketLiveHeroNote">स्कोरिंग केवल CricHeroes पर होगी। PPL पोर्टल पर स्कोर दिखाने के लिए अधिकृत सार्वजनिक डेटा फीड उपलब्ध होने पर इसे जोड़ा जाएगा।</p>
+    </div>
+
+    <div class="ppl-scoreboard-preview" aria-label="Live scoreboard preview">
+      <div class="ppl-scoreboard-preview-head">
+        <span id="cricketLiveScoreboardTitle">LIVE SCOREBOARD</span>
+        <span class="ppl-scoreboard-feed-state" id="cricketLiveFeedState">FEED NOT CONNECTED</span>
+      </div>
+      <div class="ppl-scoreboard-teams">
+        <div class="ppl-scoreboard-team">
+          <span id="cricketLiveBattingLabel">BATTING</span>
+          <strong>—</strong>
+        </div>
+        <div class="ppl-scoreboard-total">
+          <strong>— / —</strong>
+          <span id="cricketLiveOversPlaceholder">— OVERS</span>
+        </div>
+        <div class="ppl-scoreboard-team ppl-scoreboard-team-away">
+          <span id="cricketLiveBowlingLabel">BOWLING</span>
+          <strong>—</strong>
+        </div>
+      </div>
+      <div class="ppl-scoreboard-detail">
+        <span><small id="cricketLiveStrikerLabel">STRIKER</small><b>—</b></span>
+        <span><small id="cricketLiveBowlerLabel">BOWLER</small><b>—</b></span>
+      </div>
+      <div class="ppl-scoreboard-placeholder" id="cricketLiveScoreboardNote">स्कोर फीड उपलब्ध होने पर लाइव स्कोर यहाँ दिखाई देगा।</div>
     </div>
   </div>
-  <div class="cricheroes-live-secondary">
-    <span>🏆 PPL-16</span><span>मेहरों का गुड़ा</span><span>क्रिकेट प्रतियोगिता</span>
+
+  <div class="ppl-cricket-live-info-grid">
+    <article class="ppl-cricket-info-card">
+      <span class="ppl-cricket-info-icon">📅</span>
+      <div><small id="cricketLiveDatesLabel">TOURNAMENT DATES</small><strong id="cricketLiveDatesValue">1–3 January 2027</strong></div>
+    </article>
+    <article class="ppl-cricket-info-card">
+      <span class="ppl-cricket-info-icon">🏏</span>
+      <div><small id="cricketLiveScoringLabel">SCORING PLATFORM</small><strong id="cricketLiveScoringValue">CricHeroes</strong></div>
+    </article>
+    <article class="ppl-cricket-info-card">
+      <span class="ppl-cricket-info-icon">📱</span>
+      <div><small id="cricketLiveMobileLabel">FOLLOW THE MATCH</small><strong id="cricketLiveMobileValue">Live matches & scorecards</strong></div>
+    </article>
+  </div>
+
+  <div class="ppl-cricket-live-lower">
+    <section class="ppl-cricket-live-list-panel" aria-labelledby="cricketLiveMatchesTitle">
+      <div class="ppl-cricket-section-heading">
+        <div><span class="eyebrow" id="cricketLiveMatchesEyebrow">MATCH CENTRE</span><h2 id="cricketLiveMatchesTitle">लाइव मैच</h2></div>
+        <span class="ppl-cricket-count-pill" id="cricketLiveMatchState">अभी कोई मैच लाइव नहीं है</span>
+      </div>
+      <div class="ppl-cricket-empty-state">
+        <span class="ppl-cricket-empty-icon" aria-hidden="true">🏟️</span>
+        <h3 id="cricketLiveEmptyTitle">मैच शुरू होने की प्रतीक्षा है</h3>
+        <p id="cricketLiveEmptyBody">PPL-16 क्रिकेट मुकाबले 1–3 जनवरी 2027 को होंगे। मैच शुरू होने पर आधिकारिक लाइव स्कोर CricHeroes पर उपलब्ध होगा।</p>
+        <a id="cricketLiveEmptyLink" href="https://cricheroes.com/tournament/2302492/mewad-malwa-pushkarna-premier-league-mehro-ka-guda-2026-ppl-16/matches/live-matches" target="_blank" rel="noopener noreferrer">CricHeroes लाइव मैच सूची खोलें ↗</a>
+      </div>
+    </section>
+
+    <aside class="ppl-cricket-live-side">
+      <div class="ppl-cricket-side-card">
+        <span class="eyebrow" id="cricketLiveOfficialEyebrow">OFFICIAL TOURNAMENT</span>
+        <h3 id="cricketLiveOfficialTitle">PPL-16 on CricHeroes</h3>
+        <p id="cricketLiveOfficialBody">टीम, मैच कार्यक्रम, लाइव स्कोर और उपलब्ध स्कोरकार्ड CricHeroes के आधिकारिक टूर्नामेंट पेज पर देखें।</p>
+        <a id="cricketLiveOfficialLink" href="https://cricheroes.com/tournament/2302492/mewad-malwa-pushkarna-premier-league-mehro-ka-guda-2026-ppl-16/" target="_blank" rel="noopener noreferrer">पूरा टूर्नामेंट देखें ↗</a>
+      </div>
+      <p class="ppl-cricket-data-note" id="cricketLiveDataNote">ध्यान दें: यह PPL लाइव सेंटर का डिस्प्ले लेआउट है। अभी कोई अधिकृत सार्वजनिक लाइव डेटा फीड कनेक्ट नहीं है; इसलिए यहाँ काल्पनिक स्कोर नहीं दिखाए जाते।</p>
+    </aside>
   </div>
 </section>
 <section id="admin" class="view"><div class="page-head"><span class="eyebrow">RESTRICTED</span><h1>Admin panel</h1><p>Review registrations, verify the captain through WhatsApp by matching the sender number, verify the entry-fee payment, then confirm the team. The private management spreadsheet can also update or delete records.</p></div>
@@ -300,5 +363,5 @@
   </section>
 </div>
 <div id="modal" class="modal" hidden><div class="modalbox"><button id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261209-whatsapp-bold-format1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261209-cricket-live-centre1"></script>
 </body></html>
