@@ -342,6 +342,8 @@ const LANGUAGE_TEXT = {
     girlsVolleyBannerTitle:"बेटियों के लिए विशेष अवसर!",
     girlsVolleyBannerBody:"PPL-16 में बालिका वॉलीबॉल टीमों की एंट्री आमंत्रित है। बालिका टीमों के लिए कोई एंट्री फीस नहीं है।",
     girlsVolleyBannerCta:"वॉलीबॉल टीम रजिस्टर करें",
+    girlsVolleyPopupTag:"विशेष घोषणा • PPL-16",
+    girlsVolleyPopupClose:"बंद करें",
     websiteAnnouncementSaveFailed:"घोषणा की स्थिति अपडेट नहीं हो सकी: ",
     publicGirlsVolleyAnnouncementTitle:"बालिका वॉलीबॉल टीमों के लिए निःशुल्क पंजीकरण",
     publicGirlsVolleyAnnouncementBody:"PPL-16 में इस वर्ष बालिका वॉलीबॉल टीमों की एंट्री आमंत्रित है। बालिका टीमों के लिए पंजीकरण पूर्णतः निःशुल्क रहेगा। समाज के सभी परिवारों से अनुरोध है कि बेटियों को खेलों में भाग लेने के लिए प्रोत्साहित करें। आयोजक: पुष्करणा समाज – मेहरों का गुड़ा।",
@@ -598,6 +600,8 @@ slotLabel:"स्लॉट",
     girlsVolleyBannerTitle:"A special opportunity for girls!",
     girlsVolleyBannerBody:"PPL-16 is inviting girls’ volleyball teams this year. There is no entry fee for girls’ teams.",
     girlsVolleyBannerCta:"Register a volleyball team",
+    girlsVolleyPopupTag:"SPECIAL ANNOUNCEMENT • PPL-16",
+    girlsVolleyPopupClose:"Close",
     websiteAnnouncementSaveFailed:"Could not update the announcement: ",
     publicGirlsVolleyAnnouncementTitle:"Free registration for girls’ volleyball teams",
     publicGirlsVolleyAnnouncementBody:"PPL-16 is inviting girls’ volleyball teams this year. Registration for all girls’ teams will be completely free. Families across the community are encouraged to support their daughters in participating. Organiser: Pushkarna Samaj – Mehro Ka Guda.",
@@ -940,6 +944,10 @@ function applyLanguage(language) {
     ["#girlsVolleyBannerTitle","girlsVolleyBannerTitle"],
     ["#girlsVolleyBannerBody","girlsVolleyBannerBody"],
     ["#girlsVolleyBannerRegister","girlsVolleyBannerCta"],
+    ["#girlsVolleyPopupTag","girlsVolleyPopupTag"],
+    ["#girlsVolleyPopupTitle","girlsVolleyBannerTitle"],
+    ["#girlsVolleyPopupBody","girlsVolleyBannerBody"],
+    ["#girlsVolleyPopupRegister","girlsVolleyBannerCta"],
     ["#whatsappEntryTitle","whatsappEntryTitle"],
     ["#whatsappEntryIntro","whatsappEntryIntro"],
     ["#whatsappEntryStatusLabel","whatsappEntryStatusLabel"],
@@ -1833,7 +1841,32 @@ function renderGirlsVolleyballTemporaryBanner(items = publicAnnouncements) {
   const remaining = GIRLS_VOLLEY_BANNER_DURATION_MS - elapsed;
   const isVisible = Boolean(notice) && Number.isFinite(publishedAt) && elapsed >= 0 && remaining > 0;
   banner.hidden = !isVisible;
-  if (!isVisible) return;
+  const popup = $("#girlsVolleyAnnouncementPopup");
+  if (!isVisible) {
+    if (popup) popup.hidden = true;
+    return;
+  }
+  const popupDismissKey = "pplGirlsVolleyPopupDismissed:" + String(notice.published_at || "");
+  if (popup) {
+    popup.dataset.dismissKey = popupDismissKey;
+    let dismissed = false;
+    try { dismissed = window.sessionStorage.getItem(popupDismissKey) === "1"; } catch (_) {}
+    popup.hidden = dismissed;
+    const popupText = [
+      ["#girlsVolleyPopupTag", "girlsVolleyPopupTag"],
+      ["#girlsVolleyPopupTitle", "girlsVolleyBannerTitle"],
+      ["#girlsVolleyPopupBody", "girlsVolleyBannerBody"],
+      ["#girlsVolleyPopupRegister", "girlsVolleyBannerCta"],
+      ["#girlsVolleyPopupClose", "girlsVolleyPopupClose"]
+    ];
+    popupText.forEach(([selector, key]) => {
+      const element = $(selector);
+      if (element) {
+        if (selector === "#girlsVolleyPopupClose") element.setAttribute("aria-label", t(key));
+        else element.textContent = t(key);
+      }
+    });
+  }
   const bannerText = [
     ["#girlsVolleyBannerEyebrow", "girlsVolleyBannerEyebrow"],
     ["#girlsVolleyBannerTitle", "girlsVolleyBannerTitle"],
@@ -1846,9 +1879,20 @@ function renderGirlsVolleyballTemporaryBanner(items = publicAnnouncements) {
   });
   girlsVolleyBannerExpiryTimer = window.setTimeout(() => {
     banner.hidden = true;
+    if (popup) popup.hidden = true;
     girlsVolleyBannerExpiryTimer = null;
   }, Math.max(0, remaining) + 50);
 }
+function dismissGirlsVolleyballAnnouncementPopup() {
+  const popup = $("#girlsVolleyAnnouncementPopup");
+  if (!popup) return;
+  const dismissKey = popup.dataset.dismissKey || "";
+  if (dismissKey) {
+    try { window.sessionStorage.setItem(dismissKey, "1"); } catch (_) {}
+  }
+  popup.hidden = true;
+}
+
 function renderAnnouncements(items = []) {
   const defaultAnnouncements = [
     { title:t("announcementRegistrationTitle"), body:t("announcementRegistrationBody") },
@@ -3232,6 +3276,11 @@ $("#whatsappEntryStatus").addEventListener("change", renderWhatsAppEntryList);
 $("#refreshWhatsappEntryList").addEventListener("click", refreshWhatsAppEntryList);
 $("#copyWhatsappEntryList").addEventListener("click", copyWhatsAppEntryMessage);
 $("#websiteAnnouncementPublishToggle").addEventListener("click", toggleWebsiteAnnouncementPublication);
+$("#girlsVolleyPopupClose").addEventListener("click", dismissGirlsVolleyballAnnouncementPopup);
+$("#girlsVolleyPopupRegister").addEventListener("click", dismissGirlsVolleyballAnnouncementPopup);
+$("#girlsVolleyAnnouncementPopup").addEventListener("click", (event) => {
+  if (event.target.id === "girlsVolleyAnnouncementPopup") dismissGirlsVolleyballAnnouncementPopup();
+});
 $("#adminTranslationTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-translation-category]");
   if (button) setTranslationCategory(button.dataset.translationCategory);
