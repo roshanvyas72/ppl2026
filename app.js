@@ -958,7 +958,6 @@ function applyLanguage(language) {
     ["#organiserLogin .page-head .eyebrow","restrictedAccess"],
     ["#organiserLogin .page-head h1","organiserLogin"],
     ["#organiserLogin .page-head p","organiserLoginIntro"],
-    ["#organiserSpreadsheetLinkLabel","openPplSpreadsheet"],
     ['#adminLoginForm button[type="submit"]',"signIn"],
     ['#organiserLogin [data-view="home"]',"backToPortal"],
     ["#teams .page-head .eyebrow","directoryEyebrow"],
