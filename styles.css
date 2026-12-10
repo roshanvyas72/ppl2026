@@ -1809,5 +1809,4 @@ footer{display:block;padding:24px 18px 22px}
 .spreadsheet-shortcut{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:16px;padding:12px 18px;border:1px solid #26745f;border-radius:12px;background:#145b49;color:#fff;text-decoration:none;font-size:14px;font-weight:800;box-shadow:0 5px 15px rgba(20,91,73,.16);transition:background .15s ease,transform .15s ease}
 .spreadsheet-shortcut:hover{background:#0f493b;color:#fff;transform:translateY(-1px)}
 .spreadsheet-shortcut:focus-visible{outline:3px solid rgba(37,99,235,.3);outline-offset:3px}
-.organiser-login-panel .spreadsheet-shortcut{display:flex;width:100%;box-sizing:border-box;margin-top:14px}
 @media(max-width:600px){.spreadsheet-shortcut{width:100%;box-sizing:border-box;text-align:center}}
