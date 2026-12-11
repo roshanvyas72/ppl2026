@@ -376,13 +376,19 @@ const LANGUAGE_TEXT = {
     publicGirlsVolleyAnnouncementTitle:"बालिका वॉलीबॉल टीमों के लिए निःशुल्क पंजीकरण",
     publicGirlsVolleyAnnouncementBody:"PPL-16 में इस वर्ष बालिका वॉलीबॉल टीमों की एंट्री आमंत्रित है। बालिका टीमों के लिए पंजीकरण पूर्णतः निःशुल्क रहेगा। समाज के सभी परिवारों से अनुरोध है कि बेटियों को खेलों में भाग लेने के लिए प्रोत्साहित करें। आयोजक: पुष्करणा समाज – मेहरों का गुड़ा।",
     whatsappEntryTitle:"व्हाट्सऐप एंट्री लिस्ट",
-    whatsappEntryIntro:"कन्फर्म टीमों की सूची डिफ़ॉल्ट है। प्रारंभिक नाम आरक्षण अलग से या सभी टीमों के साथ शामिल कर सकते हैं। प्रारंभिक एंट्री स्पष्ट रूप से चिह्नित होगी। सूची कॉपी करके WhatsApp ग्रुप में पेस्ट करें।",
+    whatsappEntryIntro:"कन्फर्म टीमों की सूची डिफ़ॉल्ट है। प्रारंभिक सूची में हर टीम के आगे बताया जाएगा कि टीम सूची मिली है या एंट्री फीस प्राप्त हुई है। सूची कॉपी करके WhatsApp ग्रुप में पेस्ट करें।",
     whatsappEntryStatusLabel:"सूची में शामिल करें",
     whatsappEntryAllActive:"सभी पूर्ण रजिस्ट्रेशन (लंबित + कन्फर्म)",
     whatsappEntryConfirmed:"केवल कन्फर्म एंट्री",
     whatsappEntryPending:"केवल लंबित पूर्ण रजिस्ट्रेशन",
     whatsappEntryProvisional:"केवल प्रारंभिक नाम आरक्षण",
     whatsappEntryAll:"सभी एंट्री (प्रारंभिक + पूर्ण रजिस्ट्रेशन)",
+    whatsappProgressTeamReceived:"टीम सूची प्राप्त",
+    whatsappProgressFeeReceived:"एंट्री फीस प्राप्त",
+    whatsappProgressFeePartial:"आंशिक फीस प्राप्त",
+    whatsappProgressFeePending:"एंट्री फीस बाकी",
+    whatsappProgressRosterPending:"टीम सूची बाकी",
+    whatsappProgressNoFee:"एंट्री फीस नहीं है",
     whatsappEntryRefresh:"लिस्ट रिफ्रेश करें",
     whatsappEntryRefreshing:"रिफ्रेश हो रहा है…",
     whatsappEntryCopy:"WhatsApp के लिए कॉपी करें",
@@ -666,13 +672,19 @@ slotLabel:"स्लॉट",
     publicGirlsVolleyAnnouncementTitle:"Free registration for girls’ volleyball teams",
     publicGirlsVolleyAnnouncementBody:"PPL-16 is inviting girls’ volleyball teams this year. Registration for all girls’ teams will be completely free. Families across the community are encouraged to support their daughters in participating. Organiser: Pushkarna Samaj – Mehro Ka Guda.",
     whatsappEntryTitle:"WhatsApp Entry List",
-    whatsappEntryIntro:"Confirmed teams are shown by default. You can share provisional name reservations separately or include them with all full registrations. Provisional entries are clearly marked in the copied list.",
+    whatsappEntryIntro:"Confirmed teams are shown by default. Provisional and all-entry lists also show whether the team list has arrived, the entry fee has been received, or payment is partial.",
     whatsappEntryStatusLabel:"Include entries",
     whatsappEntryAllActive:"All full registrations (Pending + Confirmed)",
     whatsappEntryConfirmed:"Confirmed entries only",
     whatsappEntryPending:"Pending full registrations only",
     whatsappEntryProvisional:"Provisional name reservations only",
     whatsappEntryAll:"All entries (provisional + full registrations)",
+    whatsappProgressTeamReceived:"Team list received",
+    whatsappProgressFeeReceived:"Entry fee received",
+    whatsappProgressFeePartial:"Partial entry fee received",
+    whatsappProgressFeePending:"Entry fee pending",
+    whatsappProgressRosterPending:"Team list pending",
+    whatsappProgressNoFee:"No entry fee",
     whatsappEntryRefresh:"Refresh list",
     whatsappEntryRefreshing:"Refreshing…",
     whatsappEntryCopy:"Copy for WhatsApp",
@@ -2751,24 +2763,64 @@ function setAdminTab(tab) {
   });
 }
 
+function getWhatsAppEntryProgress(ledgerEntry, teamListReceived) {
+  const labels = [];
+  if (teamListReceived) {
+    labels.push(t("whatsappProgressTeamReceived"));
+  } else {
+    labels.push(t("whatsappProgressRosterPending"));
+  }
+
+  if (!ledgerEntry) return labels;
+  const fee = Number(ledgerEntry.entry_fee || 0);
+  const received = Number(ledgerEntry.payment_received_total || 0);
+  if (fee <= 0) {
+    labels.push(t("whatsappProgressNoFee"));
+  } else if (received >= fee) {
+    labels.push(t("whatsappProgressFeeReceived"));
+  } else if (received > 0) {
+    labels.push(t("whatsappProgressFeePartial"));
+  } else {
+    labels.push(t("whatsappProgressFeePending"));
+  }
+  return labels;
+}
+
 function renderWhatsAppEntryList() {
   const preview = $("#whatsappEntryText");
   if (!preview) return;
 
   const selectedStatus = $("#whatsappEntryStatus")?.value || "Confirmed";
-  const fullTeams = adminDirectoryTeams.filter((team) => ["Pending", "Confirmed"].includes(team.status));
+  const ledgerByTeamId = new Map(
+    adminProvisionalEntries
+      .filter(entry => entry.linked_team_id)
+      .map(entry => [String(entry.linked_team_id), entry])
+  );
+
+  const fullTeams = adminDirectoryTeams
+    .filter(team => ["Pending", "Confirmed"].includes(team.status))
+    .map(team => ({
+      ...team,
+      isProvisionalEntry: false,
+      progressLabels: getWhatsAppEntryProgress(ledgerByTeamId.get(String(team.id)), true)
+    }));
+
   const provisionalEntries = adminProvisionalEntries
-    .filter((entry) => entry.entry_status === "active" &&
-      entry.entry_source === "provisional" && !entry.linked_team_id)
-    .map((entry) => ({ ...entry, isProvisionalEntry: true }));
+    .filter(entry => entry.entry_status === "active" &&
+      (!entry.linked_team_id || entry.linked_team_status === "Pending"))
+    .map(entry => ({
+      ...entry,
+      isProvisionalEntry: !entry.linked_team_id,
+      progressLabels: getWhatsAppEntryProgress(entry, Boolean(entry.linked_team_id))
+    }));
 
   let includedEntries;
   if (selectedStatus === "provisional") {
     includedEntries = provisionalEntries;
   } else if (selectedStatus === "all") {
-    includedEntries = [...fullTeams, ...provisionalEntries];
+    includedEntries = [...fullTeams, ...provisionalEntries.filter(entry => !entry.linked_team_id)];
   } else {
-    includedEntries = fullTeams.filter((team) => selectedStatus === "active"
+    includedEntries = fullTeams.filter(team => selectedStatus === "active"
       ? ["Pending", "Confirmed"].includes(team.status)
       : team.status === selectedStatus);
   }
@@ -2794,25 +2846,29 @@ function renderWhatsAppEntryList() {
   const visualSections = [];
   const messageSections = sections.map(({ sport, heading }) => {
     const names = includedEntries
-      .filter((entry) => entry.sport === sport)
-      .map((entry) => {
-        const name = String(entry.team_name || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
-        return name && entry.isProvisionalEntry ? name + " (प्रारंभिक)" : name;
+      .filter(entry => entry.sport === sport)
+      .map(entry => {
+        const name = String(entry.team_name || "").replace(/[\\r\\n]+/g, " ").replace(/\\s+/g, " ").trim();
+        if (!name) return "";
+        const labels = entry.progressLabels || [];
+        const statusText = labels.length ? " (" + labels.join(" • ") + ")" : "";
+        const provisionalText = entry.isProvisionalEntry ? " (प्रारंभिक)" : "";
+        return name + provisionalText + statusText;
       })
       .filter(Boolean);
     counts[sport] = names.length;
     const list = names.length
-      ? names.map((name, index) => (index + 1) + ". " + name).join("\n")
+      ? names.map((name, index) => (index + 1) + ". " + name).join("\\n")
       : "अभी कोई एंट्री नहीं";
     visualSections.push({ heading, list });
-    return "*" + heading + "*\n" + list;
+    return "*" + heading + "*\\n" + list;
   });
 
   preview.value = [
     "*" + mainHeading + "*",
     "",
-    messageSections.join("\n\n")
-  ].join("\n");
+    messageSections.join("\\n\\n")
+  ].join("\\n");
 
   const visualPreview = $("#whatsappEntryPreview");
   if (visualPreview) {
