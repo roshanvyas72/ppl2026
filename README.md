@@ -85,6 +85,7 @@ Run these migrations in Supabase SQL Editor, in this order:
 16. `supabase/migrations/20261202_ppl_browser_push_notifications.sql` — creates private organiser-device subscription and notification log tables.
 17. `supabase/migrations/20261209122000_ppl_public_view_rls_and_rpc_hardening.sql` — changes public roster views to SECURITY INVOKER with confirmed-only RLS, restricts organiser RPC access, optimises published-content policies and indexes foreign keys.
 18. `supabase/migrations/20261209123000_ppl_public_actions_rate_limits_and_rpc_lockdown.sql` — adds a private persistent per-IP rate limiter and restricts public registration/captain-edit RPC execution to the server-side Edge Function.
+19. `supabase/migrations/20261211_provisional_entries_and_payment_ledger.sql` — adds organiser-only provisional team entries, an immutable receipt ledger with reversal history, collector-wise totals and automatic payment-verification sync when a full team is linked.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names, fathers’ names and villages only. Captain/player mobile numbers and other private registration fields are excluded from this public view.
@@ -144,6 +145,16 @@ Pre-finalised ground options:
 The private spreadsheet's Fixtures → Ground dropdown is restricted to the options for the selected sport.
 
 The spreadsheet is a private management interface to the live database, not a disconnected copy. Refreshing replaces sheet contents with current server data, so apply pending edits before refreshing. Deleting a team also deletes linked player rows and duplicate flags.
+
+### Provisional team entries and entry-fee payment ledger
+
+Organisers can record a provisional team entry using the team name and sport before the complete player list is submitted. These reservations are stored separately from `ppl_teams`, remain private to authorised organisers and do not appear in the public Teams directory or tournament brackets. The default player-list due date is **15 December 2026**.
+
+Entry fees are calculated from the selected sport: Cricket ₹1,100; Volleyball ₹500; Shooting Ball ₹500; Volleyball – Girls ₹0. Organisers can add multiple receipts against an entry. Each receipt records amount, actual recipient (Roshan Vyas or Sanjay Pushkarna), payment mode, transaction reference, date/time and the logged-in organiser who recorded it. Partial payments and outstanding balances are calculated automatically. A receipt can be reversed only with a reason; the original record remains in the ledger.
+
+When the complete team roster is submitted through the normal public registration form, the organiser links the resulting Pending team registration to the provisional entry in Admin → Entry & Payments. Full payment automatically marks the linked team’s payment verification; partial or unpaid entries do not. The existing roster minimums, captain verification and confirmation guard remain unchanged. For linked teams, use the payment ledger rather than the legacy one-click payment verification control.
+
+The Admin collection dashboard reports expected fees, collected fees, outstanding balances and totals received by Roshan and Sanjay. The private Google Sheets connector mirrors this data in read-only `Entry Register` and `Entry Payments` tabs; create and record payments in the portal, then choose **PPL Admin → Refresh from portal** in Google Sheets.
 
 ### Captain verification and entry-fee approval
 
