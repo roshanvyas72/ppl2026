@@ -2763,7 +2763,7 @@ function setAdminTab(tab) {
   });
 }
 
-function getWhatsAppEntryProgress(ledgerEntry, teamListReceived) {
+function getWhatsAppEntryProgress(ledgerEntry, teamListReceived, paymentVerified = false) {
   const labels = [];
   if (teamListReceived) {
     labels.push(t("whatsappProgressTeamReceived"));
@@ -2776,7 +2776,7 @@ function getWhatsAppEntryProgress(ledgerEntry, teamListReceived) {
   const received = Number(ledgerEntry.payment_received_total || 0);
   if (fee <= 0) {
     labels.push(t("whatsappProgressNoFee"));
-  } else if (received >= fee) {
+  } else if (received >= fee || paymentVerified) {
     labels.push(t("whatsappProgressFeeReceived"));
   } else if (received > 0) {
     labels.push(t("whatsappProgressFeePartial"));
@@ -2802,17 +2802,26 @@ function renderWhatsAppEntryList() {
     .map(team => ({
       ...team,
       isProvisionalEntry: false,
-      progressLabels: getWhatsAppEntryProgress(ledgerByTeamId.get(String(team.id)), true)
+      progressLabels: getWhatsAppEntryProgress(
+        ledgerByTeamId.get(String(team.id)), true, Boolean(team.payment_verified_at)
+      )
     }));
 
   const provisionalEntries = adminProvisionalEntries
     .filter(entry => entry.entry_status === "active" &&
       (!entry.linked_team_id || entry.linked_team_status === "Pending"))
-    .map(entry => ({
-      ...entry,
-      isProvisionalEntry: !entry.linked_team_id,
-      progressLabels: getWhatsAppEntryProgress(entry, Boolean(entry.linked_team_id))
-    }));
+    .map(entry => {
+      const linkedTeam = entry.linked_team_id
+        ? adminDirectoryTeams.find(team => String(team.id) === String(entry.linked_team_id))
+        : null;
+      return {
+        ...entry,
+        isProvisionalEntry: !entry.linked_team_id,
+        progressLabels: getWhatsAppEntryProgress(
+          entry, Boolean(entry.linked_team_id), Boolean(linkedTeam?.payment_verified_at)
+        )
+      };
+    });
 
   let includedEntries;
   if (selectedStatus === "provisional") {
@@ -2848,7 +2857,7 @@ function renderWhatsAppEntryList() {
     const names = includedEntries
       .filter(entry => entry.sport === sport)
       .map(entry => {
-        const name = String(entry.team_name || "").replace(/[\\r\\n]+/g, " ").replace(/\\s+/g, " ").trim();
+        const name = String(entry.team_name || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
         if (!name) return "";
         const labels = entry.progressLabels || [];
         const statusText = labels.length ? " (" + labels.join(" • ") + ")" : "";
@@ -2858,7 +2867,7 @@ function renderWhatsAppEntryList() {
       .filter(Boolean);
     counts[sport] = names.length;
     const list = names.length
-      ? names.map((name, index) => (index + 1) + ". " + name).join("\\n")
+      ? names.map((name, index) => (index + 1) + ". " + name).join("\n")
       : "अभी कोई एंट्री नहीं";
     visualSections.push({ heading, list });
     return "*" + heading + "*\\n" + list;
@@ -2867,8 +2876,8 @@ function renderWhatsAppEntryList() {
   preview.value = [
     "*" + mainHeading + "*",
     "",
-    messageSections.join("\\n\\n")
-  ].join("\\n");
+    messageSections.join("\n\n")
+  ].join("\n");
 
   const visualPreview = $("#whatsappEntryPreview");
   if (visualPreview) {
