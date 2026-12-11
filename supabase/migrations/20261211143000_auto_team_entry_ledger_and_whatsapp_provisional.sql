@@ -149,7 +149,7 @@ begin
 
   if v_entry_id is null then
     insert into public.ppl_entry_reservations(
-      sport, team_name, village, contact_name, contact_phone, entry_fee,
+      sport, team_name, village, contact_name, contact_phone,
       roster_received_at, linked_team_id, entry_source, created_by,
       legacy_payment_unreconciled
     )
