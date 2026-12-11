@@ -2862,14 +2862,20 @@ function renderWhatsAppEntryList() {
       : team.status === selectedStatus);
   }
 
-  includedEntries = includedEntries.slice().sort((a, b) => {
-    const aTime = Date.parse(a.created_at || "");
-    const bTime = Date.parse(b.created_at || "");
-    if (Number.isNaN(aTime) && Number.isNaN(bTime)) return 0;
-    if (Number.isNaN(aTime)) return 1;
-    if (Number.isNaN(bTime)) return -1;
-    return aTime - bTime;
-  });
+  // WhatsApp lists follow actual first-entry order (oldest registration first).
+  // Full registrations use the team's created_at; provisional reservations use
+  // the reservation's created_at. Missing timestamps are placed last.
+  includedEntries = includedEntries
+    .map((entry, index) => {
+      const parsedTime = Date.parse(entry.created_at || "");
+      return {
+        entry,
+        index,
+        firstEntryTime: Number.isFinite(parsedTime) ? parsedTime : Number.POSITIVE_INFINITY
+      };
+    })
+    .sort((a, b) => a.firstEntryTime - b.firstEntryTime || a.index - b.index)
+    .map(item => item.entry);
 
   const mainHeading = "अखिल मेवाड़ मालवा पुष्करणा प्रीमियर लीग 2026 - मेहरों का गुड़ा (PPL-16)";
   const sections = [
