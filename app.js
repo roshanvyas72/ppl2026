@@ -3290,7 +3290,13 @@ function renderAdminEntryRegister() {
   } else {
     const linkedIds = new Set(entries.map(entry=>String(entry.linked_team_id||"")).filter(Boolean));
     list.innerHTML = entries.map(entry => {
-      const pendingTeamsToLink = adminDirectoryTeams.filter(team=>team.sport===entry.sport && team.status==="Pending" && !linkedIds.has(String(team.id)));
+      const ledgerFullyPaid = entry.payment_status==="paid" || entry.payment_status==="not_required";
+      const pendingTeamsToLink = adminDirectoryTeams.filter(team=>
+        team.sport===entry.sport &&
+        !linkedIds.has(String(team.id)) &&
+        (team.status==="Pending" || (team.status==="Confirmed" && ledgerFullyPaid)) &&
+        (!team.payment_verified_at || ledgerFullyPaid)
+      );
       const linkedTeam = entry.linked_team_id
         ? '<div class="entry-roster-linked">' + escapeHtml(t("entryLinkedTeam",{
             team:entry.linked_team_name || "—",
