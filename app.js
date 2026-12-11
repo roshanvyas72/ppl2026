@@ -429,7 +429,7 @@ slotLabel:"स्लॉट",
     duplicatePlayers:"संभावित डुप्लिकेट खिलाड़ी", duplicatePrivacy:"इन पहचान विवरणों को केवल आयोजक देख सकते हैं।",
     noDuplicateCases:"कोई डुप्लिकेट मामला उपलब्ध नहीं है।", organiserSignOut:"लॉगआउट",
     entryTabLabel:"एंट्री एवं भुगतान", entryRegisterTitle:"प्रारंभिक टीम एंट्री एवं भुगतान", entryRegisterIntro:"यहाँ प्रारंभिक नाम आरक्षण और पूर्ण टीम रजिस्ट्रेशन दोनों दिखेंगे। हर भुगतान की रसीद और प्राप्तकर्ता अलग दर्ज करें।",
-    entryRefresh:"रिफ्रेश", entryExpected:"कुल अपेक्षित फीस", entryCollected:"कुल जमा", entryOutstanding:"बाकी राशि", entryRoshan:"Roshan ने प्राप्त किए", entrySanjay:"Sanjay ने प्राप्त किए",
+    entryRefresh:"रिफ्रेश", entryExpected:"कुल अपेक्षित फीस", entryCollected:"लेजर में दर्ज जमा", entryOutstanding:"बाकी राशि (पुराने भुगतान छोड़कर)", entryLegacyReconcile:"पुरानी रसीदों का मिलान बाकी", entryRoshan:"Roshan ने प्राप्त किए", entrySanjay:"Sanjay ने प्राप्त किए",
     entryCreateHeading:"नई प्रारंभिक एंट्री जोड़ें", entryCreateIntro:"अभी केवल टीम का नाम और खेल अनिवार्य हैं। यह एंट्री सार्वजनिक टीम सूची में नहीं दिखेगी।",
     entrySportLabel:"खेल", entrySportPlaceholder:"खेल चुनें", entryTeamNameLabel:"टीम का नाम", entryVillageLabel:"गाँव (वैकल्पिक)", entryContactNameLabel:"संपर्क व्यक्ति (वैकल्पिक)", entryContactPhoneLabel:"मोबाइल नंबर (वैकल्पिक)", entryNotesLabel:"नोट्स",
     entryCreateSubmit:"प्रारंभिक एंट्री सुरक्षित करें", entryFeeSelectSport:"खेल चुनने पर एंट्री फीस दिखाई जाएगी।", entryFeeForSport:"इस खेल की एंट्री फीस: {fee}",
@@ -719,7 +719,7 @@ slotLabel:"Slot",
     duplicatePlayers:"Potential duplicate players", duplicatePrivacy:"Only administrators can view these identity details.",
     noDuplicateCases:"No duplicate cases loaded.", organiserSignOut:"Logout",
     entryTabLabel:"Entry & Payments", entryRegisterTitle:"Provisional Team Entries & Payments", entryRegisterIntro:"Reserve a team name now. The complete player list can be submitted by 15 December 2026.",
-    entryRefresh:"Refresh", entryExpected:"Total expected fees", entryCollected:"Total collected", entryOutstanding:"Outstanding", entryRoshan:"Received by Roshan", entrySanjay:"Received by Sanjay",
+    entryRefresh:"Refresh", entryExpected:"Total expected fees", entryCollected:"Receipts recorded in ledger", entryOutstanding:"Outstanding (excluding legacy records)", entryLegacyReconcile:"Historical receipts to reconcile", entryRoshan:"Received by Roshan", entrySanjay:"Received by Sanjay",
     entryCreateHeading:"Add a provisional team entry", entryCreateIntro:"Only the team name and sport are required now. Provisional entries stay out of the public team directory.",
     entrySportLabel:"Sport", entrySportPlaceholder:"Select sport", entryTeamNameLabel:"Team name", entryVillageLabel:"Village (optional)", entryContactNameLabel:"Contact person (optional)", entryContactPhoneLabel:"Mobile number (optional)", entryNotesLabel:"Notes",
     entryCreateSubmit:"Save provisional entry", entryFeeSelectSport:"Choose a sport to see its entry fee.", entryFeeForSport:"Entry fee for this sport: {fee}",
@@ -1054,6 +1054,7 @@ function applyLanguage(language) {
     ["#entryExpectedLabel","entryExpected"],
     ["#entryCollectedLabel","entryCollected"],
     ["#entryOutstandingLabel","entryOutstanding"],
+    ["#entryLegacyReconcileLabel","entryLegacyReconcile"],
     ["#entryRoshanLabel","entryRoshan"],
     ["#entrySanjayLabel","entrySanjay"],
     ["#entryCreateHeading","entryCreateHeading"],
@@ -3329,6 +3330,7 @@ function renderAdminEntryRegister() {
   setAmount("#entryExpectedTotal",summary.expected_total);
   setAmount("#entryCollectedTotal",summary.collected_total);
   setAmount("#entryOutstandingTotal",summary.outstanding_total);
+  setAmount("#entryLegacyReconcileTotal",summary.legacy_unreconciled_total);
   const collectorTotals = summary.collector_totals || [];
   const collectorTotal = name => collectorTotals.find(item=>item.collector===name)?.total_received || 0;
   setAmount("#entryRoshanTotal",collectorTotal("Roshan Vyas"));
