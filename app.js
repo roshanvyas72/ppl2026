@@ -2862,9 +2862,13 @@ function renderWhatsAppEntryList() {
       : team.status === selectedStatus);
   }
 
-  // Give completed team rosters priority, then apply FIFO by the actual
-  // team-registration time. A captain counts as one member; player rows are
-  // the additional roster members submitted with that team.
+  // Priority order:
+  // 1) Complete roster + entry fee fully settled
+  // 2) Complete roster + fee pending/partial
+  // 3) Incomplete submitted roster (paid entries before unpaid entries)
+  // 4) Provisional name reservations without a submitted team roster
+  // The captain counts as one member; player rows are additional team members.
+  // Within each priority group, the oldest actual team registration comes first.
   const playerCountByTeamId = new Map();
   adminDirectoryPlayers.forEach(player => {
     const teamId = String(player.team_id || "");
@@ -2875,22 +2879,38 @@ function renderWhatsAppEntryList() {
     .map((entry, index) => {
       const rosterTeamId = String(entry.linked_team_id || entry.id || "");
       const rosterTeam = adminDirectoryTeams.find(team => String(team.id) === rosterTeamId);
+      const hasSubmittedTeam = Boolean(rosterTeam);
       const minimumRequired = rosterTeam ? minimumPlayersForSport(rosterTeam.sport) : 0;
       const rosterMembers = rosterTeam
         ? (playerCountByTeamId.get(String(rosterTeam.id)) || 0) + 1
         : 0;
       const hasCompleteRoster = minimumRequired > 0 && rosterMembers >= minimumRequired;
+
+      const paymentRecord = rosterTeam
+        ? (ledgerByTeamId.get(String(rosterTeam.id)) || entry)
+        : entry;
+      const entryFee = Number(paymentRecord?.entry_fee ?? 0);
+      const balanceDue = Number(paymentRecord?.balance_due ?? 0);
+      const paymentStatus = paymentRecord?.payment_status || "";
+      const feeSettled = entryFee <= 0 ||
+        Boolean(rosterTeam?.payment_verified_at) ||
+        paymentStatus === "paid" ||
+        paymentStatus === "not_required" ||
+        balanceDue <= 0;
+
       const registrationTime = rosterTeam?.created_at || entry.created_at || "";
       const parsedTime = Date.parse(registrationTime);
       return {
         entry,
         index,
-        rosterPriority: hasCompleteRoster ? 0 : 1,
+        rosterPriority: !hasSubmittedTeam ? 2 : (hasCompleteRoster ? 0 : 1),
+        feePriority: feeSettled ? 0 : 1,
         firstEntryTime: Number.isFinite(parsedTime) ? parsedTime : Number.POSITIVE_INFINITY
       };
     })
     .sort((a, b) =>
       a.rosterPriority - b.rosterPriority ||
+      a.feePriority - b.feePriority ||
       a.firstEntryTime - b.firstEntryTime ||
       a.index - b.index
     )
