@@ -281,12 +281,14 @@
           <label><span id="entryAmountLabel">प्राप्त राशि (₹)</span><input id="entryPaymentAmount" type="number" min="0.01" step="0.01" required></label>
           <label><span id="entryCollectorLabel">राशि किसने प्राप्त की?</span>
             <select id="entryPaymentCollector" required>
+              <option id="entryCollectorPlaceholder" value="" selected disabled>प्राप्तकर्ता चुनें</option>
               <option value="Roshan Vyas">Roshan Vyas</option>
               <option value="Sanjay Pushkarna">Sanjay Pushkarna</option>
             </select>
           </label>
           <label><span id="entryPaymentModeLabel">भुगतान का माध्यम</span>
             <select id="entryPaymentMode" required>
+              <option id="entryPaymentModePlaceholder" value="" selected disabled>माध्यम चुनें</option>
               <option value="UPI">UPI</option><option value="Cash">नकद</option>
               <option value="Bank Transfer">बैंक ट्रांसफर</option><option value="Other">अन्य</option>
             </select>
