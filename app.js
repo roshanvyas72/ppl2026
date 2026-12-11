@@ -2867,12 +2867,29 @@ function renderWhatsAppEntryList() {
   // 2) Complete roster + fee pending/partial
   // 3) Incomplete submitted roster (paid entries before unpaid entries)
   // 4) Provisional name reservations without a submitted team roster
-  // The captain counts as one member; player rows are additional team members.
-  // Within each priority group, the oldest actual team registration comes first.
+  // A team earns its place in group 1 only when BOTH the minimum roster and
+  // full payment are complete. FIFO inside that group uses that later
+  // completion milestone, not the team's initial registration timestamp.
   const playerCountByTeamId = new Map();
+  const latestPlayerAddedAtByTeamId = new Map();
   adminDirectoryPlayers.forEach(player => {
     const teamId = String(player.team_id || "");
-    if (teamId) playerCountByTeamId.set(teamId, (playerCountByTeamId.get(teamId) || 0) + 1);
+    if (!teamId) return;
+    playerCountByTeamId.set(teamId, (playerCountByTeamId.get(teamId) || 0) + 1);
+    const addedAt = Date.parse(player.created_at || "");
+    const previousAt = Date.parse(latestPlayerAddedAtByTeamId.get(teamId) || "");
+    if (Number.isFinite(addedAt) && (!Number.isFinite(previousAt) || addedAt > previousAt)) {
+      latestPlayerAddedAtByTeamId.set(teamId, player.created_at);
+    }
+  });
+
+  const receivedPaymentsByEntryId = new Map();
+  adminEntryPayments.forEach(payment => {
+    if (payment.payment_status !== "received") return;
+    const entryId = String(payment.entry_id || "");
+    if (!entryId) return;
+    if (!receivedPaymentsByEntryId.has(entryId)) receivedPaymentsByEntryId.set(entryId, []);
+    receivedPaymentsByEntryId.get(entryId).push(payment);
   });
 
   includedEntries = includedEntries
@@ -2908,19 +2925,59 @@ function renderWhatsAppEntryList() {
         ));
 
       const registrationTime = rosterTeam?.created_at || entry.created_at || "";
-      const parsedTime = Date.parse(registrationTime);
+      const registrationMs = Date.parse(registrationTime);
+      const latestPlayerTime = rosterTeam
+        ? latestPlayerAddedAtByTeamId.get(String(rosterTeam.id))
+        : "";
+      const latestPlayerMs = Date.parse(latestPlayerTime || "");
+
+      // Find the receipt that first brought the reservation's received total
+      // up to the full entry fee. Reversed receipts are excluded above.
+      let paymentCompletedTime = "";
+      const paymentRows = receivedPaymentsByEntryId.get(String(paymentRecord?.id || "")) || [];
+      if (feeSettled && entryFee > 0) {
+        let runningReceived = 0;
+        const chronologicalPayments = paymentRows.slice().sort((a, b) =>
+          Date.parse(a.received_at || "") - Date.parse(b.received_at || "")
+        );
+        for (const payment of chronologicalPayments) {
+          runningReceived += Number(payment.amount || 0);
+          if (runningReceived >= entryFee) {
+            paymentCompletedTime = payment.received_at || "";
+            break;
+          }
+        }
+      }
+      // If a full-payment receipt is unavailable in the ledger export, use the
+      // organiser's payment verification timestamp as the reliable fallback.
+      if (feeSettled && !paymentCompletedTime) {
+        paymentCompletedTime = rosterTeam?.payment_verified_at || "";
+      }
+      const paymentCompletedMs = Date.parse(paymentCompletedTime || "");
+
+      const validMilestones = [registrationMs, latestPlayerMs, paymentCompletedMs]
+        .filter(Number.isFinite);
+      const fullyEligibleAt = validMilestones.length
+        ? Math.max(...validMilestones)
+        : Number.POSITIVE_INFINITY;
+      const rosterReadyAt = [registrationMs, latestPlayerMs]
+        .filter(Number.isFinite);
+      const rosterReadyMs = rosterReadyAt.length
+        ? Math.max(...rosterReadyAt)
+        : Number.POSITIVE_INFINITY;
+
       return {
         entry,
         index,
         rosterPriority: !hasSubmittedTeam ? 2 : (hasCompleteRoster ? 0 : 1),
         feePriority: feeSettled ? 0 : 1,
-        firstEntryTime: Number.isFinite(parsedTime) ? parsedTime : Number.POSITIVE_INFINITY
+        completionTime: hasCompleteRoster && feeSettled ? fullyEligibleAt : rosterReadyMs
       };
     })
     .sort((a, b) =>
       a.rosterPriority - b.rosterPriority ||
       a.feePriority - b.feePriority ||
-      a.firstEntryTime - b.firstEntryTime ||
+      a.completionTime - b.completionTime ||
       a.index - b.index
     )
     .map(item => item.entry);
