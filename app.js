@@ -2862,19 +2862,38 @@ function renderWhatsAppEntryList() {
       : team.status === selectedStatus);
   }
 
-  // WhatsApp lists follow actual first-entry order (oldest registration first).
-  // Full registrations use the team's created_at; provisional reservations use
-  // the reservation's created_at. Missing timestamps are placed last.
+  // Give completed team rosters priority, then apply FIFO by the actual
+  // team-registration time. A captain counts as one member; player rows are
+  // the additional roster members submitted with that team.
+  const playerCountByTeamId = new Map();
+  adminDirectoryPlayers.forEach(player => {
+    const teamId = String(player.team_id || "");
+    if (teamId) playerCountByTeamId.set(teamId, (playerCountByTeamId.get(teamId) || 0) + 1);
+  });
+
   includedEntries = includedEntries
     .map((entry, index) => {
-      const parsedTime = Date.parse(entry.created_at || "");
+      const rosterTeamId = String(entry.linked_team_id || entry.id || "");
+      const rosterTeam = adminDirectoryTeams.find(team => String(team.id) === rosterTeamId);
+      const minimumRequired = rosterTeam ? minimumPlayersForSport(rosterTeam.sport) : 0;
+      const rosterMembers = rosterTeam
+        ? (playerCountByTeamId.get(String(rosterTeam.id)) || 0) + 1
+        : 0;
+      const hasCompleteRoster = minimumRequired > 0 && rosterMembers >= minimumRequired;
+      const registrationTime = rosterTeam?.created_at || entry.created_at || "";
+      const parsedTime = Date.parse(registrationTime);
       return {
         entry,
         index,
+        rosterPriority: hasCompleteRoster ? 0 : 1,
         firstEntryTime: Number.isFinite(parsedTime) ? parsedTime : Number.POSITIVE_INFINITY
       };
     })
-    .sort((a, b) => a.firstEntryTime - b.firstEntryTime || a.index - b.index)
+    .sort((a, b) =>
+      a.rosterPriority - b.rosterPriority ||
+      a.firstEntryTime - b.firstEntryTime ||
+      a.index - b.index
+    )
     .map(item => item.entry);
 
   const mainHeading = "अखिल मेवाड़ मालवा पुष्करणा प्रीमियर लीग 2026 - मेहरों का गुड़ा (PPL-16)";
