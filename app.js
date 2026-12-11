@@ -381,7 +381,7 @@ const LANGUAGE_TEXT = {
     whatsappEntryAllActive:"सभी पूर्ण रजिस्ट्रेशन (लंबित + कन्फर्म)",
     whatsappEntryConfirmed:"केवल कन्फर्म एंट्री",
     whatsappEntryPending:"केवल लंबित पूर्ण रजिस्ट्रेशन",
-    whatsappEntryProvisional:"प्रारंभिक / प्रक्रिया में एंट्री",
+    whatsappEntryProvisional:"केवल प्रारंभिक टीम एंट्री",
     whatsappEntryAll:"सभी एंट्री (प्रारंभिक + पूर्ण रजिस्ट्रेशन)",
     whatsappProgressTeamReceived:"टीम सूची प्राप्त",
     whatsappProgressFeeReceived:"एंट्री फीस प्राप्त",
@@ -676,7 +676,7 @@ slotLabel:"स्लॉट",
     whatsappEntryAllActive:"All full registrations (Pending + Confirmed)",
     whatsappEntryConfirmed:"Confirmed entries only",
     whatsappEntryPending:"Pending full registrations only",
-    whatsappEntryProvisional:"Provisional / in-progress entries",
+    whatsappEntryProvisional:"Provisional team entries only",
     whatsappEntryAll:"All entries (provisional + full registrations)",
     whatsappProgressTeamReceived:"Team list received",
     whatsappProgressFeeReceived:"Entry fee received",
@@ -2537,6 +2537,9 @@ async function loadDirectoryTranslations() {
   sourceTeams.forEach((team) => {
     add(team.team_name); add(team.captain_name); add(team.captain_father_name); add(team.village);
   });
+  if (isAdmin) {
+    adminProvisionalEntries.forEach((entry) => add(entry.team_name));
+  }
   sourcePlayers.forEach((player) => {
     add(player.name); add(player.father_name); add(player.village);
   });
@@ -2552,7 +2555,10 @@ async function loadDirectoryTranslations() {
     if (status) { status.hidden = true; status.textContent = ""; }
     renderTeams();
     renderPublicFixturesResults();
-    if (isAdmin) renderAdminDirectory();
+    if (isAdmin) {
+      renderAdminDirectory();
+      renderWhatsAppEntryList();
+    }
     return;
   }
   if (status) { status.hidden = true; status.textContent = ""; }
@@ -2615,14 +2621,20 @@ async function loadDirectoryTranslations() {
     }
     renderTeams();
     renderPublicFixturesResults();
-    if (isAdmin) renderAdminDirectory();
+    if (isAdmin) {
+      renderAdminDirectory();
+      renderWhatsAppEntryList();
+    }
   } catch (error) {
     if (requestId !== directoryTranslationRequestId) return;
     console.warn("PPL directory script conversion:", error);
     if (status) { status.hidden = false; status.textContent = t("directoryTranslationUnavailable"); }
     renderTeams();
     renderPublicFixturesResults();
-    if (isAdmin) renderAdminDirectory();
+    if (isAdmin) {
+      renderAdminDirectory();
+      renderWhatsAppEntryList();
+    }
   }
 }
 
@@ -2814,7 +2826,8 @@ function renderWhatsAppEntryList() {
     }));
 
   const provisionalEntries = adminProvisionalEntries
-    .filter(entry => entry.entry_status === "active" &&
+    .filter(entry => entry.entry_source === "provisional" &&
+      entry.entry_status === "active" &&
       (!entry.linked_team_id || entry.linked_team_status === "Pending"))
     .map(entry => {
       const linkedTeam = entry.linked_team_id
@@ -2863,8 +2876,9 @@ function renderWhatsAppEntryList() {
     const names = includedEntries
       .filter(entry => entry.sport === sport)
       .map(entry => {
-        const name = String(entry.team_name || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
-        if (!name) return "";
+        const rawName = String(entry.team_name || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+        if (!rawName) return "";
+        const name = directoryText(rawName);
         const labels = entry.progressLabels || [];
         const statusText = labels.length ? " (" + labels.join(" • ") + ")" : "";
         const provisionalText = entry.isProvisionalEntry ? " (प्रारंभिक)" : "";
@@ -3169,7 +3183,10 @@ async function saveAdminTranslation(button) {
     directoryTextTranslations.set(targetLanguage + "::" + normalizeDirectoryText(sourceText), translatedText);
     await loadAdminTranslations();
     renderTeams();
-    if (isAdmin) renderAdminDirectory();
+    if (isAdmin) {
+      renderAdminDirectory();
+      renderWhatsAppEntryList();
+    }
     showMessage("#adminTranslationsMessage", t("adminTranslationSaved"));
   } catch (error) {
     showMessage("#adminTranslationsMessage", t("adminTranslationSaveFailed") + (error.message || ""), true);
