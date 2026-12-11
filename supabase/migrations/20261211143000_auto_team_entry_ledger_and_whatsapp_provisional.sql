@@ -78,13 +78,13 @@ begin
       where id = v_entry_id;
     else
       insert into public.ppl_entry_reservations(
-        sport, team_name, village, contact_name, contact_phone, entry_fee,
+        sport, team_name, village, contact_name, contact_phone,
         roster_received_at, linked_team_id, entry_source, created_by,
         legacy_payment_unreconciled
       )
       values(
         v_team.sport, v_team.team_name, v_team.village, v_team.captain_name,
-        v_team.captain_phone, v_fee, v_team.created_at, v_team.id,
+        v_team.captain_phone, v_team.created_at, v_team.id,
         'team_registration', null,
         (v_team.payment_verified_at is not null and v_fee > 0)
       )
@@ -155,7 +155,7 @@ begin
     )
     values(
       new.sport, new.team_name, new.village, new.captain_name, new.captain_phone,
-      v_fee, coalesce(new.created_at, now()), new.id, 'team_registration', null,
+      coalesce(new.created_at, now()), new.id, 'team_registration', null,
       (new.payment_verified_at is not null and v_fee > 0)
     )
     returning id into v_entry_id;
