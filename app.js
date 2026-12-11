@@ -2487,10 +2487,19 @@ function normalizeDirectoryText(value) {
   return String(value ?? "").replace(/[\r\n]+/g, " ").trim();
 }
 
+function properCaseName(value) {
+  return String(value ?? "")
+    .toLocaleLowerCase("en-IN")
+    .replace(/(^|[^\\p{L}\\p{N}])(\\p{L})/gu, (_, separator, letter) =>
+      separator + letter.toLocaleUpperCase("en-IN")
+    );
+}
+
 function directoryText(value) {
   const raw = String(value ?? "");
   const key = normalizeDirectoryText(raw);
-  return directoryTextTranslations.get(currentLanguage + "::" + key) || raw;
+  const translated = directoryTextTranslations.get(currentLanguage + "::" + key) || raw;
+  return currentLanguage === "en" ? properCaseName(translated) : translated;
 }
 
 function scheduleText(value) {
@@ -3155,7 +3164,7 @@ function renderAdminTranslations() {
       (item.english_is_override ? ' <small class="translation-state corrected">' + escapeHtml(t("adminTranslationCorrected")) + '</small>' :
         ' <small class="translation-state">' + escapeHtml(t("adminTranslationAuto")) + '</small>') +
       '</span><div class="admin-translation-control"><input type="text" maxlength="500" data-translation-field="en" value="' +
-      escapeHtml(item.english_text || "") + '" placeholder="' + escapeHtml(t("adminTranslationNotGenerated")) + '">' +
+      escapeHtml(properCaseName(item.english_text || "")) + '" placeholder="' + escapeHtml(t("adminTranslationNotGenerated")) + '">' +
       '<button type="button" class="small primary" data-save-translation="en">' + escapeHtml(t("adminSaveTranslation")) + '</button></div></label>' +
     '</article>'
   ).join("") : '<p class="muted">' + escapeHtml(t("adminNoTranslations")) + '</p>';
@@ -3166,7 +3175,9 @@ async function saveAdminTranslation(button) {
   const sourceText = row?.dataset.translationSource || "";
   const targetLanguage = button.dataset.saveTranslation;
   const input = row?.querySelector('[data-translation-field="' + targetLanguage + '"]');
-  const translatedText = input?.value.trim() || "";
+  const enteredTranslation = input?.value.trim() || "";
+  const translatedText = targetLanguage === "en" ? properCaseName(enteredTranslation) : enteredTranslation;
+  if (input && targetLanguage === "en") input.value = translatedText;
   if (!sourceText || !["hi", "en"].includes(targetLanguage) || !translatedText) {
     showMessage("#adminTranslationsMessage", t("adminTranslationSaveFailed") + t("adminTranslationNotGenerated"), true);
     return;
