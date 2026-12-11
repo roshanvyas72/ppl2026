@@ -2870,7 +2870,7 @@ function renderWhatsAppEntryList() {
       ? names.map((name, index) => (index + 1) + ". " + name).join("\n")
       : "अभी कोई एंट्री नहीं";
     visualSections.push({ heading, list });
-    return "*" + heading + "*\\n" + list;
+    return "*" + heading + "*\n" + list;
   });
 
   preview.value = [
