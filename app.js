@@ -42,6 +42,9 @@ let activeDirectoryView = "teams";
 let adminDirectoryTeams = [];
 let adminDirectoryPlayers = [];
 let adminAnnouncements = [];
+let adminProvisionalEntries = [];
+let adminEntryPayments = [];
+let adminEntrySummary = {};
 let directoryTextTranslations = new Map();
 let scheduleTextTranslations = new Map();
 let adminTranslations = [];
@@ -423,6 +426,28 @@ slotLabel:"स्लॉट",
     allStatuses:"सभी स्थितियाँ", statusPending:"लंबित", statusConfirmed:"पुष्ट", statusRejected:"अस्वीकृत",
     duplicatePlayers:"संभावित डुप्लिकेट खिलाड़ी", duplicatePrivacy:"इन पहचान विवरणों को केवल आयोजक देख सकते हैं।",
     noDuplicateCases:"कोई डुप्लिकेट मामला उपलब्ध नहीं है।", organiserSignOut:"लॉगआउट",
+    entryTabLabel:"एंट्री एवं भुगतान", entryRegisterTitle:"प्रारंभिक टीम एंट्री एवं भुगतान", entryRegisterIntro:"टीम का नाम अभी सुरक्षित करें। पूरी खिलाड़ी सूची 15 दिसंबर 2026 तक जमा की जा सकती है।",
+    entryRefresh:"रिफ्रेश", entryExpected:"कुल अपेक्षित फीस", entryCollected:"कुल जमा", entryOutstanding:"बाकी राशि", entryRoshan:"Roshan ने प्राप्त किए", entrySanjay:"Sanjay ने प्राप्त किए",
+    entryCreateHeading:"नई प्रारंभिक एंट्री जोड़ें", entryCreateIntro:"अभी केवल टीम का नाम और खेल अनिवार्य हैं। यह एंट्री सार्वजनिक टीम सूची में नहीं दिखेगी।",
+    entrySportLabel:"खेल", entrySportPlaceholder:"खेल चुनें", entryTeamNameLabel:"टीम का नाम", entryVillageLabel:"गाँव (वैकल्पिक)", entryContactNameLabel:"संपर्क व्यक्ति (वैकल्पिक)", entryContactPhoneLabel:"मोबाइल नंबर (वैकल्पिक)", entryNotesLabel:"नोट्स",
+    entryCreateSubmit:"प्रारंभिक एंट्री सुरक्षित करें", entryFeeSelectSport:"खेल चुनने पर एंट्री फीस दिखाई जाएगी।", entryFeeForSport:"इस खेल की एंट्री फीस: {fee}",
+    entryCreating:"एंट्री सुरक्षित हो रही है…", entryCreated:"प्रारंभिक टीम एंट्री सुरक्षित हो गई।", entryCreateFailed:"प्रारंभिक एंट्री सुरक्षित नहीं हो सकी: ",
+    entryPaymentHeading:"भुगतान दर्ज करें", entryPaymentIntro:"हर रसीद अलग दर्ज करें। आंशिक भुगतान भी स्वीकार है; सिस्टम बाकी राशि अपने आप निकालेगा।",
+    entrySelectLabel:"टीम एंट्री चुनें", entrySelectPlaceholder:"भुगतान के लिए टीम चुनें", entryAmountLabel:"प्राप्त राशि (₹)", entryCollectorLabel:"राशि किसने प्राप्त की?", entryPaymentModeLabel:"भुगतान का माध्यम", entryPaymentDateLabel:"भुगतान की तारीख और समय",
+    entryTransactionReferenceLabel:"UTR / Transaction ID (वैकल्पिक)", entryPaymentNotesLabel:"नोट्स (वैकल्पिक)", entryPaymentSubmit:"भुगतान सुरक्षित करें", entryPaymentSaving:"भुगतान सुरक्षित हो रहा है…",
+    entryPaymentBalanceHint:"एंट्री फीस: {fee} • अभी तक प्राप्त: {received} • बाकी: {balance}",
+    entryPaymentSaved:"भुगतान रिकॉर्ड सुरक्षित हो गया।", entryPaymentSaveFailed:"भुगतान रिकॉर्ड नहीं हो सका: ",
+    entryListHeading:"प्रारंभिक टीम एंट्री", entryListIntro:"पूरी टीम रजिस्ट्रेशन मिलने पर संबंधित Pending टीम को प्रारंभिक एंट्री से लिंक करें।",
+    entryPaymentsHistoryHeading:"भुगतान का पूरा रिकॉर्ड", entryPaymentsHistoryIntro:"सभी रसीदें, प्राप्तकर्ता और रिवर्सल इतिहास यहाँ देखें।",
+    entryEmpty:"अभी कोई प्रारंभिक एंट्री नहीं है।", entryPaymentHistoryEmpty:"अभी कोई भुगतान रिकॉर्ड नहीं है।", entryNoPendingTeams:"लिंक करने के लिए इस खेल की कोई Pending टीम नहीं है।",
+    entryPaymentUnpaid:"भुगतान बाकी", entryPaymentPartial:"आंशिक भुगतान", entryPaymentPaid:"पूरा भुगतान", entryPaymentNotRequired:"फीस नहीं है", entryPaymentWithdrawn:"रद्द",
+    entryRosterPending:"टीम सूची बाकी", entryRosterReceived:"पूरी टीम लिंक की गई", entryRosterDue:"टीम सूची की अंतिम तारीख: {date}", entryLinkedTeam:"पोर्टल टीम: {team} • स्थिति: {status}",
+    entrySelectTeamToLink:"पूरी रजिस्ट्रेशन वाली Pending टीम चुनें", entryLinkTeam:"टीम लिंक करें", entryLinking:"टीम लिंक हो रही है…", entryLinkSuccess:"पूरी टीम रजिस्ट्रेशन लिंक हो गई।", entryLinkFailed:"टीम लिंक नहीं हो सकी: ",
+    entryReceivedBy:"प्राप्तकर्ता", entryPaymentModeUPI:"UPI", entryPaymentModeCash:"नकद", entryPaymentModeBank:"बैंक ट्रांसफर", entryPaymentModeOther:"अन्य",
+    entryReversePayment:"भुगतान रिवर्स करें", entryReversePrompt:"भुगतान रिवर्स करने का कारण लिखें:", entryReverseConfirm:"क्या आप इस भुगतान रिकॉर्ड को रिवर्स करना चाहते हैं? यह रिकॉर्ड मिटेगा नहीं; रिवर्सल इतिहास में रहेगा।",
+    entryReverseDone:"भुगतान रिकॉर्ड रिवर्स हो गया।", entryReverseFailed:"भुगतान रिवर्स नहीं हो सका: ", entryPaymentReversed:"रिवर्स किया गया", entryPaymentReceived:"प्राप्त",
+    entryTableDate:"तारीख और समय", entryTableTeam:"टीम", entryTableSport:"खेल", entryTableAmount:"राशि", entryTableCollector:"किसने प्राप्त की", entryTableMode:"माध्यम / UTR", entryTableStatus:"स्थिति", entryTableAction:"कार्य",
+    entrySummaryByCollector:"प्राप्तकर्ता के अनुसार कुल", entryBalanceLabel:"बाकी", entryReceivedLabel:"जमा", entryFeeLabel:"फीस", entryLedgerManaged:"इस टीम का भुगतान Entry & Payments लेजर से नियंत्रित होता है।",
     footerSubtitle:"पुष्करणा प्रीमियर लीग 2026", footerSupport:"स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में • आयोजक: मेहरों का गुड़ा",
     duplicateModalIntro:"ये प्रविष्टियाँ पहले से मौजूद खिलाड़ी रिकॉर्ड से मेल खा सकती हैं। पुष्टि से पहले आयोजक को इनकी समीक्षा करनी चाहिए।",
     submitForReview:"आयोजक की समीक्षा के लिए जमा करें",
@@ -688,7 +713,29 @@ slotLabel:"Slot",
     allStatuses:"All statuses", statusPending:"Pending", statusConfirmed:"Confirmed", statusRejected:"Rejected",
     duplicatePlayers:"Potential duplicate players", duplicatePrivacy:"Only administrators can view these identity details.",
     noDuplicateCases:"No duplicate cases loaded.", organiserSignOut:"Logout",
-    footerSubtitle:"Pushkarna Premier League 2026", footerSupport:"In memory of Late Shri Lakshmilal Ji Pushkarna • Organised by: Mehro Ka Guda",
+    entryTabLabel:"Entry & Payments", entryRegisterTitle:"Provisional Team Entries & Payments", entryRegisterIntro:"Reserve a team name now. The complete player list can be submitted by 15 December 2026.",
+    entryRefresh:"Refresh", entryExpected:"Total expected fees", entryCollected:"Total collected", entryOutstanding:"Outstanding", entryRoshan:"Received by Roshan", entrySanjay:"Received by Sanjay",
+    entryCreateHeading:"Add a provisional team entry", entryCreateIntro:"Only the team name and sport are required now. Provisional entries stay out of the public team directory.",
+    entrySportLabel:"Sport", entrySportPlaceholder:"Select sport", entryTeamNameLabel:"Team name", entryVillageLabel:"Village (optional)", entryContactNameLabel:"Contact person (optional)", entryContactPhoneLabel:"Mobile number (optional)", entryNotesLabel:"Notes",
+    entryCreateSubmit:"Save provisional entry", entryFeeSelectSport:"Choose a sport to see its entry fee.", entryFeeForSport:"Entry fee for this sport: {fee}",
+    entryCreating:"Saving entry…", entryCreated:"Provisional team entry saved.", entryCreateFailed:"Could not save the provisional entry: ",
+    entryPaymentHeading:"Record a payment", entryPaymentIntro:"Record each receipt separately. Partial payments are supported and the outstanding balance is calculated automatically.",
+    entrySelectLabel:"Select team entry", entrySelectPlaceholder:"Select an entry to record payment", entryAmountLabel:"Amount received (₹)", entryCollectorLabel:"Who received the money?", entryPaymentModeLabel:"Payment mode", entryPaymentDateLabel:"Payment date and time",
+    entryTransactionReferenceLabel:"UTR / Transaction ID (optional)", entryPaymentNotesLabel:"Notes (optional)", entryPaymentSubmit:"Save payment", entryPaymentSaving:"Saving payment…",
+    entryPaymentBalanceHint:"Entry fee: {fee} • Received so far: {received} • Balance: {balance}",
+    entryPaymentSaved:"Payment receipt saved.", entryPaymentSaveFailed:"Could not save payment: ",
+    entryListHeading:"Provisional team entries", entryListIntro:"When a full team registration is submitted, link the matching Pending portal team to its provisional entry.",
+    entryPaymentsHistoryHeading:"Complete payment history", entryPaymentsHistoryIntro:"Review every receipt, who received it, and any reversals.",
+    entryEmpty:"No provisional team entries yet.", entryPaymentHistoryEmpty:"No payment receipts recorded yet.", entryNoPendingTeams:"There are no Pending full registrations for this sport to link.",
+    entryPaymentUnpaid:"Unpaid", entryPaymentPartial:"Partially paid", entryPaymentPaid:"Paid in full", entryPaymentNotRequired:"No fee", entryPaymentWithdrawn:"Withdrawn",
+    entryRosterPending:"Team list pending", entryRosterReceived:"Full team linked", entryRosterDue:"Team list due: {date}", entryLinkedTeam:"Portal team: {team} • Status: {status}",
+    entrySelectTeamToLink:"Select the Pending full team registration to link", entryLinkTeam:"Link team", entryLinking:"Linking team…", entryLinkSuccess:"Full team registration linked.", entryLinkFailed:"Could not link team: ",
+    entryReceivedBy:"Received by", entryPaymentModeUPI:"UPI", entryPaymentModeCash:"Cash", entryPaymentModeBank:"Bank transfer", entryPaymentModeOther:"Other",
+    entryReversePayment:"Reverse receipt", entryReversePrompt:"Enter the reason for reversing this receipt:", entryReverseConfirm:"Reverse this payment record? It will not be deleted; the reversal will remain in the ledger.",
+    entryReverseDone:"Payment receipt reversed.", entryReverseFailed:"Could not reverse payment: ", entryPaymentReversed:"Reversed", entryPaymentReceived:"Received",
+    entryTableDate:"Date & time", entryTableTeam:"Team", entryTableSport:"Sport", entryTableAmount:"Amount", entryTableCollector:"Received by", entryTableMode:"Mode / UTR", entryTableStatus:"Status", entryTableAction:"Action",
+    entrySummaryByCollector:"Collections by recipient", entryBalanceLabel:"Balance", entryReceivedLabel:"Received", entryFeeLabel:"Fee", entryLedgerManaged:"This team's payments are managed through the Entry & Payments ledger.",
+    footerSubtitle:"Pushkarna Premier League 2026", footerSupport:"In memory of Late Shri Lakshmila Ji Pushkarna • Organised by: Mehro Ka Guda",
     duplicateModalIntro:"These entries may match existing player records. An organiser should review them before approval.",
     submitForReview:"Submit for organiser review",
     captainMobileDynamic:"Captain's mobile number (India)", minPlayers:"At least {count} total team members are required, including the captain. Enter {additional} other players.",
@@ -994,6 +1041,38 @@ function applyLanguage(language) {
     ["#adminManagementTitle","adminManagementTitle"],
     ["#adminManagementIntro","adminManagementIntro"],
     ["#adminManagementTabLabel","adminTabManagement"],
+    ["#adminEntryPaymentTabLabel","entryTabLabel"],
+    ["#entryRegisterTitle","entryRegisterTitle"],
+    ["#entryRegisterIntro","entryRegisterIntro"],
+    ["#refreshEntryRegister","entryRefresh"],
+    ["#entryExpectedLabel","entryExpected"],
+    ["#entryCollectedLabel","entryCollected"],
+    ["#entryOutstandingLabel","entryOutstanding"],
+    ["#entryRoshanLabel","entryRoshan"],
+    ["#entrySanjayLabel","entrySanjay"],
+    ["#entryCreateHeading","entryCreateHeading"],
+    ["#entryCreateIntro","entryCreateIntro"],
+    ["#entrySportLabel","entrySportLabel"],
+    ["#entryTeamNameLabel","entryTeamNameLabel"],
+    ["#entryVillageLabel","entryVillageLabel"],
+    ["#entryContactNameLabel","entryContactNameLabel"],
+    ["#entryContactPhoneLabel","entryContactPhoneLabel"],
+    ["#entryNotesLabel","entryNotesLabel"],
+    ["#entryCreateSubmit","entryCreateSubmit"],
+    ["#entryPaymentHeading","entryPaymentHeading"],
+    ["#entryPaymentIntro","entryPaymentIntro"],
+    ["#entrySelectLabel","entrySelectLabel"],
+    ["#entryAmountLabel","entryAmountLabel"],
+    ["#entryCollectorLabel","entryCollectorLabel"],
+    ["#entryPaymentModeLabel","entryPaymentModeLabel"],
+    ["#entryPaymentDateLabel","entryPaymentDateLabel"],
+    ["#entryTransactionReferenceLabel","entryTransactionReferenceLabel"],
+    ["#entryPaymentNotesLabel","entryPaymentNotesLabel"],
+    ["#entryPaymentSubmit","entryPaymentSubmit"],
+    ["#entryListHeading","entryListHeading"],
+    ["#entryListIntro","entryListIntro"],
+    ["#entryPaymentsHistoryHeading","entryPaymentsHistoryHeading"],
+    ["#entryPaymentsHistoryIntro","entryPaymentsHistoryIntro"],
     ["#adminQueueTitle","adminQueueTitle"],
     ["#adminQueueIntro","adminQueueIntro"],
     ['#adminTabs [data-admin-tab="management"]',"adminTabManagement"],
@@ -1077,6 +1156,22 @@ function applyLanguage(language) {
   ["teamNameLabel","captainNameLabel","captainFatherNameLabel","captainVillageLabel","captainMobileLabel"].forEach((key,index) => setLeadingLabel(editLabels[index],t(key)));
   const loginLabels = $$("#adminLoginForm label");
   ["adminEmailLabel","passwordLabel"].forEach((key,index) => setLeadingLabel(loginLabels[index],t(key)));
+
+  const provisionalSportOptions = $("#provisionalSport")?.options || [];
+  if (provisionalSportOptions.length) {
+    provisionalSportOptions[0].textContent = t("entrySportPlaceholder");
+    if (provisionalSportOptions[1]) provisionalSportOptions[1].textContent = t("sportCricket");
+    if (provisionalSportOptions[2]) provisionalSportOptions[2].textContent = t("sportVolleyball");
+    if (provisionalSportOptions[3]) provisionalSportOptions[3].textContent = t("sportShootingBall");
+    if (provisionalSportOptions[4]) provisionalSportOptions[4].textContent = t("sportVolleyballGirls");
+  }
+  const paymentModeOptions = $("#entryPaymentMode")?.options || [];
+  if (paymentModeOptions.length) {
+    paymentModeOptions[0].textContent = t("entryPaymentModeUPI");
+    paymentModeOptions[1].textContent = t("entryPaymentModeCash");
+    paymentModeOptions[2].textContent = t("entryPaymentModeBank");
+    paymentModeOptions[3].textContent = t("entryPaymentModeOther");
+  }
 
   const sportOptions = $("#sport")?.options || [];
   if (sportOptions.length) {
@@ -1551,6 +1646,11 @@ function removeAdminNav() {
   document.querySelector('[data-view="adminNotifications"]')?.remove();
   document.querySelector('[data-view="admin"]')?.remove();
   isAdmin = false;
+  adminDirectoryTeams = [];
+  adminDirectoryPlayers = [];
+  adminProvisionalEntries = [];
+  adminEntryPayments = [];
+  adminEntrySummary = {};
   syncOrganiserLoginEntries();
 }
 
@@ -2612,7 +2712,7 @@ function renderPlayerDirectory(sportTeams) {
   }).join("");
 }
 function setAdminTab(tab) {
-  const allowed = ["management", "translations", "duplicates", "whatsapp", "announcements"];
+  const allowed = ["management", "entries", "translations", "duplicates", "whatsapp", "announcements"];
   activeAdminTab = allowed.includes(tab) ? tab : "management";
   allowed.forEach((key) => {
     const panel = $("#adminTab" + key[0].toUpperCase() + key.slice(1));
@@ -2820,6 +2920,18 @@ async function loadAdmin() {
   const data = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
   adminDirectoryTeams = data?.teams || [];
   adminDirectoryPlayers = data?.players || [];
+  const { data: entryRegisterRaw, error: entryRegisterError } = await supabaseClient.rpc("ppl_admin_entry_register_export");
+  if (entryRegisterError) {
+    adminProvisionalEntries = [];
+    adminEntryPayments = [];
+    adminEntrySummary = {};
+    showMessage("#entryPaymentFeedback", entryRegisterError.message || t("entryPaymentSaveFailed"), true);
+  } else {
+    const entryRegister = typeof entryRegisterRaw === "string" ? JSON.parse(entryRegisterRaw) : entryRegisterRaw;
+    adminProvisionalEntries = entryRegister?.entries || [];
+    adminEntryPayments = entryRegister?.payments || [];
+    adminEntrySummary = entryRegister?.summary || {};
+  }
   const { data: announcementRows, error: announcementError } = await supabaseClient
     .from("ppl_announcements")
     .select("id,title,body,published,published_at,created_at")
@@ -2831,6 +2943,7 @@ async function loadAdmin() {
     adminAnnouncements = announcementRows || [];
   }
   renderAdminDirectory();
+  renderAdminEntryRegister();
   renderWhatsAppEntryList();
   renderWebsiteAnnouncementApproval();
   loadDirectoryTranslations();
@@ -3051,11 +3164,21 @@ function renderAdminDirectory() {
         '</select>' : '') +
         '<button type="button" class="small ' + (captainVerified ? 'outline' : 'primary') + '" data-captain-verify="' + (!captainVerified) + '" data-id="' + escapeHtml(team.id) + '">' +
         escapeHtml(t(captainVerified ? "undoCaptainVerification" : "verifyCaptainAction")) + '</button></div>';
+    const linkedLedgerEntry = adminProvisionalEntries.find(entry=>String(entry.linked_team_id||"")===String(team.id));
     const paymentVerificationRow = noEntryFee
       ? '<div class="team-verification-row"><div><strong>' + escapeHtml(t("paymentVerificationLabel")) + '</strong><small>' +
           escapeHtml(t("noEntryFeeHelp")) + '</small></div><span class="verification-state is-verified">' +
           escapeHtml(t("noEntryFeeStatus")) + '</span></div>'
-      : '<div class="team-verification-row"><div><strong>' + escapeHtml(t("paymentVerificationLabel")) + '</strong>' +
+      : linkedLedgerEntry
+        ? '<div class="team-verification-row"><div><strong>' + escapeHtml(t("paymentVerificationLabel")) + '</strong><small>' +
+            escapeHtml(t("entryLedgerManaged")) + '</small><small>' +
+            escapeHtml(formatEntryCurrency(linkedLedgerEntry.payment_received_total)) + ' / ' +
+            escapeHtml(formatEntryCurrency(linkedLedgerEntry.entry_fee)) + ' • ' +
+            escapeHtml(t("entryBalanceLabel")) + ': ' + escapeHtml(formatEntryCurrency(linkedLedgerEntry.balance_due)) +
+            (paymentVerifiedDate ? ' • ' + escapeHtml(paymentVerifiedDate) : '') + '</small></div>' +
+          '<span class="verification-state ' + (paymentVerified ? 'is-verified' : 'is-pending') + '">' +
+          escapeHtml(t(paymentVerified ? "verificationDone" : "verificationPending")) + '</span></div>'
+        : '<div class="team-verification-row"><div><strong>' + escapeHtml(t("paymentVerificationLabel")) + '</strong>' +
           (paymentVerifiedDate ? '<small>' + escapeHtml(paymentVerifiedDate) + '</small>' : '') +
         '</div><span class="verification-state ' + (paymentVerified ? 'is-verified' : 'is-pending') + '">' +
           escapeHtml(t(paymentVerified ? "verificationDone" : "verificationPending")) + '</span>' +
@@ -3083,6 +3206,277 @@ function renderAdminDirectory() {
       (team.status !== "Rejected" ? '<button class="small outline" data-status="Rejected" data-id="' + escapeHtml(team.id) + '">' + escapeHtml(t("reject")) + '</button> ' : '') +
       '<button class="small danger-button" data-delete-team="' + escapeHtml(team.id) + '">' + escapeHtml(t("delete")) + '</button></div></article>';
   }).join("") : '<p class="muted">' + escapeHtml(t("adminFilterEmpty")) + '</p>';
+}
+
+
+
+function formatEntryCurrency(value) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2
+  }).format(Number(value || 0));
+}
+
+function entryStatusLabel(status) {
+  const key = ({
+    unpaid:"entryPaymentUnpaid",
+    partial:"entryPaymentPartial",
+    paid:"entryPaymentPaid",
+    not_required:"entryPaymentNotRequired",
+    withdrawn:"entryPaymentWithdrawn"
+  })[status] || "entryPaymentUnpaid";
+  return t(key);
+}
+
+function setDefaultEntryPaymentDate() {
+  const input = $("#entryPaymentReceivedAt");
+  if (!input || input.value) return;
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  input.value = now.toISOString().slice(0,16);
+}
+
+function updateEntryCreateFeeHint() {
+  const sport = $("#provisionalSport")?.value || "";
+  const fees = {Cricket:1100,Volleyball:500,"Shooting Ball":500,"Volleyball-Girls":0};
+  const hint = $("#entryCreateFeeHint");
+  if (!hint) return;
+  hint.textContent = sport
+    ? t("entryFeeForSport",{fee:formatEntryCurrency(fees[sport] ?? 0)})
+    : t("entryFeeSelectSport");
+}
+
+function updateEntryPaymentHint() {
+  const entryId = $("#entryPaymentEntry")?.value || "";
+  const entry = adminProvisionalEntries.find(item => String(item.id)===String(entryId));
+  const hint = $("#entryPaymentBalanceHint");
+  const amount = $("#entryPaymentAmount");
+  if (!hint) return;
+  if (!entry) {
+    hint.textContent = t("entryPaymentBalanceHint");
+    if (amount) amount.removeAttribute("max");
+    return;
+  }
+  hint.textContent = t("entryPaymentBalanceHint",{
+    fee:formatEntryCurrency(entry.entry_fee),
+    received:formatEntryCurrency(entry.payment_received_total),
+    balance:formatEntryCurrency(entry.balance_due)
+  });
+  if (amount) amount.max = String(Number(entry.balance_due || 0));
+}
+
+function renderAdminEntryRegister() {
+  const list = $("#entryRegisterList");
+  if (!list) return;
+  const entries = adminProvisionalEntries.filter(entry => entry.entry_status==="active");
+  const summary = adminEntrySummary || {};
+  const setAmount = (id,value) => { const el=$(id); if(el) el.textContent=formatEntryCurrency(value); };
+  setAmount("#entryExpectedTotal",summary.expected_total);
+  setAmount("#entryCollectedTotal",summary.collected_total);
+  setAmount("#entryOutstandingTotal",summary.outstanding_total);
+  const collectorTotals = summary.collector_totals || [];
+  const collectorTotal = name => collectorTotals.find(item=>item.collector===name)?.total_received || 0;
+  setAmount("#entryRoshanTotal",collectorTotal("Roshan Vyas"));
+  setAmount("#entrySanjayTotal",collectorTotal("Sanjay Pushkarna"));
+
+  if (!entries.length) {
+    list.innerHTML = '<p class="muted">' + escapeHtml(t("entryEmpty")) + '</p>';
+  } else {
+    const linkedIds = new Set(entries.map(entry=>String(entry.linked_team_id||"")).filter(Boolean));
+    list.innerHTML = entries.map(entry => {
+      const linkedTeam = entry.linked_team_id
+        ? '<div class="entry-roster-linked">' + escapeHtml(t("entryLinkedTeam",{
+            team:entry.linked_team_name || "—",
+            status:entry.linked_team_status ? displayStatus(entry.linked_team_status) : "—"
+          })) + '</div>'
+        : '<div class="entry-link-row"><select data-entry-team-select="' + escapeHtml(entry.id) + '">' +
+          '<option value="">' + escapeHtml(t("entrySelectTeamToLink")) + '</option>' +
+          adminDirectoryTeams.filter(team=>team.sport===entry.sport && team.status==="Pending" && !linkedIds.has(String(team.id))).map(team=>
+            '<option value="' + escapeHtml(team.id) + '">' + escapeHtml(team.team_name + (team.village ? " • "+team.village : "")) + '</option>'
+          ).join("") +
+          '</select><button type="button" class="small outline" data-link-entry-team="' + escapeHtml(entry.id) + '">' +
+          escapeHtml(t("entryLinkTeam")) + '</button></div>';
+      const statusClass = entry.payment_status==="paid" ? "is-verified" :
+        (entry.payment_status==="partial" ? "is-partial" : "is-pending");
+      const rosterText = entry.linked_team_id
+        ? t("entryRosterReceived")
+        : t("entryRosterDue",{date:new Date(entry.roster_due_date+"T00:00:00").toLocaleDateString(currentLanguage==="hi"?"hi-IN":"en-IN")});
+      const entryPayments = adminEntryPayments.filter(payment=>String(payment.entry_id)===String(entry.id) && payment.payment_status==="received");
+      const roshanReceived=entryPayments.filter(payment=>payment.collector==="Roshan Vyas").reduce((total,payment)=>total+Number(payment.amount||0),0);
+      const sanjayReceived=entryPayments.filter(payment=>payment.collector==="Sanjay Pushkarna").reduce((total,payment)=>total+Number(payment.amount||0),0);
+      return '<article class="entry-register-card">' +
+        '<div class="entry-register-card-main"><div class="entry-register-card-title"><strong>' +
+          escapeHtml(entry.team_name) + '</strong><span class="entry-sport-tag">' + escapeHtml(displaySport(entry.sport)) + '</span></div>' +
+          '<p>' + escapeHtml(entry.village || "—") + (entry.contact_name ? ' • '+escapeHtml(entry.contact_name) : '') +
+          (entry.contact_phone ? ' • '+escapeHtml(entry.contact_phone) : '') + '</p>' +
+          '<div class="entry-status-line"><span class="verification-state ' + statusClass + '">' +
+          escapeHtml(entryStatusLabel(entry.payment_status)) + '</span><span class="entry-roster-state">' + escapeHtml(rosterText) + '</span></div>' +
+          '<div class="entry-amount-grid"><span>' + escapeHtml(t("entryFeeLabel")) + '<strong>' + formatEntryCurrency(entry.entry_fee) + '</strong></span>' +
+          '<span>' + escapeHtml(t("entryReceivedLabel")) + '<strong>' + formatEntryCurrency(entry.payment_received_total) + '</strong></span>' +
+          '<span>' + escapeHtml(t("entryBalanceLabel")) + '<strong>' + formatEntryCurrency(entry.balance_due) + '</strong></span></div>' +
+          '<small>' + escapeHtml(t("entryRoshan")) + ': ' + formatEntryCurrency(roshanReceived) +
+          ' • ' + escapeHtml(t("entrySanjay")) + ': ' + formatEntryCurrency(sanjayReceived) + '</small>' +
+          (entry.notes ? '<p class="entry-register-notes">' + escapeHtml(entry.notes) + '</p>' : '') +
+          linkedTeam + '</div>' +
+        '<div class="entry-register-card-side"><small>' + escapeHtml(t("entryCreated")) + ': ' + escapeHtml(formatVerificationTimestamp(entry.created_at)) + '</small>' +
+        (entry.entry_fee>0 && entry.balance_due>0 ? '<button type="button" class="small primary" data-select-entry-payment="' + escapeHtml(entry.id) + '">' + escapeHtml(t("entryPaymentSubmit")) + '</button>' : '') +
+        '</div></article>';
+    }).join("");
+  }
+
+  const paymentSelect = $("#entryPaymentEntry");
+  if (paymentSelect) {
+    const selected = paymentSelect.value;
+    const payableEntries = entries.filter(entry=>Number(entry.balance_due)>0 && Number(entry.entry_fee)>0);
+    paymentSelect.innerHTML = '<option value="">' + escapeHtml(t(payableEntries.length ? "entrySelectPlaceholder" : "entryEmpty")) + '</option>' +
+      payableEntries.map(entry => '<option value="' + escapeHtml(entry.id) + '">' +
+        escapeHtml(entry.team_name + " • " + displaySport(entry.sport) + " • " + t("entryBalanceLabel") + " " + formatEntryCurrency(entry.balance_due)) +
+        '</option>').join("");
+    if (payableEntries.some(entry=>String(entry.id)===String(selected))) paymentSelect.value=selected;
+  }
+  updateEntryPaymentHint();
+
+  const history = $("#entryPaymentsList");
+  if (!history) return;
+  if (!adminEntryPayments.length) {
+    history.innerHTML = '<p class="muted">' + escapeHtml(t("entryPaymentHistoryEmpty")) + '</p>';
+  } else {
+    history.innerHTML = '<table class="entry-payments-table"><thead><tr>' +
+      ['entryTableDate','entryTableTeam','entryTableSport','entryTableAmount','entryTableCollector','entryTableMode','entryTableStatus','entryTableAction'].map(key=>'<th>'+escapeHtml(t(key))+'</th>').join("") +
+      '</tr></thead><tbody>' + adminEntryPayments.map(payment => {
+        const reversed = payment.payment_status==="reversed";
+        const modeText = payment.payment_mode + (payment.transaction_reference ? '<small>'+escapeHtml(payment.transaction_reference)+'</small>' : '');
+        const dateText = formatVerificationTimestamp(payment.received_at);
+        return '<tr class="' + (reversed?'entry-payment-reversed':'') + '"><td>' + escapeHtml(dateText) + '</td>' +
+          '<td>' + escapeHtml(payment.team_name || "—") + '</td><td>' + escapeHtml(displaySport(payment.sport)) + '</td>' +
+          '<td>' + formatEntryCurrency(payment.amount) + '</td><td>' + escapeHtml(payment.collector) + '</td>' +
+          '<td>' + modeText + '</td><td>' + escapeHtml(t(reversed?"entryPaymentReversed":"entryPaymentReceived")) +
+          (reversed && payment.reversal_reason ? '<small>'+escapeHtml(payment.reversal_reason)+'</small>' : '') + '</td><td>' +
+          (!reversed ? '<button type="button" class="small danger-button" data-reverse-entry-payment="' + escapeHtml(payment.id) + '">' +
+            escapeHtml(t("entryReversePayment")) + '</button>' : '—') + '</td></tr>';
+      }).join("") + '</tbody></table>';
+  }
+  setDefaultEntryPaymentDate();
+}
+
+async function createProvisionalEntry(event) {
+  event.preventDefault();
+  if (!isAdmin) return;
+  const form = $("#entryCreateForm");
+  const button = form.querySelector('[type="submit"]');
+  setBusy(button,true,t("entryCreating"));
+  try {
+    const {error} = await supabaseClient.rpc("ppl_admin_entry_create",{
+      p_sport:$("#provisionalSport").value,
+      p_team_name:$("#provisionalTeamName").value.trim(),
+      p_village:$("#provisionalVillage").value.trim() || null,
+      p_contact_name:$("#provisionalContactName").value.trim() || null,
+      p_contact_phone:$("#provisionalContactPhone").value.trim() || null,
+      p_notes:$("#provisionalNotes").value.trim() || null
+    });
+    if(error) throw error;
+    form.reset();
+    updateEntryCreateFeeHint();
+    await loadAdmin();
+    showMessage("#entryCreateFeedback",t("entryCreated"));
+  } catch(error) {
+    showMessage("#entryCreateFeedback",t("entryCreateFailed")+(error.message||""),true);
+  } finally {
+    if(button?.isConnected) setBusy(button,false);
+  }
+}
+
+async function recordProvisionalEntryPayment(event) {
+  event.preventDefault();
+  if (!isAdmin) return;
+  const entryId=$("#entryPaymentEntry").value;
+  const receivedAt=$("#entryPaymentReceivedAt").value;
+  if(!entryId || !receivedAt) {
+    showMessage("#entryPaymentFeedback",t("entryPaymentSaveFailed")+t("entrySelectPlaceholder"),true);
+    return;
+  }
+  const date=new Date(receivedAt);
+  if(Number.isNaN(date.getTime())) {
+    showMessage("#entryPaymentFeedback",t("entryPaymentSaveFailed")+t("entryPaymentDateLabel"),true);
+    return;
+  }
+  const button=$("#entryPaymentForm").querySelector('[type="submit"]');
+  setBusy(button,true,t("entryPaymentSaving"));
+  try {
+    const {error}=await supabaseClient.rpc("ppl_admin_entry_record_payment",{
+      p_entry_id:entryId,
+      p_amount:Number($("#entryPaymentAmount").value),
+      p_collector:$("#entryPaymentCollector").value,
+      p_payment_mode:$("#entryPaymentMode").value,
+      p_transaction_reference:$("#entryPaymentReference").value.trim() || null,
+      p_received_at:date.toISOString(),
+      p_notes:$("#entryPaymentNotes").value.trim() || null
+    });
+    if(error) throw error;
+    $("#entryPaymentAmount").value="";
+    $("#entryPaymentReference").value="";
+    $("#entryPaymentNotes").value="";
+    await loadAdmin();
+    await loadPublicData();
+    showMessage("#entryPaymentFeedback",t("entryPaymentSaved"));
+  } catch(error) {
+    showMessage("#entryPaymentFeedback",t("entryPaymentSaveFailed")+(error.message||""),true);
+  } finally {
+    if(button?.isConnected) setBusy(button,false);
+  }
+}
+
+async function linkProvisionalEntryTeam(entryId) {
+  if(!isAdmin) return;
+  const select=$('[data-entry-team-select="'+CSS.escape(entryId)+'"]');
+  const teamId=select?.value || "";
+  if(!teamId) {
+    showMessage("#entryCreateFeedback",t("entryLinkFailed")+t("entrySelectTeamToLink"),true);
+    return;
+  }
+  const button=$('[data-link-entry-team="'+CSS.escape(entryId)+'"]');
+  setBusy(button,true,t("entryLinking"));
+  try {
+    const {error}=await supabaseClient.rpc("ppl_admin_entry_link_team",{p_entry_id:entryId,p_team_id:teamId});
+    if(error) throw error;
+    await loadAdmin();
+    await loadPublicData();
+    showMessage("#entryCreateFeedback",t("entryLinkSuccess"));
+  } catch(error) {
+    showMessage("#entryCreateFeedback",t("entryLinkFailed")+(error.message||""),true);
+  } finally {
+    if(button?.isConnected) setBusy(button,false);
+  }
+}
+
+async function reverseProvisionalEntryPayment(paymentId) {
+  if(!isAdmin) return;
+  const reason=window.prompt(t("entryReversePrompt"));
+  if(!reason || reason.trim().length<3) return;
+  if(!window.confirm(t("entryReverseConfirm"))) return;
+  try {
+    const {error}=await supabaseClient.rpc("ppl_admin_entry_reverse_payment",{p_payment_id:paymentId,p_reason:reason.trim()});
+    if(error) throw error;
+    await loadAdmin();
+    await loadPublicData();
+    showMessage("#entryPaymentFeedback",t("entryReverseDone"));
+  } catch(error) {
+    showMessage("#entryPaymentFeedback",t("entryReverseFailed")+(error.message||""),true);
+  }
+}
+
+async function refreshAdminEntryRegister() {
+  const button=$("#refreshEntryRegister");
+  setBusy(button,true,t("entryCreating"));
+  try {
+    const refreshed=await loadAdmin();
+    if(!refreshed) throw new Error(t("loadFailed"));
+  } catch(error) {
+    showMessage("#entryPaymentFeedback",error.message || t("loadFailed"),true);
+  } finally {
+    if(button?.isConnected) setBusy(button,false);
+  }
 }
 
 function closeAdminEditor() {
@@ -3398,6 +3792,27 @@ $("#adminTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-admin-tab]");
   if (button) setAdminTab(button.dataset.adminTab);
 });
+$("#entryCreateForm").addEventListener("submit", createProvisionalEntry);
+$("#entryPaymentForm").addEventListener("submit", recordProvisionalEntryPayment);
+$("#provisionalSport").addEventListener("change", updateEntryCreateFeeHint);
+$("#entryPaymentEntry").addEventListener("change", updateEntryPaymentHint);
+$("#refreshEntryRegister").addEventListener("click", refreshAdminEntryRegister);
+$("#entryRegisterList").addEventListener("click", (event) => {
+  const payButton=event.target.closest("[data-select-entry-payment]");
+  if(payButton) {
+    $("#entryPaymentEntry").value=payButton.dataset.selectEntryPayment;
+    updateEntryPaymentHint();
+    $("#entryPaymentAmount").focus();
+    $("#entryPaymentForm").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  const linkButton=event.target.closest("[data-link-entry-team]");
+  if(linkButton) linkProvisionalEntryTeam(linkButton.dataset.linkEntryTeam);
+});
+$("#entryPaymentsList").addEventListener("click", (event) => {
+  const button=event.target.closest("[data-reverse-entry-payment]");
+  if(button) reverseProvisionalEntryPayment(button.dataset.reverseEntryPayment);
+});
 $("#whatsappEntryStatus").addEventListener("change", renderWhatsAppEntryList);
 $("#refreshWhatsappEntryList").addEventListener("click", refreshWhatsAppEntryList);
 $("#copyWhatsappEntryList").addEventListener("click", copyWhatsAppEntryMessage);
@@ -3447,7 +3862,14 @@ $("#duplicateQueue").addEventListener("click", (event) => {
   if (button && isAdmin) resolveDuplicateFlag(button.dataset.flag, button.dataset.resolution);
 });
 
-$("#languageToggle").addEventListener("click", () => applyLanguage(currentLanguage === "hi" ? "en" : "hi"));
+$("#languageToggle").addEventListener("click", () => {
+  applyLanguage(currentLanguage === "hi" ? "en" : "hi");
+  if(isAdmin) {
+    renderAdminDirectory();
+    renderAdminEntryRegister();
+    renderWhatsAppEntryList();
+  }
+});
 // Always land on the public Overview page on a fresh page load, including when an organiser session is remembered.
 setDirectoryView("teams");
 setView("home");
