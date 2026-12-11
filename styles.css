@@ -1814,7 +1814,7 @@ footer{display:block;padding:24px 18px 22px}
 
 /* Organiser-only provisional entry and payment ledger */
 .entry-register-section{display:grid;gap:18px}
-.entry-summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.entry-summary-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .entry-summary-card{display:grid;gap:8px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .entry-summary-card span{font-size:12px;color:var(--muted);font-weight:700}
 .entry-summary-card strong{font-size:clamp(18px,2.4vw,26px);color:var(--navy);overflow-wrap:anywhere}
