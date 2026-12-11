@@ -2876,9 +2876,10 @@ function renderWhatsAppEntryList() {
     const names = includedEntries
       .filter(entry => entry.sport === sport)
       .map(entry => {
-        const rawName = String(entry.team_name || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+        // Preserve source spacing for the translation lookup; normalize only the displayed result.
+        const rawName = String(entry.team_name || "").replace(/[\r\n]+/g, " ").trim();
         if (!rawName) return "";
-        const name = directoryText(rawName);
+        const name = directoryText(rawName).replace(/\s+/g, " ").trim();
         const labels = entry.progressLabels || [];
         const statusText = labels.length ? " (" + labels.join(" • ") + ")" : "";
         const provisionalText = entry.isProvisionalEntry ? " (प्रारंभिक)" : "";
@@ -3412,7 +3413,13 @@ function openEntryPaymentForm(entryId) {
 function renderAdminEntryRegister() {
   const list = $("#entryRegisterList");
   if (!list) return;
-  const entries = adminProvisionalEntries.filter(entry => entry.entry_status==="active");
+  const activeEntries = adminProvisionalEntries.filter(entry => entry.entry_status === "active");
+  // Only genuine name reservations belong in the provisional-entry card list.
+  // Full registrations remain available in the payment form and payment history.
+  const entries = activeEntries.filter(entry =>
+    entry.entry_source === "provisional" &&
+    (!entry.linked_team_id || entry.linked_team_status === "Pending")
+  );
   const summary = adminEntrySummary || {};
   const setAmount = (id,value) => { const el=$(id); if(el) el.textContent=formatEntryCurrency(value); };
   setAmount("#entryExpectedTotal",summary.expected_total);
@@ -3427,7 +3434,7 @@ function renderAdminEntryRegister() {
   if (!entries.length) {
     list.innerHTML = '<p class="muted">' + escapeHtml(t("entryEmpty")) + '</p>';
   } else {
-    const linkedIds = new Set(entries.map(entry=>String(entry.linked_team_id||"")).filter(Boolean));
+    const linkedIds = new Set(activeEntries.map(entry=>String(entry.linked_team_id||"")).filter(Boolean));
     list.innerHTML = entries.map(entry => {
       const ledgerFullyPaid = entry.payment_status==="paid" || entry.payment_status==="not_required";
       const pendingTeamsToLink = adminDirectoryTeams.filter(team=>
@@ -3483,7 +3490,7 @@ function renderAdminEntryRegister() {
   const paymentSelect = $("#entryPaymentEntry");
   if (paymentSelect) {
     const selected = paymentSelect.value;
-    const payableEntries = entries.filter(entry=>Number(entry.balance_due)>0 && Number(entry.entry_fee)>0);
+    const payableEntries = activeEntries.filter(entry=>Number(entry.balance_due)>0 && Number(entry.entry_fee)>0);
     paymentSelect.innerHTML = '<option value="">' + escapeHtml(t(payableEntries.length ? "entrySelectPlaceholder" : "entryEmpty")) + '</option>' +
       payableEntries.map(entry => '<option value="' + escapeHtml(entry.id) + '">' +
         escapeHtml(entry.team_name + " • " + displaySport(entry.sport) + " • " + t("entryBalanceLabel") + " " + formatEntryCurrency(entry.balance_due)) +
