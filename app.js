@@ -376,11 +376,13 @@ const LANGUAGE_TEXT = {
     publicGirlsVolleyAnnouncementTitle:"बालिका वॉलीबॉल टीमों के लिए निःशुल्क पंजीकरण",
     publicGirlsVolleyAnnouncementBody:"PPL-16 में इस वर्ष बालिका वॉलीबॉल टीमों की एंट्री आमंत्रित है। बालिका टीमों के लिए पंजीकरण पूर्णतः निःशुल्क रहेगा। समाज के सभी परिवारों से अनुरोध है कि बेटियों को खेलों में भाग लेने के लिए प्रोत्साहित करें। आयोजक: पुष्करणा समाज – मेहरों का गुड़ा।",
     whatsappEntryTitle:"व्हाट्सऐप एंट्री लिस्ट",
-    whatsappEntryIntro:"डिफ़ॉल्ट सूची में केवल कन्फर्म टीमें शामिल होंगी। लंबित या सभी सक्रिय एंट्री देखने के लिए दूसरी स्थिति चुनें, फिर सूची कॉपी करके WhatsApp ग्रुप में पेस्ट करें।",
+    whatsappEntryIntro:"कन्फर्म टीमों की सूची डिफ़ॉल्ट है। प्रारंभिक नाम आरक्षण अलग से या सभी टीमों के साथ शामिल कर सकते हैं। प्रारंभिक एंट्री स्पष्ट रूप से चिह्नित होगी। सूची कॉपी करके WhatsApp ग्रुप में पेस्ट करें।",
     whatsappEntryStatusLabel:"सूची में शामिल करें",
-    whatsappEntryAllActive:"सभी सक्रिय एंट्री (लंबित + कन्फर्म)",
+    whatsappEntryAllActive:"सभी पूर्ण रजिस्ट्रेशन (लंबित + कन्फर्म)",
     whatsappEntryConfirmed:"केवल कन्फर्म एंट्री",
-    whatsappEntryPending:"केवल लंबित एंट्री",
+    whatsappEntryPending:"केवल लंबित पूर्ण रजिस्ट्रेशन",
+    whatsappEntryProvisional:"केवल प्रारंभिक नाम आरक्षण",
+    whatsappEntryAll:"सभी एंट्री (प्रारंभिक + पूर्ण रजिस्ट्रेशन)",
     whatsappEntryRefresh:"लिस्ट रिफ्रेश करें",
     whatsappEntryRefreshing:"रिफ्रेश हो रहा है…",
     whatsappEntryCopy:"WhatsApp के लिए कॉपी करें",
@@ -426,7 +428,7 @@ slotLabel:"स्लॉट",
     allStatuses:"सभी स्थितियाँ", statusPending:"लंबित", statusConfirmed:"पुष्ट", statusRejected:"अस्वीकृत",
     duplicatePlayers:"संभावित डुप्लिकेट खिलाड़ी", duplicatePrivacy:"इन पहचान विवरणों को केवल आयोजक देख सकते हैं।",
     noDuplicateCases:"कोई डुप्लिकेट मामला उपलब्ध नहीं है।", organiserSignOut:"लॉगआउट",
-    entryTabLabel:"एंट्री एवं भुगतान", entryRegisterTitle:"प्रारंभिक टीम एंट्री एवं भुगतान", entryRegisterIntro:"टीम का नाम अभी सुरक्षित करें। पूरी खिलाड़ी सूची 15 दिसंबर 2026 तक जमा की जा सकती है।",
+    entryTabLabel:"एंट्री एवं भुगतान", entryRegisterTitle:"प्रारंभिक टीम एंट्री एवं भुगतान", entryRegisterIntro:"यहाँ प्रारंभिक नाम आरक्षण और पूर्ण टीम रजिस्ट्रेशन दोनों दिखेंगे। हर भुगतान की रसीद और प्राप्तकर्ता अलग दर्ज करें।",
     entryRefresh:"रिफ्रेश", entryExpected:"कुल अपेक्षित फीस", entryCollected:"कुल जमा", entryOutstanding:"बाकी राशि", entryRoshan:"Roshan ने प्राप्त किए", entrySanjay:"Sanjay ने प्राप्त किए",
     entryCreateHeading:"नई प्रारंभिक एंट्री जोड़ें", entryCreateIntro:"अभी केवल टीम का नाम और खेल अनिवार्य हैं। यह एंट्री सार्वजनिक टीम सूची में नहीं दिखेगी।",
     entrySportLabel:"खेल", entrySportPlaceholder:"खेल चुनें", entryTeamNameLabel:"टीम का नाम", entryVillageLabel:"गाँव (वैकल्पिक)", entryContactNameLabel:"संपर्क व्यक्ति (वैकल्पिक)", entryContactPhoneLabel:"मोबाइल नंबर (वैकल्पिक)", entryNotesLabel:"नोट्स",
@@ -435,13 +437,13 @@ slotLabel:"स्लॉट",
     entryPaymentHeading:"भुगतान दर्ज करें", entryPaymentIntro:"हर रसीद अलग दर्ज करें। आंशिक भुगतान भी स्वीकार है; सिस्टम बाकी राशि अपने आप निकालेगा।",
     entrySelectLabel:"टीम एंट्री चुनें", entrySelectPlaceholder:"भुगतान के लिए टीम चुनें", entryAmountLabel:"प्राप्त राशि (₹)", entryCollectorLabel:"राशि किसने प्राप्त की?", entryPaymentModeLabel:"भुगतान का माध्यम", entryPaymentDateLabel:"भुगतान की तारीख और समय",
     entryTransactionReferenceLabel:"UTR / Transaction ID (वैकल्पिक)", entryPaymentNotesLabel:"नोट्स (वैकल्पिक)", entryPaymentSubmit:"भुगतान सुरक्षित करें", entryPaymentSaving:"भुगतान सुरक्षित हो रहा है…",
-    entryPaymentSelectHint:"भुगतान दर्ज करने के लिए पहले प्रारंभिक टीम एंट्री चुनें।",
+    entryPaymentSelectHint:"जिस टीम का भुगतान दर्ज करना है, उसे चुनें।",
     entryPaymentBalanceHint:"एंट्री फीस: {fee} • अभी तक प्राप्त: {received} • बाकी: {balance}",
     entryPaymentSaved:"भुगतान रिकॉर्ड सुरक्षित हो गया।", entryPaymentSaveFailed:"भुगतान रिकॉर्ड नहीं हो सका: ",
-    entryListHeading:"प्रारंभिक टीम एंट्री", entryListIntro:"पूरी टीम रजिस्ट्रेशन मिलने पर संबंधित Pending टीम को प्रारंभिक एंट्री से लिंक करें।",
+    entryListHeading:"टीम एंट्री रजिस्टर", entryListIntro:"पूर्ण टीम रजिस्ट्रेशन अपने आप यहाँ जुड़ेंगे। प्रारंभिक आरक्षण पूरी टीम मिलने पर संबंधित रजिस्ट्रेशन से लिंक करें।",
     entryPaymentsHistoryHeading:"भुगतान का पूरा रिकॉर्ड", entryPaymentsHistoryIntro:"सभी रसीदें, प्राप्तकर्ता और रिवर्सल इतिहास यहाँ देखें।",
     entryEmpty:"अभी कोई प्रारंभिक एंट्री नहीं है।", entryPaymentHistoryEmpty:"अभी कोई भुगतान रिकॉर्ड नहीं है।", entryNoPendingTeams:"लिंक करने के लिए इस खेल की कोई Pending टीम नहीं है।",
-    entryPaymentUnpaid:"भुगतान बाकी", entryPaymentPartial:"आंशिक भुगतान", entryPaymentPaid:"पूरा भुगतान", entryPaymentNotRequired:"फीस नहीं है", entryPaymentWithdrawn:"रद्द",
+    entryPaymentUnpaid:"भुगतान बाकी", entryPaymentPartial:"आंशिक भुगतान", entryPaymentPaid:"पूरा भुगतान", entryPaymentNotRequired:"फीस नहीं है", entryPaymentWithdrawn:"रद्द", entryPaymentLegacyUnreconciled:"पुराने भुगतान की रसीदों का विवरण दर्ज करना बाकी", entrySourceProvisional:"प्रारंभिक नाम आरक्षण", entrySourceTeamRegistration:"पूर्ण टीम रजिस्ट्रेशन", entryRecordTeamPayment:"भुगतान दर्ज करें",
     entryRosterPending:"टीम सूची बाकी", entryRosterReceived:"पूरी टीम लिंक की गई", entryRosterDue:"टीम सूची की अंतिम तारीख: {date}", entryLinkedTeam:"पोर्टल टीम: {team} • स्थिति: {status}", entryNoPendingTeams:"लिंक करने के लिए इस खेल की कोई Pending टीम नहीं मिली।", entryCreatedAt:"एंट्री की तारीख",
     entrySelectTeamToLink:"पूरी रजिस्ट्रेशन वाली Pending टीम चुनें", entryLinkTeam:"टीम लिंक करें", entryLinking:"टीम लिंक हो रही है…", entryLinkSuccess:"पूरी टीम रजिस्ट्रेशन लिंक हो गई।", entryLinkFailed:"टीम लिंक नहीं हो सकी: ",
     entryCollectorPlaceholder:"प्राप्तकर्ता चुनें", entryPaymentModePlaceholder:"भुगतान का माध्यम चुनें", entryReceivedBy:"प्राप्तकर्ता", entryPaymentModeUPI:"UPI", entryPaymentModeCash:"नकद", entryPaymentModeBank:"बैंक ट्रांसफर", entryPaymentModeOther:"अन्य",
@@ -664,11 +666,13 @@ slotLabel:"स्लॉट",
     publicGirlsVolleyAnnouncementTitle:"Free registration for girls’ volleyball teams",
     publicGirlsVolleyAnnouncementBody:"PPL-16 is inviting girls’ volleyball teams this year. Registration for all girls’ teams will be completely free. Families across the community are encouraged to support their daughters in participating. Organiser: Pushkarna Samaj – Mehro Ka Guda.",
     whatsappEntryTitle:"WhatsApp Entry List",
-    whatsappEntryIntro:"By default, only Confirmed teams are included. Choose another status to include Pending or all active entries, then copy and paste the list into a WhatsApp group.",
-    whatsappEntryStatusLabel:"Include teams",
-    whatsappEntryAllActive:"All active entries (Pending + Confirmed)",
+    whatsappEntryIntro:"Confirmed teams are shown by default. You can share provisional name reservations separately or include them with all full registrations. Provisional entries are clearly marked in the copied list.",
+    whatsappEntryStatusLabel:"Include entries",
+    whatsappEntryAllActive:"All full registrations (Pending + Confirmed)",
     whatsappEntryConfirmed:"Confirmed entries only",
-    whatsappEntryPending:"Pending entries only",
+    whatsappEntryPending:"Pending full registrations only",
+    whatsappEntryProvisional:"Provisional name reservations only",
+    whatsappEntryAll:"All entries (provisional + full registrations)",
     whatsappEntryRefresh:"Refresh list",
     whatsappEntryRefreshing:"Refreshing…",
     whatsappEntryCopy:"Copy for WhatsApp",
@@ -729,7 +733,7 @@ slotLabel:"Slot",
     entryListHeading:"Provisional team entries", entryListIntro:"When a full team registration is submitted, link the matching Pending portal team to its provisional entry.",
     entryPaymentsHistoryHeading:"Complete payment history", entryPaymentsHistoryIntro:"Review every receipt, who received it, and any reversals.",
     entryEmpty:"No provisional team entries yet.", entryPaymentHistoryEmpty:"No payment receipts recorded yet.", entryNoPendingTeams:"There are no Pending full registrations for this sport to link.",
-    entryPaymentUnpaid:"Unpaid", entryPaymentPartial:"Partially paid", entryPaymentPaid:"Paid in full", entryPaymentNotRequired:"No fee", entryPaymentWithdrawn:"Withdrawn",
+    entryPaymentUnpaid:"Unpaid", entryPaymentPartial:"Partially paid", entryPaymentPaid:"Paid in full", entryPaymentNotRequired:"No fee", entryPaymentWithdrawn:"Withdrawn", entryPaymentLegacyUnreconciled:"Historical payment receipts need reconciliation", entrySourceProvisional:"Provisional name reservation", entrySourceTeamRegistration:"Full team registration", entryRecordTeamPayment:"Record payment",
     entryRosterPending:"Team list pending", entryRosterReceived:"Full team linked", entryRosterDue:"Team list due: {date}", entryLinkedTeam:"Portal team: {team} • Status: {status}", entryNoPendingTeams:"There is no Pending full team registration in this sport to link.", entryCreatedAt:"Entry date",
     entrySelectTeamToLink:"Select the Pending full team registration to link", entryLinkTeam:"Link team", entryLinking:"Linking team…", entryLinkSuccess:"Full team registration linked.", entryLinkFailed:"Could not link team: ",
     entryCollectorPlaceholder:"Select recipient", entryPaymentModePlaceholder:"Select payment mode", entryReceivedBy:"Received by", entryPaymentModeUPI:"UPI", entryPaymentModeCash:"Cash", entryPaymentModeBank:"Bank transfer", entryPaymentModeOther:"Other",
@@ -1099,6 +1103,8 @@ function applyLanguage(language) {
     ["#whatsappEntryAllActiveOption","whatsappEntryAllActive"],
     ["#whatsappEntryConfirmedOption","whatsappEntryConfirmed"],
     ["#whatsappEntryPendingOption","whatsappEntryPending"],
+    ["#whatsappEntryProvisionalOption","whatsappEntryProvisional"],
+    ["#whatsappEntryAllOption","whatsappEntryAll"],
     ["#refreshWhatsappEntryList","whatsappEntryRefresh"],
     ["#copyWhatsappEntryList","whatsappEntryCopy"],
     ["#adminTranslationsTitle","adminTranslationsTitle"],
@@ -1166,6 +1172,19 @@ function applyLanguage(language) {
     if (provisionalSportOptions[2]) provisionalSportOptions[2].textContent = t("sportVolleyball");
     if (provisionalSportOptions[3]) provisionalSportOptions[3].textContent = t("sportShootingBall");
     if (provisionalSportOptions[4]) provisionalSportOptions[4].textContent = t("sportVolleyballGirls");
+  }
+  const whatsappEntryOptions = $("#whatsappEntryStatus")?.options || [];
+  if (whatsappEntryOptions.length) {
+    const optionKeys = {
+      whatsappEntryAllActiveOption:"whatsappEntryAllActive",
+      whatsappEntryConfirmedOption:"whatsappEntryConfirmed",
+      whatsappEntryPendingOption:"whatsappEntryPending",
+      whatsappEntryProvisionalOption:"whatsappEntryProvisional",
+      whatsappEntryAllOption:"whatsappEntryAll"
+    };
+    [...whatsappEntryOptions].forEach(option => {
+      if (optionKeys[option.id]) option.textContent = t(optionKeys[option.id]);
+    });
   }
   const collectorPlaceholder = $("#entryCollectorPlaceholder");
   if (collectorPlaceholder) collectorPlaceholder.textContent = t("entryCollectorPlaceholder");
@@ -2736,19 +2755,31 @@ function renderWhatsAppEntryList() {
   if (!preview) return;
 
   const selectedStatus = $("#whatsappEntryStatus")?.value || "Confirmed";
-  const includedTeams = adminDirectoryTeams
-    .filter((team) => selectedStatus === "active"
+  const fullTeams = adminDirectoryTeams.filter((team) => ["Pending", "Confirmed"].includes(team.status));
+  const provisionalEntries = adminProvisionalEntries
+    .filter((entry) => entry.entry_status === "active" &&
+      entry.entry_source === "provisional" && !entry.linked_team_id)
+    .map((entry) => ({ ...entry, isProvisionalEntry: true }));
+
+  let includedEntries;
+  if (selectedStatus === "provisional") {
+    includedEntries = provisionalEntries;
+  } else if (selectedStatus === "all") {
+    includedEntries = [...fullTeams, ...provisionalEntries];
+  } else {
+    includedEntries = fullTeams.filter((team) => selectedStatus === "active"
       ? ["Pending", "Confirmed"].includes(team.status)
-      : team.status === selectedStatus)
-    .slice()
-    .sort((a, b) => {
-      const aTime = Date.parse(a.created_at || "");
-      const bTime = Date.parse(b.created_at || "");
-      if (Number.isNaN(aTime) && Number.isNaN(bTime)) return 0;
-      if (Number.isNaN(aTime)) return 1;
-      if (Number.isNaN(bTime)) return -1;
-      return aTime - bTime;
-    });
+      : team.status === selectedStatus);
+  }
+
+  includedEntries = includedEntries.slice().sort((a, b) => {
+    const aTime = Date.parse(a.created_at || "");
+    const bTime = Date.parse(b.created_at || "");
+    if (Number.isNaN(aTime) && Number.isNaN(bTime)) return 0;
+    if (Number.isNaN(aTime)) return 1;
+    if (Number.isNaN(bTime)) return -1;
+    return aTime - bTime;
+  });
 
   const mainHeading = "अखिल मेवाड़ मालवा पुष्करणा प्रीमियर लीग 2026 - मेहरों का गुड़ा (PPL-16)";
   const sections = [
@@ -2761,16 +2792,18 @@ function renderWhatsAppEntryList() {
   const counts = { Cricket: 0, Volleyball: 0, "Volleyball-Girls": 0, "Shooting Ball": 0 };
   const visualSections = [];
   const messageSections = sections.map(({ sport, heading }) => {
-    const names = includedTeams
-      .filter((team) => team.sport === sport)
-      .map((team) => String(team.team_name || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim())
+    const names = includedEntries
+      .filter((entry) => entry.sport === sport)
+      .map((entry) => {
+        const name = String(entry.team_name || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+        return name && entry.isProvisionalEntry ? name + " (प्रारंभिक)" : name;
+      })
       .filter(Boolean);
     counts[sport] = names.length;
     const list = names.length
       ? names.map((name, index) => (index + 1) + ". " + name).join("\n")
       : "अभी कोई एंट्री नहीं";
     visualSections.push({ heading, list });
-    // WhatsApp renders text wrapped in single asterisks as bold.
     return "*" + heading + "*\n" + list;
   });
 
@@ -2780,8 +2813,6 @@ function renderWhatsAppEntryList() {
     messageSections.join("\n\n")
   ].join("\n");
 
-  // Render a clean bold preview in the portal; keep WhatsApp markup in the
-  // hidden textarea so the copied message retains native WhatsApp formatting.
   const visualPreview = $("#whatsappEntryPreview");
   if (visualPreview) {
     const fragment = document.createDocumentFragment();
@@ -3170,6 +3201,10 @@ function renderAdminDirectory() {
         '<button type="button" class="small ' + (captainVerified ? 'outline' : 'primary') + '" data-captain-verify="' + (!captainVerified) + '" data-id="' + escapeHtml(team.id) + '">' +
         escapeHtml(t(captainVerified ? "undoCaptainVerification" : "verifyCaptainAction")) + '</button></div>';
     const linkedLedgerEntry = adminProvisionalEntries.find(entry=>String(entry.linked_team_id||"")===String(team.id));
+    const recordTeamPaymentButton = linkedLedgerEntry && Number(linkedLedgerEntry.balance_due)>0
+      ? '<button type="button" class="small primary" data-open-team-entry-payment="' + escapeHtml(linkedLedgerEntry.id) + '">' +
+        escapeHtml(t("entryRecordTeamPayment")) + '</button>'
+      : '';
     const paymentVerificationRow = noEntryFee
       ? '<div class="team-verification-row"><div><strong>' + escapeHtml(t("paymentVerificationLabel")) + '</strong><small>' +
           escapeHtml(t("noEntryFeeHelp")) + '</small></div><span class="verification-state is-verified">' +
@@ -3182,7 +3217,7 @@ function renderAdminDirectory() {
             escapeHtml(t("entryBalanceLabel")) + ': ' + escapeHtml(formatEntryCurrency(linkedLedgerEntry.balance_due)) +
             (paymentVerifiedDate ? ' • ' + escapeHtml(paymentVerifiedDate) : '') + '</small></div>' +
           '<span class="verification-state ' + (paymentVerified ? 'is-verified' : 'is-pending') + '">' +
-          escapeHtml(t(paymentVerified ? "verificationDone" : "verificationPending")) + '</span></div>'
+          escapeHtml(t(paymentVerified ? "verificationDone" : "verificationPending")) + '</span>' + recordTeamPaymentButton + '</div>'
         : '<div class="team-verification-row"><div><strong>' + escapeHtml(t("paymentVerificationLabel")) + '</strong>' +
           (paymentVerifiedDate ? '<small>' + escapeHtml(paymentVerifiedDate) + '</small>' : '') +
         '</div><span class="verification-state ' + (paymentVerified ? 'is-verified' : 'is-pending') + '">' +
@@ -3227,6 +3262,7 @@ function entryStatusLabel(status) {
   const key = ({
     unpaid:"entryPaymentUnpaid",
     partial:"entryPaymentPartial",
+    legacy_unreconciled:"entryPaymentLegacyUnreconciled",
     paid:"entryPaymentPaid",
     not_required:"entryPaymentNotRequired",
     withdrawn:"entryPaymentWithdrawn"
@@ -3271,6 +3307,19 @@ function updateEntryPaymentHint() {
   if (amount) amount.max = String(Number(entry.balance_due || 0));
 }
 
+function openEntryPaymentForm(entryId) {
+  const entry = adminProvisionalEntries.find(item => String(item.id) === String(entryId));
+  if (!entry || Number(entry.balance_due) <= 0) return;
+  setAdminTab("entries");
+  const select = $("#entryPaymentEntry");
+  if (select) select.value = entry.id;
+  updateEntryPaymentHint();
+  const amount = $("#entryPaymentAmount");
+  if (amount) amount.value = String(Number(entry.balance_due));
+  $("#entryPaymentForm").scrollIntoView({ behavior: "smooth", block: "center" });
+  amount?.focus();
+}
+
 function renderAdminEntryRegister() {
   const list = $("#entryRegisterList");
   if (!list) return;
@@ -3313,6 +3362,7 @@ function renderAdminEntryRegister() {
           : '<div class="entry-roster-linked">' + escapeHtml(t("entryNoPendingTeams")) + '</div>';
       const statusClass = entry.payment_status==="paid" ? "is-verified" :
         (entry.payment_status==="partial" ? "is-partial" : "is-pending");
+      const sourceLabel = entry.entry_source==="provisional" ? t("entrySourceProvisional") : t("entrySourceTeamRegistration");
       const rosterText = entry.linked_team_id
         ? t("entryRosterReceived")
         : t("entryRosterDue",{date:new Date(entry.roster_due_date+"T00:00:00").toLocaleDateString(currentLanguage==="hi"?"hi-IN":"en-IN")});
@@ -3321,11 +3371,12 @@ function renderAdminEntryRegister() {
       const sanjayReceived=entryPayments.filter(payment=>payment.collector==="Sanjay Pushkarna").reduce((total,payment)=>total+Number(payment.amount||0),0);
       return '<article class="entry-register-card">' +
         '<div class="entry-register-card-main"><div class="entry-register-card-title"><strong>' +
-          escapeHtml(entry.team_name) + '</strong><span class="entry-sport-tag">' + escapeHtml(displaySport(entry.sport)) + '</span></div>' +
+          escapeHtml(entry.team_name) + '</strong><span class="entry-sport-tag">' + escapeHtml(displaySport(entry.sport)) + '</span><span class="entry-source-tag">' + escapeHtml(sourceLabel) + '</span></div>' +
           '<p>' + escapeHtml(entry.village || "—") + (entry.contact_name ? ' • '+escapeHtml(entry.contact_name) : '') +
           (entry.contact_phone ? ' • '+escapeHtml(entry.contact_phone) : '') + '</p>' +
           '<div class="entry-status-line"><span class="verification-state ' + statusClass + '">' +
           escapeHtml(entryStatusLabel(entry.payment_status)) + '</span><span class="entry-roster-state">' + escapeHtml(rosterText) + '</span></div>' +
+           (entry.legacy_payment_unreconciled ? '<small class="entry-legacy-reconcile-note">' + escapeHtml(t("entryPaymentLegacyUnreconciled")) + '</small>' : '') +
           '<div class="entry-amount-grid"><span>' + escapeHtml(t("entryFeeLabel")) + '<strong>' + formatEntryCurrency(entry.entry_fee) + '</strong></span>' +
           '<span>' + escapeHtml(t("entryReceivedLabel")) + '<strong>' + formatEntryCurrency(entry.payment_received_total) + '</strong></span>' +
           '<span>' + escapeHtml(t("entryBalanceLabel")) + '<strong>' + formatEntryCurrency(entry.balance_due) + '</strong></span></div>' +
@@ -3817,10 +3868,7 @@ $("#refreshEntryRegister").addEventListener("click", refreshAdminEntryRegister);
 $("#entryRegisterList").addEventListener("click", (event) => {
   const payButton=event.target.closest("[data-select-entry-payment]");
   if(payButton) {
-    $("#entryPaymentEntry").value=payButton.dataset.selectEntryPayment;
-    updateEntryPaymentHint();
-    $("#entryPaymentAmount").focus();
-    $("#entryPaymentForm").scrollIntoView({behavior:"smooth",block:"center"});
+    openEntryPaymentForm(payButton.dataset.selectEntryPayment);
     return;
   }
   const linkButton=event.target.closest("[data-link-entry-team]");
@@ -3849,6 +3897,8 @@ $("#adminTranslationsList").addEventListener("click", (event) => {
   if (button) saveAdminTranslation(button);
 });
 $("#adminList").addEventListener("click", (event) => {
+  const quickPaymentButton = event.target.closest("[data-open-team-entry-payment]");
+  if (quickPaymentButton && isAdmin) { openEntryPaymentForm(quickPaymentButton.dataset.openTeamEntryPayment); return; }
   const captainVerifyButton = event.target.closest("[data-captain-verify]");
   if (captainVerifyButton && isAdmin) {
     const method = captainVerifyButton.closest(".team-verification-row")?.querySelector("[data-captain-method]")?.value || "whatsapp";
