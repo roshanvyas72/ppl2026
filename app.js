@@ -53,6 +53,7 @@ let adminSessionRestorePromise = null;
 let activeAdminQuickFilter = "all";
 let activeTranslationCategory = "team";
 let directoryTranslationRequestId = 0;
+let adminTranslationsRequestId = 0;
 const directoryTranslationInFlight = new Map();
 
 const backendReady = () =>
@@ -2516,6 +2517,7 @@ function directorySearchText(value) {
 async function loadDirectoryTranslations() {
   if (!supabaseClient) return;
   const requestId = ++directoryTranslationRequestId;
+  const targetLanguage = currentLanguage;
   const status = $("#directoryTranslationStatus");
   const sourceTeams = [...publicTeams, ...(isAdmin ? adminDirectoryTeams : [])];
   const sourcePlayers = [...publicPlayers, ...(isAdmin ? adminDirectoryPlayers : [])];
@@ -2527,8 +2529,8 @@ async function loadDirectoryTranslations() {
   const scheduleSeen = new Set();
   const add = (value) => {
     const text = normalizeDirectoryText(value);
-    const cacheKey = currentLanguage + "::" + text;
-    if (text && textNeedsScriptConversion(text) &&
+    const cacheKey = targetLanguage + "::" + text;
+    if (text && textNeedsScriptConversion(text, targetLanguage) &&
         !directoryTextTranslations.has(cacheKey) && !seen.has(text)) {
       strings.push(text);
       seen.add(text);
@@ -2536,8 +2538,8 @@ async function loadDirectoryTranslations() {
   };
   const addScheduleTranslation = (value) => {
     const text = normalizeDirectoryText(value);
-    const cacheKey = currentLanguage + "::" + text;
-    if (text && textNeedsScriptConversion(text) &&
+    const cacheKey = targetLanguage + "::" + text;
+    if (text && textNeedsScriptConversion(text, targetLanguage) &&
         !scheduleTextTranslations.has(cacheKey) && !scheduleSeen.has(text)) {
       scheduleStrings.push(text);
       scheduleSeen.add(text);
@@ -2561,6 +2563,7 @@ async function loadDirectoryTranslations() {
     addScheduleTranslation(result.result_text);
   });
   if (!strings.length && !scheduleStrings.length) {
+    applyAdminTranslationOverrides();
     if (status) { status.hidden = true; status.textContent = ""; }
     renderTeams();
     renderPublicFixturesResults();
@@ -2577,7 +2580,6 @@ async function loadDirectoryTranslations() {
     strings.sort((a,b) => a.localeCompare(b));
     for (let offset = 0; offset < strings.length; offset += 700) {
       const batch = strings.slice(offset, offset + 700);
-      const targetLanguage = currentLanguage;
       const requestKey = targetLanguage + "::transliterate::" + batch.join("\\u0000");
       let request = directoryTranslationInFlight.get(requestKey);
       if (!request) {
@@ -2594,15 +2596,17 @@ async function loadDirectoryTranslations() {
     if (requestId !== directoryTranslationRequestId) return;
     allTranslations.forEach((item) => {
       if (item && typeof item.source_text === "string" && typeof item.translated_text === "string") {
-        directoryTextTranslations.set(currentLanguage + "::" + normalizeDirectoryText(item.source_text), item.translated_text);
+        directoryTextTranslations.set(targetLanguage + "::" + normalizeDirectoryText(item.source_text), item.translated_text);
       }
     });
+    // Never let automatic results replace organiser-approved values, even
+    // when an older network request completes after a manual correction.
+    applyAdminTranslationOverrides();
 
     const allScheduleTranslations = [];
     scheduleStrings.sort((a,b) => a.localeCompare(b));
     for (let offset = 0; offset < scheduleStrings.length; offset += 40) {
       const batch = scheduleStrings.slice(offset, offset + 40);
-      const targetLanguage = currentLanguage;
       const requestKey = targetLanguage + "::translate::" + batch.join("\\u0000");
       let request = directoryTranslationInFlight.get(requestKey);
       if (!request) {
@@ -2618,12 +2622,12 @@ async function loadDirectoryTranslations() {
     if (requestId !== directoryTranslationRequestId) return;
     allScheduleTranslations.forEach((item) => {
       if (item && typeof item.source_text === "string" && typeof item.translated_text === "string") {
-        scheduleTextTranslations.set(currentLanguage + "::" + normalizeDirectoryText(item.source_text), item.translated_text);
+        scheduleTextTranslations.set(targetLanguage + "::" + normalizeDirectoryText(item.source_text), item.translated_text);
       }
     });
 
-    const missing = strings.some((value) => !directoryTextTranslations.has(currentLanguage + "::" + normalizeDirectoryText(value))) ||
-      scheduleStrings.some((value) => !scheduleTextTranslations.has(currentLanguage + "::" + normalizeDirectoryText(value)));
+    const missing = strings.some((value) => !directoryTextTranslations.has(targetLanguage + "::" + normalizeDirectoryText(value))) ||
+      scheduleStrings.some((value) => !scheduleTextTranslations.has(targetLanguage + "::" + normalizeDirectoryText(value)));
     if (status) {
       status.hidden = !missing;
       status.textContent = missing ? t("directoryTranslationUnavailable") : "";
@@ -2636,6 +2640,7 @@ async function loadDirectoryTranslations() {
     }
   } catch (error) {
     if (requestId !== directoryTranslationRequestId) return;
+    applyAdminTranslationOverrides();
     console.warn("PPL directory script conversion:", error);
     if (status) { status.hidden = false; status.textContent = t("directoryTranslationUnavailable"); }
     renderTeams();
@@ -3194,15 +3199,35 @@ async function loadAdmin() {
   return true;
 }
 
+function applyAdminTranslationOverrides() {
+  if (!isAdmin || !Array.isArray(adminTranslations)) return;
+  adminTranslations.forEach(item => {
+    const key = normalizeDirectoryText(item.source_text);
+    if (!key) return;
+    if (item.hindi_is_override && item.hindi_text) {
+      directoryTextTranslations.set("hi::" + key, item.hindi_text);
+    }
+    if (item.english_is_override && item.english_text) {
+      directoryTextTranslations.set("en::" + key, item.english_text);
+    }
+  });
+}
+
 async function loadAdminTranslations() {
   if (!supabaseClient || !isAdmin) return;
+  const requestId = ++adminTranslationsRequestId;
   const { data, error } = await supabaseClient.rpc("ppl_admin_list_transliterations");
+  if (requestId !== adminTranslationsRequestId || !isAdmin) return;
   if (error) {
     $("#adminTranslationsList").textContent = t("adminTranslationsLoadFailed") + error.message;
     return;
   }
   adminTranslations = Array.isArray(data) ? data : [];
+  applyAdminTranslationOverrides();
   renderAdminTranslations();
+  renderTeams();
+  renderAdminDirectory();
+  renderWhatsAppEntryList();
 }
 
 function getAdminTranslationCategories() {
@@ -3303,6 +3328,7 @@ async function saveAdminTranslation(button) {
     });
     if (error) throw error;
 
+    directoryTranslationRequestId += 1;
     directoryTextTranslations.set(targetLanguage + "::" + normalizeDirectoryText(sourceText), translatedText);
     await loadAdminTranslations();
     renderTeams();
