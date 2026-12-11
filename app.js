@@ -444,7 +444,7 @@ slotLabel:"स्लॉट",
     entryPaymentUnpaid:"भुगतान बाकी", entryPaymentPartial:"आंशिक भुगतान", entryPaymentPaid:"पूरा भुगतान", entryPaymentNotRequired:"फीस नहीं है", entryPaymentWithdrawn:"रद्द",
     entryRosterPending:"टीम सूची बाकी", entryRosterReceived:"पूरी टीम लिंक की गई", entryRosterDue:"टीम सूची की अंतिम तारीख: {date}", entryLinkedTeam:"पोर्टल टीम: {team} • स्थिति: {status}", entryNoPendingTeams:"लिंक करने के लिए इस खेल की कोई Pending टीम नहीं मिली।", entryCreatedAt:"एंट्री की तारीख",
     entrySelectTeamToLink:"पूरी रजिस्ट्रेशन वाली Pending टीम चुनें", entryLinkTeam:"टीम लिंक करें", entryLinking:"टीम लिंक हो रही है…", entryLinkSuccess:"पूरी टीम रजिस्ट्रेशन लिंक हो गई।", entryLinkFailed:"टीम लिंक नहीं हो सकी: ",
-    entryReceivedBy:"प्राप्तकर्ता", entryPaymentModeUPI:"UPI", entryPaymentModeCash:"नकद", entryPaymentModeBank:"बैंक ट्रांसफर", entryPaymentModeOther:"अन्य",
+    entryCollectorPlaceholder:"प्राप्तकर्ता चुनें", entryPaymentModePlaceholder:"भुगतान का माध्यम चुनें", entryReceivedBy:"प्राप्तकर्ता", entryPaymentModeUPI:"UPI", entryPaymentModeCash:"नकद", entryPaymentModeBank:"बैंक ट्रांसफर", entryPaymentModeOther:"अन्य",
     entryReversePayment:"भुगतान रिवर्स करें", entryReversePrompt:"भुगतान रिवर्स करने का कारण लिखें:", entryReverseConfirm:"क्या आप इस भुगतान रिकॉर्ड को रिवर्स करना चाहते हैं? यह रिकॉर्ड मिटेगा नहीं; रिवर्सल इतिहास में रहेगा।",
     entryReverseDone:"भुगतान रिकॉर्ड रिवर्स हो गया।", entryReverseFailed:"भुगतान रिवर्स नहीं हो सका: ", entryPaymentReversed:"रिवर्स किया गया", entryPaymentReceived:"प्राप्त",
     entryTableDate:"तारीख और समय", entryTableTeam:"टीम", entryTableSport:"खेल", entryTableAmount:"राशि", entryTableCollector:"किसने प्राप्त की", entryTableMode:"माध्यम / UTR", entryTableStatus:"स्थिति", entryTableAction:"कार्य",
@@ -732,7 +732,7 @@ slotLabel:"Slot",
     entryPaymentUnpaid:"Unpaid", entryPaymentPartial:"Partially paid", entryPaymentPaid:"Paid in full", entryPaymentNotRequired:"No fee", entryPaymentWithdrawn:"Withdrawn",
     entryRosterPending:"Team list pending", entryRosterReceived:"Full team linked", entryRosterDue:"Team list due: {date}", entryLinkedTeam:"Portal team: {team} • Status: {status}", entryNoPendingTeams:"There is no Pending full team registration in this sport to link.", entryCreatedAt:"Entry date",
     entrySelectTeamToLink:"Select the Pending full team registration to link", entryLinkTeam:"Link team", entryLinking:"Linking team…", entryLinkSuccess:"Full team registration linked.", entryLinkFailed:"Could not link team: ",
-    entryReceivedBy:"Received by", entryPaymentModeUPI:"UPI", entryPaymentModeCash:"Cash", entryPaymentModeBank:"Bank transfer", entryPaymentModeOther:"Other",
+    entryCollectorPlaceholder:"Select recipient", entryPaymentModePlaceholder:"Select payment mode", entryReceivedBy:"Received by", entryPaymentModeUPI:"UPI", entryPaymentModeCash:"Cash", entryPaymentModeBank:"Bank transfer", entryPaymentModeOther:"Other",
     entryReversePayment:"Reverse receipt", entryReversePrompt:"Enter the reason for reversing this receipt:", entryReverseConfirm:"Reverse this payment record? It will not be deleted; the reversal will remain in the ledger.",
     entryReverseDone:"Payment receipt reversed.", entryReverseFailed:"Could not reverse payment: ", entryPaymentReversed:"Reversed", entryPaymentReceived:"Received",
     entryTableDate:"Date & time", entryTableTeam:"Team", entryTableSport:"Sport", entryTableAmount:"Amount", entryTableCollector:"Received by", entryTableMode:"Mode / UTR", entryTableStatus:"Status", entryTableAction:"Action",
@@ -1167,12 +1167,15 @@ function applyLanguage(language) {
     if (provisionalSportOptions[3]) provisionalSportOptions[3].textContent = t("sportShootingBall");
     if (provisionalSportOptions[4]) provisionalSportOptions[4].textContent = t("sportVolleyballGirls");
   }
+  const collectorPlaceholder = $("#entryCollectorPlaceholder");
+  if (collectorPlaceholder) collectorPlaceholder.textContent = t("entryCollectorPlaceholder");
   const paymentModeOptions = $("#entryPaymentMode")?.options || [];
   if (paymentModeOptions.length) {
-    paymentModeOptions[0].textContent = t("entryPaymentModeUPI");
-    paymentModeOptions[1].textContent = t("entryPaymentModeCash");
-    paymentModeOptions[2].textContent = t("entryPaymentModeBank");
-    paymentModeOptions[3].textContent = t("entryPaymentModeOther");
+    paymentModeOptions[0].textContent = t("entryPaymentModePlaceholder");
+    paymentModeOptions[1].textContent = t("entryPaymentModeUPI");
+    paymentModeOptions[2].textContent = t("entryPaymentModeCash");
+    paymentModeOptions[3].textContent = t("entryPaymentModeBank");
+    paymentModeOptions[4].textContent = t("entryPaymentModeOther");
   }
 
   const sportOptions = $("#sport")?.options || [];
