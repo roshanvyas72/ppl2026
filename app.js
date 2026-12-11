@@ -2889,14 +2889,23 @@ function renderWhatsAppEntryList() {
       const paymentRecord = rosterTeam
         ? (ledgerByTeamId.get(String(rosterTeam.id)) || entry)
         : entry;
+      const hasPaymentRecord = Boolean(paymentRecord) && (
+        paymentRecord.entry_fee !== undefined ||
+        paymentRecord.balance_due !== undefined ||
+        paymentRecord.payment_status !== undefined
+      );
       const entryFee = Number(paymentRecord?.entry_fee ?? 0);
-      const balanceDue = Number(paymentRecord?.balance_due ?? 0);
+      const hasBalanceValue = paymentRecord?.balance_due !== undefined &&
+        paymentRecord?.balance_due !== null;
+      const balanceDue = hasBalanceValue ? Number(paymentRecord.balance_due) : Number.POSITIVE_INFINITY;
       const paymentStatus = paymentRecord?.payment_status || "";
-      const feeSettled = entryFee <= 0 ||
-        Boolean(rosterTeam?.payment_verified_at) ||
-        paymentStatus === "paid" ||
-        paymentStatus === "not_required" ||
-        balanceDue <= 0;
+      const feeSettled = Boolean(rosterTeam?.payment_verified_at) ||
+        (hasPaymentRecord && (
+          entryFee <= 0 ||
+          paymentStatus === "paid" ||
+          paymentStatus === "not_required" ||
+          (hasBalanceValue && balanceDue <= 0)
+        ));
 
       const registrationTime = rosterTeam?.created_at || entry.created_at || "";
       const parsedTime = Date.parse(registrationTime);
