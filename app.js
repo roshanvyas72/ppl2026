@@ -2490,7 +2490,7 @@ function normalizeDirectoryText(value) {
 function properCaseName(value) {
   return String(value ?? "")
     .toLocaleLowerCase("en-IN")
-    .replace(/(^|[^\\p{L}\\p{N}])(\\p{L})/gu, (_, separator, letter) =>
+    .replace(/(^|[^\p{L}\p{N}])(\p{L})/gu, (_, separator, letter) =>
       separator + letter.toLocaleUpperCase("en-IN")
     );
 }
