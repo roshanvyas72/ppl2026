@@ -23,7 +23,7 @@ Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Su
 
 Girls’ Volleyball is stored separately as `Volleyball-Girls` and appears last after Shooting Ball. It has its own Teams and Players tabs, independent dashboard counts, and a separate Tournament Setup tab with no Group A/B columns. It uses one direct knockout bracket for 4–8 teams: 4 teams play semi-finals and a final; 5–8 teams use quarter-finals, semi-finals and a final with manually assigned BYE positions as needed. Sequence controls the opening-round positions. The minimum team size is 6 including the captain. Entry is free, so organiser confirmation requires captain verification but not payment verification. It uses the same Volleyball grounds (Ground A and Ground B - Mehro Ka Guda).
 
-When using an existing workbook, replace the Apps Script with the latest `PPL2026_Spreadsheet_Connector.gs`, Save, then use **PPL Admin → Refresh from portal**. The connector adds the two girls’ data tabs and the Tournament Setup (Volleyball Girls) tab without rebuilding or clearing the existing workbook.
+When using an existing workbook, replace the entire Apps Script `Code.gs` with the latest `PPL2026_Spreadsheet_Connector.gs`, Save, then use **PPL Admin → Refresh from portal**. The connector adds missing sport and tournament-setup tabs, plus the read-only `Entry Register` and `Entry Payments` tabs, without rebuilding or clearing the existing workbook.
 
 ## Connect and sync
 
@@ -45,3 +45,10 @@ Changes are written to the same Supabase tables read by the public portal. Do no
 The Captains tab groups entries by mobile number across all four competition categories. Use its WhatsApp Copy Text cell when preparing the single captains group. The tab is generated on refresh and is not edited manually.
 
 The workbook is private and contains phone numbers and fathers' names. Share only with trusted organisers. The script stores the organiser's session tokens in per-user Apps Script Properties. Never put a Supabase service_role/secret key in the workbook or script.
+
+
+## Provisional entries and payment reports
+
+The `Entry Register` and `Entry Payments` tabs are read-only mirrors of the organiser payment ledger. They show the team name/sport, expected fee, receipts, balance due, roster-link status, payment recipient (Roshan Vyas or Sanjay Pushkarna), payment mode, transaction reference, date/time and any reversal reason. The Dashboard also calculates total expected fees, total collected, outstanding balance and collector-wise receipts.
+
+Create provisional entries, record receipts, link completed team registrations and reverse mistaken receipts only in the signed-in portal Admin → **Entry & Payments** tab. Then choose **PPL Admin → Refresh from portal** to update the workbook. Do not type or change payment records in Google Sheets; changes made in those report tabs are not applied to Supabase.
