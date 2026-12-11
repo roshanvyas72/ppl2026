@@ -3425,12 +3425,14 @@ function renderAdminEntryRegister() {
   const list = $("#entryRegisterList");
   if (!list) return;
   const activeEntries = adminProvisionalEntries.filter(entry => entry.entry_status === "active");
-  // Only genuine name reservations belong in the provisional-entry card list.
-  // Full registrations remain available in the payment form and payment history.
-  const entries = activeEntries.filter(entry =>
-    entry.entry_source === "provisional" &&
-    (!entry.linked_team_id || entry.linked_team_status === "Pending")
-  );
+  // Show genuine provisional reservations, plus full registrations that
+  // still have an outstanding fee. Hide settled full registrations from this list.
+  const entries = activeEntries.filter(entry => {
+    if (entry.entry_source === "provisional") {
+      return !entry.linked_team_id || entry.linked_team_status === "Pending";
+    }
+    return entry.entry_source === "team_registration" && Number(entry.balance_due || 0) > 0;
+  });
   const summary = adminEntrySummary || {};
   const setAmount = (id,value) => { const el=$(id); if(el) el.textContent=formatEntryCurrency(value); };
   setAmount("#entryExpectedTotal",summary.expected_total);
