@@ -385,8 +385,7 @@ const LANGUAGE_TEXT = {
     whatsappEntryAll:"सभी एंट्री (प्रारंभिक + पूर्ण रजिस्ट्रेशन)",
     whatsappProgressTeamReceived:"टीम सूची प्राप्त",
     whatsappProgressFeeReceived:"एंट्री फीस प्राप्त",
-    whatsappProgressFeePartial:"आंशिक फीस प्राप्त",
-    whatsappProgressFeePending:"एंट्री फीस बाकी",
+        whatsappProgressFeePending:"एंट्री फीस बाकी",
     whatsappProgressRosterPending:"टीम सूची बाकी",
     whatsappProgressNoFee:"एंट्री फीस नहीं है",
     whatsappEntryRefresh:"लिस्ट रिफ्रेश करें",
@@ -672,7 +671,7 @@ slotLabel:"स्लॉट",
     publicGirlsVolleyAnnouncementTitle:"Free registration for girls’ volleyball teams",
     publicGirlsVolleyAnnouncementBody:"PPL-16 is inviting girls’ volleyball teams this year. Registration for all girls’ teams will be completely free. Families across the community are encouraged to support their daughters in participating. Organiser: Pushkarna Samaj – Mehro Ka Guda.",
     whatsappEntryTitle:"WhatsApp Entry List",
-    whatsappEntryIntro:"Confirmed teams are shown by default. Provisional and all-entry lists also show whether the team list has arrived, the entry fee has been received, or payment is partial.",
+    whatsappEntryIntro:"Confirmed teams are shown by default. Provisional and all-entry lists show the team-list and entry-fee progress where action is still pending.",
     whatsappEntryStatusLabel:"Include entries",
     whatsappEntryAllActive:"All full registrations (Pending + Confirmed)",
     whatsappEntryConfirmed:"Confirmed entries only",
@@ -681,8 +680,7 @@ slotLabel:"स्लॉट",
     whatsappEntryAll:"All entries (provisional + full registrations)",
     whatsappProgressTeamReceived:"Team list received",
     whatsappProgressFeeReceived:"Entry fee received",
-    whatsappProgressFeePartial:"Partial entry fee received",
-    whatsappProgressFeePending:"Entry fee pending",
+        whatsappProgressFeePending:"Entry fee pending",
     whatsappProgressRosterPending:"Team list pending",
     whatsappProgressNoFee:"No entry fee",
     whatsappEntryRefresh:"Refresh list",
@@ -2764,25 +2762,33 @@ function setAdminTab(tab) {
 }
 
 function getWhatsAppEntryProgress(ledgerEntry, teamListReceived, paymentVerified = false) {
-  const labels = [];
-  if (teamListReceived) {
-    labels.push(t("whatsappProgressTeamReceived"));
-  } else {
-    labels.push(t("whatsappProgressRosterPending"));
+  const rosterLabel = teamListReceived
+    ? t("whatsappProgressTeamReceived")
+    : t("whatsappProgressRosterPending");
+
+  if (!ledgerEntry) {
+    return teamListReceived && paymentVerified ? [] : [rosterLabel];
   }
 
-  if (!ledgerEntry) return labels;
   const fee = Number(ledgerEntry.entry_fee || 0);
   const received = Number(ledgerEntry.payment_received_total || 0);
+
   if (fee <= 0) {
-    labels.push(t("whatsappProgressNoFee"));
-  } else if (received >= fee || paymentVerified) {
+    return [rosterLabel, t("whatsappProgressNoFee")];
+  }
+
+  const feeReceived = received >= fee || paymentVerified;
+
+  // Once both the team list and the full entry fee are received, show no status.
+  if (teamListReceived && feeReceived) return [];
+
+  const labels = [rosterLabel];
+  if (feeReceived) {
     labels.push(t("whatsappProgressFeeReceived"));
-  } else if (received > 0) {
-    labels.push(t("whatsappProgressFeePartial"));
-  } else {
+  } else if (received <= 0) {
     labels.push(t("whatsappProgressFeePending"));
   }
+  // Partial receipts are intentionally not displayed as a separate status.
   return labels;
 }
 
