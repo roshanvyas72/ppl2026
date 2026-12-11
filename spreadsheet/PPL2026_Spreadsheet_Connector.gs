@@ -69,6 +69,16 @@ function pplTournamentSetupHeaders_(sport) {
     : PPL_TOURNAMENT_SETUP_HEADERS;
 }
 const PPL_ANNOUNCEMENT_HEADERS = ["Action","Announcement ID","Title","Body","Published","Created At"];
+const PPL_ENTRY_HEADERS = [
+  "Entry ID (do not edit)","Sport","Team Name","Village","Contact Person","Contact Mobile",
+  "Entry Fee","Amount Received","Balance Due","Payment Status","Roster Status","Entry Status",
+  "Linked Portal Team ID","Linked Portal Team Status","Roster Due Date","Created At","Notes"
+];
+const PPL_ENTRY_PAYMENT_HEADERS = [
+  "Payment ID (do not edit)","Entry ID","Team Name","Sport","Amount","Received By",
+  "Payment Mode","UTR / Transaction Reference","Received At","Recorded By (User ID)",
+  "Payment Status","Reversed At","Reversal Reason"
+];
 
 function onOpen() {
   SpreadsheetApp.getUi()
@@ -100,6 +110,8 @@ function setupPplManagementSheets() {
     {name:"Fixtures",headers:PPL_FIXTURE_HEADERS},
     {name:"Results",headers:PPL_RESULT_HEADERS},
     {name:"Announcements",headers:PPL_ANNOUNCEMENT_HEADERS},
+    {name:"Entry Register",headers:PPL_ENTRY_HEADERS},
+    {name:"Entry Payments",headers:PPL_ENTRY_PAYMENT_HEADERS},
     {name:"Instructions", headers:["PPL 2026 — Spreadsheet controls"]}
   ];
 
@@ -291,7 +303,10 @@ function connectPplAdminFromDialog(email, password) {
 function refreshPplData() {
   setupPplSheetsIfMissing_();
   const data=pplRpc_("ppl_admin_sheet_export",{});
+  const entryData=pplRpc_("ppl_admin_entry_register_export",{});
   const teams=data.teams||[], players=data.players||[];
+  const entryRows=entryData.entries||[];
+  const entryPaymentRows=entryData.payments||[];
   PPL_SPORTS.forEach(sport=>{
     const teamRows=teams.filter(t=>t.sport===sport).map(t=>[
       "",String(t.id),String(t.registration_ref||""),pplSecurityMobile10_(t.captain_phone),
@@ -322,11 +337,25 @@ function refreshPplData() {
   pplReplaceData_("Announcements",PPL_ANNOUNCEMENT_HEADERS,announcements.map(x=>[
     "",String(x.id),x.title,x.body,Boolean(x.published),x.created_at?new Date(x.created_at):""
   ]),true);
+  pplReplaceReportData_("Entry Register",PPL_ENTRY_HEADERS,entryRows.map(x=>[
+    String(x.id),x.sport,x.team_name||"",x.village||"",x.contact_name||"",x.contact_phone||"",
+    Number(x.entry_fee||0),Number(x.payment_received_total||0),Number(x.balance_due||0),
+    x.payment_status||"",x.linked_team_id?"Roster Received":"Roster Pending",x.entry_status||"",
+    String(x.linked_team_id||""),x.linked_team_status||"",
+    x.roster_due_date?new Date(x.roster_due_date+"T00:00:00"):"",
+    x.created_at?new Date(x.created_at):"",x.notes||""
+  ]),[220,150,250,160,190,170,110,130,120,140,150,120,240,150,140,180,260]);
+  pplReplaceReportData_("Entry Payments",PPL_ENTRY_PAYMENT_HEADERS,entryPaymentRows.map(x=>[
+    String(x.id),String(x.entry_id),x.team_name||"",x.sport,x.amount,x.collector,x.payment_mode,
+    x.transaction_reference||"",x.received_at?new Date(x.received_at):"",String(x.recorded_by||""),
+    x.payment_status,x.reversed_at?new Date(x.reversed_at):"",x.reversal_reason||""
+  ]),[220,220,250,150,110,180,140,220,180,260,120,180,300]);
   pplUpdateDashboardFormulas_();
   SpreadsheetApp.flush();
   SpreadsheetApp.getUi().alert("Refresh complete.\nTeams: "+teams.length+"\nPlayers: "+players.length+
     "\nUnique captains: "+captainRows.length+"\nFixtures: "+fixtures.length+"\nResults: "+results.length+"\nAnnouncements: "+announcements.length+
-    "\n\nThe workbook now reflects the current Supabase database.");
+    "\nProvisional entries: "+entryRows.length+"\nPayment records: "+entryPaymentRows.length+
+    "\n\nEntry Register and Entry Payments are read-only reports. Add provisional entries and receipts in the portal Admin panel.");
 }
 
 function applyPplChanges() {
@@ -433,6 +462,7 @@ function setupPplSheetsIfMissing_() {
   setupPplCaptainsSheetIfMissing_();
   pplEnsureSportDataSheets_();
   pplEnsureTournamentSetupSheets_();
+  pplEnsureEntryPaymentSheets_();
 }
 
 function pplEnsureSportDataSheets_() {
@@ -552,6 +582,54 @@ function pplReplaceCaptains_(rows) {
   if(rows.length) sh.getRange(1,1,rows.length+1,PPL_CAPTAIN_HEADERS.length).createFilter();
 }
 
+
+
+function pplEnsureEntryPaymentSheets_() {
+  const ss=SpreadsheetApp.getActive();
+  [
+    {name:"Entry Register",headers:PPL_ENTRY_HEADERS,widths:[220,150,250,160,190,170,110,130,120,140,150,120,240,150,140,180,260]},
+    {name:"Entry Payments",headers:PPL_ENTRY_PAYMENT_HEADERS,widths:[220,220,250,150,110,180,140,220,180,260,120,180,300]}
+  ].forEach(spec=>{
+    let sh=ss.getSheetByName(spec.name);
+    if(!sh) sh=ss.insertSheet(spec.name);
+    if(sh.getLastRow()===0) sh.getRange(1,1,1,spec.headers.length).setValues([spec.headers]);
+    sh.setFrozenRows(1);
+    sh.getRange(1,1,1,spec.headers.length)
+      .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
+    sh.setRowHeight(1,36);
+    spec.widths.forEach((width,index)=>sh.setColumnWidth(index+1,width));
+  });
+}
+
+function pplReplaceReportData_(sheetName,headers,rows,widths) {
+  const ss=SpreadsheetApp.getActive();
+  const sh=ss.getSheetByName(sheetName)||ss.insertSheet(sheetName);
+  const filter=sh.getFilter();
+  if(filter) filter.remove();
+  sh.clearContents();
+  sh.getRange(1,1,1,headers.length).setValues([headers]);
+  if(rows.length) sh.getRange(2,1,rows.length,headers.length).setValues(rows);
+  sh.setFrozenRows(1);
+  sh.getRange(1,1,1,headers.length)
+    .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
+  sh.setRowHeight(1,36);
+  (widths||[]).forEach((width,index)=>sh.setColumnWidth(index+1,width));
+  if(rows.length) sh.getRange(1,1,rows.length+1,headers.length).createFilter();
+  if(sheetName==="Entry Register") {
+    sh.getRange("A2:A1000").setNumberFormat("@");
+    sh.getRange("G2:I1000").setNumberFormat('"₹"#,##0.00');
+    sh.getRange("O2:P1000").setNumberFormat("dd-mmm-yyyy hh:mm");
+    sh.getRange("M2:M1000").setNumberFormat("@");
+  } else if(sheetName==="Entry Payments") {
+    sh.getRange("A2:B1000").setNumberFormat("@");
+    sh.getRange("E2:E1000").setNumberFormat('"₹"#,##0.00');
+    sh.getRange("H2:H1000").setNumberFormat("@");
+    sh.getRange("I2:I1000").setNumberFormat("dd-mmm-yyyy hh:mm");
+    sh.getRange("J2:J1000").setNumberFormat("@");
+    sh.getRange("L2:L1000").setNumberFormat("dd-mmm-yyyy hh:mm");
+  }
+}
+
 function pplReplaceData_(sheetName, headers, rows, allowAdd) {
   const sh = SpreadsheetApp.getActive().getSheetByName(sheetName);
   sh.clearContents();
@@ -661,6 +739,25 @@ function pplUpdateDashboardFormulas_() {
     '=SUM(H'+firstSportRow+':H'+lastSportRow+')'
   ]]);
   sh.getRange(totalRow,1,1,8).setBackground("#e8eef5").setFontWeight("bold");
+
+  sh.getRange("A14:H14").merge();
+  sh.getRange("A14").setValue("ENTRY FEE COLLECTIONS");
+  sh.getRange("A14:H14").setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold");
+  sh.getRange("A15:A19").setValues([
+    ["Expected entry fees"],["Collected"],["Outstanding"],["Received by Roshan Vyas"],["Received by Sanjay Pushkarna"]
+  ]);
+  sh.getRange("B15:B19").setFormulas([
+    ['=SUMIF(\'Entry Register\'!L2:L,"active",\'Entry Register\'!G2:G)'],
+    ['=SUMIFS(\'Entry Payments\'!E2:E,\'Entry Payments\'!K2:K,"received")'],
+    ['=SUMIF(\'Entry Register\'!L2:L,"active",\'Entry Register\'!I2:I)'],
+    ['=SUMIFS(\'Entry Payments\'!E2:E,\'Entry Payments\'!F2:F,"Roshan Vyas",\'Entry Payments\'!K2:K,"received")'],
+    ['=SUMIFS(\'Entry Payments\'!E2:E,\'Entry Payments\'!F2:F,"Sanjay Pushkarna",\'Entry Payments\'!K2:K,"received")']
+  ]);
+  sh.getRange("B15:B19").setNumberFormat('"₹"#,##0.00');
+  sh.getRange("A15:B19").setFontWeight("bold");
+  sh.getRange("A21:H22").merge();
+  sh.getRange("A21").setValue("Entry Register and Entry Payments are read-only reports. Manage provisional entries and receipts in the portal Admin panel, then choose PPL Admin → Refresh from portal.");
+  sh.getRange("A21:H22").setWrap(true);
 }
 
 function pplNewManualFixtureMatchKey_(sport) {
