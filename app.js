@@ -435,13 +435,14 @@ slotLabel:"स्लॉट",
     entryPaymentHeading:"भुगतान दर्ज करें", entryPaymentIntro:"हर रसीद अलग दर्ज करें। आंशिक भुगतान भी स्वीकार है; सिस्टम बाकी राशि अपने आप निकालेगा।",
     entrySelectLabel:"टीम एंट्री चुनें", entrySelectPlaceholder:"भुगतान के लिए टीम चुनें", entryAmountLabel:"प्राप्त राशि (₹)", entryCollectorLabel:"राशि किसने प्राप्त की?", entryPaymentModeLabel:"भुगतान का माध्यम", entryPaymentDateLabel:"भुगतान की तारीख और समय",
     entryTransactionReferenceLabel:"UTR / Transaction ID (वैकल्पिक)", entryPaymentNotesLabel:"नोट्स (वैकल्पिक)", entryPaymentSubmit:"भुगतान सुरक्षित करें", entryPaymentSaving:"भुगतान सुरक्षित हो रहा है…",
+    entryPaymentSelectHint:"भुगतान दर्ज करने के लिए पहले प्रारंभिक टीम एंट्री चुनें।",
     entryPaymentBalanceHint:"एंट्री फीस: {fee} • अभी तक प्राप्त: {received} • बाकी: {balance}",
     entryPaymentSaved:"भुगतान रिकॉर्ड सुरक्षित हो गया।", entryPaymentSaveFailed:"भुगतान रिकॉर्ड नहीं हो सका: ",
     entryListHeading:"प्रारंभिक टीम एंट्री", entryListIntro:"पूरी टीम रजिस्ट्रेशन मिलने पर संबंधित Pending टीम को प्रारंभिक एंट्री से लिंक करें।",
     entryPaymentsHistoryHeading:"भुगतान का पूरा रिकॉर्ड", entryPaymentsHistoryIntro:"सभी रसीदें, प्राप्तकर्ता और रिवर्सल इतिहास यहाँ देखें।",
     entryEmpty:"अभी कोई प्रारंभिक एंट्री नहीं है।", entryPaymentHistoryEmpty:"अभी कोई भुगतान रिकॉर्ड नहीं है।", entryNoPendingTeams:"लिंक करने के लिए इस खेल की कोई Pending टीम नहीं है।",
     entryPaymentUnpaid:"भुगतान बाकी", entryPaymentPartial:"आंशिक भुगतान", entryPaymentPaid:"पूरा भुगतान", entryPaymentNotRequired:"फीस नहीं है", entryPaymentWithdrawn:"रद्द",
-    entryRosterPending:"टीम सूची बाकी", entryRosterReceived:"पूरी टीम लिंक की गई", entryRosterDue:"टीम सूची की अंतिम तारीख: {date}", entryLinkedTeam:"पोर्टल टीम: {team} • स्थिति: {status}",
+    entryRosterPending:"टीम सूची बाकी", entryRosterReceived:"पूरी टीम लिंक की गई", entryRosterDue:"टीम सूची की अंतिम तारीख: {date}", entryLinkedTeam:"पोर्टल टीम: {team} • स्थिति: {status}", entryNoPendingTeams:"लिंक करने के लिए इस खेल की कोई Pending टीम नहीं मिली।", entryCreatedAt:"एंट्री की तारीख",
     entrySelectTeamToLink:"पूरी रजिस्ट्रेशन वाली Pending टीम चुनें", entryLinkTeam:"टीम लिंक करें", entryLinking:"टीम लिंक हो रही है…", entryLinkSuccess:"पूरी टीम रजिस्ट्रेशन लिंक हो गई।", entryLinkFailed:"टीम लिंक नहीं हो सकी: ",
     entryReceivedBy:"प्राप्तकर्ता", entryPaymentModeUPI:"UPI", entryPaymentModeCash:"नकद", entryPaymentModeBank:"बैंक ट्रांसफर", entryPaymentModeOther:"अन्य",
     entryReversePayment:"भुगतान रिवर्स करें", entryReversePrompt:"भुगतान रिवर्स करने का कारण लिखें:", entryReverseConfirm:"क्या आप इस भुगतान रिकॉर्ड को रिवर्स करना चाहते हैं? यह रिकॉर्ड मिटेगा नहीं; रिवर्सल इतिहास में रहेगा।",
@@ -722,13 +723,14 @@ slotLabel:"Slot",
     entryPaymentHeading:"Record a payment", entryPaymentIntro:"Record each receipt separately. Partial payments are supported and the outstanding balance is calculated automatically.",
     entrySelectLabel:"Select team entry", entrySelectPlaceholder:"Select an entry to record payment", entryAmountLabel:"Amount received (₹)", entryCollectorLabel:"Who received the money?", entryPaymentModeLabel:"Payment mode", entryPaymentDateLabel:"Payment date and time",
     entryTransactionReferenceLabel:"UTR / Transaction ID (optional)", entryPaymentNotesLabel:"Notes (optional)", entryPaymentSubmit:"Save payment", entryPaymentSaving:"Saving payment…",
+    entryPaymentSelectHint:"Select a provisional team entry before recording a payment.",
     entryPaymentBalanceHint:"Entry fee: {fee} • Received so far: {received} • Balance: {balance}",
     entryPaymentSaved:"Payment receipt saved.", entryPaymentSaveFailed:"Could not save payment: ",
     entryListHeading:"Provisional team entries", entryListIntro:"When a full team registration is submitted, link the matching Pending portal team to its provisional entry.",
     entryPaymentsHistoryHeading:"Complete payment history", entryPaymentsHistoryIntro:"Review every receipt, who received it, and any reversals.",
     entryEmpty:"No provisional team entries yet.", entryPaymentHistoryEmpty:"No payment receipts recorded yet.", entryNoPendingTeams:"There are no Pending full registrations for this sport to link.",
     entryPaymentUnpaid:"Unpaid", entryPaymentPartial:"Partially paid", entryPaymentPaid:"Paid in full", entryPaymentNotRequired:"No fee", entryPaymentWithdrawn:"Withdrawn",
-    entryRosterPending:"Team list pending", entryRosterReceived:"Full team linked", entryRosterDue:"Team list due: {date}", entryLinkedTeam:"Portal team: {team} • Status: {status}",
+    entryRosterPending:"Team list pending", entryRosterReceived:"Full team linked", entryRosterDue:"Team list due: {date}", entryLinkedTeam:"Portal team: {team} • Status: {status}", entryNoPendingTeams:"There is no Pending full team registration in this sport to link.", entryCreatedAt:"Entry date",
     entrySelectTeamToLink:"Select the Pending full team registration to link", entryLinkTeam:"Link team", entryLinking:"Linking team…", entryLinkSuccess:"Full team registration linked.", entryLinkFailed:"Could not link team: ",
     entryReceivedBy:"Received by", entryPaymentModeUPI:"UPI", entryPaymentModeCash:"Cash", entryPaymentModeBank:"Bank transfer", entryPaymentModeOther:"Other",
     entryReversePayment:"Reverse receipt", entryReversePrompt:"Enter the reason for reversing this receipt:", entryReverseConfirm:"Reverse this payment record? It will not be deleted; the reversal will remain in the ledger.",
@@ -3254,7 +3256,7 @@ function updateEntryPaymentHint() {
   const amount = $("#entryPaymentAmount");
   if (!hint) return;
   if (!entry) {
-    hint.textContent = t("entryPaymentBalanceHint");
+    hint.textContent = t("entryPaymentSelectHint");
     if (amount) amount.removeAttribute("max");
     return;
   }
@@ -3285,18 +3287,21 @@ function renderAdminEntryRegister() {
   } else {
     const linkedIds = new Set(entries.map(entry=>String(entry.linked_team_id||"")).filter(Boolean));
     list.innerHTML = entries.map(entry => {
+      const pendingTeamsToLink = adminDirectoryTeams.filter(team=>team.sport===entry.sport && team.status==="Pending" && !linkedIds.has(String(team.id)));
       const linkedTeam = entry.linked_team_id
         ? '<div class="entry-roster-linked">' + escapeHtml(t("entryLinkedTeam",{
             team:entry.linked_team_name || "—",
             status:entry.linked_team_status ? displayStatus(entry.linked_team_status) : "—"
           })) + '</div>'
-        : '<div class="entry-link-row"><select data-entry-team-select="' + escapeHtml(entry.id) + '">' +
-          '<option value="">' + escapeHtml(t("entrySelectTeamToLink")) + '</option>' +
-          adminDirectoryTeams.filter(team=>team.sport===entry.sport && team.status==="Pending" && !linkedIds.has(String(team.id))).map(team=>
-            '<option value="' + escapeHtml(team.id) + '">' + escapeHtml(team.team_name + (team.village ? " • "+team.village : "")) + '</option>'
-          ).join("") +
-          '</select><button type="button" class="small outline" data-link-entry-team="' + escapeHtml(entry.id) + '">' +
-          escapeHtml(t("entryLinkTeam")) + '</button></div>';
+        : pendingTeamsToLink.length
+          ? '<div class="entry-link-row"><select data-entry-team-select="' + escapeHtml(entry.id) + '">' +
+            '<option value="">' + escapeHtml(t("entrySelectTeamToLink")) + '</option>' +
+            pendingTeamsToLink.map(team=>
+              '<option value="' + escapeHtml(team.id) + '">' + escapeHtml(team.team_name + (team.village ? " • "+team.village : "")) + '</option>'
+            ).join("") +
+            '</select><button type="button" class="small outline" data-link-entry-team="' + escapeHtml(entry.id) + '">' +
+            escapeHtml(t("entryLinkTeam")) + '</button></div>'
+          : '<div class="entry-roster-linked">' + escapeHtml(t("entryNoPendingTeams")) + '</div>';
       const statusClass = entry.payment_status==="paid" ? "is-verified" :
         (entry.payment_status==="partial" ? "is-partial" : "is-pending");
       const rosterText = entry.linked_team_id
@@ -3319,7 +3324,7 @@ function renderAdminEntryRegister() {
           ' • ' + escapeHtml(t("entrySanjay")) + ': ' + formatEntryCurrency(sanjayReceived) + '</small>' +
           (entry.notes ? '<p class="entry-register-notes">' + escapeHtml(entry.notes) + '</p>' : '') +
           linkedTeam + '</div>' +
-        '<div class="entry-register-card-side"><small>' + escapeHtml(t("entryCreated")) + ': ' + escapeHtml(formatVerificationTimestamp(entry.created_at)) + '</small>' +
+        '<div class="entry-register-card-side"><small>' + escapeHtml(t("entryCreatedAt")) + ': ' + escapeHtml(formatVerificationTimestamp(entry.created_at)) + '</small>' +
         (entry.entry_fee>0 && entry.balance_due>0 ? '<button type="button" class="small primary" data-select-entry-payment="' + escapeHtml(entry.id) + '">' + escapeHtml(t("entryPaymentSubmit")) + '</button>' : '') +
         '</div></article>';
     }).join("");
@@ -3335,6 +3340,7 @@ function renderAdminEntryRegister() {
         '</option>').join("");
     if (payableEntries.some(entry=>String(entry.id)===String(selected))) paymentSelect.value=selected;
   }
+  updateEntryCreateFeeHint();
   updateEntryPaymentHint();
 
   const history = $("#entryPaymentsList");
@@ -3867,6 +3873,7 @@ $("#languageToggle").addEventListener("click", () => {
   if(isAdmin) {
     renderAdminDirectory();
     renderAdminEntryRegister();
+    updateEntryCreateFeeHint();
     renderWhatsAppEntryList();
   }
 });
