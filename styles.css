@@ -1837,6 +1837,8 @@ footer{display:block;padding:24px 18px 22px}
 .entry-register-card-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .entry-register-card-title>strong{font-size:16px;color:var(--navy);overflow-wrap:anywhere}
 .entry-sport-tag{padding:4px 8px;border-radius:999px;background:#edf3f8;color:#34516d;font-size:11px;font-weight:800}
+.entry-source-tag{padding:4px 8px;border-radius:999px;background:#f3f0e8;color:#74603a;font-size:11px;font-weight:800}
+.entry-legacy-reconcile-note{display:block;margin-top:7px;color:#8a5a11;font-size:11px;font-weight:700;line-height:1.4}
 .entry-register-card p{margin:7px 0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 .entry-status-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
 .entry-roster-state{font-size:12px;color:var(--muted);font-weight:700}
