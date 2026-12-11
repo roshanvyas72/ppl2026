@@ -3432,6 +3432,8 @@ async function recordProvisionalEntryPayment(event) {
     $("#entryPaymentAmount").value="";
     $("#entryPaymentReference").value="";
     $("#entryPaymentNotes").value="";
+    $("#entryPaymentCollector").value="";
+    $("#entryPaymentMode").value="";
     await loadAdmin();
     await loadPublicData();
     showMessage("#entryPaymentFeedback",t("entryPaymentSaved"));
