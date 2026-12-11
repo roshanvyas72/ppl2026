@@ -222,6 +222,7 @@
 
 <div id="adminTabs" class="admin-tabs" role="tablist" aria-label="Admin sections">
   <button type="button" class="admin-tab active" role="tab" aria-selected="true" data-admin-tab="management"><span id="adminManagementTabLabel">टीम एवं खिलाड़ी</span><span id="adminTabAttentionBadge" class="admin-tab-attention-badge" hidden></span></button>
+  <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="entries" tabindex="-1"><span id="adminEntryPaymentTabLabel">एंट्री एवं भुगतान</span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="translations" tabindex="-1">भाषा रूपांतरण</button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="duplicates" tabindex="-1">डुप्लिकेट खिलाड़ी</button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="whatsapp" tabindex="-1"><span id="whatsappEntryTabLabel">WhatsApp लिस्ट</span></button>
@@ -231,6 +232,84 @@
 <div class="section-head admin-management-head"><div><h2 id="adminManagementTitle">टीम और खिलाड़ी प्रबंधन</h2><p id="adminManagementIntro" class="muted">टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।</p></div></div>
 <section id="adminQueueSummary" class="admin-queue-summary" aria-labelledby="adminQueueTitle"><div class="admin-queue-summary-head"><div><h3 id="adminQueueTitle">रजिस्ट्रेशन की स्थिति और लंबित काम</h3><p id="adminQueueIntro" class="muted">किसी काउंट पर टैप करके संबंधित टीमों की सूची देखें।</p></div><span id="adminNeedsAttention" class="admin-needs-attention" aria-live="polite"></span></div><div id="adminQueueGrid" class="admin-queue-grid"></div></section>
 <div class="admin-management-toolbar"><label><span id="adminSportLabel">खेल</span><select id="adminManageSport"><option value="">सभी खेल</option><option value="Cricket">Cricket</option><option value="Volleyball">Volleyball</option><option value="Shooting Ball">Shooting Ball</option><option value="Volleyball-Girls">Volleyball – Girls</option></select></label><label><span id="adminSearchLabel">खोजें</span><input id="adminManageSearch" type="search" placeholder="टीम, कप्तान या खिलाड़ी खोजें"></label><label class="admin-status-filter"><span id="adminStatusLabel">स्थिति</span><select id="adminStatus"><option value="">सभी स्थितियाँ</option><option value="Pending">लंबित</option><option value="Confirmed">पुष्ट</option><option value="Rejected">अस्वीकृत</option></select></label></div><div id="adminEditor" class="panel admin-editor" hidden></div><p id="adminVerificationMessage" class="message" aria-live="polite"></p><div id="adminList" class="admin-management-list panel"></div>
+</div>
+<div id="adminTabEntries" class="admin-tab-panel" hidden>
+  <section class="entry-register-section" aria-labelledby="entryRegisterTitle">
+    <div class="section-head admin-management-head"><div>
+      <h2 id="entryRegisterTitle">प्रारंभिक टीम एंट्री एवं भुगतान</h2>
+      <p id="entryRegisterIntro" class="muted">पहले टीम का नाम सुरक्षित करें। पूरी खिलाड़ी सूची 15 दिसंबर 2026 तक जमा की जा सकती है।</p>
+    </div><button type="button" id="refreshEntryRegister" class="outline">रिफ्रेश</button></div>
+
+    <div class="entry-summary-grid">
+      <article class="entry-summary-card"><span id="entryExpectedLabel">कुल अपेक्षित फीस</span><strong id="entryExpectedTotal">₹0</strong></article>
+      <article class="entry-summary-card"><span id="entryCollectedLabel">कुल जमा</span><strong id="entryCollectedTotal">₹0</strong></article>
+      <article class="entry-summary-card"><span id="entryOutstandingLabel">बाकी राशि</span><strong id="entryOutstandingTotal">₹0</strong></article>
+      <article class="entry-summary-card"><span id="entryRoshanLabel">Roshan ने प्राप्त किए</span><strong id="entryRoshanTotal">₹0</strong></article>
+      <article class="entry-summary-card"><span id="entrySanjayLabel">Sanjay ने प्राप्त किए</span><strong id="entrySanjayTotal">₹0</strong></article>
+    </div>
+    <div class="entry-workflow-grid">
+      <section class="panel entry-form-panel">
+        <h3 id="entryCreateHeading">नई प्रारंभिक एंट्री जोड़ें</h3>
+        <p id="entryCreateIntro" class="muted smalltext">अभी केवल टीम का नाम और खेल अनिवार्य हैं। यह एंट्री सार्वजनिक टीम सूची में नहीं दिखेगी।</p>
+        <form id="entryCreateForm" class="entry-form-grid">
+          <label><span id="entrySportLabel">खेल</span>
+            <select id="provisionalSport" required>
+              <option value="">खेल चुनें</option>
+              <option value="Cricket">क्रिकेट</option>
+              <option value="Volleyball">वॉलीबॉल</option>
+              <option value="Shooting Ball">शूटिंग बॉल</option>
+              <option value="Volleyball-Girls">बालिका वॉलीबॉल</option>
+            </select>
+          </label>
+          <label><span id="entryTeamNameLabel">टीम का नाम</span><input id="provisionalTeamName" maxlength="80" required></label>
+          <label><span id="entryVillageLabel">गाँव (वैकल्पिक)</span><input id="provisionalVillage" maxlength="80"></label>
+          <label><span id="entryContactNameLabel">संपर्क व्यक्ति (वैकल्पिक)</span><input id="provisionalContactName" maxlength="100"></label>
+          <label><span id="entryContactPhoneLabel">मोबाइल नंबर (वैकल्पिक)</span><input id="provisionalContactPhone" type="tel" inputmode="tel" maxlength="30"></label>
+          <label class="entry-form-wide"><span id="entryNotesLabel">नोट्स</span><textarea id="provisionalNotes" rows="2" maxlength="1000"></textarea></label>
+          <p id="entryCreateFeeHint" class="entry-fee-hint">खेल चुनने पर एंट्री फीस दिखाई जाएगी।</p>
+          <button type="submit" id="entryCreateSubmit" class="primary">प्रारंभिक एंट्री सुरक्षित करें</button>
+        </form>
+        <p id="entryCreateFeedback" class="message" aria-live="polite"></p>
+      </section>
+
+      <section class="panel entry-form-panel">
+        <h3 id="entryPaymentHeading">भुगतान दर्ज करें</h3>
+        <p id="entryPaymentIntro" class="muted smalltext">हर रसीद अलग दर्ज करें। आंशिक भुगतान भी स्वीकार है; सिस्टम बाकी राशि अपने आप निकालेगा।</p>
+        <form id="entryPaymentForm" class="entry-form-grid">
+          <label class="entry-form-wide"><span id="entrySelectLabel">टीम एंट्री चुनें</span><select id="entryPaymentEntry" required><option value="">पहले प्रारंभिक एंट्री जोड़ें</option></select></label>
+          <p id="entryPaymentBalanceHint" class="entry-fee-hint entry-form-wide">टीम चुनने पर फीस और बाकी राशि दिखाई जाएगी।</p>
+          <label><span id="entryAmountLabel">प्राप्त राशि (₹)</span><input id="entryPaymentAmount" type="number" min="0.01" step="0.01" required></label>
+          <label><span id="entryCollectorLabel">राशि किसने प्राप्त की?</span>
+            <select id="entryPaymentCollector" required>
+              <option value="Roshan Vyas">Roshan Vyas</option>
+              <option value="Sanjay Pushkarna">Sanjay Pushkarna</option>
+            </select>
+          </label>
+          <label><span id="entryPaymentModeLabel">भुगतान का माध्यम</span>
+            <select id="entryPaymentMode" required>
+              <option value="UPI">UPI</option><option value="Cash">नकद</option>
+              <option value="Bank Transfer">बैंक ट्रांसफर</option><option value="Other">अन्य</option>
+            </select>
+          </label>
+          <label><span id="entryPaymentDateLabel">भुगतान की तारीख और समय</span><input id="entryPaymentReceivedAt" type="datetime-local" required></label>
+          <label class="entry-form-wide"><span id="entryTransactionReferenceLabel">UTR / Transaction ID (वैकल्पिक)</span><input id="entryPaymentReference" maxlength="120"></label>
+          <label class="entry-form-wide"><span id="entryPaymentNotesLabel">नोट्स (वैकल्पिक)</span><textarea id="entryPaymentNotes" rows="2" maxlength="1000"></textarea></label>
+          <button type="submit" id="entryPaymentSubmit" class="primary">भुगतान सुरक्षित करें</button>
+        </form>
+        <p id="entryPaymentFeedback" class="message" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <section class="entry-register-list-section">
+      <div class="section-head"><div><h3 id="entryListHeading">प्रारंभिक टीम एंट्री</h3><p id="entryListIntro" class="muted smalltext">पूर्ण रजिस्ट्रेशन मिलने पर संबंधित Pending टीम को एंट्री से लिंक करें।</p></div></div>
+      <div id="entryRegisterList" class="entry-register-list panel"><p class="muted">एंट्री लोड हो रही हैं…</p></div>
+    </section>
+
+    <section class="entry-register-list-section">
+      <div class="section-head"><div><h3 id="entryPaymentsHistoryHeading">भुगतान का पूरा रिकॉर्ड</h3><p id="entryPaymentsHistoryIntro" class="muted smalltext">सभी रसीदें, प्राप्तकर्ता और रिवर्सल इतिहास यहाँ देखें।</p></div></div>
+      <div id="entryPaymentsList" class="entry-payments-table-wrap panel"><p class="muted">भुगतान रिकॉर्ड लोड हो रहे हैं…</p></div>
+    </section>
+  </section>
 </div>
 <div id="adminTabTranslations" class="admin-tab-panel" hidden>
 <section class="admin-translation-section">
@@ -338,5 +417,5 @@
   </section>
 </div>
 <div id="modal" class="modal" hidden><div class="modalbox"><button type="button" id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button type="button" id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261210-admin-spreadsheet2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261211-entry-payment-ledger1"></script>
 </body></html>
