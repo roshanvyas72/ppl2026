@@ -413,6 +413,9 @@ const LANGUAGE_TEXT = {
     adminNoTranslations:"कोई नाम नहीं मिला।",
     adminSportLabel:"खेल", adminSportAll:"सभी खेल", adminSearchLabel:"खोजें", adminSearchPlaceholder:"टीम, कप्तान या खिलाड़ी खोजें",
     adminEditTeam:"टीम एडिट करें", adminManagePlayers:"खिलाड़ी प्रबंधित करें", adminEditPlayer:"एडिट करें", adminDeletePlayer:"हटाएँ",
+    adminAddPlayer:"खिलाड़ी जोड़ें", adminAddPlayersTitle:"टीम में खिलाड़ी जोड़ें", adminAddAnotherPlayer:"एक और खिलाड़ी जोड़ें",
+    adminAddPlayersHint:"एक साथ एक या अधिक खिलाड़ी जोड़ सकते हैं। क्रिकेट में हर खिलाड़ी का मोबाइल नंबर अनिवार्य है।",
+    adminPlayersAdded:"खिलाड़ी टीम में जोड़ दिए गए।", adminAddPlayersFailed:"खिलाड़ी नहीं जोड़े जा सके: ",
     adminTeamName:"टीम का नाम", adminTeamSport:"खेल", adminCaptainName:"कप्तान का नाम", adminCaptainFatherName:"कप्तान के पिता का नाम",
     adminVillage:"गाँव", adminCaptainMobile:"कप्तान का मोबाइल नंबर", adminStatusLabel:"स्थिति",
     adminPlayerName:"खिलाड़ी का नाम", adminFatherName:"पिता का नाम", adminPlayerMobile:"मोबाइल नंबर",
@@ -708,6 +711,9 @@ slotLabel:"स्लॉट",
     adminNoTranslations:"No names found.",
     adminSportLabel:"Sport", adminSportAll:"All sports", adminSearchLabel:"Search", adminSearchPlaceholder:"Search team, captain or player",
     adminEditTeam:"Edit team", adminManagePlayers:"Manage players", adminEditPlayer:"Edit", adminDeletePlayer:"Remove",
+    adminAddPlayer:"Add player", adminAddPlayersTitle:"Add players to team", adminAddAnotherPlayer:"Add another player",
+    adminAddPlayersHint:"You can add one or more players in a single save. A mobile number is mandatory for every Cricket player.",
+    adminPlayersAdded:"Players added to the team.", adminAddPlayersFailed:"Could not add players: ",
     adminTeamName:"Team name", adminTeamSport:"Sport", adminCaptainName:"Captain name", adminCaptainFatherName:"Captain's father's name",
     adminVillage:"Village", adminCaptainMobile:"Captain mobile number", adminStatusLabel:"Status",
     adminPlayerName:"Player name", adminFatherName:"Father's name", adminPlayerMobile:"Mobile number",
@@ -3477,7 +3483,8 @@ function renderAdminDirectory() {
       ' • ' + escapeHtml(team.captain_phone) + '</p><small>' + escapeHtml(t("teamPlayersCount",{count:count})) +
       (team.duplicate_review ? escapeHtml(t("duplicateReviewFlag")) : '') + '</small>' + verificationPanel + roster + '</div>' +
       '<div class="admin-team-actions"><span class="tag ' + escapeHtml(String(team.status).toLowerCase()) + '">' +
-      escapeHtml(displayStatus(team.status)) + '</span><button type="button" class="small outline" data-admin-edit-team="' +
+      escapeHtml(displayStatus(team.status)) + '</span><button type="button" class="small outline" data-admin-add-player="' +
+      escapeHtml(team.id) + '">' + escapeHtml(t("adminAddPlayer")) + '</button><button type="button" class="small outline" data-admin-edit-team="' +
       escapeHtml(team.id) + '">' + escapeHtml(t("adminEditTeam")) + '</button>' +
       (team.status !== "Confirmed" ? '<button class="small ' + (canConfirm ? 'outline' : 'outline confirm-blocked') + '" data-status="Confirmed" data-id="' + escapeHtml(team.id) + '"' +
         (canConfirm ? '' : ' disabled title="' + escapeHtml(t("confirmationBlocked")) + '"') + '>' + escapeHtml(t("confirm")) + '</button> ' : '') +
@@ -3851,6 +3858,149 @@ function openAdminPlayerEditor(playerId) {
   editor.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
+function openAdminAddPlayerEditor(teamId) {
+  if (!isAdmin) return;
+  const team = adminDirectoryTeams.find(item => String(item.id) === String(teamId));
+  if (!team || team.status === "Rejected") return;
+
+  const editor = $("#adminEditor");
+  editor.hidden = false;
+  editor.innerHTML =
+    '<h3>' + escapeHtml(t("adminAddPlayersTitle")) + '</h3>' +
+    '<p class="muted smalltext"><strong>' + escapeHtml(directoryText(team.team_name)) + '</strong> • ' +
+      escapeHtml(displaySport(team.sport)) + '</p>' +
+    '<p class="muted smalltext">' + escapeHtml(t("adminAddPlayersHint")) + '</p>' +
+    '<form id="adminAddPlayersForm">' +
+      '<div id="adminAddPlayerRows" class="admin-add-player-rows"></div>' +
+      '<div class="admin-editor-actions">' +
+        '<button type="button" class="outline small" data-admin-add-player-row>' + escapeHtml(t("adminAddAnotherPlayer")) + '</button>' +
+        '<button type="submit" class="primary small">' + escapeHtml(t("adminSave")) + '</button>' +
+        '<button type="button" class="outline small" data-admin-cancel>' + escapeHtml(t("adminCancel")) + '</button>' +
+      '</div>' +
+      '<p id="adminEditorMessage" class="message" aria-live="polite"></p>' +
+    '</form>';
+  editor.dataset.recordId = String(team.id);
+  editor.dataset.recordType = "add-players";
+  addAdminNewPlayerRow(team.sport);
+  editor.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function addAdminNewPlayerRow(sport) {
+  const container = $("#adminAddPlayerRows");
+  if (!container) return;
+
+  const row = document.createElement("div");
+  row.className = "admin-add-player-row";
+  const fields = [
+    [t("adminPlayerName"),"name","admin-new-player-name",100,true],
+    [t("adminFatherName"),"father_name","admin-new-player-father",100,true],
+    [t("adminVillage"),"village","admin-new-player-village",80,true],
+    [t("adminPlayerMobile"),"mobile","admin-new-player-mobile",18,sport === "Cricket"]
+  ];
+  fields.forEach(([label,key,className,maxLength,required]) => {
+    const wrapper = document.createElement("label");
+    wrapper.textContent = label;
+    const input = document.createElement("input");
+    input.type = key === "mobile" ? "tel" : "text";
+    input.className = className;
+    input.maxLength = maxLength;
+    input.autocomplete = "off";
+    if (key === "mobile") input.inputMode = "tel";
+    if (required) input.required = true;
+    wrapper.append(input);
+    row.append(wrapper);
+  });
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "remove";
+  remove.textContent = "×";
+  remove.title = t("removePlayer");
+  remove.setAttribute("aria-label",t("removePlayer"));
+  remove.addEventListener("click",() => {
+    if (container.children.length > 1) row.remove();
+  });
+  row.append(remove);
+  container.append(row);
+}
+
+async function submitAdminAddPlayers(event) {
+  event.preventDefault();
+  if (!isAdmin) return;
+
+  const teamId = $("#adminEditor").dataset.recordId;
+  const team = adminDirectoryTeams.find(item => String(item.id) === String(teamId));
+  if (!team || team.status === "Rejected") return;
+
+  const rows = $("#adminAddPlayerRows .admin-add-player-row");
+  const players = rows.map(row => ({
+    name: row.querySelector(".admin-new-player-name")?.value.trim() || "",
+    father_name: row.querySelector(".admin-new-player-father")?.value.trim() || "",
+    village: row.querySelector(".admin-new-player-village")?.value.trim() || "",
+    mobile: rawMobileDigits(row.querySelector(".admin-new-player-mobile")?.value || "")
+  }));
+
+  if (!players.length || players.some(player =>
+    !player.name || player.name.length < 2 ||
+    !player.father_name || player.father_name.length < 2 ||
+    !player.village || player.village.length < 2
+  )) {
+    $("#adminEditorMessage").textContent = t("completeAllPlayerDetails");
+    $("#adminEditorMessage").classList.add("error");
+    return;
+  }
+
+  const invalidMobile = players.find(player =>
+    (team.sport === "Cricket" && !player.mobile) ||
+    (player.mobile && !isValidPlayerMobile(player.mobile))
+  );
+  if (invalidMobile) {
+    $("#adminEditorMessage").textContent = team.sport === "Cricket" && !invalidMobile.mobile
+      ? t("cricketMobileRequired")
+      : t("adminPlayerMobileError");
+    $("#adminEditorMessage").classList.add("error");
+    return;
+  }
+
+  const existingPlayers = adminDirectoryPlayers
+    .filter(player => String(player.team_id) === String(team.id))
+    .map(player => ({name:player.name,mobile:player.mobile || ""}));
+  const mobileIssue = findRosterMobileIssue(
+    [...existingPlayers,...players],
+    team.captain_phone,
+    team.captain_name
+  );
+  if (mobileIssue) {
+    $("#adminEditorMessage").textContent = rosterMobileIssueText(mobileIssue);
+    $("#adminEditorMessage").classList.add("error");
+    return;
+  }
+
+  const button = event.submitter || event.target.querySelector('button[type="submit"]');
+  setBusy(button,true,t("savingChanges"));
+  try {
+    const {data,error} = await supabaseClient.rpc("ppl_admin_add_players_to_team",{
+      p_team_id:team.id,
+      p_players:players
+    });
+    if (error) throw error;
+
+    closeAdminEditor();
+    await loadAdmin();
+    await loadPublicData();
+    alert(t("adminPlayersAdded"));
+  } catch(error) {
+    const message = error.message || t("loadFailed");
+    const output = $("#adminEditorMessage");
+    if (output) {
+      output.textContent = message;
+      output.classList.add("error");
+    }
+  } finally {
+    if (button?.isConnected) setBusy(button,false);
+  }
+}
+
 async function submitAdminTeamEdit(event) {
   event.preventDefault();
   if (!isAdmin) return;
@@ -4097,11 +4247,16 @@ $("#adminQueueGrid").addEventListener("click", (event) => {
   $("#adminList").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 $("#adminEditor").addEventListener("click", (event) => {
-  if (event.target.closest("[data-admin-cancel]")) closeAdminEditor();
+  if (event.target.closest("[data-admin-cancel]")) { closeAdminEditor(); return; }
+  if (event.target.closest("[data-admin-add-player-row]")) {
+    const team = adminDirectoryTeams.find(item => String(item.id) === String($("#adminEditor").dataset.recordId));
+    if (team) addAdminNewPlayerRow(team.sport);
+  }
 });
 $("#adminEditor").addEventListener("submit", (event) => {
   if (event.target.id === "adminTeamEditForm") submitAdminTeamEdit(event);
   if (event.target.id === "adminPlayerEditForm") submitAdminPlayerEdit(event);
+  if (event.target.id === "adminAddPlayersForm") submitAdminAddPlayers(event);
 });
 $("#adminTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-admin-tab]");
@@ -4157,6 +4312,8 @@ $("#adminList").addEventListener("click", (event) => {
     updatePaymentVerification(paymentVerifyButton.dataset.id, paymentVerifyButton.dataset.paymentVerify === "true");
     return;
   }
+  const addPlayerButton = event.target.closest("[data-admin-add-player]");
+  if (addPlayerButton && isAdmin) { openAdminAddPlayerEditor(addPlayerButton.dataset.adminAddPlayer); return; }
   const editTeamButton = event.target.closest("[data-admin-edit-team]");
   if (editTeamButton && isAdmin) { openAdminTeamEditor(editTeamButton.dataset.adminEditTeam); return; }
   const editPlayerButton = event.target.closest("[data-admin-edit-player]");
