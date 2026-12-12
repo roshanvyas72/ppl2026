@@ -3956,7 +3956,7 @@ async function submitAdminAddPlayers(event) {
   );
   if (invalidMobile) {
     $("#adminEditorMessage").textContent = team.sport === "Cricket" && !invalidMobile.mobile
-      ? t("cricketMobileRequired")
+      ? t("cricketEveryMobile")
       : t("adminPlayerMobileError");
     $("#adminEditorMessage").classList.add("error");
     return;
