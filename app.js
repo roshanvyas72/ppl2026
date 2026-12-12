@@ -416,6 +416,7 @@ const LANGUAGE_TEXT = {
     adminAddPlayer:"खिलाड़ी जोड़ें", adminAddPlayersTitle:"टीम में खिलाड़ी जोड़ें", adminAddAnotherPlayer:"एक और खिलाड़ी जोड़ें",
     adminAddPlayersHint:"एक साथ एक या अधिक खिलाड़ी जोड़ सकते हैं। क्रिकेट में हर खिलाड़ी का मोबाइल नंबर अनिवार्य है।",
     adminPlayersAdded:"खिलाड़ी टीम में जोड़ दिए गए।", adminAddPlayersFailed:"खिलाड़ी नहीं जोड़े जा सके: ",
+    adminMaxPlayersReached:"एक टीम में अधिकतम 40 खिलाड़ी प्रविष्टियाँ हो सकती हैं।",
     adminTeamName:"टीम का नाम", adminTeamSport:"खेल", adminCaptainName:"कप्तान का नाम", adminCaptainFatherName:"कप्तान के पिता का नाम",
     adminVillage:"गाँव", adminCaptainMobile:"कप्तान का मोबाइल नंबर", adminStatusLabel:"स्थिति",
     adminPlayerName:"खिलाड़ी का नाम", adminFatherName:"पिता का नाम", adminPlayerMobile:"मोबाइल नंबर",
@@ -714,6 +715,7 @@ slotLabel:"स्लॉट",
     adminAddPlayer:"Add player", adminAddPlayersTitle:"Add players to team", adminAddAnotherPlayer:"Add another player",
     adminAddPlayersHint:"You can add one or more players in a single save. A mobile number is mandatory for every Cricket player.",
     adminPlayersAdded:"Players added to the team.", adminAddPlayersFailed:"Could not add players: ",
+    adminMaxPlayersReached:"A team can have a maximum of 40 player entries.",
     adminTeamName:"Team name", adminTeamSport:"Sport", adminCaptainName:"Captain name", adminCaptainFatherName:"Captain's father's name",
     adminVillage:"Village", adminCaptainMobile:"Captain mobile number", adminStatusLabel:"Status",
     adminPlayerName:"Player name", adminFatherName:"Father's name", adminPlayerMobile:"Mobile number",
@@ -3483,8 +3485,10 @@ function renderAdminDirectory() {
       ' • ' + escapeHtml(team.captain_phone) + '</p><small>' + escapeHtml(t("teamPlayersCount",{count:count})) +
       (team.duplicate_review ? escapeHtml(t("duplicateReviewFlag")) : '') + '</small>' + verificationPanel + roster + '</div>' +
       '<div class="admin-team-actions"><span class="tag ' + escapeHtml(String(team.status).toLowerCase()) + '">' +
-      escapeHtml(displayStatus(team.status)) + '</span><button type="button" class="small outline" data-admin-add-player="' +
-      escapeHtml(team.id) + '">' + escapeHtml(t("adminAddPlayer")) + '</button><button type="button" class="small outline" data-admin-edit-team="' +
+      escapeHtml(displayStatus(team.status)) + '</span>' +
+      (team.status !== "Rejected" ? '<button type="button" class="small outline" data-admin-add-player="' +
+        escapeHtml(team.id) + '">' + escapeHtml(t("adminAddPlayer")) + '</button>' : '') +
+      '<button type="button" class="small outline" data-admin-edit-team="' +
       escapeHtml(team.id) + '">' + escapeHtml(t("adminEditTeam")) + '</button>' +
       (team.status !== "Confirmed" ? '<button class="small ' + (canConfirm ? 'outline' : 'outline confirm-blocked') + '" data-status="Confirmed" data-id="' + escapeHtml(team.id) + '"' +
         (canConfirm ? '' : ' disabled title="' + escapeHtml(t("confirmationBlocked")) + '"') + '>' + escapeHtml(t("confirm")) + '</button> ' : '') +
@@ -3888,6 +3892,16 @@ function openAdminAddPlayerEditor(teamId) {
 function addAdminNewPlayerRow(sport) {
   const container = $("#adminAddPlayerRows");
   if (!container) return;
+  const teamId = $("#adminEditor")?.dataset.recordId || "";
+  const existingCount = adminDirectoryPlayers.filter(player => String(player.team_id) === String(teamId)).length;
+  if (existingCount + container.children.length >= 40) {
+    const message = $("#adminEditorMessage");
+    if (message) {
+      message.textContent = t("adminMaxPlayersReached");
+      message.classList.add("error");
+    }
+    return;
+  }
 
   const row = document.createElement("div");
   row.className = "admin-add-player-row";
@@ -3962,9 +3976,13 @@ async function submitAdminAddPlayers(event) {
     return;
   }
 
-  const existingPlayers = adminDirectoryPlayers
-    .filter(player => String(player.team_id) === String(team.id))
-    .map(player => ({name:player.name,mobile:player.mobile || ""}));
+  const existingTeamPlayers = adminDirectoryPlayers.filter(player => String(player.team_id) === String(team.id));
+  if (existingTeamPlayers.length + players.length > 40) {
+    $("#adminEditorMessage").textContent = t("adminMaxPlayersReached");
+    $("#adminEditorMessage").classList.add("error");
+    return;
+  }
+  const existingPlayers = existingTeamPlayers.map(player => ({name:player.name,mobile:player.mobile || ""}));
   const mobileIssue = findRosterMobileIssue(
     [...existingPlayers,...players],
     team.captain_phone,
