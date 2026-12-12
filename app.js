@@ -2979,12 +2979,19 @@ function renderWhatsAppEntryList() {
         ? Math.max(...rosterReadyAt)
         : Number.POSITIVE_INFINITY;
 
+      // Once a team is confirmed, freeze its WhatsApp-list position at the
+      // confirmation milestone. Later organiser-added players must not move it.
+      const confirmedAtMs = Date.parse(rosterTeam?.confirmed_at || "");
+      const completionTime = rosterTeam?.status === "Confirmed"
+        ? (Number.isFinite(confirmedAtMs) ? confirmedAtMs : fullyEligibleAt)
+        : (hasCompleteRoster && feeSettled ? fullyEligibleAt : rosterReadyMs);
+
       return {
         entry,
         index,
         rosterPriority: !hasSubmittedTeam ? 2 : (hasCompleteRoster ? 0 : 1),
         feePriority: feeSettled ? 0 : 1,
-        completionTime: hasCompleteRoster && feeSettled ? fullyEligibleAt : rosterReadyMs
+        completionTime
       };
     })
     .sort((a, b) =>
