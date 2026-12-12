@@ -4274,7 +4274,15 @@ $("#adminEditor").addEventListener("click", (event) => {
 $("#adminEditor").addEventListener("submit", (event) => {
   if (event.target.id === "adminTeamEditForm") submitAdminTeamEdit(event);
   if (event.target.id === "adminPlayerEditForm") submitAdminPlayerEdit(event);
-  if (event.target.id === "adminAddPlayersForm") submitAdminAddPlayers(event);
+  if (event.target.id === "adminAddPlayersForm") {
+    submitAdminAddPlayers(event).catch(error => {
+      const output = $("#adminEditorMessage");
+      if (output) {
+        output.textContent = error?.message || t("loadFailed");
+        output.classList.add("error");
+      }
+    });
+  }
 });
 $("#adminTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-admin-tab]");
