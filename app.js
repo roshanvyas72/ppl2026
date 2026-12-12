@@ -3946,7 +3946,7 @@ async function submitAdminAddPlayers(event) {
   const team = adminDirectoryTeams.find(item => String(item.id) === String(teamId));
   if (!team || team.status === "Rejected") return;
 
-  const rows = $("#adminAddPlayerRows .admin-add-player-row");
+  const rows = $$("#adminAddPlayerRows .admin-add-player-row");
   const players = rows.map(row => ({
     name: row.querySelector(".admin-new-player-name")?.value.trim() || "",
     father_name: row.querySelector(".admin-new-player-father")?.value.trim() || "",
