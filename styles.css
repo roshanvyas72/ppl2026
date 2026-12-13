@@ -1889,3 +1889,12 @@ footer{display:block;padding:24px 18px 22px}
   .admin-add-player-row{grid-template-columns:1fr 1fr}
   .admin-add-player-row .remove{grid-column:1/-1;justify-self:end}
 }
+
+
+/* Dashboard sport counts are direct links to the matching Players List. */
+.stats article.stat-click-card{padding:0;overflow:hidden}
+.stats .stat-drilldown{display:block;width:100%;height:100%;margin:0;padding:22px;border:0;border-radius:var(--radius);background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;box-shadow:none}
+.stats .stat-drilldown:focus-visible{outline:3px solid #2563eb;outline-offset:-4px}
+.stats .stat-click-hint{display:block;margin-top:9px;color:var(--blue);font-size:11px;font-weight:800;line-height:1.35}
+.stats .stat-drilldown:hover .stat-click-hint{text-decoration:underline}
+@media(max-width:480px){.stats .stat-drilldown{padding:16px}}
