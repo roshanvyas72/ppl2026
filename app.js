@@ -38,7 +38,8 @@ let publicResults = [];
 let activePublicSport = "Cricket";
 let activeFixtureSport = "Cricket";
 let activeResultSport = "Cricket";
-let activeDirectoryView = "teams";
+let activeDirectoryView = "players";
+let expandAllPlayerGroups = false;
 let adminDirectoryTeams = [];
 let adminDirectoryPlayers = [];
 let adminAnnouncements = [];
@@ -275,7 +276,7 @@ const LANGUAGE_TEXT = {
     memorialLine:"स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में",
     artLabelHtml:"पुष्करणा समाज<br><strong>एकता • खेल • गौरव</strong>",
     heroDescription:"क्रिकेट, वॉलीबॉल, शूटिंग बॉल और बालिका वॉलीबॉल की टीमों के रजिस्ट्रेशन, मैच कार्यक्रम और परिणामों के लिए आधिकारिक पोर्टल।",
-    statRegisteredTeams:"रजिस्टर्ड टीमें", sportCricket:"क्रिकेट", sportVolleyball:"वॉलीबॉल", sportVolleyballGirls:"बालिका वॉलीबॉल",
+    statRegisteredTeams:"रजिस्टर्ड टीमें", viewPlayersHint:"खिलाड़ी देखें ↗", sportCricket:"क्रिकेट", sportVolleyball:"वॉलीबॉल", sportVolleyballGirls:"बालिका वॉलीबॉल",
     sportShootingBall:"शूटिंग बॉल", sectionTournament:"टूर्नामेंट", sectionOurSports:"हमारे खेल",
     cricketRule:"कम से कम 11 खिलाड़ी • प्रत्येक खिलाड़ी का मोबाइल नंबर अनिवार्य",
     volleyballRule:"कम से कम 6 खिलाड़ी आवश्यक हैं।", volleyballGirlsRule:"बालिका टीम • कम से कम 6 खिलाड़ी • एंट्री निःशुल्क",
@@ -574,7 +575,7 @@ slotLabel:"स्लॉट",
     memorialLine:"In memory of Late Shri Lakshmilal Ji Pushkarna",
     artLabelHtml:"PUSHKARNA SAMAJ<br><strong>UNITY • SPORTS • PRIDE</strong>",
     heroDescription:"The official portal for Cricket, Volleyball, Shooting Ball and Girls’ Volleyball team registration, fixtures and results.",
-    statRegisteredTeams:"Registered Teams", sportCricket:"Cricket", sportVolleyball:"Volleyball", sportVolleyballGirls:"Volleyball – Girls",
+    statRegisteredTeams:"Registered Teams", viewPlayersHint:"View players ↗", sportCricket:"Cricket", sportVolleyball:"Volleyball", sportVolleyballGirls:"Volleyball – Girls",
     sportShootingBall:"Shooting Ball", sectionTournament:"TOURNAMENT", sectionOurSports:"Our sports",
     cricketRule:"Minimum 11 players • Player mobile numbers required",
     volleyballRule:"Minimum 6 players", volleyballGirlsRule:"Girls’ teams • Minimum 6 players • No entry fee",
@@ -994,6 +995,10 @@ function applyLanguage(language) {
     ["#home .stats article:nth-child(2) span","sportCricket"],
     ["#home .stats article:nth-child(3) span","sportVolleyball"],
     ["#home .stats article:nth-child(4) span","sportShootingBall"],
+    ["#home .stats article:nth-child(2) .stat-click-hint","viewPlayersHint"],
+    ["#home .stats article:nth-child(3) .stat-click-hint","viewPlayersHint"],
+    ["#home .stats article:nth-child(4) .stat-click-hint","viewPlayersHint"],
+    ["#home .stats article:nth-child(5) .stat-click-hint","viewPlayersHint"],
     ["#home .stats article:nth-child(5) span","sportVolleyballGirls"],
     ["#home .section-head:nth-of-type(1) .eyebrow","sectionTournament"],
     ["#home .section-head:nth-of-type(1) h2","sectionOurSports"],
@@ -2535,6 +2540,9 @@ async function loadDirectoryTranslations() {
   const seen = new Set();
   const scheduleStrings = [];
   const scheduleSeen = new Set();
+  const hindiNameStrings = [];
+  const hindiNameSeen = new Set();
+
   const add = (value) => {
     const text = normalizeDirectoryText(value);
     const cacheKey = targetLanguage + "::" + text;
@@ -2553,23 +2561,33 @@ async function loadDirectoryTranslations() {
       scheduleSeen.add(text);
     }
   };
-  // Ensure Hindi team-name translations are generated even when the current
-  // page language is English (organiser view defaults to English).
-  const hindiTeamStrings = [];
-  const hindiTeamSeen = new Set();
-  const addHindiTeam = (value) => {
+  const addHindiName = (value) => {
     const text = normalizeDirectoryText(value);
     const cacheKey = "hi::" + text;
     if (text && textNeedsScriptConversion(text, "hi") &&
-        !directoryTextTranslations.has(cacheKey) && !hindiTeamSeen.has(text)) {
-      hindiTeamStrings.push(text);
-      hindiTeamSeen.add(text);
+        !directoryTextTranslations.has(cacheKey) && !hindiNameSeen.has(text)) {
+      hindiNameStrings.push(text);
+      hindiNameSeen.add(text);
     }
   };
+
+  // Generate Hindi for every directory name category, not just team names.
+  // This is especially important because organiser view opens in English.
   if (targetLanguage !== "hi") {
-    sourceTeams.forEach((team) => addHindiTeam(team.team_name));
-    if (isAdmin) adminProvisionalEntries.forEach((entry) => addHindiTeam(entry.team_name));
+    sourceTeams.forEach((team) => {
+      addHindiName(team.team_name);
+      addHindiName(team.captain_name);
+      addHindiName(team.captain_father_name);
+      addHindiName(team.village);
+    });
+    sourcePlayers.forEach((player) => {
+      addHindiName(player.name);
+      addHindiName(player.father_name);
+      addHindiName(player.village);
+    });
+    if (isAdmin) adminProvisionalEntries.forEach((entry) => addHindiName(entry.team_name));
   }
+
   sourceTeams.forEach((team) => {
     add(team.team_name); add(team.captain_name); add(team.captain_father_name); add(team.village);
   });
@@ -2587,7 +2605,8 @@ async function loadDirectoryTranslations() {
     add(result.team_a); add(result.team_b);
     addScheduleTranslation(result.result_text);
   });
-  if (!strings.length && !scheduleStrings.length && !hindiTeamStrings.length) {
+
+  if (!strings.length && !scheduleStrings.length && !hindiNameStrings.length) {
     applyAdminTranslationOverrides();
     if (status) { status.hidden = true; status.textContent = ""; }
     renderTeams();
@@ -2598,6 +2617,7 @@ async function loadDirectoryTranslations() {
     }
     return;
   }
+
   if (status) { status.hidden = true; status.textContent = ""; }
   renderTeams();
   try {
@@ -2615,8 +2635,7 @@ async function loadDirectoryTranslations() {
       }
       const { data, error } = await request;
       if (error) throw error;
-      const translations = data?.translations || [];
-      allTranslations.push(...translations);
+      allTranslations.push(...(data?.translations || []));
     }
     if (requestId !== directoryTranslationRequestId) return;
     allTranslations.forEach((item) => {
@@ -2624,8 +2643,6 @@ async function loadDirectoryTranslations() {
         directoryTextTranslations.set(targetLanguage + "::" + normalizeDirectoryText(item.source_text), item.translated_text);
       }
     });
-    // Never let automatic results replace organiser-approved values, even
-    // when an older network request completes after a manual correction.
     applyAdminTranslationOverrides();
 
     const allScheduleTranslations = [];
@@ -2651,40 +2668,6 @@ async function loadDirectoryTranslations() {
       }
     });
 
-    if (hindiTeamStrings.length) {
-      try {
-        const hindiTranslations = [];
-        hindiTeamStrings.sort((a,b) => a.localeCompare(b));
-        for (let offset = 0; offset < hindiTeamStrings.length; offset += 700) {
-          const batch = hindiTeamStrings.slice(offset, offset + 700);
-          const requestKey = "hi::transliterate::" + batch.join("\\u0000");
-          let request = directoryTranslationInFlight.get(requestKey);
-          if (!request) {
-            request = supabaseClient.functions.invoke("ppl-transliterate", {
-              body: { texts: batch, target_language: "hi", conversion_mode: "transliterate" }
-            }).finally(() => directoryTranslationInFlight.delete(requestKey));
-            directoryTranslationInFlight.set(requestKey, request);
-          }
-          const { data, error } = await request;
-          if (error) throw error;
-          hindiTranslations.push(...(data?.translations || []));
-        }
-        if (requestId !== directoryTranslationRequestId) return;
-        hindiTranslations.forEach((item) => {
-          if (item && typeof item.source_text === "string" && typeof item.translated_text === "string") {
-            directoryTextTranslations.set("hi::" + normalizeDirectoryText(item.source_text), item.translated_text);
-          }
-        });
-        applyAdminTranslationOverrides();
-      } catch (error) {
-        // Hindi pre-generation must not block a page rendered in English.
-        console.warn("PPL Hindi team-name pre-generation:", error);
-      }
-      if (isAdmin && requestId === directoryTranslationRequestId) {
-        await loadAdminTranslations();
-      }
-    }
-
     const missing = strings.some((value) => !directoryTextTranslations.has(targetLanguage + "::" + normalizeDirectoryText(value))) ||
       scheduleStrings.some((value) => !scheduleTextTranslations.has(targetLanguage + "::" + normalizeDirectoryText(value)));
     if (status) {
@@ -2708,11 +2691,53 @@ async function loadDirectoryTranslations() {
       renderAdminDirectory();
       renderWhatsAppEntryList();
     }
+  } finally {
+    // Keep Hindi name generation independent of the currently selected
+    // language conversion. A failed English conversion must not skip it.
+    if (targetLanguage !== "hi" && hindiNameStrings.length &&
+        requestId === directoryTranslationRequestId) {
+      try {
+        const hindiTranslations = [];
+        hindiNameStrings.sort((a,b) => a.localeCompare(b));
+        for (let offset = 0; offset < hindiNameStrings.length; offset += 700) {
+          const batch = hindiNameStrings.slice(offset, offset + 700);
+          const requestKey = "hi::transliterate::" + batch.join("\\u0000");
+          let request = directoryTranslationInFlight.get(requestKey);
+          if (!request) {
+            request = supabaseClient.functions.invoke("ppl-transliterate", {
+              body: { texts: batch, target_language: "hi", conversion_mode: "transliterate" }
+            }).finally(() => directoryTranslationInFlight.delete(requestKey));
+            directoryTranslationInFlight.set(requestKey, request);
+          }
+          const { data, error } = await request;
+          if (error) throw error;
+          hindiTranslations.push(...(data?.translations || []));
+        }
+        if (requestId !== directoryTranslationRequestId) return;
+        hindiTranslations.forEach((item) => {
+          if (item && typeof item.source_text === "string" && typeof item.translated_text === "string") {
+            directoryTextTranslations.set("hi::" + normalizeDirectoryText(item.source_text), item.translated_text);
+          }
+        });
+        applyAdminTranslationOverrides();
+        if (isAdmin) {
+          await loadAdminTranslations();
+        } else {
+          renderTeams();
+          renderPublicFixturesResults();
+        }
+      } catch (error) {
+        if (requestId === directoryTranslationRequestId) {
+          console.warn("PPL Hindi name pre-generation:", error);
+        }
+      }
+    }
   }
 }
 
 function setDirectoryView(view) {
   activeDirectoryView = view === "players" ? "players" : "teams";
+  if (activeDirectoryView !== "players") expandAllPlayerGroups = false;
   const showTeams = activeDirectoryView === "teams";
   $("#teamDirectoryPanel").hidden = !showTeams;
   $("#playerDirectoryPanel").hidden = showTeams;
@@ -2806,7 +2831,7 @@ function renderPlayerDirectory(sportTeams) {
     return;
   }
 
-  const expandGroups = Boolean(query || selectedTeam);
+  const expandGroups = Boolean(query || selectedTeam || expandAllPlayerGroups);
   $("#playerList").innerHTML = groups.map(({team,roster}) => {
     const captainName = String(team.captain_name || "").trim();
     const visibleRoster = captainName ? [{
@@ -4286,6 +4311,20 @@ $("#loadCaptainEdit").addEventListener("click",loadCaptainEditTeam);
 $("#captainEditForm").addEventListener("submit",saveCaptainEdit);
 $("#addCaptainEditPlayer").addEventListener("click",()=>addCaptainEditPlayerRow());
 $("#copyEditCode").addEventListener("click",copyCaptainEditCode);
+$("#home .stats").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-open-directory-sport]");
+  if (!button) return;
+  const sport = button.dataset.openDirectorySport;
+  if (!sport) return;
+  activePublicSport = sport;
+  expandAllPlayerGroups = true;
+  $("#teamDirectorySearch").value = "";
+  $("#playerDirectorySearch").value = "";
+  $("#playerTeamFilter").value = "";
+  setView("teams");
+  setDirectoryView("players");
+  loadDirectoryTranslations();
+});
 $("#directoryTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-directory-view]");
   if (button) setDirectoryView(button.dataset.directoryView);
