@@ -461,6 +461,7 @@ slotLabel:"स्लॉट",
     entryCollectorPlaceholder:"प्राप्तकर्ता चुनें", entryPaymentModePlaceholder:"भुगतान का माध्यम चुनें", entryReceivedBy:"प्राप्तकर्ता", entryPaymentModeUPI:"UPI", entryPaymentModeCash:"नकद", entryPaymentModeBank:"बैंक ट्रांसफर", entryPaymentModeOther:"अन्य",
     entryReversePayment:"भुगतान रिवर्स करें", entryReversePrompt:"भुगतान रिवर्स करने का कारण लिखें:", entryReverseConfirm:"क्या आप इस भुगतान रिकॉर्ड को रिवर्स करना चाहते हैं? यह रिकॉर्ड मिटेगा नहीं; रिवर्सल इतिहास में रहेगा।",
     entryReverseDone:"भुगतान रिकॉर्ड रिवर्स हो गया।", entryReverseFailed:"भुगतान रिवर्स नहीं हो सका: ", entryPaymentReversed:"रिवर्स किया गया", entryPaymentReceived:"प्राप्त",
+    entryCloseDuplicate:"डुप्लीकेट आरक्षण बंद करें", entryCloseDuplicateConfirm:"क्या यह प्रारंभिक आरक्षण बंद करें? इसे हटाया नहीं जाएगा; स्थिति रद्द होगी और रिवर्सल भुगतान इतिहास में रहेगा।", entryCloseDuplicateDone:"प्रारंभिक आरक्षण बंद कर दिया गया। भुगतान इतिहास सुरक्षित है।", entryCloseDuplicateFailed:"आरक्षण बंद नहीं हो सका: ",
     entryTableDate:"तारीख और समय", entryTableTeam:"टीम", entryTableSport:"खेल", entryTableAmount:"राशि", entryTableCollector:"किसने प्राप्त की", entryTableMode:"माध्यम / UTR", entryTableStatus:"स्थिति", entryTableAction:"कार्य",
     entrySummaryByCollector:"प्राप्तकर्ता के अनुसार कुल", entryBalanceLabel:"बाकी", entryReceivedLabel:"जमा", entryFeeLabel:"फीस", entryLedgerManaged:"इस टीम का भुगतान Entry & Payments लेजर से नियंत्रित होता है।",
     footerSubtitle:"पुष्करणा प्रीमियर लीग 2026", footerSupport:"स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में • आयोजक: मेहरों का गुड़ा",
@@ -760,6 +761,7 @@ slotLabel:"Slot",
     entryCollectorPlaceholder:"Select recipient", entryPaymentModePlaceholder:"Select payment mode", entryReceivedBy:"Received by", entryPaymentModeUPI:"UPI", entryPaymentModeCash:"Cash", entryPaymentModeBank:"Bank transfer", entryPaymentModeOther:"Other",
     entryReversePayment:"Reverse receipt", entryReversePrompt:"Enter the reason for reversing this receipt:", entryReverseConfirm:"Reverse this payment record? It will not be deleted; the reversal will remain in the ledger.",
     entryReverseDone:"Payment receipt reversed.", entryReverseFailed:"Could not reverse payment: ", entryPaymentReversed:"Reversed", entryPaymentReceived:"Received",
+    entryCloseDuplicate:"Close duplicate reservation", entryCloseDuplicateConfirm:"Close this provisional reservation? It will be marked Withdrawn, not deleted. Any reversed payment receipt will remain in payment history.", entryCloseDuplicateDone:"Provisional reservation closed. Payment history retained.", entryCloseDuplicateFailed:"Could not close provisional reservation: ",
     entryTableDate:"Date & time", entryTableTeam:"Team", entryTableSport:"Sport", entryTableAmount:"Amount", entryTableCollector:"Received by", entryTableMode:"Mode / UTR", entryTableStatus:"Status", entryTableAction:"Action",
     entrySummaryByCollector:"Collections by recipient", entryBalanceLabel:"Balance", entryReceivedLabel:"Received", entryFeeLabel:"Fee", entryLedgerManaged:"This team's payments are managed through the Entry & Payments ledger.",
     footerSubtitle:"Pushkarna Premier League 2026", footerSupport:"In memory of Late Shri Lakshmilal Ji Pushkarna • Organised by: Mehro Ka Guda",
@@ -3759,6 +3761,9 @@ function renderAdminEntryRegister() {
           linkedTeam + '</div>' +
         '<div class="entry-register-card-side"><small>' + escapeHtml(t("entryCreatedAt")) + ': ' + escapeHtml(formatVerificationTimestamp(entry.created_at)) + '</small>' +
         (entry.entry_fee>0 && entry.balance_due>0 ? '<button type="button" class="small primary" data-select-entry-payment="' + escapeHtml(entry.id) + '">' + escapeHtml(t("entryPaymentSubmit")) + '</button>' : '') +
+        (entry.entry_source==="provisional" && !entry.linked_team_id && Number(entry.payment_received_total||0)===0
+          ? '<button type="button" class="small danger-button" data-withdraw-entry="' + escapeHtml(entry.id) + '">' + escapeHtml(t("entryCloseDuplicate")) + '</button>'
+          : '') +
         '</div></article>';
     }).join("");
   }
@@ -3888,6 +3893,29 @@ async function linkProvisionalEntryTeam(entryId) {
     showMessage("#entryCreateFeedback",t("entryLinkFailed")+(error.message||""),true);
   } finally {
     if(button?.isConnected) setBusy(button,false);
+  }
+}
+
+async function withdrawProvisionalEntry(entryId) {
+  if (!isAdmin) return;
+  const entry = adminProvisionalEntries.find(item => String(item.id) === String(entryId));
+  if (!entry || entry.entry_source !== "provisional" || entry.linked_team_id ||
+      Number(entry.payment_received_total || 0) > 0) return;
+  if (!window.confirm(t("entryCloseDuplicateConfirm"))) return;
+  const button = $('[data-withdraw-entry="' + CSS.escape(entryId) + '"]');
+  setBusy(button, true, t("savingChanges"));
+  try {
+    const { error } = await supabaseClient.rpc("ppl_admin_entry_withdraw", {
+      p_entry_id: entryId,
+      p_reason: "Duplicate provisional reservation; full team registration and its payment ledger are already recorded."
+    });
+    if (error) throw error;
+    await loadAdmin();
+    showMessage("#entryPaymentFeedback", t("entryCloseDuplicateDone"));
+  } catch (error) {
+    showMessage("#entryPaymentFeedback", t("entryCloseDuplicateFailed") + (error.message || ""), true);
+  } finally {
+    if (button?.isConnected) setBusy(button, false);
   }
 }
 
@@ -4429,7 +4457,12 @@ $("#entryRegisterList").addEventListener("click", (event) => {
     return;
   }
   const linkButton=event.target.closest("[data-link-entry-team]");
-  if(linkButton) linkProvisionalEntryTeam(linkButton.dataset.linkEntryTeam);
+  if(linkButton) {
+    linkProvisionalEntryTeam(linkButton.dataset.linkEntryTeam);
+    return;
+  }
+  const withdrawButton=event.target.closest("[data-withdraw-entry]");
+  if(withdrawButton) withdrawProvisionalEntry(withdrawButton.dataset.withdrawEntry);
 });
 $("#entryPaymentsList").addEventListener("click", (event) => {
   const button=event.target.closest("[data-reverse-entry-payment]");
