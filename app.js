@@ -2142,9 +2142,18 @@ async function loadPublicData() {
       supabaseClient.from("ppl_public_players").select("team_id,name,father_name,village").order("name")
     ]);
     if (teamResult.error) throw teamResult.error;
-    if (playerResult.error) throw playerResult.error;
     publicTeams = teamResult.data || [];
-    publicPlayers = playerResult.data || [];
+    if (playerResult.error) {
+      // A roster query failure must never hide the registered team directory.
+      publicPlayers = [];
+      console.warn("Public player directory:", playerResult.error);
+    } else {
+      publicPlayers = playerResult.data || [];
+    }
+
+    // Render registered teams immediately. Player, announcements, fixtures,
+    // results and transliteration requests continue independently afterwards.
+    renderTeams();
 
     // Count each sport registration separately. A team using the same name in
     // Each sport category is counted as a separate team registration.
@@ -3272,8 +3281,14 @@ async function loadAdmin() {
     return false;
   }
   const data = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
-  adminDirectoryTeams = data?.teams || [];
-  adminDirectoryPlayers = data?.players || [];
+  adminDirectoryTeams = Array.isArray(data?.teams) ? data.teams : [];
+  adminDirectoryPlayers = Array.isArray(data?.players) ? data.players : [];
+
+  // Show team registrations as soon as the primary admin export arrives.
+  // The entry/payment ledger and announcements are supplementary data and
+  // must not delay the Teams & Players panel from rendering.
+  renderAdminDirectory();
+
   const { data: entryRegisterRaw, error: entryRegisterError } = await supabaseClient.rpc("ppl_admin_entry_register_export");
   if (entryRegisterError) {
     adminProvisionalEntries = [];
