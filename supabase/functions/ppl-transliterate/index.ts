@@ -221,6 +221,17 @@ function splitIntoBatches(texts: string[]) {
   return batches;
 }
 
+function preserveStandaloneLatinLetters(source: string, translated: string): string {
+  const originalWords = source.match(/\S+/g) || [];
+  const translatedWords = translated.match(/\S+/g) || [];
+  if (originalWords.length !== translatedWords.length) return translated;
+  return translatedWords.map((word, index) => {
+    const original = originalWords[index];
+    const identifier = original.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "");
+    return /^[A-Z]$/.test(identifier) ? original : word;
+  }).join(" ");
+}
+
 async function convertBatch(
   texts: string[],
   targetCode: string,
@@ -236,7 +247,10 @@ async function convertBatch(
       ? await callSarvamTranslate(source, targetCode, apiKey)
       : await callSarvam(source, targetCode, apiKey);
     const rawOutput = conversionMode === "translate" ? body.translated_text : body.transliterated_text;
-    const output = String(rawOutput || "").trim() || source;
+    const rawResult = String(rawOutput || "").trim() || source;
+    const output = conversionMode === "transliterate" && targetCode === "hi-IN"
+      ? preserveStandaloneLatinLetters(source, rawResult)
+      : rawResult;
     results.push(output);
     await onResult(source, output);
   }
@@ -295,6 +309,7 @@ Deno.serve(async (request: Request) => {
     const cached = await cacheRead(url, secret, hashes);
     const results = new Map<string, string>();
     const pending: Array<{ text: string; hash: string }> = [];
+    const cacheRows: Array<Record<string, string>> = [];
 
     for (let i = 0; i < texts.length; i++) {
       const text = texts[i];
@@ -303,8 +318,19 @@ Deno.serve(async (request: Request) => {
       const hasLatin = /[A-Za-z]/.test(text);
       const alreadyTarget = target === "hi" ? (hasDevanagari && !hasLatin) : !hasDevanagari;
       if (cached.has(hash)) {
-        results.set(text, cached.get(hash)!);
-      } else if (alreadyTarget || !/[A-Za-z\u0900-\u097F]/u.test(text)) {
+        const cachedOutput = cached.get(hash)!;
+        const adjustedOutput = target === "hi" && conversionMode === "transliterate"
+          ? preserveStandaloneLatinLetters(text, cachedOutput)
+          : cachedOutput;
+        results.set(text, adjustedOutput);
+        if (adjustedOutput !== cachedOutput) {
+          cacheRows.push({
+            source_hash: hash,
+            source_text: text,
+            target_language: target,
+            translated_text: adjustedOutput
+          });
+        }      } else if (alreadyTarget || !/[A-Za-z\u0900-\u097F]/u.test(text)) {
         results.set(text, text);
         pending.push({ text, hash });
       } else {
@@ -317,7 +343,6 @@ Deno.serve(async (request: Request) => {
       const hasLatin = /[A-Za-z]/.test(text);
       return target === "hi" ? hasLatin : hasDevanagari;
     });
-    const cacheRows: Array<Record<string, string>> = [];
 
     for (let i = 0; i < pending.length; i++) {
       const item = pending[i];
