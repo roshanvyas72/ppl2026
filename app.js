@@ -2553,6 +2553,23 @@ async function loadDirectoryTranslations() {
       scheduleSeen.add(text);
     }
   };
+  // Ensure Hindi team-name translations are generated even when the current
+  // page language is English (organiser view defaults to English).
+  const hindiTeamStrings = [];
+  const hindiTeamSeen = new Set();
+  const addHindiTeam = (value) => {
+    const text = normalizeDirectoryText(value);
+    const cacheKey = "hi::" + text;
+    if (text && textNeedsScriptConversion(text, "hi") &&
+        !directoryTextTranslations.has(cacheKey) && !hindiTeamSeen.has(text)) {
+      hindiTeamStrings.push(text);
+      hindiTeamSeen.add(text);
+    }
+  };
+  if (targetLanguage !== "hi") {
+    sourceTeams.forEach((team) => addHindiTeam(team.team_name));
+    if (isAdmin) adminProvisionalEntries.forEach((entry) => addHindiTeam(entry.team_name));
+  }
   sourceTeams.forEach((team) => {
     add(team.team_name); add(team.captain_name); add(team.captain_father_name); add(team.village);
   });
@@ -2570,7 +2587,7 @@ async function loadDirectoryTranslations() {
     add(result.team_a); add(result.team_b);
     addScheduleTranslation(result.result_text);
   });
-  if (!strings.length && !scheduleStrings.length) {
+  if (!strings.length && !scheduleStrings.length && !hindiTeamStrings.length) {
     applyAdminTranslationOverrides();
     if (status) { status.hidden = true; status.textContent = ""; }
     renderTeams();
@@ -2633,6 +2650,40 @@ async function loadDirectoryTranslations() {
         scheduleTextTranslations.set(targetLanguage + "::" + normalizeDirectoryText(item.source_text), item.translated_text);
       }
     });
+
+    if (hindiTeamStrings.length) {
+      try {
+        const hindiTranslations = [];
+        hindiTeamStrings.sort((a,b) => a.localeCompare(b));
+        for (let offset = 0; offset < hindiTeamStrings.length; offset += 700) {
+          const batch = hindiTeamStrings.slice(offset, offset + 700);
+          const requestKey = "hi::transliterate::" + batch.join("\\u0000");
+          let request = directoryTranslationInFlight.get(requestKey);
+          if (!request) {
+            request = supabaseClient.functions.invoke("ppl-transliterate", {
+              body: { texts: batch, target_language: "hi", conversion_mode: "transliterate" }
+            }).finally(() => directoryTranslationInFlight.delete(requestKey));
+            directoryTranslationInFlight.set(requestKey, request);
+          }
+          const { data, error } = await request;
+          if (error) throw error;
+          hindiTranslations.push(...(data?.translations || []));
+        }
+        if (requestId !== directoryTranslationRequestId) return;
+        hindiTranslations.forEach((item) => {
+          if (item && typeof item.source_text === "string" && typeof item.translated_text === "string") {
+            directoryTextTranslations.set("hi::" + normalizeDirectoryText(item.source_text), item.translated_text);
+          }
+        });
+        applyAdminTranslationOverrides();
+      } catch (error) {
+        // Hindi pre-generation must not block a page rendered in English.
+        console.warn("PPL Hindi team-name pre-generation:", error);
+      }
+      if (isAdmin && requestId === directoryTranslationRequestId) {
+        await loadAdminTranslations();
+      }
+    }
 
     const missing = strings.some((value) => !directoryTextTranslations.has(targetLanguage + "::" + normalizeDirectoryText(value))) ||
       scheduleStrings.some((value) => !scheduleTextTranslations.has(targetLanguage + "::" + normalizeDirectoryText(value)));
