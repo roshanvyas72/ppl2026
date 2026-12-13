@@ -77,7 +77,8 @@ function escapeHtml(value) {
 function setView(viewId) {
   if ((viewId === "admin" || viewId === "adminNotifications") && !isAdmin) return;
   $$(".view").forEach((section) => section.classList.toggle("active", section.id === viewId));
-  $$(".navbtn").forEach((button) => button.classList.toggle("active", button.dataset.view === viewId));
+  $(".navbtn").forEach((button) => button.classList.toggle("active", button.dataset.view === viewId));
+  if (viewId === "teams") setDirectoryView("players");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -2509,10 +2510,24 @@ function properCaseName(value) {
     );
 }
 
+function preserveStandaloneLatinLetters(source, translated) {
+  const originalWords = String(source ?? "").match(/\S+/g) || [];
+  const translatedWords = String(translated ?? "").match(/\S+/g) || [];
+  if (originalWords.length !== translatedWords.length) return String(translated ?? "");
+  return translatedWords.map((word, index) => {
+    const original = originalWords[index];
+    const identifier = original.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "");
+    return /^[A-Z]$/.test(identifier) ? original : word;
+  }).join(" ");
+}
+
 function directoryText(value) {
   const raw = String(value ?? "");
   const key = normalizeDirectoryText(raw);
-  const translated = directoryTextTranslations.get(currentLanguage + "::" + key) || raw;
+  const translatedRaw = directoryTextTranslations.get(currentLanguage + "::" + key) || raw;
+  const translated = currentLanguage === "hi"
+    ? preserveStandaloneLatinLetters(key, translatedRaw)
+    : translatedRaw;
   return currentLanguage === "en" ? properCaseName(translated) : translated;
 }
 
@@ -3385,7 +3400,7 @@ function renderAdminTranslations() {
       (item.hindi_is_override ? ' <small class="translation-state corrected">' + escapeHtml(t("adminTranslationCorrected")) + '</small>' :
         ' <small class="translation-state">' + escapeHtml(t("adminTranslationAuto")) + '</small>') +
       '</span><div class="admin-translation-control"><input type="text" maxlength="500" data-translation-field="hi" value="' +
-      escapeHtml(item.hindi_text || "") + '" placeholder="' + escapeHtml(t("adminTranslationNotGenerated")) + '">' +
+      escapeHtml(preserveStandaloneLatinLetters(item.source_text, item.hindi_text || "")) + '" placeholder="' + escapeHtml(t("adminTranslationNotGenerated")) + '">' +
       '<button type="button" class="small primary" data-save-translation="hi">' + escapeHtml(t("adminSaveTranslation")) + '</button></div></label>' +
       '<label class="admin-translation-field"><span>' + escapeHtml(t("adminTranslationEnglish")) +
       (item.english_is_override ? ' <small class="translation-state corrected">' + escapeHtml(t("adminTranslationCorrected")) + '</small>' :
@@ -3403,7 +3418,9 @@ async function saveAdminTranslation(button) {
   const targetLanguage = button.dataset.saveTranslation;
   const input = row?.querySelector('[data-translation-field="' + targetLanguage + '"]');
   const enteredTranslation = input?.value.trim() || "";
-  const translatedText = targetLanguage === "en" ? properCaseName(enteredTranslation) : enteredTranslation;
+  const translatedText = targetLanguage === "en"
+    ? properCaseName(enteredTranslation)
+    : preserveStandaloneLatinLetters(sourceText, enteredTranslation);
   if (input && targetLanguage === "en") input.value = translatedText;
   if (!sourceText || !["hi", "en"].includes(targetLanguage) || !translatedText) {
     showMessage("#adminTranslationsMessage", t("adminTranslationSaveFailed") + t("adminTranslationNotGenerated"), true);
