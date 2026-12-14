@@ -1826,6 +1826,7 @@ footer{display:block;padding:24px 18px 22px}
 .entry-form-panel h3{margin:0 0 7px;color:var(--navy)}
 .entry-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .entry-form-grid label{display:grid;gap:6px;min-width:0;font-size:12px;font-weight:800;color:var(--muted)}
+.entry-form-grid [hidden]{display:none!important}
 .entry-form-grid input,.entry-form-grid select,.entry-form-grid textarea{width:100%;min-width:0;box-sizing:border-box;min-height:42px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
 .entry-form-grid textarea{resize:vertical}
 .entry-form-wide{grid-column:1/-1}
