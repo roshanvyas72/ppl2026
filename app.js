@@ -391,7 +391,7 @@ const LANGUAGE_TEXT = {
     publicGirlsVolleyAnnouncementTitle:"बालिका वॉलीबॉल टीमों के लिए निःशुल्क पंजीकरण",
     publicGirlsVolleyAnnouncementBody:"PPL-16 में इस वर्ष बालिका वॉलीबॉल टीमों की एंट्री आमंत्रित है। बालिका टीमों के लिए पंजीकरण पूर्णतः निःशुल्क रहेगा। समाज के सभी परिवारों से अनुरोध है कि बेटियों को खेलों में भाग लेने के लिए प्रोत्साहित करें। आयोजक: पुष्करणा समाज – मेहरों का गुड़ा।",
     whatsappEntryTitle:"व्हाट्सऐप एंट्री लिस्ट",
-    whatsappEntryIntro:"कन्फर्म टीमों की सूची डिफ़ॉल्ट है। प्रारंभिक सूची में हर टीम के आगे बताया जाएगा कि टीम सूची मिली है या एंट्री फीस प्राप्त हुई है। सूची कॉपी करके WhatsApp ग्रुप में पेस्ट करें।",
+    whatsappEntryIntro:"डिफ़ॉल्ट में केवल कन्फर्म एंट्री दिखाई देंगी। एंट्री फीस प्राप्त, टीम सूची प्राप्त या दोनों प्रकार की सभी प्राप्त एंट्री चुनें। सूची कॉपी करके WhatsApp ग्रुप में पेस्ट करें।",
     whatsappEntryStatusLabel:"सूची में शामिल करें",
     whatsappEntryConfirmed:"केवल कन्फर्म एंट्री (डिफ़ॉल्ट)",
     whatsappEntryFeeReceivedOnly:"केवल एंट्री फीस प्राप्त",
@@ -715,7 +715,7 @@ slotLabel:"स्लॉट",
     publicGirlsVolleyAnnouncementTitle:"Free registration for girls’ volleyball teams",
     publicGirlsVolleyAnnouncementBody:"PPL-16 is inviting girls’ volleyball teams this year. Registration for all girls’ teams will be completely free. Families across the community are encouraged to support their daughters in participating. Organiser: Pushkarna Samaj – Mehro Ka Guda.",
     whatsappEntryTitle:"WhatsApp Entry List",
-    whatsappEntryIntro:"Confirmed teams are shown by default. Provisional and all-entry lists show the team-list and entry-fee progress where action is still pending.",
+    whatsappEntryIntro:"Confirmed entries are shown by default. Choose entries by fee received, team list received, or both. Copy the list and paste it into your WhatsApp group.",
     whatsappEntryStatusLabel:"Include entries",
     whatsappEntryConfirmed:"Confirmed entries only (Default)",
     whatsappEntryFeeReceivedOnly:"Entry fees received only",
@@ -3077,7 +3077,7 @@ function renderWhatsAppEntryList() {
   };
   const getFeeReceivedTeam = (team, receivedTotal) => {
     const ledger = ledgerByTeamId.get(String(team.id));
-    const fee = Number(ledger?.entry_fee || 0);
+    const fee = Number(ledger?.entry_fee || entryFees[team.sport] || 0);
     const total = Math.max(Number(ledger?.payment_received_total || 0),Number(receivedTotal || 0));
     const balanceDue = Math.max(fee-total,0);
     const paidLedger = {
