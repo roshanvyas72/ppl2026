@@ -225,9 +225,26 @@
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="captainUpdates" tabindex="-1"><span id="adminCaptainUpdatesTabLabel">कप्तान अपडेट</span><span id="adminCaptainUpdatesTabBadge" class="admin-tab-attention-badge" hidden></span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="entries" tabindex="-1"><span id="adminEntryPaymentTabLabel">एंट्री एवं भुगतान</span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="translations" tabindex="-1">भाषा रूपांतरण</button>
-  <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="duplicates" tabindex="-1">डुप्लिकेट खिलाड़ी</button>
+  <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="duplicates" tabindex="-1"><span id="adminDuplicatesTabLabel">डुप्लिकेट खिलाड़ी</span><span id="adminTabDuplicateBadge" class="admin-tab-attention-badge" hidden></span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="whatsapp" tabindex="-1"><span id="whatsappEntryTabLabel">WhatsApp लिस्ट</span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="announcements" tabindex="-1"><span id="websiteAnnouncementTabLabel">वेबसाइट सूचना</span></button>
+<div id="adminPendingReviewBanner" class="admin-pending-review-banner" aria-labelledby="adminPendingReviewsTitle" aria-live="polite" hidden>
+  <div class="admin-pending-review-copy">
+    <strong id="adminPendingReviewsTitle">आयोजक की समीक्षा बाकी</strong>
+    <p id="adminPendingReviewsIntro">लंबित अपडेट देखने और निर्णय लेने के लिए नीचे चुनें।</p>
+  </div>
+  <div class="admin-pending-review-actions">
+    <button type="button" id="adminPendingCaptainAlert" class="admin-pending-review-item" data-review-admin-tab="captainUpdates" hidden>
+      <span id="adminPendingCaptainLabel">कप्तान अपडेट</span>
+      <strong id="adminPendingCaptainCount">0</strong>
+      <span id="adminPendingCaptainOpen" class="admin-pending-review-open">समीक्षा करें</span>
+    </button>
+    <button type="button" id="adminPendingDuplicateAlert" class="admin-pending-review-item" data-review-admin-tab="duplicates" hidden>
+      <span id="adminPendingDuplicateLabel">डुप्लिकेट खिलाड़ी</span>
+      <strong id="adminPendingDuplicateCount">0</strong>
+      <span id="adminPendingDuplicateOpen" class="admin-pending-review-open">समीक्षा करें</span>
+    </button>
+  </div>
 </div>
 <div id="adminTabManagement" class="admin-tab-panel">
 <div class="section-head admin-management-head"><div><h2 id="adminManagementTitle">टीम और खिलाड़ी प्रबंधन</h2><p id="adminManagementIntro" class="muted">टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।</p></div></div>
