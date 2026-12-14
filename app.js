@@ -3070,7 +3070,13 @@ function renderWhatsAppEntryList() {
   if (selectedStatus === "provisional") {
     includedEntries = provisionalEntries;
   } else if (selectedStatus === "paidRosterPending") {
-    includedEntries = provisionalEntries.filter(entry => {
+    const entryFees = {Cricket:1100,Volleyball:500,"Shooting Ball":500};
+    const getTeamKey = (sport, name) =>
+      String(sport || "") + "::" +
+      String(name || "").normalize("NFKC").replace(/\\s+/g," ").trim().toLocaleLowerCase("en-IN");
+
+    const fullTeamKeys = new Set(fullTeams.map(team => getTeamKey(team.sport, team.team_name)));
+    const qualifyingProvisional = provisionalEntries.filter(entry => {
       const entryFee = Number(entry.entry_fee || 0);
       const received = Number(entry.payment_received_total || 0);
       const feeReceived = entryFee > 0 && (
@@ -3079,6 +3085,88 @@ function renderWhatsAppEntryList() {
         received >= entryFee
       );
       return !entry.linked_team_id && feeReceived;
+    });
+    const qualifyingByKey = new Map(
+      qualifyingProvisional.map(entry => [getTeamKey(entry.sport,entry.team_name),entry])
+    );
+
+    // Group unassigned receipts by sport + entered team name. Partial receipts
+    // are combined, but a team is listed only after its full sport entry fee is received.
+    const unassignedByTeam = new Map();
+    adminEntryPayments.forEach(payment => {
+      if (payment.entry_id || payment.payment_status !== "received") return;
+      const entryFee = entryFees[payment.sport];
+      const teamName = String(payment.team_name || "").normalize("NFKC").replace(/\\s+/g," ").trim();
+      if (!entryFee || !teamName) return;
+      const key = getTeamKey(payment.sport,teamName);
+      const current = unassignedByTeam.get(key) || {
+        sport:payment.sport,
+        team_name:teamName,
+        amount:0,
+        latestReceivedAt:""
+      };
+      current.amount += Number(payment.amount || 0);
+      if (Date.parse(payment.received_at || "") > Date.parse(current.latestReceivedAt || "")) {
+        current.latestReceivedAt = payment.received_at || current.latestReceivedAt;
+      }
+      unassignedByTeam.set(key,current);
+    });
+
+    includedEntries = [...qualifyingProvisional];
+    const includedKeys = new Set(qualifyingByKey.keys());
+
+    unassignedByTeam.forEach(reference => {
+      const entryFee = entryFees[reference.sport];
+      if (reference.amount < entryFee) return;
+
+      const key = getTeamKey(reference.sport,reference.team_name);
+      // A full portal team already has its player list submitted; do not add a duplicate.
+      if (fullTeamKeys.has(key) || includedKeys.has(key)) return;
+
+      const existingProvisional = provisionalEntries.find(entry =>
+        getTeamKey(entry.sport,entry.team_name) === key && !entry.linked_team_id
+      );
+      if (existingProvisional) {
+        const combinedReceived = Number(existingProvisional.payment_received_total || 0) + reference.amount;
+        const effectiveFee = Number(existingProvisional.entry_fee || entryFee);
+        if (combinedReceived < effectiveFee) return;
+        const mergedEntry = {
+          ...existingProvisional,
+          entry_fee:effectiveFee,
+          payment_received_total:combinedReceived,
+          balance_due:Math.max(effectiveFee-combinedReceived,0),
+          payment_status:"paid",
+          progressLabels:getWhatsAppEntryProgress({
+            ...existingProvisional,
+            entry_fee:effectiveFee,
+            payment_received_total:combinedReceived,
+            balance_due:Math.max(effectiveFee-combinedReceived,0),
+            payment_status:"paid"
+          },false,false)
+        };
+        includedEntries.push(mergedEntry);
+      } else {
+        includedEntries.push({
+          id:"unassigned-reference:" + key,
+          sport:reference.sport,
+          team_name:reference.team_name,
+          entry_source:"unassigned_payment_reference",
+          entry_status:"active",
+          created_at:reference.latestReceivedAt,
+          entry_fee:entryFee,
+          payment_received_total:reference.amount,
+          balance_due:Math.max(entryFee-reference.amount,0),
+          payment_status:"paid",
+          isProvisionalEntry:false,
+          progressLabels:getWhatsAppEntryProgress({
+            entry_fee:entryFee,
+            payment_received_total:reference.amount,
+            balance_due:Math.max(entryFee-reference.amount,0),
+            payment_status:"paid"
+          },false,false)
+        });
+      }
+      includedKeys.add(key);
     });
   } else if (selectedStatus === "all") {
     includedEntries = [...fullTeams, ...provisionalEntries.filter(entry => !entry.linked_team_id)];
