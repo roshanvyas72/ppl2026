@@ -7,7 +7,6 @@ DECLARE
   v_updated text;
   v_signature text;
   v_pattern text;
-  v_replacement text;
   v_match_count integer;
 BEGIN
   -- New public registrations: cross-team matches must be in the same sport.
