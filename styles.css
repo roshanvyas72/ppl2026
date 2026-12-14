@@ -1907,3 +1907,8 @@ footer{display:block;padding:24px 18px 22px}
 .admin-roster-change-review>p{margin:8px 0}
 .admin-roster-change-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .admin-roster-change-review .admin-player-row{background:#fff}
+
+/* Unassigned payment -> registered team allocation */
+.entry-unassigned-assign-cell{min-width:280px}
+.entry-unassigned-assign-cell .entry-link-row{margin:0;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.entry-unassigned-assign-cell .entry-link-row select{min-width:150px}

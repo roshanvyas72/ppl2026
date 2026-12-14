@@ -467,6 +467,21 @@ slotLabel:"स्लॉट",
     entryCreateSubmit:"प्रारंभिक एंट्री सुरक्षित करें", entryFeeSelectSport:"खेल चुनने पर एंट्री फीस दिखाई जाएगी।", entryFeeForSport:"इस खेल की एंट्री फीस: {fee}",
     entryCreating:"एंट्री सुरक्षित हो रही है…", entryCreated:"प्रारंभिक टीम एंट्री सुरक्षित हो गई।", entryCreateFailed:"प्रारंभिक एंट्री सुरक्षित नहीं हो सकी: ",
     entryPaymentHeading:"भुगतान दर्ज करें", entryPaymentIntro:"हर रसीद अलग दर्ज करें। आंशिक भुगतान भी स्वीकार है; सिस्टम बाकी राशि अपने आप निकालेगा।",
+    entryPaymentAllocationLabel:"भुगतान किस प्रकार दर्ज करना है?",
+    entryPaymentAllocationAssigned:"मौजूदा टीम एंट्री के लिए",
+    entryPaymentAllocationUnassigned:"टीम रजिस्ट्रेशन अभी नहीं हुआ है (Unassigned)",
+    entryUnassignedSportLabel:"खेल",
+    entryUnassignedPaymentHint:"यह रसीद बिना टीम एंट्री बनाए दर्ज होगी। बाद में आयोजक इसे संबंधित टीम से जोड़ेंगे।",
+    entryUnassignedHeading:"बिना टीम से जुड़ी रसीदें",
+    entryUnassignedIntro:"टीम रजिस्ट्रेशन आने पर आयोजक इन रसीदों को सही टीम से जोड़ेंगे।",
+    entryUnassignedEmpty:"कोई Unassigned भुगतान नहीं है।",
+    entryUnassignedSelectTeam:"इस भुगतान को किस Pending टीम से जोड़ें?",
+    entryUnassignedAssignButton:"टीम से जोड़ें",
+    entryUnassignedAssigning:"जोड़ रहे हैं…",
+    entryUnassignedAssignSuccess:"भुगतान टीम से जोड़ दिया गया।",
+    entryUnassignedAssignFailed:"भुगतान टीम से नहीं जुड़ सका: ",
+    entryUnassignedNoTeams:"इस खेल की कोई पात्र Pending टीम नहीं है।",
+    entryUnassignedPaymentSaved:"Unassigned भुगतान रसीद सुरक्षित हो गई।",
     entrySelectLabel:"टीम एंट्री चुनें", entrySelectPlaceholder:"भुगतान के लिए टीम चुनें", entryAmountLabel:"प्राप्त राशि (₹)", entryCollectorLabel:"राशि किसने प्राप्त की?", entryPaymentModeLabel:"भुगतान का माध्यम", entryPaymentDateLabel:"भुगतान की तारीख और समय",
     entryTransactionReferenceLabel:"UTR / Transaction ID (वैकल्पिक)", entryPaymentNotesLabel:"नोट्स (वैकल्पिक)", entryPaymentSubmit:"भुगतान सुरक्षित करें", entryPaymentSaving:"भुगतान सुरक्षित हो रहा है…",
     entryPaymentSelectHint:"जिस टीम का भुगतान दर्ज करना है, उसे चुनें।",
@@ -775,6 +790,21 @@ slotLabel:"Slot",
     entryCreateSubmit:"Save provisional entry", entryFeeSelectSport:"Choose a sport to see its entry fee.", entryFeeForSport:"Entry fee for this sport: {fee}",
     entryCreating:"Saving entry…", entryCreated:"Provisional team entry saved.", entryCreateFailed:"Could not save the provisional entry: ",
     entryPaymentHeading:"Record a payment", entryPaymentIntro:"Record each receipt separately. Partial payments are supported and the outstanding balance is calculated automatically.",
+    entryPaymentAllocationLabel:"Payment allocation",
+    entryPaymentAllocationAssigned:"For an existing team entry",
+    entryPaymentAllocationUnassigned:"Team has not registered yet (Unassigned)",
+    entryUnassignedSportLabel:"Sport",
+    entryUnassignedPaymentHint:"This receipt will be recorded without creating a team entry. The organiser can assign it to the correct team after registration.",
+    entryUnassignedHeading:"Unassigned Payments",
+    entryUnassignedIntro:"The organiser can assign these receipts to the correct team after its full registration is submitted.",
+    entryUnassignedEmpty:"There are no unassigned payments.",
+    entryUnassignedSelectTeam:"Assign this payment to which Pending team?",
+    entryUnassignedAssignButton:"Assign to team",
+    entryUnassignedAssigning:"Assigning…",
+    entryUnassignedAssignSuccess:"Payment assigned to the team.",
+    entryUnassignedAssignFailed:"Could not assign payment: ",
+    entryUnassignedNoTeams:"There is no eligible Pending team for this sport yet.",
+    entryUnassignedPaymentSaved:"Unassigned payment receipt saved.",
     entrySelectLabel:"Select team entry", entrySelectPlaceholder:"Select an entry to record payment", entryAmountLabel:"Amount received (₹)", entryCollectorLabel:"Who received the money?", entryPaymentModeLabel:"Payment mode", entryPaymentDateLabel:"Payment date and time",
     entryTransactionReferenceLabel:"UTR / Transaction ID (optional)", entryPaymentNotesLabel:"Notes (optional)", entryPaymentSubmit:"Save payment", entryPaymentSaving:"Saving payment…",
     entryPaymentSelectHint:"Select a provisional team entry before recording a payment.",
@@ -1123,6 +1153,10 @@ function applyLanguage(language) {
     ["#entryCreateSubmit","entryCreateSubmit"],
     ["#entryPaymentHeading","entryPaymentHeading"],
     ["#entryPaymentIntro","entryPaymentIntro"],
+    ["#entryPaymentAllocationLabel","entryPaymentAllocationLabel"],
+    ["#entryUnassignedSportLabel","entryUnassignedSportLabel"],
+    ["#unassignedEntryPaymentsHeading","entryUnassignedHeading"],
+    ["#unassignedEntryPaymentsIntro","entryUnassignedIntro"],
     ["#entrySelectLabel","entrySelectLabel"],
     ["#entryAmountLabel","entryAmountLabel"],
     ["#entryCollectorLabel","entryCollectorLabel"],
@@ -1186,6 +1220,7 @@ function applyLanguage(language) {
   });
   syncOrganiserLoginEntries();
   applyEntryInfoLanguage();
+  if (isAdmin) renderAdminEntryRegister();
   renderWhatsAppEntryList();
   renderWebsiteAnnouncementApproval();
   renderGirlsVolleyballTemporaryBanner(publicAnnouncements);
@@ -1228,6 +1263,18 @@ function applyLanguage(language) {
     if (provisionalSportOptions[2]) provisionalSportOptions[2].textContent = t("sportVolleyball");
     if (provisionalSportOptions[3]) provisionalSportOptions[3].textContent = t("sportShootingBall");
     if (provisionalSportOptions[4]) provisionalSportOptions[4].textContent = t("sportVolleyballGirls");
+  }
+  const allocationOptions = $("#entryPaymentAllocation")?.options || [];
+  if (allocationOptions.length) {
+    allocationOptions[0].textContent = t("entryPaymentAllocationAssigned");
+    allocationOptions[1].textContent = t("entryPaymentAllocationUnassigned");
+  }
+  const unassignedSportOptions = $("#entryPaymentSport")?.options || [];
+  if (unassignedSportOptions.length) {
+    unassignedSportOptions[0].textContent = t("entrySportPlaceholder");
+    if (unassignedSportOptions[1]) unassignedSportOptions[1].textContent = t("sportCricket");
+    if (unassignedSportOptions[2]) unassignedSportOptions[2].textContent = t("sportVolleyball");
+    if (unassignedSportOptions[3]) unassignedSportOptions[3].textContent = t("sportShootingBall");
   }
   const whatsappEntryOptions = $("#whatsappEntryStatus")?.options || [];
   if (whatsappEntryOptions.length) {
@@ -3796,11 +3843,34 @@ function updateEntryCreateFeeHint() {
 }
 
 function updateEntryPaymentHint() {
-  const entryId = $("#entryPaymentEntry")?.value || "";
+  const allocation = $("#entryPaymentAllocation")?.value || "assigned";
+  const entryRow = $("#entryPaymentEntryRow");
+  const sportRow = $("#entryPaymentSportRow");
+  const entrySelect = $("#entryPaymentEntry");
+  const sportSelect = $("#entryPaymentSport");
+  const entryId = entrySelect?.value || "";
   const entry = adminProvisionalEntries.find(item => String(item.id)===String(entryId));
   const hint = $("#entryPaymentBalanceHint");
   const amount = $("#entryPaymentAmount");
+  const isUnassigned = allocation === "unassigned";
+
+  if (entryRow) entryRow.hidden = isUnassigned;
+  if (sportRow) sportRow.hidden = !isUnassigned;
+  if (entrySelect) entrySelect.required = !isUnassigned;
+  if (sportSelect) sportSelect.required = isUnassigned;
   if (!hint) return;
+
+  if (isUnassigned) {
+    const sport = sportSelect?.value || "";
+    const fees = {Cricket:1100,Volleyball:500,"Shooting Ball":500};
+    hint.textContent = t("entryUnassignedPaymentHint");
+    if (amount) {
+      if (sport && fees[sport]) amount.max = String(fees[sport]);
+      else amount.removeAttribute("max");
+    }
+    return;
+  }
+
   if (!entry) {
     hint.textContent = t("entryPaymentSelectHint");
     if (amount) amount.removeAttribute("max");
@@ -3919,6 +3989,52 @@ function renderAdminEntryRegister() {
         '</option>').join("");
     if (payableEntries.some(entry=>String(entry.id)===String(selected))) paymentSelect.value=selected;
   }
+  const unassignedList = $("#unassignedEntryPaymentsList");
+  if (unassignedList) {
+    const unassignedPayments = adminEntryPayments.filter(payment =>
+      !payment.entry_id && payment.payment_status === "received"
+    );
+    if (!unassignedPayments.length) {
+      unassignedList.innerHTML = '<p class="muted">' + escapeHtml(t("entryUnassignedEmpty")) + '</p>';
+    } else {
+      unassignedList.innerHTML = '<table class="entry-payments-table"><thead><tr>' +
+        ["entryTableDate","entryTableSport","entryTableAmount","entryTableCollector","entryTableMode"].map(key =>
+          '<th>' + escapeHtml(t(key)) + '</th>'
+        ).join("") +
+        '<th>' + escapeHtml(t("entryUnassignedSelectTeam")) + '</th></tr></thead><tbody>' +
+        unassignedPayments.map(payment => {
+          const targets = activeEntries.filter(entry =>
+            entry.entry_source === "team_registration" &&
+            Boolean(entry.linked_team_id) &&
+            entry.linked_team_status === "Pending" &&
+            entry.sport === payment.sport &&
+            Number(entry.entry_fee) > 0 &&
+            Number(entry.balance_due) > 0 &&
+            !entry.legacy_payment_unreconciled
+          );
+          const assignmentControl = targets.length
+            ? '<div class="entry-link-row"><select data-unassigned-entry-select="' + escapeHtml(payment.id) + '">' +
+              '<option value="">' + escapeHtml(t("entryUnassignedSelectTeam")) + '</option>' +
+              targets.map(entry =>
+                '<option value="' + escapeHtml(entry.id) + '">' +
+                escapeHtml((entry.linked_team_name || entry.team_name) + (entry.village ? " • " + entry.village : "") +
+                  " • " + t("entryBalanceLabel") + " " + formatEntryCurrency(entry.balance_due)) +
+                '</option>'
+              ).join("") +
+              '</select><button type="button" class="small primary" data-assign-unassigned-payment="' +
+              escapeHtml(payment.id) + '">' + escapeHtml(t("entryUnassignedAssignButton")) + '</button></div>'
+            : '<span class="muted">' + escapeHtml(t("entryUnassignedNoTeams")) + '</span>';
+          const modeText = payment.payment_mode +
+            (payment.transaction_reference ? '<small>' + escapeHtml(payment.transaction_reference) + '</small>' : '');
+          return '<tr><td>' + escapeHtml(formatVerificationTimestamp(payment.received_at)) + '</td>' +
+            '<td>' + escapeHtml(displaySport(payment.sport)) + '</td>' +
+            '<td>' + formatEntryCurrency(payment.amount) + '</td>' +
+            '<td>' + escapeHtml(payment.collector) + '</td><td>' + modeText + '</td>' +
+            '<td class="entry-unassigned-assign-cell">' + assignmentControl + '</td></tr>';
+        }).join("") + '</tbody></table>';
+    }
+  }
+
   updateEntryCreateFeeHint();
   updateEntryPaymentHint();
 
@@ -3975,42 +4091,84 @@ async function createProvisionalEntry(event) {
 async function recordProvisionalEntryPayment(event) {
   event.preventDefault();
   if (!isAdmin) return;
-  const entryId=$("#entryPaymentEntry").value;
-  const receivedAt=$("#entryPaymentReceivedAt").value;
-  if(!entryId || !receivedAt) {
-    showMessage("#entryPaymentFeedback",t("entryPaymentSaveFailed")+t("entrySelectPlaceholder"),true);
+  const allocation = $("#entryPaymentAllocation")?.value || "assigned";
+  const unassigned = allocation === "unassigned";
+  const entryId = $("#entryPaymentEntry").value;
+  const sport = $("#entryPaymentSport")?.value || "";
+  const receivedAt = $("#entryPaymentReceivedAt").value;
+  if ((!unassigned && !entryId) || (unassigned && !sport) || !receivedAt) {
+    showMessage("#entryPaymentFeedback",t("entryPaymentSaveFailed") +
+      (unassigned ? t("entryUnassignedSportLabel") : t("entrySelectPlaceholder")),true);
     return;
   }
-  const date=new Date(receivedAt);
-  if(Number.isNaN(date.getTime())) {
+  const date = new Date(receivedAt);
+  if (Number.isNaN(date.getTime())) {
     showMessage("#entryPaymentFeedback",t("entryPaymentSaveFailed")+t("entryPaymentDateLabel"),true);
     return;
   }
-  const button=$("#entryPaymentForm").querySelector('[type="submit"]');
+  const button = $("#entryPaymentForm").querySelector('[type="submit"]');
   setBusy(button,true,t("entryPaymentSaving"));
   try {
-    const {error}=await supabaseClient.rpc("ppl_admin_entry_record_payment",{
-      p_entry_id:entryId,
+    const commonPaymentDetails = {
       p_amount:Number($("#entryPaymentAmount").value),
       p_collector:$("#entryPaymentCollector").value,
       p_payment_mode:$("#entryPaymentMode").value,
       p_transaction_reference:$("#entryPaymentReference").value.trim() || null,
       p_received_at:date.toISOString(),
       p_notes:$("#entryPaymentNotes").value.trim() || null
-    });
-    if(error) throw error;
-    $("#entryPaymentAmount").value="";
-    $("#entryPaymentReference").value="";
-    $("#entryPaymentNotes").value="";
-    $("#entryPaymentCollector").value="";
-    $("#entryPaymentMode").value="";
+    };
+    const {error} = unassigned
+      ? await supabaseClient.rpc("ppl_admin_entry_record_unassigned_payment",{
+          p_sport:sport,
+          ...commonPaymentDetails
+        })
+      : await supabaseClient.rpc("ppl_admin_entry_record_payment",{
+          p_entry_id:entryId,
+          ...commonPaymentDetails
+        });
+    if (error) throw error;
+
+    $("#entryPaymentAmount").value = "";
+    $("#entryPaymentReference").value = "";
+    $("#entryPaymentNotes").value = "";
+    $("#entryPaymentCollector").value = "";
+    $("#entryPaymentMode").value = "";
+    $("#entryPaymentAllocation").value = "assigned";
+    $("#entryPaymentSport").value = "";
     await loadAdmin();
     await loadPublicData();
-    showMessage("#entryPaymentFeedback",t("entryPaymentSaved"));
+    updateEntryPaymentHint();
+    showMessage("#entryPaymentFeedback",t(unassigned ? "entryUnassignedPaymentSaved" : "entryPaymentSaved"));
   } catch(error) {
     showMessage("#entryPaymentFeedback",t("entryPaymentSaveFailed")+(error.message||""),true);
   } finally {
     if(button?.isConnected) setBusy(button,false);
+  }
+}
+
+async function assignUnassignedEntryPayment(paymentId) {
+  if (!isAdmin) return;
+  const select = $('[data-unassigned-entry-select="' + CSS.escape(paymentId) + '"]');
+  const entryId = select?.value || "";
+  if (!entryId) {
+    showMessage("#entryPaymentFeedback",t("entryUnassignedAssignFailed") + t("entryUnassignedSelectTeam"),true);
+    return;
+  }
+  const button = $('[data-assign-unassigned-payment="' + CSS.escape(paymentId) + '"]');
+  setBusy(button,true,t("entryUnassignedAssigning"));
+  try {
+    const {error} = await supabaseClient.rpc("ppl_admin_entry_assign_unassigned_payment",{
+      p_payment_id:paymentId,
+      p_entry_id:entryId
+    });
+    if (error) throw error;
+    await loadAdmin();
+    await loadPublicData();
+    showMessage("#entryPaymentFeedback",t("entryUnassignedAssignSuccess"));
+  } catch(error) {
+    showMessage("#entryPaymentFeedback",t("entryUnassignedAssignFailed") + (error.message || ""),true);
+  } finally {
+    if (button?.isConnected) setBusy(button,false);
   }
 }
 
@@ -4605,6 +4763,8 @@ $("#entryCreateForm").addEventListener("submit", createProvisionalEntry);
 $("#entryPaymentForm").addEventListener("submit", recordProvisionalEntryPayment);
 $("#provisionalSport").addEventListener("change", updateEntryCreateFeeHint);
 $("#entryPaymentEntry").addEventListener("change", updateEntryPaymentHint);
+$("#entryPaymentAllocation").addEventListener("change", updateEntryPaymentHint);
+$("#entryPaymentSport").addEventListener("change", updateEntryPaymentHint);
 $("#refreshEntryRegister").addEventListener("click", refreshAdminEntryRegister);
 $("#entryRegisterList").addEventListener("click", (event) => {
   const payButton=event.target.closest("[data-select-entry-payment]");
@@ -4619,6 +4779,10 @@ $("#entryRegisterList").addEventListener("click", (event) => {
   }
   const withdrawButton=event.target.closest("[data-withdraw-entry]");
   if(withdrawButton) withdrawProvisionalEntry(withdrawButton.dataset.withdrawEntry);
+});
+$("#unassignedEntryPaymentsList").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-assign-unassigned-payment]");
+  if (button) assignUnassignedEntryPayment(button.dataset.assignUnassignedPayment);
 });
 $("#entryPaymentsList").addEventListener("click", (event) => {
   const button=event.target.closest("[data-reverse-entry-payment]");
