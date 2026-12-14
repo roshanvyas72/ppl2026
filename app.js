@@ -42,6 +42,7 @@ let activeDirectoryView = "players";
 let expandAllPlayerGroups = false;
 let adminDirectoryTeams = [];
 let adminPendingTeamChanges = [];
+let adminPendingDuplicateFlags = [];
 let adminPendingChangesRefreshTimer = null;
 let adminPendingChangesRefreshInFlight = false;
 let adminDirectoryPlayers = [];
@@ -363,6 +364,7 @@ const LANGUAGE_TEXT = {
     directoryTranslationUnavailable:"कुछ नामों का भाषा रूपांतरण अभी उपलब्ध नहीं है; मूल प्रविष्टि दिखाई जा रही है।",
     adminManagementTitle:"टीम और खिलाड़ी प्रबंधन", adminQueueTitle:"रजिस्ट्रेशन की स्थिति और लंबित काम", adminQueueIntro:"किसी काउंट पर टैप करके संबंधित टीमों की सूची देखें।", adminNeedsAttention:"ध्यान देने योग्य टीमें", adminQueueAll:"कुल टीमें", adminQueueCaptainPending:"कप्तान सत्यापन बाकी", adminQueuePaymentPending:"फीस सत्यापन बाकी", adminQueueReady:"पुष्टि के लिए तैयार", adminQueueConfirmed:"कन्फर्म टीमें", adminQueueViewHint:"टीमों की सूची देखें", adminManagementIntro:"टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।",
     adminTabManagement:"टीम एवं खिलाड़ी", adminTabCaptainUpdates:"कप्तान अपडेट",
+    adminPendingReviewsTitle:"आयोजक की समीक्षा बाकी", adminPendingReviewsIntro:"लंबित अपडेट देखने और निर्णय लेने के लिए नीचे चुनें।", adminPendingCaptainLabel:"कप्तान अपडेट", adminPendingDuplicateLabel:"डुप्लिकेट खिलाड़ी", adminReviewOpen:"समीक्षा करें",
     captainUpdatesTitle:"कप्तानों के लंबित अपडेट", captainUpdatesIntro:"कप्तानों द्वारा भेजे गए टीम और खिलाड़ी बदलाव यहाँ एक साथ दिखेंगे। यह सूची हर 60 सेकंड में अपने आप अपडेट होती है।", captainUpdatesCount:"{count} अपडेट मंज़ूरी के लिए लंबित", captainUpdatesEmpty:"अभी किसी टीम का अपडेट मंज़ूरी के लिए लंबित नहीं है।", captainUpdatesSubmitted:"भेजने का समय", captainUpdatesChanges:"बदले गए विवरण", captainUpdatesTeamName:"टीम का नाम", captainUpdatesCaptain:"कप्तान का नाम", captainUpdatesFatherName:"पिता का नाम", captainUpdatesVillage:"गाँव", captainUpdatesPhone:"मोबाइल नंबर", captainUpdatesRosterOnly:"खिलाड़ी सूची में बदलाव भेजा गया है।", captainUpdatesProposedPlayers:"प्रस्तावित खिलाड़ी सूची", captainUpdatesNoPlayers:"इस प्रस्ताव में अलग खिलाड़ी प्रविष्टियाँ नहीं हैं।", refreshCaptainUpdatesLabel:"अभी अपडेट करें",
     adminTabTranslations:"भाषा रूपांतरण",
     adminTabDuplicates:"डुप्लिकेट खिलाड़ी",
@@ -688,6 +690,7 @@ slotLabel:"स्लॉट",
     directoryTranslationUnavailable:"Some names could not be converted; their original entries are shown.",
     adminManagementTitle:"Manage teams and players", adminQueueTitle:"Registration status and pending work", adminQueueIntro:"Select a count to view the teams that need attention.", adminNeedsAttention:"Teams needing attention", adminQueueAll:"All teams", adminQueueCaptainPending:"Captain verification pending", adminQueuePaymentPending:"Entry fee pending", adminQueueReady:"Ready to confirm", adminQueueConfirmed:"Confirmed teams", adminQueueViewHint:"View matching teams", adminManagementIntro:"Edit team and captain details. View, edit or remove players within each team.",
     adminTabManagement:"Teams & Players", adminTabCaptainUpdates:"Captain Updates",
+    adminPendingReviewsTitle:"Organiser review required", adminPendingReviewsIntro:"Open either queue to review and resolve its pending items.", adminPendingCaptainLabel:"Captain Updates", adminPendingDuplicateLabel:"Duplicate Players", adminReviewOpen:"Review now",
     captainUpdatesTitle:"Captain-submitted updates", captainUpdatesIntro:"All team and player changes submitted by captains appear here. This queue refreshes automatically every 60 seconds.", captainUpdatesCount:"{count} updates awaiting approval", captainUpdatesEmpty:"There are no captain-submitted updates awaiting approval.", captainUpdatesSubmitted:"Submitted", captainUpdatesChanges:"Changed details", captainUpdatesTeamName:"Team name", captainUpdatesCaptain:"Captain name", captainUpdatesFatherName:"Father’s name", captainUpdatesVillage:"Village", captainUpdatesPhone:"Mobile number", captainUpdatesRosterOnly:"A player-list update has been submitted.", captainUpdatesProposedPlayers:"Proposed player list", captainUpdatesNoPlayers:"There are no separate player entries in this proposal.", refreshCaptainUpdatesLabel:"Refresh now",
     adminTabTranslations:"Translation Corrections",
     adminTabDuplicates:"Duplicate Players",
@@ -1139,6 +1142,9 @@ function applyLanguage(language) {
     ["#adminManagementIntro","adminManagementIntro"],
     ["#adminManagementTabLabel","adminTabManagement"],
     ["#adminCaptainUpdatesTabLabel","adminTabCaptainUpdates"],
+    ["#adminPendingReviewsTitle","adminPendingReviewsTitle"], ["#adminPendingReviewsIntro","adminPendingReviewsIntro"],
+    ["#adminPendingCaptainLabel","adminPendingCaptainLabel"], ["#adminPendingDuplicateLabel","adminPendingDuplicateLabel"],
+    ["#adminPendingCaptainOpen","adminReviewOpen"], ["#adminPendingDuplicateOpen","adminReviewOpen"],
     ["#captainUpdatesTitle","captainUpdatesTitle"], ["#captainUpdatesIntro","captainUpdatesIntro"], ["#refreshCaptainUpdates","refreshCaptainUpdatesLabel"],
     ["#adminEntryPaymentTabLabel","entryTabLabel"],
     ["#entryRegisterTitle","entryRegisterTitle"],
@@ -1181,7 +1187,7 @@ function applyLanguage(language) {
     ["#adminQueueIntro","adminQueueIntro"],
     ['#adminTabs [data-admin-tab="management"]',"adminTabManagement"],
     ['#adminTabs [data-admin-tab="translations"]',"adminTabTranslations"],
-    ['#adminTabs [data-admin-tab="duplicates"]',"adminTabDuplicates"],
+    ["#adminDuplicatesTabLabel","adminTabDuplicates"],
     ["#whatsappEntryTabLabel","adminTabWhatsapp"],
     ["#websiteAnnouncementTabLabel","adminTabAnnouncements"],
     ["#websiteAnnouncementPanelTitle","websiteAnnouncementPanelTitle"],
@@ -1785,6 +1791,9 @@ async function checkAdminAccess() {
 }
 
 function removeAdminNav() {
+  adminPendingTeamChanges = [];
+  adminPendingDuplicateFlags = [];
+  renderAdminPendingReviewAlerts();
   document.querySelector('[data-view="adminNotifications"]')?.remove();
   document.querySelector('[data-view="admin"]')?.remove();
   isAdmin = false;
@@ -3579,7 +3588,10 @@ function startAdminPendingChangesPolling() {
       adminPendingChangesRefreshTimer = null;
       return;
     }
-    if (!document.hidden) refreshAdminPendingTeamChanges();
+    if (!document.hidden) {
+      refreshAdminPendingTeamChanges();
+      loadDuplicateQueue();
+    }
   }, 60000);
 }
 
@@ -3824,13 +3836,38 @@ function renderAdminQueueSummary() {
 }
 
 
+
+function renderAdminPendingReviewAlerts() {
+  const captainCount = Array.isArray(adminPendingTeamChanges) ? adminPendingTeamChanges.length : 0;
+  const duplicateCount = Array.isArray(adminPendingDuplicateFlags) ? adminPendingDuplicateFlags.length : 0;
+
+  const captainBadge = $("#adminCaptainUpdatesTabBadge");
+  if (captainBadge) {
+    captainBadge.textContent = captainCount;
+    captainBadge.hidden = captainCount === 0;
+  }
+  const duplicateBadge = $("#adminTabDuplicateBadge");
+  if (duplicateBadge) {
+    duplicateBadge.textContent = duplicateCount;
+    duplicateBadge.hidden = duplicateCount === 0;
+  }
+
+  const banner = $("#adminPendingReviewBanner");
+  const captainAlert = $("#adminPendingCaptainAlert");
+  const duplicateAlert = $("#adminPendingDuplicateAlert");
+  if (captainAlert) captainAlert.hidden = captainCount === 0;
+  if (duplicateAlert) duplicateAlert.hidden = duplicateCount === 0;
+  if (banner) banner.hidden = captainCount === 0 && duplicateCount === 0;
+
+  const captainValue = $("#adminPendingCaptainCount");
+  const duplicateValue = $("#adminPendingDuplicateCount");
+  if (captainValue) captainValue.textContent = captainCount;
+  if (duplicateValue) duplicateValue.textContent = duplicateCount;
+}
+
 function renderAdminCaptainUpdates() {
   const requests = Array.isArray(adminPendingTeamChanges) ? adminPendingTeamChanges : [];
-  const badge = $("#adminCaptainUpdatesTabBadge");
-  if (badge) {
-    badge.textContent = requests.length;
-    badge.hidden = requests.length === 0;
-  }
+  renderAdminPendingReviewAlerts();
   const count = $("#captainUpdatesCount");
   if (count) count.textContent = t("captainUpdatesCount", { count: requests.length });
   const list = $("#adminCaptainUpdatesList");
@@ -4837,7 +4874,9 @@ async function loadDuplicateQueue() {
     $("#duplicateQueue").textContent = error.message;
     return;
   }
-  const pending = data || [];
+  const pending = Array.isArray(data) ? data : [];
+  adminPendingDuplicateFlags = pending;
+  renderAdminPendingReviewAlerts();
   $("#duplicateQueue").innerHTML = pending.length ? pending.map((item) =>
     '<article class="duplicate"><strong>' + escapeHtml(item.submitted_name) + ' — ' + escapeHtml(t("submittedIdentity")) + '</strong>' +
     '<p>' + escapeHtml(item.submitted_father_name) + ' • ' + escapeHtml(item.submitted_village) +
@@ -5022,6 +5061,12 @@ $("#adminEditor").addEventListener("submit", (event) => {
 $("#adminTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-admin-tab]");
   if (button) setAdminTab(button.dataset.adminTab);
+});
+$("#adminPendingReviewBanner").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-review-admin-tab]");
+  if (!button || !isAdmin) return;
+  setAdminTab(button.dataset.reviewAdminTab);
+  $("#adminTabs")?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 $("#adminCaptainUpdatesList").addEventListener("click", (event) => {
   const button = event.target.closest("[data-review-team-change]");
