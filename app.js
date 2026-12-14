@@ -393,12 +393,10 @@ const LANGUAGE_TEXT = {
     whatsappEntryTitle:"व्हाट्सऐप एंट्री लिस्ट",
     whatsappEntryIntro:"कन्फर्म टीमों की सूची डिफ़ॉल्ट है। प्रारंभिक सूची में हर टीम के आगे बताया जाएगा कि टीम सूची मिली है या एंट्री फीस प्राप्त हुई है। सूची कॉपी करके WhatsApp ग्रुप में पेस्ट करें।",
     whatsappEntryStatusLabel:"सूची में शामिल करें",
-    whatsappEntryAllActive:"सभी पूर्ण रजिस्ट्रेशन (लंबित + कन्फर्म)",
-    whatsappEntryConfirmed:"केवल कन्फर्म एंट्री",
-    whatsappEntryPending:"केवल लंबित पूर्ण रजिस्ट्रेशन",
-    whatsappEntryPaidRosterPending:"एंट्री फीस प्राप्त • टीम सूची बाकी",
-    whatsappEntryProvisional:"केवल प्रारंभिक टीम एंट्री",
-    whatsappEntryAll:"सभी एंट्री (प्रारंभिक + पूर्ण रजिस्ट्रेशन)",
+    whatsappEntryConfirmed:"केवल कन्फर्म एंट्री (डिफ़ॉल्ट)",
+    whatsappEntryFeeReceivedOnly:"केवल एंट्री फीस प्राप्त",
+    whatsappEntryTeamListReceivedOnly:"केवल टीम सूची प्राप्त",
+    whatsappEntryAllReceived:"सभी प्राप्त एंट्री",
     whatsappProgressTeamReceived:"टीम सूची प्राप्त",
     whatsappProgressFeeReceived:"एंट्री फीस प्राप्त",
         whatsappProgressFeePending:"एंट्री फीस बाकी",
@@ -719,12 +717,10 @@ slotLabel:"स्लॉट",
     whatsappEntryTitle:"WhatsApp Entry List",
     whatsappEntryIntro:"Confirmed teams are shown by default. Provisional and all-entry lists show the team-list and entry-fee progress where action is still pending.",
     whatsappEntryStatusLabel:"Include entries",
-    whatsappEntryAllActive:"All full registrations (Pending + Confirmed)",
-    whatsappEntryConfirmed:"Confirmed entries only",
-    whatsappEntryPending:"Pending full registrations only",
-    whatsappEntryPaidRosterPending:"Entry fee received • team list pending",
-    whatsappEntryProvisional:"Provisional team entries only",
-    whatsappEntryAll:"All entries (provisional + full registrations)",
+    whatsappEntryConfirmed:"Confirmed entries only (Default)",
+    whatsappEntryFeeReceivedOnly:"Entry fees received only",
+    whatsappEntryTeamListReceivedOnly:"Team list received only",
+    whatsappEntryAllReceived:"All entries received",
     whatsappProgressTeamReceived:"Team list received",
     whatsappProgressFeeReceived:"Entry fee received",
         whatsappProgressFeePending:"Entry fee pending",
@@ -1285,12 +1281,10 @@ function applyLanguage(language) {
   const whatsappEntryOptions = $("#whatsappEntryStatus")?.options || [];
   if (whatsappEntryOptions.length) {
     const optionKeys = {
-      whatsappEntryAllActiveOption:"whatsappEntryAllActive",
       whatsappEntryConfirmedOption:"whatsappEntryConfirmed",
-      whatsappEntryPendingOption:"whatsappEntryPending",
-      whatsappEntryPaidRosterPendingOption:"whatsappEntryPaidRosterPending",
-      whatsappEntryProvisionalOption:"whatsappEntryProvisional",
-      whatsappEntryAllOption:"whatsappEntryAll"
+      whatsappEntryFeeReceivedOnlyOption:"whatsappEntryFeeReceivedOnly",
+      whatsappEntryTeamListReceivedOnlyOption:"whatsappEntryTeamListReceivedOnly",
+      whatsappEntryAllReceivedOption:"whatsappEntryAllReceived"
     };
     [...whatsappEntryOptions].forEach(option => {
       if (optionKeys[option.id]) option.textContent = t(optionKeys[option.id]);
@@ -3067,73 +3061,114 @@ function renderWhatsAppEntryList() {
     });
 
   let includedEntries;
-  if (selectedStatus === "provisional") {
-    includedEntries = provisionalEntries;
-  } else if (selectedStatus === "paidRosterPending") {
-    const entryFees = {Cricket:1100,Volleyball:500,"Shooting Ball":500};
-    const getTeamKey = (sport, name) =>
-      String(sport || "") + "::" +
-      String(name || "").normalize("NFKC").replace(/\s+/g," ").trim().toLocaleLowerCase("en-IN");
+  const entryFees = {Cricket:1100,Volleyball:500,"Shooting Ball":500};
+  const getTeamKey = (sport, name) =>
+    String(sport || "") + "::" +
+    String(name || "").normalize("NFKC").replace(/\s+/g," ").trim().toLocaleLowerCase("en-IN");
+  const hasFullEntryFee = (record, paymentVerified = false) => {
+    if (paymentVerified) return true;
+    const fee = Number(record?.entry_fee || 0);
+    if (fee <= 0) return false;
+    const received = Number(record?.payment_received_total || 0);
+    const balanceDue = record?.balance_due === undefined || record?.balance_due === null
+      ? Number.POSITIVE_INFINITY
+      : Number(record.balance_due);
+    return record?.payment_status === "paid" || balanceDue <= 0 || received >= fee;
+  };
+  const getFeeReceivedTeam = (team, receivedTotal) => {
+    const ledger = ledgerByTeamId.get(String(team.id));
+    const fee = Number(ledger?.entry_fee || 0);
+    const total = Math.max(Number(ledger?.payment_received_total || 0),Number(receivedTotal || 0));
+    const balanceDue = Math.max(fee-total,0);
+    const paidLedger = {
+      ...(ledger || {}),
+      entry_fee:fee,
+      payment_received_total:total,
+      balance_due:balanceDue,
+      payment_status:fee > 0 && balanceDue <= 0 ? "paid" : (total > 0 ? "partial" : "unpaid")
+    };
+    return {
+      ...team,
+      progressLabels:getWhatsAppEntryProgress(paidLedger,true,fee > 0 && balanceDue <= 0)
+    };
+  };
 
-    const fullTeamKeys = new Set(fullTeams.map(team => getTeamKey(team.sport, team.team_name)));
-    const qualifyingProvisional = provisionalEntries.filter(entry => {
-      const entryFee = Number(entry.entry_fee || 0);
-      const received = Number(entry.payment_received_total || 0);
-      const feeReceived = entryFee > 0 && (
-        entry.payment_status === "paid" ||
-        Number(entry.balance_due ?? Number.POSITIVE_INFINITY) <= 0 ||
-        received >= entryFee
-      );
-      return !entry.linked_team_id && feeReceived;
-    });
-    const qualifyingByKey = new Map(
-      qualifyingProvisional.map(entry => [getTeamKey(entry.sport,entry.team_name),entry])
+  // Build a single index of unassigned receipts by sport + organiser-entered team name.
+  // Multiple partial receipts are combined before checking the full entry-fee threshold.
+  const unassignedByTeam = new Map();
+  adminEntryPayments.forEach(payment => {
+    if (payment.entry_id || payment.payment_status !== "received") return;
+    const fee = entryFees[payment.sport];
+    const teamName = String(payment.team_name || "").normalize("NFKC").replace(/\s+/g," ").trim();
+    if (!fee || !teamName) return;
+    const key = getTeamKey(payment.sport,teamName);
+    const current = unassignedByTeam.get(key) || {
+      sport:payment.sport,
+      team_name:teamName,
+      amount:0,
+      latestReceivedAt:""
+    };
+    current.amount += Number(payment.amount || 0);
+    const receivedAtMs = Date.parse(payment.received_at || "");
+    const latestReceivedAtMs = Date.parse(current.latestReceivedAt || "");
+    if (Number.isFinite(receivedAtMs) &&
+        (!Number.isFinite(latestReceivedAtMs) || receivedAtMs > latestReceivedAtMs)) {
+      current.latestReceivedAt = payment.received_at || current.latestReceivedAt;
+    }
+    unassignedByTeam.set(key,current);
+  });
+
+  // Paid entries include fully-paid portal teams, paid provisional reservations,
+  // and fully-paid unassigned name references. The same sport/name is listed once.
+  const feeReceivedEntries = new Map();
+  fullTeams.forEach(team => {
+    const ledger = ledgerByTeamId.get(String(team.id));
+    if (hasFullEntryFee(ledger,Boolean(team.payment_verified_at))) {
+      feeReceivedEntries.set(getTeamKey(team.sport,team.team_name),team);
+    }
+  });
+
+  const allEntriesReceived = new Map();
+  fullTeams.forEach(team => allEntriesReceived.set(getTeamKey(team.sport,team.team_name),team));
+
+  provisionalEntries.forEach(entry => {
+    if (entry.linked_team_id) return;
+    const key = getTeamKey(entry.sport,entry.team_name);
+    if (!hasFullEntryFee(entry)) return;
+    if (!feeReceivedEntries.has(key)) feeReceivedEntries.set(key,entry);
+    if (!allEntriesReceived.has(key)) allEntriesReceived.set(key,entry);
+  });
+
+  unassignedByTeam.forEach(reference => {
+    const entryFee = entryFees[reference.sport];
+    const key = getTeamKey(reference.sport,reference.team_name);
+    if (reference.amount < entryFee) return;
+
+    const fullTeam = fullTeams.find(team =>
+      getTeamKey(team.sport,team.team_name) === key
     );
-
-    // Group unassigned receipts by sport + entered team name. Partial receipts
-    // are combined, but a team is listed only after its full sport entry fee is received.
-    const unassignedByTeam = new Map();
-    adminEntryPayments.forEach(payment => {
-      if (payment.entry_id || payment.payment_status !== "received") return;
-      const entryFee = entryFees[payment.sport];
-      const teamName = String(payment.team_name || "").normalize("NFKC").replace(/\s+/g," ").trim();
-      if (!entryFee || !teamName) return;
-      const key = getTeamKey(payment.sport,teamName);
-      const current = unassignedByTeam.get(key) || {
-        sport:payment.sport,
-        team_name:teamName,
-        amount:0,
-        latestReceivedAt:""
-      };
-      current.amount += Number(payment.amount || 0);
-      const receivedAtMs = Date.parse(payment.received_at || "");
-      const latestReceivedAtMs = Date.parse(current.latestReceivedAt || "");
-      if (Number.isFinite(receivedAtMs) &&
-          (!Number.isFinite(latestReceivedAtMs) || receivedAtMs > latestReceivedAtMs)) {
-        current.latestReceivedAt = payment.received_at || current.latestReceivedAt;
+    if (fullTeam) {
+      // Keep the submitted roster as the canonical row, but let its matching
+      // unassigned receipt count for this WhatsApp fee-received filter.
+      const ledger = ledgerByTeamId.get(String(fullTeam.id));
+      const combinedReceived = Number(ledger?.payment_received_total || 0) + reference.amount;
+      if (combinedReceived >= Number(ledger?.entry_fee || entryFee)) {
+        const feeReceivedTeam = getFeeReceivedTeam(fullTeam,combinedReceived);
+        feeReceivedEntries.set(key,feeReceivedTeam);
+        allEntriesReceived.set(key,feeReceivedTeam);
       }
-      unassignedByTeam.set(key,current);
-    });
+      return;
+    }
 
-    includedEntries = [...qualifyingProvisional];
-    const includedKeys = new Set(qualifyingByKey.keys());
+    const existingProvisional = provisionalEntries.find(entry =>
+      !entry.linked_team_id && getTeamKey(entry.sport,entry.team_name) === key
+    );
+    const combinedReceived = reference.amount + Number(existingProvisional?.payment_received_total || 0);
+    const effectiveFee = Number(existingProvisional?.entry_fee || entryFee);
+    if (combinedReceived < effectiveFee) return;
 
-    unassignedByTeam.forEach(reference => {
-      const entryFee = entryFees[reference.sport];
-      if (reference.amount < entryFee) return;
-
-      const key = getTeamKey(reference.sport,reference.team_name);
-      // A full portal team already has its player list submitted; do not add a duplicate.
-      if (fullTeamKeys.has(key) || includedKeys.has(key)) return;
-
-      const existingProvisional = provisionalEntries.find(entry =>
-        getTeamKey(entry.sport,entry.team_name) === key && !entry.linked_team_id
-      );
-      if (existingProvisional) {
-        const combinedReceived = Number(existingProvisional.payment_received_total || 0) + reference.amount;
-        const effectiveFee = Number(existingProvisional.entry_fee || entryFee);
-        if (combinedReceived < effectiveFee) return;
-        const mergedEntry = {
+    const paidReference = existingProvisional
+      ? {
           ...existingProvisional,
           entry_fee:effectiveFee,
           payment_received_total:combinedReceived,
@@ -3146,37 +3181,38 @@ function renderWhatsAppEntryList() {
             balance_due:Math.max(effectiveFee-combinedReceived,0),
             payment_status:"paid"
           },false,false)
-        };
-        includedEntries.push(mergedEntry);
-      } else {
-        includedEntries.push({
+        }
+      : {
           id:"unassigned-reference:" + key,
           sport:reference.sport,
           team_name:reference.team_name,
           entry_source:"unassigned_payment_reference",
           entry_status:"active",
           created_at:reference.latestReceivedAt,
-          entry_fee:entryFee,
-          payment_received_total:reference.amount,
-          balance_due:Math.max(entryFee-reference.amount,0),
+          entry_fee:effectiveFee,
+          payment_received_total:combinedReceived,
+          balance_due:Math.max(effectiveFee-combinedReceived,0),
           payment_status:"paid",
           isProvisionalEntry:false,
           progressLabels:getWhatsAppEntryProgress({
-            entry_fee:entryFee,
-            payment_received_total:reference.amount,
-            balance_due:Math.max(entryFee-reference.amount,0),
+            entry_fee:effectiveFee,
+            payment_received_total:combinedReceived,
+            balance_due:Math.max(effectiveFee-combinedReceived,0),
             payment_status:"paid"
           },false,false)
-        });
-      }
-      includedKeys.add(key);
-    });
-  } else if (selectedStatus === "all") {
-    includedEntries = [...fullTeams, ...provisionalEntries.filter(entry => !entry.linked_team_id)];
+        };
+    feeReceivedEntries.set(key,paidReference);
+    if (!allEntriesReceived.has(key)) allEntriesReceived.set(key,paidReference);
+  });
+
+  if (selectedStatus === "entryFeesReceived") {
+    includedEntries = [...feeReceivedEntries.values()];
+  } else if (selectedStatus === "teamListReceived") {
+    includedEntries = fullTeams;
+  } else if (selectedStatus === "allReceived") {
+    includedEntries = [...allEntriesReceived.values()];
   } else {
-    includedEntries = fullTeams.filter(team => selectedStatus === "active"
-      ? ["Pending", "Confirmed"].includes(team.status)
-      : team.status === selectedStatus);
+    includedEntries = fullTeams.filter(team => team.status === "Confirmed");
   }
 
   // Priority order:
