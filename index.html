@@ -369,12 +369,10 @@
     <div class="whatsapp-entry-toolbar">
       <label for="whatsappEntryStatus"><span id="whatsappEntryStatusLabel">Include teams</span>
         <select id="whatsappEntryStatus">
-          <option id="whatsappEntryConfirmedOption" value="Confirmed" selected>Confirmed entries only</option>
-          <option id="whatsappEntryAllActiveOption" value="active">All full registrations (Pending + Confirmed)</option>
-          <option id="whatsappEntryPendingOption" value="Pending">Pending full registrations only</option>
-          <option id="whatsappEntryPaidRosterPendingOption" value="paidRosterPending">Entry fee received • team list pending</option>
-          <option id="whatsappEntryProvisionalOption" value="provisional">Provisional name reservations only</option>
-          <option id="whatsappEntryAllOption" value="all">All entries (provisional + full registrations)</option>
+          <option id="whatsappEntryConfirmedOption" value="Confirmed" selected>Confirmed entries only (Default)</option>
+          <option id="whatsappEntryFeeReceivedOnlyOption" value="entryFeesReceived">Entry fees received only</option>
+          <option id="whatsappEntryTeamListReceivedOnlyOption" value="teamListReceived">Team list received only</option>
+          <option id="whatsappEntryAllReceivedOption" value="allReceived">All entries received</option>
         </select>
       </label>
       <div class="whatsapp-entry-actions">
