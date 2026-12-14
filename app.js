@@ -471,7 +471,9 @@ slotLabel:"स्लॉट",
     entryPaymentAllocationAssigned:"मौजूदा टीम एंट्री के लिए",
     entryPaymentAllocationUnassigned:"टीम रजिस्ट्रेशन अभी नहीं हुआ है (Unassigned)",
     entryUnassignedSportLabel:"खेल",
-    entryUnassignedPaymentHint:"यह रसीद बिना टीम एंट्री बनाए दर्ज होगी। बाद में आयोजक इसे संबंधित टीम से जोड़ेंगे।",
+    entryUnassignedTeamNameLabel:"टीम का नाम (बाद में मिलान के लिए)",
+    entryUnassignedTeamNameRequired:"बाद में इस रसीद का मिलान करने के लिए टीम का नाम दर्ज करें।",
+    entryUnassignedPaymentHint:"यह रसीद बिना टीम एंट्री बनाए दर्ज होगी। टीम का नाम केवल पहचान के लिए सुरक्षित रहेगा; पूरी टीम का रजिस्ट्रेशन आने पर आयोजक इसे जोड़ेंगे।",
     entryUnassignedHeading:"बिना टीम से जुड़ी रसीदें",
     entryUnassignedIntro:"टीम रजिस्ट्रेशन आने पर आयोजक इन रसीदों को सही टीम से जोड़ेंगे।",
     entryUnassignedEmpty:"कोई Unassigned भुगतान नहीं है।",
@@ -794,7 +796,9 @@ slotLabel:"Slot",
     entryPaymentAllocationAssigned:"For an existing team entry",
     entryPaymentAllocationUnassigned:"Team has not registered yet (Unassigned)",
     entryUnassignedSportLabel:"Sport",
-    entryUnassignedPaymentHint:"This receipt will be recorded without creating a team entry. The organiser can assign it to the correct team after registration.",
+    entryUnassignedTeamNameLabel:"Team name (for matching later)",
+    entryUnassignedTeamNameRequired:"Enter the team name so this receipt can be matched later.",
+    entryUnassignedPaymentHint:"This receipt will be recorded without creating a team entry. The team name is saved as a reference so the organiser can match it after full registration.",
     entryUnassignedHeading:"Unassigned Payments",
     entryUnassignedIntro:"The organiser can assign these receipts to the correct team after its full registration is submitted.",
     entryUnassignedEmpty:"There are no unassigned payments.",
@@ -3846,6 +3850,8 @@ function updateEntryPaymentHint() {
   const allocation = $("#entryPaymentAllocation")?.value || "assigned";
   const entryRow = $("#entryPaymentEntryRow");
   const sportRow = $("#entryPaymentSportRow");
+  const teamNameRow = $("#entryPaymentUnassignedTeamNameRow");
+  const teamNameInput = $("#entryPaymentUnassignedTeamName");
   const entrySelect = $("#entryPaymentEntry");
   const sportSelect = $("#entryPaymentSport");
   const entryId = entrySelect?.value || "";
@@ -3856,8 +3862,10 @@ function updateEntryPaymentHint() {
 
   if (entryRow) entryRow.hidden = isUnassigned;
   if (sportRow) sportRow.hidden = !isUnassigned;
+  if (teamNameRow) teamNameRow.hidden = !isUnassigned;
   if (entrySelect) entrySelect.required = !isUnassigned;
   if (sportSelect) sportSelect.required = isUnassigned;
+  if (teamNameInput) teamNameInput.required = isUnassigned;
   if (!hint) return;
 
   if (isUnassigned) {
@@ -3998,11 +4006,12 @@ function renderAdminEntryRegister() {
       unassignedList.innerHTML = '<p class="muted">' + escapeHtml(t("entryUnassignedEmpty")) + '</p>';
     } else {
       unassignedList.innerHTML = '<table class="entry-payments-table"><thead><tr>' +
-        ["entryTableDate","entryTableSport","entryTableAmount","entryTableCollector","entryTableMode"].map(key =>
+        ["entryTableDate","entryUnassignedTeamNameLabel","entryTableSport","entryTableAmount","entryTableCollector","entryTableMode"].map(key =>
           '<th>' + escapeHtml(t(key)) + '</th>'
         ).join("") +
         '<th>' + escapeHtml(t("entryUnassignedSelectTeam")) + '</th></tr></thead><tbody>' +
         unassignedPayments.map(payment => {
+          const referenceName = String(payment.team_name || "").trim().toLocaleLowerCase("en-IN");
           const targets = activeEntries.filter(entry =>
             entry.entry_source === "team_registration" &&
             Boolean(entry.linked_team_id) &&
@@ -4011,7 +4020,11 @@ function renderAdminEntryRegister() {
             Number(entry.entry_fee) > 0 &&
             Number(entry.balance_due) > 0 &&
             !entry.legacy_payment_unreconciled
-          );
+          ).sort((a,b) => {
+            const aMatch = String(a.linked_team_name || a.team_name || "").trim().toLocaleLowerCase("en-IN") === referenceName ? 0 : 1;
+            const bMatch = String(b.linked_team_name || b.team_name || "").trim().toLocaleLowerCase("en-IN") === referenceName ? 0 : 1;
+            return aMatch - bMatch;
+          });
           const assignmentControl = targets.length
             ? '<div class="entry-link-row"><select data-unassigned-entry-select="' + escapeHtml(payment.id) + '">' +
               '<option value="">' + escapeHtml(t("entryUnassignedSelectTeam")) + '</option>' +
@@ -4027,6 +4040,7 @@ function renderAdminEntryRegister() {
           const modeText = payment.payment_mode +
             (payment.transaction_reference ? '<small>' + escapeHtml(payment.transaction_reference) + '</small>' : '');
           return '<tr><td>' + escapeHtml(formatVerificationTimestamp(payment.received_at)) + '</td>' +
+            '<td>' + escapeHtml(payment.team_name || "—") + '</td>' +
             '<td>' + escapeHtml(displaySport(payment.sport)) + '</td>' +
             '<td>' + formatEntryCurrency(payment.amount) + '</td>' +
             '<td>' + escapeHtml(payment.collector) + '</td><td>' + modeText + '</td>' +
@@ -4095,10 +4109,11 @@ async function recordProvisionalEntryPayment(event) {
   const unassigned = allocation === "unassigned";
   const entryId = $("#entryPaymentEntry").value;
   const sport = $("#entryPaymentSport")?.value || "";
+  const teamName = $("#entryPaymentUnassignedTeamName")?.value.trim() || "";
   const receivedAt = $("#entryPaymentReceivedAt").value;
-  if ((!unassigned && !entryId) || (unassigned && !sport) || !receivedAt) {
+  if ((!unassigned && !entryId) || (unassigned && (!sport || !teamName)) || !receivedAt) {
     showMessage("#entryPaymentFeedback",t("entryPaymentSaveFailed") +
-      (unassigned ? t("entryUnassignedSportLabel") : t("entrySelectPlaceholder")),true);
+      (unassigned ? (!sport ? t("entryUnassignedSportLabel") : t("entryUnassignedTeamNameRequired")) : t("entrySelectPlaceholder")),true);
     return;
   }
   const date = new Date(receivedAt);
@@ -4120,6 +4135,7 @@ async function recordProvisionalEntryPayment(event) {
     const {error} = unassigned
       ? await supabaseClient.rpc("ppl_admin_entry_record_unassigned_payment",{
           p_sport:sport,
+          p_team_name:teamName,
           ...commonPaymentDetails
         })
       : await supabaseClient.rpc("ppl_admin_entry_record_payment",{
@@ -4129,6 +4145,7 @@ async function recordProvisionalEntryPayment(event) {
     if (error) throw error;
 
     $("#entryPaymentAmount").value = "";
+    $("#entryPaymentUnassignedTeamName").value = "";
     $("#entryPaymentReference").value = "";
     $("#entryPaymentNotes").value = "";
     $("#entryPaymentCollector").value = "";
