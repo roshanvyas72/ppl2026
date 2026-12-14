@@ -42,6 +42,8 @@ let activeDirectoryView = "players";
 let expandAllPlayerGroups = false;
 let adminDirectoryTeams = [];
 let adminPendingTeamChanges = [];
+let adminPendingChangesRefreshTimer = null;
+let adminPendingChangesRefreshInFlight = false;
 let adminDirectoryPlayers = [];
 let adminAnnouncements = [];
 let adminProvisionalEntries = [];
@@ -360,7 +362,8 @@ const LANGUAGE_TEXT = {
     directoryTeamCount:"{count} टीमें", playerDirectorySummary:"{players} खिलाड़ी • {teams} टीमें",
     directoryTranslationUnavailable:"कुछ नामों का भाषा रूपांतरण अभी उपलब्ध नहीं है; मूल प्रविष्टि दिखाई जा रही है।",
     adminManagementTitle:"टीम और खिलाड़ी प्रबंधन", adminQueueTitle:"रजिस्ट्रेशन की स्थिति और लंबित काम", adminQueueIntro:"किसी काउंट पर टैप करके संबंधित टीमों की सूची देखें।", adminNeedsAttention:"ध्यान देने योग्य टीमें", adminQueueAll:"कुल टीमें", adminQueueCaptainPending:"कप्तान सत्यापन बाकी", adminQueuePaymentPending:"फीस सत्यापन बाकी", adminQueueReady:"पुष्टि के लिए तैयार", adminQueueConfirmed:"कन्फर्म टीमें", adminQueueViewHint:"टीमों की सूची देखें", adminManagementIntro:"टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।",
-    adminTabManagement:"टीम एवं खिलाड़ी",
+    adminTabManagement:"टीम एवं खिलाड़ी", adminTabCaptainUpdates:"कप्तान अपडेट",
+    captainUpdatesTitle:"कप्तानों के लंबित अपडेट", captainUpdatesIntro:"कप्तानों द्वारा भेजे गए टीम और खिलाड़ी बदलाव यहाँ एक साथ दिखेंगे। यह सूची हर 60 सेकंड में अपने आप अपडेट होती है।", captainUpdatesCount:"{count} अपडेट मंज़ूरी के लिए लंबित", captainUpdatesEmpty:"अभी किसी टीम का अपडेट मंज़ूरी के लिए लंबित नहीं है।", captainUpdatesSubmitted:"भेजने का समय", captainUpdatesChanges:"बदले गए विवरण", captainUpdatesTeamName:"टीम का नाम", captainUpdatesCaptain:"कप्तान का नाम", captainUpdatesFatherName:"पिता का नाम", captainUpdatesVillage:"गाँव", captainUpdatesPhone:"मोबाइल नंबर", captainUpdatesRosterOnly:"खिलाड़ी सूची में बदलाव भेजा गया है।", captainUpdatesProposedPlayers:"प्रस्तावित खिलाड़ी सूची", captainUpdatesNoPlayers:"इस प्रस्ताव में अलग खिलाड़ी प्रविष्टियाँ नहीं हैं।", refreshCaptainUpdatesLabel:"अभी अपडेट करें",
     adminTabTranslations:"भाषा रूपांतरण",
     adminTabDuplicates:"डुप्लिकेट खिलाड़ी",
     adminTabWhatsapp:"WhatsApp लिस्ट",
@@ -684,7 +687,8 @@ slotLabel:"स्लॉट",
     directoryTeamCount:"{count} teams", playerDirectorySummary:"{players} players • {teams} teams",
     directoryTranslationUnavailable:"Some names could not be converted; their original entries are shown.",
     adminManagementTitle:"Manage teams and players", adminQueueTitle:"Registration status and pending work", adminQueueIntro:"Select a count to view the teams that need attention.", adminNeedsAttention:"Teams needing attention", adminQueueAll:"All teams", adminQueueCaptainPending:"Captain verification pending", adminQueuePaymentPending:"Entry fee pending", adminQueueReady:"Ready to confirm", adminQueueConfirmed:"Confirmed teams", adminQueueViewHint:"View matching teams", adminManagementIntro:"Edit team and captain details. View, edit or remove players within each team.",
-    adminTabManagement:"Teams & Players",
+    adminTabManagement:"Teams & Players", adminTabCaptainUpdates:"Captain Updates",
+    captainUpdatesTitle:"Captain-submitted updates", captainUpdatesIntro:"All team and player changes submitted by captains appear here. This queue refreshes automatically every 60 seconds.", captainUpdatesCount:"{count} updates awaiting approval", captainUpdatesEmpty:"There are no captain-submitted updates awaiting approval.", captainUpdatesSubmitted:"Submitted", captainUpdatesChanges:"Changed details", captainUpdatesTeamName:"Team name", captainUpdatesCaptain:"Captain name", captainUpdatesFatherName:"Father’s name", captainUpdatesVillage:"Village", captainUpdatesPhone:"Mobile number", captainUpdatesRosterOnly:"A player-list update has been submitted.", captainUpdatesProposedPlayers:"Proposed player list", captainUpdatesNoPlayers:"There are no separate player entries in this proposal.", refreshCaptainUpdatesLabel:"Refresh now",
     adminTabTranslations:"Translation Corrections",
     adminTabDuplicates:"Duplicate Players",
     adminTabWhatsapp:"WhatsApp List",
@@ -1134,6 +1138,8 @@ function applyLanguage(language) {
     ["#adminManagementTitle","adminManagementTitle"],
     ["#adminManagementIntro","adminManagementIntro"],
     ["#adminManagementTabLabel","adminTabManagement"],
+    ["#adminCaptainUpdatesTabLabel","adminTabCaptainUpdates"],
+    ["#captainUpdatesTitle","captainUpdatesTitle"], ["#captainUpdatesIntro","captainUpdatesIntro"], ["#refreshCaptainUpdates","refreshCaptainUpdatesLabel"],
     ["#adminEntryPaymentTabLabel","entryTabLabel"],
     ["#entryRegisterTitle","entryRegisterTitle"],
     ["#entryRegisterIntro","entryRegisterIntro"],
@@ -2977,7 +2983,7 @@ function renderPlayerDirectory(sportTeams) {
   }).join("");
 }
 function setAdminTab(tab) {
-  const allowed = ["management", "entries", "translations", "duplicates", "whatsapp", "announcements"];
+  const allowed = ["management", "captainUpdates", "entries", "translations", "duplicates", "whatsapp", "announcements"];
   activeAdminTab = allowed.includes(tab) ? tab : "management";
   allowed.forEach((key) => {
     const panel = $("#adminTab" + key[0].toUpperCase() + key.slice(1));
@@ -3490,6 +3496,7 @@ async function toggleWebsiteAnnouncementPublication() {
 
 async function loadAdmin() {
   if (!supabaseClient || !isAdmin) return false;
+  startAdminPendingChangesPolling();
   const { data: rawData, error } = await supabaseClient.rpc("ppl_admin_sheet_export");
   if (error) {
     $("#adminList").textContent = error.message;
@@ -3526,15 +3533,7 @@ async function loadAdmin() {
   } else {
     adminAnnouncements = announcementRows || [];
   }
-  const { data: pendingChangeRows, error: pendingChangeError } =
-    await supabaseClient.rpc("ppl_admin_list_team_change_requests");
-  if (pendingChangeError) {
-    adminPendingTeamChanges = [];
-    console.warn("Could not load captain-submitted team updates:", pendingChangeError);
-  } else {
-    const pendingChanges = typeof pendingChangeRows === "string" ? JSON.parse(pendingChangeRows) : pendingChangeRows;
-    adminPendingTeamChanges = Array.isArray(pendingChanges) ? pendingChanges : [];
-  }
+  await refreshAdminPendingTeamChanges();
   renderAdminDirectory();
   renderAdminEntryRegister();
   renderWhatsAppEntryList();
@@ -3542,6 +3541,56 @@ async function loadAdmin() {
   loadDirectoryTranslations();
   await loadAdminTranslations();
   return true;
+}
+
+
+async function refreshAdminPendingTeamChanges() {
+  if (!supabaseClient || !isAdmin || adminPendingChangesRefreshInFlight) return false;
+  adminPendingChangesRefreshInFlight = true;
+  try {
+    const { data: pendingChangeRows, error } =
+      await supabaseClient.rpc("ppl_admin_list_team_change_requests");
+    if (error) throw error;
+    const pendingChanges = typeof pendingChangeRows === "string"
+      ? JSON.parse(pendingChangeRows) : pendingChangeRows;
+    adminPendingTeamChanges = Array.isArray(pendingChanges) ? pendingChanges : [];
+    renderAdminCaptainUpdates();
+    return true;
+  } catch (error) {
+    console.warn("Could not refresh captain-submitted team updates:", error);
+    renderAdminCaptainUpdates();
+    return false;
+  } finally {
+    adminPendingChangesRefreshInFlight = false;
+  }
+}
+
+function startAdminPendingChangesPolling() {
+  if (adminPendingChangesRefreshTimer) return;
+  adminPendingChangesRefreshTimer = window.setInterval(() => {
+    if (!isAdmin) {
+      window.clearInterval(adminPendingChangesRefreshTimer);
+      adminPendingChangesRefreshTimer = null;
+      return;
+    }
+    if (!document.hidden) refreshAdminPendingTeamChanges();
+  }, 60000);
+}
+
+async function refreshCaptainUpdatesFromButton() {
+  const button = $("#refreshCaptainUpdates");
+  setBusy(button, true, currentLanguage === "hi" ? "अपडेट हो रहा है…" : "Refreshing…");
+  const refreshed = await refreshAdminPendingTeamChanges();
+  if (!refreshed) {
+    showMessage("#captainUpdatesFeedback", currentLanguage === "hi"
+      ? "अपडेट लोड नहीं हो सके। कृपया फिर प्रयास करें।"
+      : "Updates could not be refreshed. Please try again.", true);
+  } else {
+    showMessage("#captainUpdatesFeedback", currentLanguage === "hi"
+      ? "लंबित अपडेट की सूची ताज़ा हो गई।"
+      : "Pending updates refreshed.");
+  }
+  setBusy(button, false);
 }
 
 function applyAdminTranslationOverrides() {
@@ -3768,6 +3817,82 @@ function renderAdminQueueSummary() {
   ).join("");
 }
 
+
+function renderAdminCaptainUpdates() {
+  const requests = Array.isArray(adminPendingTeamChanges) ? adminPendingTeamChanges : [];
+  const badge = $("#adminCaptainUpdatesTabBadge");
+  if (badge) {
+    badge.textContent = requests.length;
+    badge.hidden = requests.length === 0;
+  }
+  const count = $("#captainUpdatesCount");
+  if (count) count.textContent = t("captainUpdatesCount", { count: requests.length });
+  const list = $("#adminCaptainUpdatesList");
+  if (!list) return;
+
+  if (!requests.length) {
+    list.innerHTML = '<div class="captain-updates-empty"><strong>' +
+      escapeHtml(t("captainUpdatesEmpty")) + '</strong></div>';
+    return;
+  }
+
+  const fields = [
+    ["team_name", "captainUpdatesTeamName"],
+    ["captain_name", "captainUpdatesCaptain"],
+    ["captain_father_name", "captainUpdatesFatherName"],
+    ["village", "captainUpdatesVillage"],
+    ["captain_phone", "captainUpdatesPhone"]
+  ];
+
+  list.innerHTML = requests.map((changeRequest) => {
+    const team = adminDirectoryTeams.find(item => String(item.id) === String(changeRequest.team_id)) || {};
+    const proposedTeam = changeRequest.proposed_team || {};
+    const proposedPlayers = Array.isArray(changeRequest.proposed_players) ? changeRequest.proposed_players : [];
+    const teamName = team.team_name || changeRequest.team_name || "—";
+    const changedFields = fields.filter(([key]) => {
+      const proposedValue = proposedTeam[key];
+      if (proposedValue === undefined || proposedValue === null || String(proposedValue).trim() === "") return false;
+      const currentValue = team[key] ?? (key === "team_name" ? changeRequest.team_name : "");
+      return normalizeDirectoryText(currentValue) !== normalizeDirectoryText(proposedValue);
+    });
+    const changesHtml = changedFields.length
+      ? '<div class="captain-update-change-list">' + changedFields.map(([key, labelKey]) => {
+          const proposedValue = proposedTeam[key];
+          const currentValue = team[key] ?? (key === "team_name" ? changeRequest.team_name : "");
+          return '<div class="captain-update-change-row"><strong>' + escapeHtml(t(labelKey)) +
+            '</strong><span>' + escapeHtml(directoryText(currentValue || "—")) +
+            ' <span class="captain-update-arrow">→</span> ' +
+            escapeHtml(directoryText(proposedValue)) + '</span></div>';
+        }).join("") + '</div>'
+      : '<p class="captain-update-roster-note">' + escapeHtml(t("captainUpdatesRosterOnly")) + '</p>';
+    const playersHtml = proposedPlayers.length
+      ? '<details class="captain-update-players"><summary>' + escapeHtml(t("captainUpdatesProposedPlayers")) +
+        ' <span class="roster-count">' + proposedPlayers.length + '</span></summary><div class="admin-roster-list">' +
+        proposedPlayers.map((player, index) =>
+          '<article class="admin-player-row"><div><strong>' + (index + 1) + '. ' +
+          escapeHtml(directoryText(player.name || "—")) + '</strong><p>' +
+          escapeHtml(t("adminFatherName")) + ': ' + escapeHtml(directoryText(player.father_name || "—")) +
+          ' • ' + escapeHtml(t("adminVillage")) + ': ' + escapeHtml(directoryText(player.village || "—")) +
+          (player.mobile ? ' • ' + escapeHtml(player.mobile) : '') + '</p></div></article>'
+        ).join("") + '</div></details>'
+      : '<p class="muted smalltext">' + escapeHtml(t("captainUpdatesNoPlayers")) + '</p>';
+    const submittedAt = formatVerificationTimestamp(changeRequest.submitted_at);
+    return '<article class="captain-update-card">' +
+      '<div class="captain-update-card-head"><div><strong>' + escapeHtml(directoryText(teamName)) +
+      '</strong><span class="entry-sport-tag">' + escapeHtml(displaySport(changeRequest.sport || team.sport)) +
+      '</span></div><small>' + escapeHtml(t("captainUpdatesSubmitted")) + ': ' +
+      escapeHtml(submittedAt || "—") + '</small></div>' +
+      '<div class="captain-update-card-body"><h4>' + escapeHtml(t("captainUpdatesChanges")) +
+      '</h4>' + changesHtml + playersHtml + '</div>' +
+      '<div class="admin-roster-change-actions">' +
+      '<button type="button" class="small primary" data-review-team-change="approve" data-id="' +
+      escapeHtml(changeRequest.id) + '">' + escapeHtml(t("captainChangeApprove")) + '</button>' +
+      '<button type="button" class="small danger-button" data-review-team-change="reject" data-id="' +
+      escapeHtml(changeRequest.id) + '">' + escapeHtml(t("captainChangeReject")) + '</button>' +
+      '</div></article>';
+  }).join("");
+}
+
 function renderAdminDirectory() {
   renderAdminQueueSummary();
   const statusFilter = $("#adminStatus")?.value || "";
@@ -3900,13 +4025,13 @@ function renderAdminDirectory() {
 
 
 
-async function reviewCaptainTeamChange(requestId, decision) {
+async function reviewCaptainTeamChange(requestId, decision, sourceButton = null) {
   if (!isAdmin || !["approve","reject"].includes(decision)) return;
   const confirmKey = decision === "approve"
     ? "captainChangeApproveConfirm"
     : "captainChangeRejectConfirm";
   if (!window.confirm(t(confirmKey))) return;
-  const button = $('[data-review-team-change="' + decision + '"][data-id="' + requestId + '"]');
+  const button = sourceButton || document.activeElement?.closest?.('[data-review-team-change="' + decision + '"][data-id="' + requestId + '"]') || $('[data-review-team-change="' + decision + '"][data-id="' + requestId + '"]');
   setBusy(button,true,t("savingChanges"));
   try {
     const { data, error } = await supabaseClient.rpc("ppl_admin_review_team_change", {
@@ -4892,6 +5017,11 @@ $("#adminTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-admin-tab]");
   if (button) setAdminTab(button.dataset.adminTab);
 });
+$("#adminCaptainUpdatesList").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-review-team-change]");
+  if (button && isAdmin) reviewCaptainTeamChange(button.dataset.id, button.dataset.reviewTeamChange, button);
+});
+$("#refreshCaptainUpdates").addEventListener("click", refreshCaptainUpdatesFromButton);
 $("#entryCreateForm").addEventListener("submit", createProvisionalEntry);
 $("#entryPaymentForm").addEventListener("submit", recordProvisionalEntryPayment);
 $("#provisionalSport").addEventListener("change", updateEntryCreateFeeHint);
