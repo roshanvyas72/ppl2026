@@ -1899,3 +1899,11 @@ footer{display:block;padding:24px 18px 22px}
 .stats .stat-click-hint{display:block;margin-top:9px;color:var(--blue);font-size:11px;font-weight:800;line-height:1.35}
 .stats .stat-drilldown:hover .stat-click-hint{text-decoration:underline}
 @media(max-width:480px){.stats .stat-drilldown{padding:16px}}
+
+
+/* Captain-submitted changes wait for organiser approval without hiding the confirmed team. */
+.admin-roster-change-review{margin:12px 0;padding:10px 12px;border:1px solid #e9c66a;border-radius:12px;background:#fffaf0}
+.admin-roster-change-review>summary{color:#805a12}
+.admin-roster-change-review>p{margin:8px 0}
+.admin-roster-change-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.admin-roster-change-review .admin-player-row{background:#fff}
