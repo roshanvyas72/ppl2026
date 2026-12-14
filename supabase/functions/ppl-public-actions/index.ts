@@ -146,6 +146,16 @@ async function callRpc(
   return data;
 }
 
+function isValidFatherName(value: unknown): boolean {
+  const name = String(value ?? "").trim();
+  if (name.length < 2 || name.length > 100 || !/[A-Za-zऀ-ॿ]/u.test(name)) return false;
+  const compact = name.toLocaleLowerCase("en-IN").replace(/[^A-Za-zऀ-ॿ0-9]/gu, "");
+  return !new Set([
+    "na","unknown","none","nil","notapplicable","notavailable",
+    "notknown","notgiven","notprovided","notdisclosed","undisclosed"
+  ]).has(compact);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
@@ -230,6 +240,14 @@ Deno.serve(async (request: Request) => {
       if (!isRecord(team) || !Array.isArray(team.players)) {
         return jsonResponse({ error: "Team details are incomplete." }, 400, origin);
       }
+      if (!isValidFatherName(team.captain_father_name) ||
+          team.players.some((player: unknown) =>
+            !isRecord(player) || !isValidFatherName(player.father_name)
+          )) {
+        return jsonResponse({
+          error: "Enter actual father names. Dashes, dots, N/A, Unknown and other placeholders are not accepted."
+        }, 400, origin);
+      }
 
       result = await callRpc(supabaseUrl, secret, "ppl_submit_team", {
         p_sport: team.sport,
@@ -248,6 +266,14 @@ Deno.serve(async (request: Request) => {
     } else {
       if (!isRecord(payload.team) || !Array.isArray(payload.players)) {
         return jsonResponse({ error: "Updated team details are incomplete." }, 400, origin);
+      }
+      if (!isValidFatherName(payload.team.captain_father_name) ||
+          payload.players.some((player: unknown) =>
+            !isRecord(player) || !isValidFatherName(player.father_name)
+          )) {
+        return jsonResponse({
+          error: "Enter actual father names. Dashes, dots, N/A, Unknown and other placeholders are not accepted."
+        }, 400, origin);
       }
       result = await callRpc(supabaseUrl, secret, "ppl_captain_edit_team", {
         p_registration_code: payload.registration_code,
