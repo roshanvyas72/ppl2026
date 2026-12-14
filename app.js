@@ -3391,11 +3391,41 @@ function setTranslationCategory(category) {
   renderAdminTranslations();
 }
 
+function getAdminTranslationRecency() {
+  const newestBySource = new Map();
+  const remember = (value, createdAt) => {
+    const source = normalizeDirectoryText(value);
+    const timestamp = Date.parse(createdAt || "");
+    if (!source || !Number.isFinite(timestamp)) return;
+    const previous = newestBySource.get(source) || 0;
+    if (timestamp > previous) newestBySource.set(source, timestamp);
+  };
+
+  // Team names, captain names, father names and village names inherit the
+  // registration's creation timestamp.
+  adminDirectoryTeams.forEach((team) => {
+    remember(team.team_name, team.created_at);
+    remember(team.captain_name, team.created_at);
+    remember(team.captain_father_name, team.created_at);
+    remember(team.village, team.created_at);
+  });
+
+  // Player name fields use each individual player's creation timestamp.
+  adminDirectoryPlayers.forEach((player) => {
+    remember(player.name, player.created_at);
+    remember(player.father_name, player.created_at);
+    remember(player.village, player.created_at);
+  });
+
+  return newestBySource;
+}
+
 function renderAdminTranslations() {
   const list = $("#adminTranslationsList");
   if (!list) return;
   const query = ($("#adminTranslationsSearch")?.value || "").trim().toLocaleLowerCase();
   const categoryMap = getAdminTranslationCategories();
+  const newestBySource = getAdminTranslationRecency();
   const filtered = adminTranslations.filter((item) => {
     const source = normalizeDirectoryText(item.source_text);
     const sourceCategories = categoryMap.get(source);
@@ -3406,6 +3436,12 @@ function renderAdminTranslations() {
     if (!belongs) return false;
     return [item.source_text, item.hindi_text, item.english_text]
       .filter(Boolean).join(" ").toLocaleLowerCase().includes(query);
+  }).sort((a, b) => {
+    const sourceA = normalizeDirectoryText(a.source_text);
+    const sourceB = normalizeDirectoryText(b.source_text);
+    const timeA = newestBySource.get(sourceA) || 0;
+    const timeB = newestBySource.get(sourceB) || 0;
+    return (timeB - timeA) || sourceA.localeCompare(sourceB);
   });
   const count = $("#adminTranslationsCount");
   if (count) count.textContent = t("adminTranslationCount", {count: filtered.length});
