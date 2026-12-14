@@ -1947,3 +1947,38 @@ footer{display:block;padding:24px 18px 22px}
   .captain-update-card{padding:12px}
 }
 
+
+
+/* Prominent pending-review alert shown to organisers on desktop and mobile. */
+.admin-pending-review-banner{
+  display:grid;grid-template-columns:minmax(190px,.7fr) minmax(0,1.7fr);gap:14px;align-items:center;
+  margin:14px 0 18px;padding:15px 17px;border:1px solid #e5c77f;border-left:5px solid #b7791f;
+  border-radius:14px;background:linear-gradient(110deg,#fff8e8 0%,#fffdf7 100%);
+  box-shadow:0 5px 16px rgba(94,65,20,.07)
+}
+.admin-pending-review-banner[hidden]{display:none!important}
+.admin-pending-review-copy{min-width:0}
+.admin-pending-review-copy strong{display:block;color:#704b13;font-size:15px;font-weight:900}
+.admin-pending-review-copy p{margin:5px 0 0;color:#806b48;font-size:12px;line-height:1.5}
+.admin-pending-review-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-pending-review-item{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:3px 12px;
+  min-width:0;padding:11px 13px;border:1px solid #ead9b4;border-radius:11px;background:#fff;
+  color:#5b451e;text-align:left;font:inherit;cursor:pointer;transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease
+}
+.admin-pending-review-item:hover{border-color:#c99a49;transform:translateY(-1px);box-shadow:0 4px 12px rgba(94,65,20,.08)}
+.admin-pending-review-item>span:first-child{font-size:12px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.admin-pending-review-item>strong{grid-column:2;grid-row:1/3;min-width:34px;text-align:center;color:#9a3412;font-size:24px;font-variant-numeric:tabular-nums}
+.admin-pending-review-open{font-size:10px;color:#8a6c39;font-weight:800}
+.admin-pending-review-item:focus-visible{outline:3px solid rgba(37,99,235,.3);outline-offset:2px}
+@media(max-width:850px){
+  .admin-pending-review-banner{grid-template-columns:1fr;gap:10px;padding:13px}
+  .admin-pending-review-actions{grid-template-columns:1fr}
+  .admin-pending-review-item{min-height:66px;padding:11px 13px}
+}
+@media(max-width:480px){
+  .admin-pending-review-banner{margin:10px 0 14px;padding:11px;border-radius:12px}
+  .admin-pending-review-copy strong{font-size:14px}
+  .admin-pending-review-copy p{font-size:11px}
+}
+
