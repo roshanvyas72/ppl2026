@@ -3106,7 +3106,10 @@ function renderWhatsAppEntryList() {
         latestReceivedAt:""
       };
       current.amount += Number(payment.amount || 0);
-      if (Date.parse(payment.received_at || "") > Date.parse(current.latestReceivedAt || "")) {
+      const receivedAtMs = Date.parse(payment.received_at || "");
+      const latestReceivedAtMs = Date.parse(current.latestReceivedAt || "");
+      if (Number.isFinite(receivedAtMs) &&
+          (!Number.isFinite(latestReceivedAtMs) || receivedAtMs > latestReceivedAtMs)) {
         current.latestReceivedAt = payment.received_at || current.latestReceivedAt;
       }
       unassignedByTeam.set(key,current);
