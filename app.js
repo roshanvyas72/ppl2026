@@ -152,6 +152,17 @@ function normalisePhone(raw) {
   return "";
 }
 
+function isValidFatherName(value) {
+  const name = String(value ?? "").trim();
+  if (name.length < 2 || name.length > 100 || !/[A-Za-zऀ-ॿ]/u.test(name)) return false;
+  const compact = name.toLocaleLowerCase("en-IN").replace(/[^A-Za-zऀ-ॿ0-9]/gu, "");
+  const placeholders = new Set([
+    "na","unknown","none","nil","notapplicable","notavailable",
+    "notknown","notgiven","notprovided","notdisclosed","undisclosed"
+  ]);
+  return !placeholders.has(compact);
+}
+
 function findRosterMobileIssue(players, captainPhone, captainName) {
   const entries = [
     { name: captainName || t("captain"), mobile: captainPhone },
@@ -501,7 +512,7 @@ slotLabel:"स्लॉट",
     invalidMobileFormat:"हर दर्ज मोबाइल नंबर 10 से 15 अंकों का होना चाहिए। अन्य खेलों में इसे खाली छोड़ सकते हैं।",
     repeatedPlayerMobile:"इस टीम में एक मोबाइल नंबर दोहराया गया है। खिलाड़ी विवरण जाँचें।",
     completeTeamDetails:"जमा करने से पहले टीम की सभी जानकारी भरें।",
-    captainFatherRequired:"कप्तान के पिता का नाम भरें।",
+    captainFatherRequired:"कप्तान के पिता का नाम भरें।", invalidFatherName:"पिता के नाम में वास्तविक नाम लिखें। डैश (-), बिंदु (..), N/A या Unknown जैसे प्लेसहोल्डर मान्य नहीं हैं।",
     checkingSubmit:"जाँच और रजिस्ट्रेशन जारी है…", checkingPlayerRecords:"चारों प्रतियोगिता श्रेणियों में खिलाड़ी रिकॉर्ड की जाँच हो रही है…",
     registrationReceived:"रजिस्ट्रेशन प्राप्त हुआ। संदर्भ: {code}।",
     duplicatePending:"मोबाइल नंबर या खिलाड़ी की जानकारी किसी अन्य रजिस्ट्रेशन से मेल खा सकती है। इसे आयोजक की जाँच के लिए चिह्नित किया गया है।",
@@ -801,7 +812,7 @@ slotLabel:"Slot",
     invalidMobileFormat:"Each entered mobile number must contain 10 to 15 digits. Leave it blank for other sports.",
     repeatedPlayerMobile:"A mobile number is repeated within this team. Check the player entries.",
     completeTeamDetails:"Complete all team details before submission.",
-    captainFatherRequired:"Enter the captain's father's name.",
+    captainFatherRequired:"Enter the captain's father's name.", invalidFatherName:"Enter an actual father's name. Placeholders such as a dash (-), dots (..), N/A or Unknown are not accepted.",
     checkingSubmit:"Checking and submitting…", checkingPlayerRecords:"Checking player records across all four competition categories…",
     registrationReceived:"Registration received. Reference: {code}.",
     duplicatePending:"A mobile number or player detail may match another registration. It has been flagged for organiser review.",
@@ -1504,8 +1515,8 @@ async function saveCaptainEdit(event) {
   if (!supabaseClient) return;
   const phone=normalisePhone($("#captainEditPhone").value);
   const captainFatherName=$("#captainEditFatherName").value.trim();
-  if (captainFatherName.length < 2 || captainFatherName.length > 100) {
-    showMessage("#captainEditLookupMsg",t("captainFatherRequired"),true);
+  if (!isValidFatherName(captainFatherName)) {
+    showMessage("#captainEditLookupMsg",t("invalidFatherName"),true);
     $("#captainEditFatherName").focus();
     return;
   }
@@ -1532,6 +1543,10 @@ async function saveCaptainEdit(event) {
   }
   if (!players.length || players.some(p=>!p.name||!p.father_name||!p.village)) {
     showMessage("#captainEditLookupMsg",t("completePlayerFields"),true);
+    return;
+  }
+  if (players.some(p=>!isValidFatherName(p.father_name))) {
+    showMessage("#captainEditLookupMsg",t("invalidFatherName"),true);
     return;
   }
   const invalidEditMobile=players.find(p=>p.mobile && !isValidPlayerMobile(p.mobile));
@@ -1952,6 +1967,12 @@ async function submitTeam(event) {
   }
   const players = getPlayersFromForm();
   const sport = $("#sport").value;
+  const captainFatherName = $("#captainFatherName").value.trim();
+  if (!isValidFatherName(captainFatherName)) {
+    showMessage("#regMsg", t("invalidFatherName"), true);
+    $("#captainFatherName").focus();
+    return;
+  }
   const minimumPlayers = minimumPlayersForSport(sport);
   const totalTeamMembers = players.length + 1; // Captain is counted as one team member.
   if (totalTeamMembers < minimumPlayers) {
@@ -1962,6 +1983,10 @@ async function submitTeam(event) {
   }
   if (players.some((player) => !player.name || !player.father_name || !player.village)) {
     showMessage("#regMsg", t("completeAllPlayerDetails"), true);
+    return;
+  }
+  if (players.some((player) => !isValidFatherName(player.father_name))) {
+    showMessage("#regMsg", t("invalidFatherName"), true);
     return;
   }
   const invalidPlayerMobile = players.find((p) => p.mobile && !isValidPlayerMobile(p.mobile));
@@ -1984,7 +2009,7 @@ async function submitTeam(event) {
     team_name: $("#teamName").value.trim(),
     village: $("#village").value.trim(),
     captain_name: $("#captainName").value.trim(),
-    captain_father_name: $("#captainFatherName").value.trim(),
+    captain_father_name: captainFatherName,
     captain_phone: captainPhone,
     players
   };
@@ -4142,6 +4167,11 @@ async function submitAdminAddPlayers(event) {
     $("#adminEditorMessage").classList.add("error");
     return;
   }
+  if (players.some(player => !isValidFatherName(player.father_name))) {
+    $("#adminEditorMessage").textContent = t("invalidFatherName");
+    $("#adminEditorMessage").classList.add("error");
+    return;
+  }
 
   const invalidMobile = players.find(player =>
     (team.sport === "Cricket" && !player.mobile) ||
@@ -4216,6 +4246,11 @@ async function submitAdminTeamEdit(event) {
     captain_phone: phone,
     status: $("#adminEditTeamStatus").value
   };
+  if (!isValidFatherName(team.captain_father_name)) {
+    $("#adminEditorMessage").textContent = t("invalidFatherName");
+    $("#adminEditorMessage").classList.add("error");
+    return;
+  }
   const button = event.submitter || event.target.querySelector('button[type="submit"]');
   setBusy(button,true,t("savingChanges"));
   try {
@@ -4250,6 +4285,11 @@ async function submitAdminPlayerEdit(event) {
     village: $("#adminEditPlayerVillage").value.trim(),
     mobile: mobileRaw ? (normalisePhone(mobileRaw) || mobileRaw) : ""
   };
+  if (!isValidFatherName(player.father_name)) {
+    $("#adminEditorMessage").textContent = t("invalidFatherName");
+    $("#adminEditorMessage").classList.add("error");
+    return;
+  }
   const button = event.submitter || event.target.querySelector('button[type="submit"]');
   setBusy(button,true,t("savingChanges"));
   try {
