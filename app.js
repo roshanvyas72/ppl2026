@@ -2658,8 +2658,10 @@ async function loadDirectoryTranslations() {
   const requestId = ++directoryTranslationRequestId;
   const targetLanguage = currentLanguage;
   const status = $("#directoryTranslationStatus");
-  const sourceTeams = [...publicTeams, ...(isAdmin ? adminDirectoryTeams : [])];
-  const sourcePlayers = [...publicPlayers, ...(isAdmin ? adminDirectoryPlayers : [])];
+  const proposedTeamTranslations = isAdmin ? adminPendingTeamChanges.map(request => request.proposed_team || {}) : [];
+  const proposedPlayerTranslations = isAdmin ? adminPendingTeamChanges.flatMap(request => Array.isArray(request.proposed_players) ? request.proposed_players : []) : [];
+  const sourceTeams = [...publicTeams, ...(isAdmin ? adminDirectoryTeams : []), ...proposedTeamTranslations];
+  const sourcePlayers = [...publicPlayers, ...(isAdmin ? adminDirectoryPlayers : []), ...proposedPlayerTranslations];
   const sourceFixtures = publicFixtures;
   const sourceResults = publicResults;
   const strings = [];
@@ -2739,6 +2741,7 @@ async function loadDirectoryTranslations() {
     renderPublicFixturesResults();
     if (isAdmin) {
       renderAdminDirectory();
+      renderAdminCaptainUpdates();
       renderWhatsAppEntryList();
     }
     return;
@@ -2804,6 +2807,7 @@ async function loadDirectoryTranslations() {
     renderPublicFixturesResults();
     if (isAdmin) {
       renderAdminDirectory();
+      renderAdminCaptainUpdates();
       renderWhatsAppEntryList();
     }
   } catch (error) {
@@ -2815,6 +2819,7 @@ async function loadDirectoryTranslations() {
     renderPublicFixturesResults();
     if (isAdmin) {
       renderAdminDirectory();
+      renderAdminCaptainUpdates();
       renderWhatsAppEntryList();
     }
   } finally {
@@ -3540,6 +3545,7 @@ async function loadAdmin() {
   renderWebsiteAnnouncementApproval();
   loadDirectoryTranslations();
   await loadAdminTranslations();
+  renderAdminCaptainUpdates();
   return true;
 }
 
