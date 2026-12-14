@@ -396,6 +396,7 @@ const LANGUAGE_TEXT = {
     whatsappEntryAllActive:"सभी पूर्ण रजिस्ट्रेशन (लंबित + कन्फर्म)",
     whatsappEntryConfirmed:"केवल कन्फर्म एंट्री",
     whatsappEntryPending:"केवल लंबित पूर्ण रजिस्ट्रेशन",
+    whatsappEntryPaidRosterPending:"एंट्री फीस प्राप्त • टीम सूची बाकी",
     whatsappEntryProvisional:"केवल प्रारंभिक टीम एंट्री",
     whatsappEntryAll:"सभी एंट्री (प्रारंभिक + पूर्ण रजिस्ट्रेशन)",
     whatsappProgressTeamReceived:"टीम सूची प्राप्त",
@@ -721,6 +722,7 @@ slotLabel:"स्लॉट",
     whatsappEntryAllActive:"All full registrations (Pending + Confirmed)",
     whatsappEntryConfirmed:"Confirmed entries only",
     whatsappEntryPending:"Pending full registrations only",
+    whatsappEntryPaidRosterPending:"Entry fee received • team list pending",
     whatsappEntryProvisional:"Provisional team entries only",
     whatsappEntryAll:"All entries (provisional + full registrations)",
     whatsappProgressTeamReceived:"Team list received",
@@ -1286,6 +1288,7 @@ function applyLanguage(language) {
       whatsappEntryAllActiveOption:"whatsappEntryAllActive",
       whatsappEntryConfirmedOption:"whatsappEntryConfirmed",
       whatsappEntryPendingOption:"whatsappEntryPending",
+      whatsappEntryPaidRosterPendingOption:"whatsappEntryPaidRosterPending",
       whatsappEntryProvisionalOption:"whatsappEntryProvisional",
       whatsappEntryAllOption:"whatsappEntryAll"
     };
@@ -3066,6 +3069,17 @@ function renderWhatsAppEntryList() {
   let includedEntries;
   if (selectedStatus === "provisional") {
     includedEntries = provisionalEntries;
+  } else if (selectedStatus === "paidRosterPending") {
+    includedEntries = provisionalEntries.filter(entry => {
+      const entryFee = Number(entry.entry_fee || 0);
+      const received = Number(entry.payment_received_total || 0);
+      const feeReceived = entryFee > 0 && (
+        entry.payment_status === "paid" ||
+        Number(entry.balance_due ?? Number.POSITIVE_INFINITY) <= 0 ||
+        received >= entryFee
+      );
+      return !entry.linked_team_id && feeReceived;
+    });
   } else if (selectedStatus === "all") {
     includedEntries = [...fullTeams, ...provisionalEntries.filter(entry => !entry.linked_team_id)];
   } else {
