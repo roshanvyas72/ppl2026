@@ -3073,7 +3073,7 @@ function renderWhatsAppEntryList() {
     const entryFees = {Cricket:1100,Volleyball:500,"Shooting Ball":500};
     const getTeamKey = (sport, name) =>
       String(sport || "") + "::" +
-      String(name || "").normalize("NFKC").replace(/\\s+/g," ").trim().toLocaleLowerCase("en-IN");
+      String(name || "").normalize("NFKC").replace(/\s+/g," ").trim().toLocaleLowerCase("en-IN");
 
     const fullTeamKeys = new Set(fullTeams.map(team => getTeamKey(team.sport, team.team_name)));
     const qualifyingProvisional = provisionalEntries.filter(entry => {
@@ -3096,7 +3096,7 @@ function renderWhatsAppEntryList() {
     adminEntryPayments.forEach(payment => {
       if (payment.entry_id || payment.payment_status !== "received") return;
       const entryFee = entryFees[payment.sport];
-      const teamName = String(payment.team_name || "").normalize("NFKC").replace(/\\s+/g," ").trim();
+      const teamName = String(payment.team_name || "").normalize("NFKC").replace(/\s+/g," ").trim();
       if (!entryFee || !teamName) return;
       const key = getTeamKey(payment.sport,teamName);
       const current = unassignedByTeam.get(key) || {
