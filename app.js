@@ -5122,6 +5122,7 @@ $("#languageToggle").addEventListener("click", () => {
     renderAdminEntryRegister();
     updateEntryCreateFeeHint();
     renderWhatsAppEntryList();
+    renderAdminCaptainUpdates();
   }
 });
 // Always land on the public Overview page on a fresh page load, including when an organiser session is remembered.
