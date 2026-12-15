@@ -55,6 +55,8 @@ let scheduleTextTranslations = new Map();
 let adminTranslations = [];
 let activeAdminTab = "management";
 let adminSessionRestorePromise = null;
+let registrationCutoffTimer = null;
+const REGISTRATION_CUTOFF_UTC_MS = Date.UTC(2026, 11, 15, 18, 30, 0);
 let activeAdminQuickFilter = "all";
 let activeTranslationCategory = "team";
 let directoryTranslationRequestId = 0;
@@ -84,6 +86,51 @@ function setView(viewId) {
   $$(".navbtn").forEach((button) => button.classList.toggle("active", button.dataset.view === viewId));
   if (viewId === "teams") setDirectoryView("players");
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function registrationClosedMessage() {
+  return currentLanguage === "hi"
+    ? "टीम रजिस्ट्रेशन की अंतिम तिथि 15 दिसंबर 2026 रात 11:59 बजे (IST) थी। अब नई टीम एंट्री और कप्तान द्वारा टीम एडिट बंद हैं। आगे की एंट्री या बदलाव केवल आयोजक/Admin कर सकते हैं।"
+    : "The team registration deadline was 15 December 2026 at 11:59 PM IST. New team registrations and captain edits are now closed. Only an organiser/admin can add or update teams.";
+}
+
+function isRegistrationClosedForPublic() {
+  return Date.now() >= REGISTRATION_CUTOFF_UTC_MS && !isAdmin;
+}
+
+function updateRegistrationWindowUI() {
+  if (registrationCutoffTimer) {
+    window.clearTimeout(registrationCutoffTimer);
+    registrationCutoffTimer = null;
+  }
+
+  const deadlineReached = Date.now() >= REGISTRATION_CUTOFF_UTC_MS;
+  const closed = deadlineReached && !isAdmin;
+  const notice = $("#registrationClosedNotice");
+  if (notice) {
+    notice.hidden = !closed;
+    notice.textContent = closed ? registrationClosedMessage() : "";
+  }
+
+  const teamForm = $("#teamForm");
+  if (teamForm) teamForm.hidden = closed;
+  const editReceipt = $("#editCodeReceipt");
+  if (editReceipt && closed) editReceipt.hidden = true;
+  const captainEdit = document.querySelector("#register details.captain-edit");
+  if (captainEdit) captainEdit.hidden = closed;
+
+  $('[data-view="register"]').forEach((control) => {
+    if ("disabled" in control) control.disabled = closed;
+    control.classList.toggle("registration-window-closed", closed);
+    control.setAttribute("aria-disabled", closed ? "true" : "false");
+  });
+
+  if (!deadlineReached) {
+    registrationCutoffTimer = window.setTimeout(
+      updateRegistrationWindowUI,
+      Math.max(0, REGISTRATION_CUTOFF_UTC_MS - Date.now() + 50)
+    );
+  }
 }
 
 async function invokePplPublicAction(action, payload = {}) {
@@ -1006,6 +1053,12 @@ function applyEntryInfoLanguage() {
     const element = document.getElementById(id);
     if (element) element.textContent = t(key);
   });
+  const aayojakFeeNote = document.getElementById("aayojakFeeNote");
+  if (aayojakFeeNote) {
+    aayojakFeeNote.textContent = currentLanguage === "hi"
+      ? "आयोजक टीम (मेहरों का गुड़ा) को एंट्री फीस से छूट है।"
+      : "The Aayojak team from Mehro Ka Guda is exempt from the entry fee.";
+  }
 }
 
 function applyLanguage(language) {
@@ -1431,6 +1484,7 @@ function applyLanguage(language) {
     renderPublicFixturesResults();
     $("#teamList").innerHTML = '<p class="muted">' + escapeHtml(t("previewMode")) + '</p>';
   }
+  updateRegistrationWindowUI();
 }
 
 
@@ -1440,6 +1494,10 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
   if ((trigger.dataset.view === "admin" || trigger.dataset.view === "adminNotifications") && !isAdmin) {
     setView("organiserLogin");
+    return;
+  }
+  if (trigger.dataset.view === "register" && isRegistrationClosedForPublic()) {
+    updateRegistrationWindowUI();
     return;
   }
   if (trigger.dataset.sport) {
@@ -1542,6 +1600,11 @@ function addCaptainEditPlayerRow(player = {}) {
 }
 
 async function loadCaptainEditTeam() {
+  if (isRegistrationClosedForPublic()) {
+    updateRegistrationWindowUI();
+    showMessage("#captainEditLookupMsg", registrationClosedMessage(), true);
+    return;
+  }
   if (!supabaseClient) return;
   const button=$("#loadCaptainEdit");
   const registrationCode=$("#captainEditRef").value.trim().toUpperCase();
@@ -1589,6 +1652,11 @@ async function loadCaptainEditTeam() {
 
 async function saveCaptainEdit(event) {
   event.preventDefault();
+  if (isRegistrationClosedForPublic()) {
+    updateRegistrationWindowUI();
+    showMessage("#captainEditLookupMsg", registrationClosedMessage(), true);
+    return;
+  }
   if (!supabaseClient) return;
   const phone=normalisePhone($("#captainEditPhone").value);
   const captainFatherName=$("#captainEditFatherName").value.trim();
@@ -1757,6 +1825,7 @@ function syncOrganiserLoginEntries() {
   button.textContent = label;
   button.setAttribute("aria-label", label);
   button.dataset.sessionAction = isAdmin ? "logout" : "login";
+  updateRegistrationWindowUI();
 }
 
 async function checkAdminAccess() {
@@ -1860,6 +1929,7 @@ async function ensurePplOrganiserSession() {
     throw new Error("This account is signed in but is not on the PPL organiser allowlist.");
   }
   isAdmin = true;
+  updateRegistrationWindowUI();
   return currentSession;
 }
 
@@ -2039,6 +2109,11 @@ function appendCaptainWhatsAppVerificationLink(team, registrationCode) {
 
 async function submitTeam(event) {
   event.preventDefault();
+  if (isRegistrationClosedForPublic()) {
+    updateRegistrationWindowUI();
+    showMessage("#regMsg", registrationClosedMessage(), true);
+    return;
+  }
   if (!supabaseClient) {
     showMessage("#regMsg", t("supabaseNotConnected"), true);
     return;
@@ -3088,7 +3163,9 @@ function renderWhatsAppEntryList() {
 
   const getFeeReceivedTeam = (team, unassignedReceivedTotal) => {
     const ledger = ledgerByTeamId.get(String(team.id));
-    const fee = Number(ledger?.entry_fee || entryFees[team.sport] || 0);
+    const fee = ledger?.entry_fee !== null && ledger?.entry_fee !== undefined
+      ? Number(ledger.entry_fee)
+      : Number(entryFees[team.sport] || 0);
     const total = Number(ledger?.payment_received_total || 0) + Number(unassignedReceivedTotal || 0);
     const balanceDue = Math.max(fee-total,0);
     const paidLedger = {
@@ -3181,7 +3258,9 @@ function renderWhatsAppEntryList() {
     const key = getTeamKey(team.sport,team.team_name);
     if (unassignedFeeReceivedEntries.has(key)) return false;
     const ledger = ledgerByTeamId.get(String(team.id));
-    const fee = Number(ledger?.entry_fee || entryFees[team.sport] || 0);
+    const fee = ledger?.entry_fee !== null && ledger?.entry_fee !== undefined
+      ? Number(ledger.entry_fee)
+      : Number(entryFees[team.sport] || 0);
     const received = Number(ledger?.payment_received_total || 0);
     return fee > 0 &&
       received <= 0 &&
@@ -4120,14 +4199,38 @@ function setDefaultEntryPaymentDate() {
   input.value = now.toISOString().slice(0,16);
 }
 
+function isAayojakVillage(value) {
+  const normalized = String(value || "")
+    .normalize("NFKC")
+    .toLocaleLowerCase("en-IN")
+    .replace(/[\\s\\p{P}\\p{S}_-]+/gu, "");
+  return [
+    "mehrokaguda",
+    "meherokaguda",
+    "मेहरोंकागुड़ा",
+    "मेहरोकागुड़ा",
+    "मेहरोंकागुडा",
+    "मेहरोकागुडा"
+  ].includes(normalized);
+}
+
 function updateEntryCreateFeeHint() {
   const sport = $("#provisionalSport")?.value || "";
   const fees = {Cricket:1100,Volleyball:500,"Shooting Ball":500,"Volleyball-Girls":0};
   const hint = $("#entryCreateFeeHint");
   if (!hint) return;
-  hint.textContent = sport
-    ? t("entryFeeForSport",{fee:formatEntryCurrency(fees[sport] ?? 0)})
-    : t("entryFeeSelectSport");
+  if (!sport) {
+    hint.textContent = t("entryFeeSelectSport");
+    return;
+  }
+  const isAayojak = isAayojakVillage($("#provisionalVillage")?.value || "");
+  const fee = isAayojak ? 0 : (fees[sport] ?? 0);
+  const waiverNote = isAayojak
+    ? (currentLanguage === "hi" ? " • आयोजक टीम की छूट लागू" : " • Aayojak fee waiver applied")
+    : "";
+  hint.textContent = (fee <= 0
+    ? t("entryFeeNoCharge")
+    : t("entryFeeForSport",{fee:formatEntryCurrency(fee)})) + waiverNote;
 }
 
 function updateEntryPaymentHint() {
@@ -5076,6 +5179,7 @@ $("#refreshCaptainUpdates").addEventListener("click", refreshCaptainUpdatesFromB
 $("#entryCreateForm").addEventListener("submit", createProvisionalEntry);
 $("#entryPaymentForm").addEventListener("submit", recordProvisionalEntryPayment);
 $("#provisionalSport").addEventListener("change", updateEntryCreateFeeHint);
+$("#provisionalVillage").addEventListener("input", updateEntryCreateFeeHint);
 $("#entryPaymentEntry").addEventListener("change", updateEntryPaymentHint);
 $("#entryPaymentAllocation").addEventListener("change", updateEntryPaymentHint);
 $("#entryPaymentSport").addEventListener("change", updateEntryPaymentHint);
