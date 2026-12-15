@@ -3494,9 +3494,11 @@ function renderWhatsAppEntryList() {
         const rawName = String(entry.team_name || "").replace(/[\r\n]+/g, " ").trim();
         if (!rawName) return "";
         const name = directoryText(rawName).replace(/\s+/g, " ").trim();
-        // Girls' Volleyball entry-list rows show only the team name.
-        // Do not append roster progress or the no-entry-fee label for this sport.
-        const labels = entry.sport === "Volleyball-Girls" ? [] : (entry.progressLabels || []);
+        // Girls' Volleyball and Mehro Ka Guda teams show only the team name.
+        // Do not append roster progress or fee-exemption labels for these entries.
+        const labels = entry.sport === "Volleyball-Girls" || isAayojakVillage(entry.village)
+          ? []
+          : (entry.progressLabels || []);
         const statusText = labels.length ? " (" + labels.join(" • ") + ")" : "";
         const provisionalText = entry.isProvisionalEntry ? " (प्रारंभिक)" : "";
         return name + provisionalText + statusText;
