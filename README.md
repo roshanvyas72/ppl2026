@@ -45,8 +45,9 @@ The captain is included in the official minimum team size and is **not an additi
 
 - Cricket: 11 members total, including the captain (10 additional player entries). Every Cricket member, including the captain, must have a valid mobile number.
 - Volleyball: 6 members total, including the captain (5 additional player entries). Player mobile numbers are optional.
+- Volleyball – Girls: an organiser may create and confirm a team with the captain details only and no player rows while `player_list_received=false`. The team remains Confirmed, while its player list is explicitly shown as pending. When the organiser marks the list as received, the normal minimum of 6 members (captain + 5 player entries) is enforced. Girls’ Volleyball entry fee is ₹0.
 - Shooting Ball: 7 members total, including the captain (6 additional player entries). Player mobile numbers are optional.
-- The portal validates these rules during registration and captain edits. The deferred database trigger enforces the same captain-inclusive totals for organiser and spreadsheet changes. A change that would leave a team below its minimum or a Cricket player entry without a valid mobile number is rejected.
+- The portal validates these rules during registration and captain edits. The deferred database trigger enforces the same captain-inclusive totals for organiser and spreadsheet changes, except for the explicit Girls’ Volleyball pending-roster state. A change that would leave another team below its minimum or a Cricket player entry without a valid mobile number is rejected.
 - Player and captain mobile numbers must be real; all-identical and obvious sequence placeholders such as `0000000000` are rejected. Each number may appear only once within the same roster, including the captain. A player mobile number matching another registered player's record is flagged for organiser review, since a player may participate in more than one sport.
 
 Apply `supabase/migrations/20261129_captain_included_in_roster_minimum.sql` followed by `supabase/migrations/20261129_mobile_number_validation.sql` in Supabase SQL Editor after the existing PPL management, captain-edit and sport-roster migrations. The final migration also recreates the deferred trigger function so captain-phone changes are revalidated.
@@ -89,6 +90,8 @@ Run these migrations in Supabase SQL Editor, in this order:
 20. `supabase/migrations/20261211_reconcile_existing_verified_teams_to_entry_ledger.sql` — allows Pending and Confirmed full registrations to be reconciled to the payment ledger only when any existing payment verification is backed by a full ledger amount.
 21. `supabase/migrations/20261211143000_auto_team_entry_ledger_and_whatsapp_provisional.sql` — automatically creates a ledger row for every full team registration or links a matching provisional reservation; adds source/legacy-reconciliation status and supports Volleyball-Girls registrations.
 22. `supabase/migrations/20261211150000_exclude_legacy_receipts_from_outstanding.sql` — separates legacy-receipt reconciliation from the current outstanding balance.
+23. `supabase/migrations/20261215042522_girls_volleyball_confirmed_with_roster_pending.sql` — adds the Girls’ Volleyball admin workflow for confirming teams before their player list is received.
+24. `supabase/migrations/20261215063500_girls_volleyball_captain_only_roster_exception.sql` — allows those Girls’ Volleyball teams to be saved with the captain only while the player list is pending; restores the six-member minimum when the list is marked received.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names, fathers’ names and villages only. Captain/player mobile numbers and other private registration fields are excluded from this public view.
