@@ -1197,7 +1197,12 @@ function applyLanguage(language) {
     ["#pushNotificationBack","mobileAlertsBack"],
     ["#adminManagementTitle","adminManagementTitle"],
     ["#adminManagementIntro","adminManagementIntro"],
-    ["#adminVolleyballTeamTitle","adminVolleyballTeamTitle"], ["#adminVolleyballTeamIntro","adminVolleyballTeamIntro"],\n    ["#adminVolleyballTeamNameLabel","adminVolleyballTeamName"], ["#adminVolleyballVillageLabel","adminVolleyballVillage"],\n    ["#adminVolleyballCaptainNameLabel","adminVolleyballCaptainName"], ["#adminVolleyballCaptainFatherLabel","adminVolleyballCaptainFather"],\n    ["#adminVolleyballCaptainPhoneLabel","adminVolleyballCaptainPhone"], ["#adminVolleyballRosterTitle","adminVolleyballRosterTitle"],\n    ["#adminVolleyballAddPlayer","adminVolleyballAddPlayer"], ["#adminVolleyballTeamSubmit","adminVolleyballSubmit"],\n    ["#adminGirlsPendingTeamTitle","girlsPendingTeamTitle"],
+    ["#adminVolleyballTeamTitle","adminVolleyballTeamTitle"], ["#adminVolleyballTeamIntro","adminVolleyballTeamIntro"],
+    ["#adminVolleyballTeamNameLabel","adminVolleyballTeamName"], ["#adminVolleyballVillageLabel","adminVolleyballVillage"],
+    ["#adminVolleyballCaptainNameLabel","adminVolleyballCaptainName"], ["#adminVolleyballCaptainFatherLabel","adminVolleyballCaptainFather"],
+    ["#adminVolleyballCaptainPhoneLabel","adminVolleyballCaptainPhone"], ["#adminVolleyballRosterTitle","adminVolleyballRosterTitle"],
+    ["#adminVolleyballAddPlayer","adminVolleyballAddPlayer"], ["#adminVolleyballTeamSubmit","adminVolleyballSubmit"],
+    ["#adminGirlsPendingTeamTitle","girlsPendingTeamTitle"],
     ["#adminGirlsPendingTeamIntro","girlsPendingTeamIntro"],
     ["#girlsPendingTeamNameLabel","girlsPendingTeamName"],
     ["#girlsPendingVillageLabel","girlsPendingVillage"],
@@ -1297,7 +1302,14 @@ function applyLanguage(language) {
     const element = $(selector);
     if (element) element.textContent = t(key);
   });
-  $("[data-volleyball-translation-key]").forEach(element => {\n    element.textContent = t(element.dataset.volleyballTranslationKey);\n  });\n  $("[data-volleyball-remove-player]").forEach(button => {\n    button.title = t("adminVolleyballRemovePlayer");\n    button.setAttribute("aria-label", t("adminVolleyballRemovePlayer"));\n  });\n  syncOrganiserLoginEntries();
+  $("[data-volleyball-translation-key]").forEach(element => {
+    element.textContent = t(element.dataset.volleyballTranslationKey);
+  });
+  $("[data-volleyball-remove-player]").forEach(button => {
+    button.title = t("adminVolleyballRemovePlayer");
+    button.setAttribute("aria-label", t("adminVolleyballRemovePlayer"));
+  });
+  syncOrganiserLoginEntries();
   applyEntryInfoLanguage();
   if (isAdmin) renderAdminEntryRegister();
   renderWhatsAppEntryList();
@@ -5490,7 +5502,14 @@ $("#adminCaptainUpdatesList").addEventListener("click", (event) => {
 });
 $("#refreshCaptainUpdates").addEventListener("click", refreshCaptainUpdatesFromButton);
 $("#entryCreateForm").addEventListener("submit", createProvisionalEntry);
-$("#adminVolleyballTeamForm").addEventListener("submit", (event) => {\n  createAdminVolleyballTeam(event).catch(error => {\n    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballFailed") + (error?.message || ""), true);\n  });\n});\n$("#adminVolleyballAddPlayer").addEventListener("click", addAdminVolleyballTeamPlayerRow);\nfor (let i = 0; i < 5; i++) addAdminVolleyballTeamPlayerRow();\n$("#adminGirlsPendingTeamForm").addEventListener("submit", (event) => {
+$("#adminVolleyballTeamForm").addEventListener("submit", (event) => {
+  createAdminVolleyballTeam(event).catch(error => {
+    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballFailed") + (error?.message || ""), true);
+  });
+});
+$("#adminVolleyballAddPlayer").addEventListener("click", addAdminVolleyballTeamPlayerRow);
+for (let i = 0; i < 5; i++) addAdminVolleyballTeamPlayerRow();
+$("#adminGirlsPendingTeamForm").addEventListener("submit", (event) => {
   createGirlsTeamWithPendingRoster(event).catch(error => {
     showMessage("#girlsPendingTeamFeedback",t("girlsPendingTeamFailed") + (error?.message || ""),true);
   });
