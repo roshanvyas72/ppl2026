@@ -1062,8 +1062,8 @@ function applyEntryInfoLanguage() {
   const aayojakFeeNote = document.getElementById("aayojakFeeNote");
   if (aayojakFeeNote) {
     aayojakFeeNote.textContent = currentLanguage === "hi"
-      ? "मेहरों का गुड़ा की सभी टीमों को क्रिकेट, वॉलीबॉल और शूटिंगबॉल में एंट्री फीस से छूट है। बालिका वॉलीबॉल सभी गाँवों के लिए निःशुल्क है।"
-      : "All teams representing Mehro Ka Guda are exempt from entry fees in Cricket, Volleyball and Shooting Ball. Girls’ Volleyball is free for every village.";
+      ? "बालिका वॉलीबॉल सभी गाँवों के लिए निःशुल्क है।"
+      : "Girls’ Volleyball is free for every village.";
   }
 }
 
