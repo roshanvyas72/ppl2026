@@ -4203,7 +4203,7 @@ function isAayojakVillage(value) {
   const normalized = String(value || "")
     .normalize("NFKC")
     .toLocaleLowerCase("en-IN")
-    .replace(/[\\s\\p{P}\\p{S}_-]+/gu, "");
+    .replace(/[\s\p{P}\p{S}_-]+/gu, "");
   return [
     "mehrokaguda",
     "meherokaguda",
