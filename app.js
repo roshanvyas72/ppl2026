@@ -3771,13 +3771,30 @@ function applyAdminTranslationOverrides() {
 async function loadAdminTranslations() {
   if (!supabaseClient || !isAdmin) return;
   const requestId = ++adminTranslationsRequestId;
-  const { data, error } = await supabaseClient.rpc("ppl_admin_list_transliterations");
-  if (requestId !== adminTranslationsRequestId || !isAdmin) return;
-  if (error) {
-    $("#adminTranslationsList").textContent = t("adminTranslationsLoadFailed") + error.message;
-    return;
+  const pageSize = 500;
+  const allRows = [];
+
+  // Supabase/PostgREST applies a maximum row limit to a single RPC response.
+  // Load every distinct directory name in stable, ordered pages so later
+  // team/player/father/village names are not silently omitted.
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabaseClient
+      .rpc("ppl_admin_list_transliterations")
+      .range(offset, offset + pageSize - 1);
+
+    if (requestId !== adminTranslationsRequestId || !isAdmin) return;
+    if (error) {
+      $("#adminTranslationsList").textContent = t("adminTranslationsLoadFailed") + error.message;
+      return;
+    }
+
+    const page = Array.isArray(data) ? data : [];
+    allRows.push(...page);
+    if (page.length < pageSize) break;
   }
-  adminTranslations = Array.isArray(data) ? data : [];
+
+  if (requestId !== adminTranslationsRequestId || !isAdmin) return;
+  adminTranslations = allRows;
   applyAdminTranslationOverrides();
   renderAdminTranslations();
   renderTeams();
