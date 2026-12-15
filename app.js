@@ -49,6 +49,7 @@ let adminDirectoryPlayers = [];
 let adminAnnouncements = [];
 let adminProvisionalEntries = [];
 let adminEntryPayments = [];
+let adminEntryRisks = [];
 let adminEntrySummary = {};
 let directoryTextTranslations = new Map();
 let scheduleTextTranslations = new Map();
@@ -521,7 +522,8 @@ slotLabel:"स्लॉट",
     entrySportLabel:"खेल", entrySportPlaceholder:"खेल चुनें", entryTeamNameLabel:"टीम का नाम", entryVillageLabel:"गाँव (वैकल्पिक)", entryContactNameLabel:"संपर्क व्यक्ति (वैकल्पिक)", entryContactPhoneLabel:"मोबाइल नंबर (वैकल्पिक)", entryNotesLabel:"नोट्स",
     entryCreateSubmit:"प्रारंभिक एंट्री सुरक्षित करें", entryFeeSelectSport:"खेल चुनने पर एंट्री फीस दिखाई जाएगी।", entryFeeForSport:"इस खेल की एंट्री फीस: {fee}",
     entryCreating:"एंट्री सुरक्षित हो रही है…", entryCreated:"प्रारंभिक टीम एंट्री सुरक्षित हो गई।", entryCreateFailed:"प्रारंभिक एंट्री सुरक्षित नहीं हो सकी: ",
-    entryPaymentHeading:"भुगतान दर्ज करें", entryPaymentIntro:"हर रसीद अलग दर्ज करें। आंशिक भुगतान भी स्वीकार है; सिस्टम बाकी राशि अपने आप निकालेगा।",
+    entryPaymentHeading:"भुगतान दर्ज करें", entryPaymentIntro:"यहाँ केवल वास्तव में प्राप्त धन की रसीद दर्ज करें। जो फीस अभी नहीं मिली है, उसे टीम एंट्री में आयोजक के जोखिम पर अलग दर्ज करें।",
+    entryRiskSummaryLabel:"आयोजक के जोखिम पर बाकी", entryRiskOwnerPlaceholder:"जिम्मेदार आयोजक चुनें", entryRiskAmountLabel:"जिम्मेदारी की राशि (₹)", entryRiskAssign:"जिम्मेदारी दर्ज करें", entryRiskAssigning:"दर्ज हो रहा है…", entryRiskAssigned:"आयोजक की जिम्मेदारी दर्ज हो गई। यह राशि अभी भी बाकी में शामिल है।", entryRiskAssignFailed:"आयोजक की जिम्मेदारी दर्ज नहीं हो सकी: ", entryRiskConvert:"आयोजक के जोखिम में बदलें", entryRiskConvertConfirm:"क्या {amount} की इस रसीद को रिवर्स करके {owner} की जिम्मेदारी में दर्ज करें? यह राशि प्राप्त कुल में शामिल नहीं रहेगी और बाकी में बनी रहेगी।", entryRiskConverted:"रसीद को आयोजक के जोखिम में बदल दिया गया। मूल रसीद रिवर्स हुई है और राशि अभी भी बाकी है।", entryRiskConvertFailed:"रसीद को आयोजक के जोखिम में नहीं बदला जा सका: ", entryRiskHistoryHeading:"आयोजक के जोखिम पर एंट्री", entryRiskHistoryIntro:"यह राशि अभी तक प्राप्त नहीं हुई है। वास्तविक भुगतान दर्ज होने पर जिम्मेदारी अपने आप कम या सेटल होगी।", entryRiskHistoryEmpty:"अभी किसी एंट्री पर आयोजक की जिम्मेदारी दर्ज नहीं है।", entryRiskSettled:"सेटल", entryRiskOutstanding:"बाकी", entryRiskSourceReceipt:"पुरानी रसीद से बदला गया",
     entryPaymentAllocationLabel:"भुगतान किस प्रकार दर्ज करना है?",
     entryPaymentAllocationAssigned:"मौजूदा टीम एंट्री के लिए",
     entryPaymentAllocationUnassigned:"टीम रजिस्ट्रेशन अभी नहीं हुआ है (Unassigned)",
@@ -851,7 +853,8 @@ slotLabel:"Slot",
     entrySportLabel:"Sport", entrySportPlaceholder:"Select sport", entryTeamNameLabel:"Team name", entryVillageLabel:"Village (optional)", entryContactNameLabel:"Contact person (optional)", entryContactPhoneLabel:"Mobile number (optional)", entryNotesLabel:"Notes",
     entryCreateSubmit:"Save provisional entry", entryFeeSelectSport:"Choose a sport to see its entry fee.", entryFeeForSport:"Entry fee for this sport: {fee}",
     entryCreating:"Saving entry…", entryCreated:"Provisional team entry saved.", entryCreateFailed:"Could not save the provisional entry: ",
-    entryPaymentHeading:"Record a payment", entryPaymentIntro:"Record each receipt separately. Partial payments are supported and the outstanding balance is calculated automatically.",
+    entryPaymentHeading:"Record a payment", entryPaymentIntro:"Record a receipt here only when money has actually been received. Unpaid fees accepted at an organiser’s risk must be recorded separately against the team entry.",
+    entryRiskSummaryLabel:"Outstanding at organiser’s risk", entryRiskOwnerPlaceholder:"Select responsible organiser", entryRiskAmountLabel:"Amount assigned (₹)", entryRiskAssign:"Assign risk", entryRiskAssigning:"Saving responsibility…", entryRiskAssigned:"Organiser responsibility recorded. The amount remains outstanding.", entryRiskAssignFailed:"Could not record organiser responsibility: ", entryRiskConvert:"Convert to organiser’s risk", entryRiskConvertConfirm:"Convert the {amount} receipt into an outstanding responsibility assigned to {owner}? The receipt will be reversed and excluded from collected totals.", entryRiskConverted:"Receipt converted to organiser’s risk. The original receipt was reversed and the amount remains outstanding.", entryRiskConvertFailed:"Could not convert the receipt to organiser’s risk: ", entryRiskHistoryHeading:"Entries at organiser’s risk", entryRiskHistoryIntro:"These amounts have not been received. When a genuine payment is recorded, the responsibility will be reduced or settled automatically.", entryRiskHistoryEmpty:"No entries are currently assigned to an organiser’s risk.", entryRiskSettled:"Settled", entryRiskOutstanding:"Outstanding", entryRiskSourceReceipt:"Converted from receipt",
     entryPaymentAllocationLabel:"Payment allocation",
     entryPaymentAllocationAssigned:"For an existing team entry",
     entryPaymentAllocationUnassigned:"Team has not registered yet (Unassigned)",
@@ -3709,12 +3712,14 @@ async function loadAdmin() {
   if (entryRegisterError) {
     adminProvisionalEntries = [];
     adminEntryPayments = [];
+    adminEntryRisks = [];
     adminEntrySummary = {};
     showMessage("#entryPaymentFeedback", entryRegisterError.message || t("entryPaymentSaveFailed"), true);
   } else {
     const entryRegister = typeof entryRegisterRaw === "string" ? JSON.parse(entryRegisterRaw) : entryRegisterRaw;
     adminProvisionalEntries = entryRegister?.entries || [];
     adminEntryPayments = entryRegister?.payments || [];
+    adminEntryRisks = entryRegister?.risks || [];
     adminEntrySummary = entryRegister?.summary || {};
   }
   const { data: announcementRows, error: announcementError } = await supabaseClient
@@ -4449,6 +4454,9 @@ function renderAdminEntryRegister() {
   setAmount("#entryExpectedTotal",summary.expected_total);
   setAmount("#entryCollectedTotal",summary.collected_total);
   setAmount("#entryOutstandingTotal",summary.outstanding_total);
+  setAmount("#entryOrganiserRiskTotal",summary.organiser_risk_total);
+  setAmount("#entryRiskRoshanTotal",summary.organiser_risk_roshan_total);
+  setAmount("#entryRiskSanjayTotal",summary.organiser_risk_sanjay_total);
   setAmount("#entryLegacyReconcileTotal",summary.legacy_unreconciled_total);
   const collectorTotals = summary.collector_totals || [];
   const collectorTotal = name => collectorTotals.find(item=>item.collector===name)?.total_received || 0;
@@ -4490,6 +4498,17 @@ function renderAdminEntryRegister() {
       const entryPayments = adminEntryPayments.filter(payment=>String(payment.entry_id)===String(entry.id) && payment.payment_status==="received");
       const roshanReceived=entryPayments.filter(payment=>payment.collector==="Roshan Vyas").reduce((total,payment)=>total+Number(payment.amount||0),0);
       const sanjayReceived=entryPayments.filter(payment=>payment.collector==="Sanjay Pushkarna").reduce((total,payment)=>total+Number(payment.amount||0),0);
+      const entryRisks = Array.isArray(entry.organiser_risks) ? entry.organiser_risks : [];
+      const riskTotal = Number(entry.organiser_risk_total || 0);
+      const roshanRisk = entryRisks.filter(risk=>risk.responsible_organiser==="Roshan Vyas").reduce((sum,risk)=>sum+Number(risk.outstanding_amount||0),0);
+      const sanjayRisk = entryRisks.filter(risk=>risk.responsible_organiser==="Sanjay Pushkarna").reduce((sum,risk)=>sum+Number(risk.outstanding_amount||0),0);
+      const unassignedRiskBalance = Math.max(0,Number(entry.balance_due||0)-riskTotal);
+      const riskSummaryHtml = riskTotal > 0
+        ? '<div class="entry-risk-summary"><strong>' + escapeHtml(t("entryRiskSummaryLabel")) + ': ' + formatEntryCurrency(riskTotal) + '</strong><small>Roshan: ' + formatEntryCurrency(roshanRisk) + ' • Sanjay: ' + formatEntryCurrency(sanjayRisk) + '</small></div>'
+        : '';
+      const riskAssignmentHtml = unassignedRiskBalance > 0 && Number(entry.entry_fee||0) > 0
+        ? '<div class="entry-risk-control"><select data-entry-risk-owner="' + escapeHtml(entry.id) + '" aria-label="' + escapeHtml(t("entryRiskOwnerPlaceholder")) + '"><option value="">' + escapeHtml(t("entryRiskOwnerPlaceholder")) + '</option><option value="Roshan Vyas">Roshan Vyas</option><option value="Sanjay Pushkarna">Sanjay Pushkarna</option></select><input data-entry-risk-amount="' + escapeHtml(entry.id) + '" type="number" min="0.01" step="0.01" max="' + unassignedRiskBalance.toFixed(2) + '" value="' + unassignedRiskBalance.toFixed(2) + '" aria-label="' + escapeHtml(t("entryRiskAmountLabel")) + '"><button type="button" class="small outline" data-add-entry-risk="' + escapeHtml(entry.id) + '">' + escapeHtml(t("entryRiskAssign")) + '</button></div>'
+        : '';
       return '<article class="entry-register-card">' +
         '<div class="entry-register-card-main"><div class="entry-register-card-title"><strong>' +
           escapeHtml(entry.team_name) + '</strong><span class="entry-sport-tag">' + escapeHtml(displaySport(entry.sport)) + '</span><span class="entry-source-tag">' + escapeHtml(sourceLabel) + '</span></div>' +
@@ -4503,6 +4522,7 @@ function renderAdminEntryRegister() {
           '<span>' + escapeHtml(t("entryBalanceLabel")) + '<strong>' + formatEntryCurrency(entry.balance_due) + '</strong></span></div>' +
           '<small>' + escapeHtml(t("entryRoshan")) + ': ' + formatEntryCurrency(roshanReceived) +
           ' • ' + escapeHtml(t("entrySanjay")) + ': ' + formatEntryCurrency(sanjayReceived) + '</small>' +
+          riskSummaryHtml + riskAssignmentHtml +
           (entry.notes ? '<p class="entry-register-notes">' + escapeHtml(entry.notes) + '</p>' : '') +
           linkedTeam + '</div>' +
         '<div class="entry-register-card-side"><small>' + escapeHtml(t("entryCreatedAt")) + ': ' + escapeHtml(formatVerificationTimestamp(entry.created_at)) + '</small>' +
@@ -4601,14 +4621,39 @@ function renderAdminEntryRegister() {
         const reversed = payment.payment_status==="reversed";
         const modeText = payment.payment_mode + (payment.transaction_reference ? '<small>'+escapeHtml(payment.transaction_reference)+'</small>' : '');
         const dateText = formatVerificationTimestamp(payment.received_at);
+        const convertControl = !reversed && payment.entry_id
+          ? '<div class="entry-risk-convert-control"><select data-convert-risk-owner="' + escapeHtml(payment.id) + '" aria-label="' + escapeHtml(t("entryRiskOwnerPlaceholder")) + '"><option value="">' + escapeHtml(t("entryRiskOwnerPlaceholder")) + '</option><option value="Roshan Vyas">Roshan Vyas</option><option value="Sanjay Pushkarna">Sanjay Pushkarna</option></select><button type="button" class="small outline" data-convert-entry-risk="' + escapeHtml(payment.id) + '">' + escapeHtml(t("entryRiskConvert")) + '</button></div>'
+          : '';
         return '<tr class="' + (reversed?'entry-payment-reversed':'') + '"><td>' + escapeHtml(dateText) + '</td>' +
           '<td>' + escapeHtml(payment.team_name || "—") + '</td><td>' + escapeHtml(displaySport(payment.sport)) + '</td>' +
           '<td>' + formatEntryCurrency(payment.amount) + '</td><td>' + escapeHtml(payment.collector) + '</td>' +
           '<td>' + modeText + '</td><td>' + escapeHtml(t(reversed?"entryPaymentReversed":"entryPaymentReceived")) +
           (reversed && payment.reversal_reason ? '<small>'+escapeHtml(payment.reversal_reason)+'</small>' : '') + '</td><td>' +
-          (!reversed ? '<button type="button" class="small danger-button" data-reverse-entry-payment="' + escapeHtml(payment.id) + '">' +
-            escapeHtml(t("entryReversePayment")) + '</button>' : '—') + '</td></tr>';
+          (!reversed ? '<div class="entry-payment-actions"><button type="button" class="small danger-button" data-reverse-entry-payment="' + escapeHtml(payment.id) + '">' +
+            escapeHtml(t("entryReversePayment")) + '</button>' + convertControl + '</div>' : '—') + '</td></tr>';
       }).join("") + '</tbody></table>';
+  }
+
+  const riskHistory = $("#entryOrganiserRisksList");
+  if (riskHistory) {
+    if (!adminEntryRisks.length) {
+      riskHistory.innerHTML = '<p class="muted">' + escapeHtml(t("entryRiskHistoryEmpty")) + '</p>';
+    } else {
+      riskHistory.innerHTML = '<table class="entry-payments-table"><thead><tr>' +
+        ['entryTableDate','entryTableTeam','entryTableSport','entryTableAmount','entryTableCollector','entryRiskOutstanding','entryTableStatus'].map(key=>'<th>'+escapeHtml(t(key))+'</th>').join('') +
+        '</tr></thead><tbody>' + adminEntryRisks.map(risk => {
+          const settled = risk.status === "settled";
+          return '<tr class="' + (settled ? 'entry-risk-settled' : 'entry-risk-open') + '">' +
+            '<td>' + escapeHtml(formatVerificationTimestamp(risk.created_at)) + '</td>' +
+            '<td>' + escapeHtml(risk.team_name || "—") + '</td>' +
+            '<td>' + escapeHtml(displaySport(risk.sport)) + '</td>' +
+            '<td>' + formatEntryCurrency(risk.amount) + '</td>' +
+            '<td>' + escapeHtml(risk.responsible_organiser) + '</td>' +
+            '<td>' + formatEntryCurrency(risk.outstanding_amount) + '</td>' +
+            '<td>' + escapeHtml(t(settled ? "entryRiskSettled" : "entryRiskOutstanding")) +
+              (risk.notes ? '<small>' + escapeHtml(risk.notes) + '</small>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
   }
   setDefaultEntryPaymentDate();
 }
@@ -4924,6 +4969,69 @@ async function assignUnassignedEntryPayment(paymentId) {
     showMessage("#entryPaymentFeedback",t("entryUnassignedAssignFailed") + (error.message || ""),true);
   } finally {
     if (button?.isConnected) setBusy(button,false);
+  }
+}
+
+async function assignEntryOrganiserRisk(entryId) {
+  if (!isAdmin) return;
+  const ownerSelect = $('[data-entry-risk-owner="' + CSS.escape(entryId) + '"]');
+  const amountInput = $('[data-entry-risk-amount="' + CSS.escape(entryId) + '"]');
+  const responsible = ownerSelect?.value || "";
+  const amount = Number(amountInput?.value || 0);
+  if (!responsible) {
+    showMessage("#entryPaymentFeedback", t("entryRiskAssignFailed") + t("entryRiskOwnerPlaceholder"), true);
+    return;
+  }
+  const button = $('[data-add-entry-risk="' + CSS.escape(entryId) + '"]');
+  setBusy(button, true, t("entryRiskAssigning"));
+  try {
+    const { error } = await supabaseClient.rpc("ppl_admin_entry_add_organiser_risk", {
+      p_entry_id: entryId,
+      p_amount: amount,
+      p_responsible_organiser: responsible,
+      p_notes: null
+    });
+    if (error) throw error;
+    await loadAdmin();
+    showMessage("#entryPaymentFeedback", t("entryRiskAssigned"));
+  } catch (error) {
+    showMessage("#entryPaymentFeedback", t("entryRiskAssignFailed") + (error.message || ""), true);
+  } finally {
+    if (button?.isConnected) setBusy(button, false);
+  }
+}
+
+async function convertEntryPaymentToOrganiserRisk(paymentId) {
+  if (!isAdmin) return;
+  const ownerSelect = $('[data-convert-risk-owner="' + CSS.escape(paymentId) + '"]');
+  const responsible = ownerSelect?.value || "";
+  const payment = adminEntryPayments.find(item => String(item.id) === String(paymentId));
+  if (!payment || payment.payment_status !== "received" || !payment.entry_id) return;
+  if (!responsible) {
+    showMessage("#entryPaymentFeedback", t("entryRiskConvertFailed") + t("entryRiskOwnerPlaceholder"), true);
+    return;
+  }
+  const confirmText = t("entryRiskConvertConfirm", {
+    amount: formatEntryCurrency(payment.amount),
+    owner: responsible
+  });
+  if (!window.confirm(confirmText)) return;
+  const button = $('[data-convert-entry-risk="' + CSS.escape(paymentId) + '"]');
+  setBusy(button, true, t("entryRiskAssigning"));
+  try {
+    const { error } = await supabaseClient.rpc("ppl_admin_entry_convert_payment_to_organiser_risk", {
+      p_payment_id: paymentId,
+      p_responsible_organiser: responsible,
+      p_notes: null
+    });
+    if (error) throw error;
+    await loadAdmin();
+    await loadPublicData();
+    showMessage("#entryPaymentFeedback", t("entryRiskConverted"));
+  } catch (error) {
+    showMessage("#entryPaymentFeedback", t("entryRiskConvertFailed") + (error.message || ""), true);
+  } finally {
+    if (button?.isConnected) setBusy(button, false);
   }
 }
 
@@ -5548,6 +5656,11 @@ $("#entryPaymentAllocation").addEventListener("change", updateEntryPaymentHint);
 $("#entryPaymentSport").addEventListener("change", updateEntryPaymentHint);
 $("#refreshEntryRegister").addEventListener("click", refreshAdminEntryRegister);
 $("#entryRegisterList").addEventListener("click", (event) => {
+  const riskButton=event.target.closest("[data-add-entry-risk]");
+  if (riskButton) {
+    assignEntryOrganiserRisk(riskButton.dataset.addEntryRisk);
+    return;
+  }
   const payButton=event.target.closest("[data-select-entry-payment]");
   if(payButton) {
     openEntryPaymentForm(payButton.dataset.selectEntryPayment);
@@ -5566,6 +5679,11 @@ $("#unassignedEntryPaymentsList").addEventListener("click", (event) => {
   if (button) assignUnassignedEntryPayment(button.dataset.assignUnassignedPayment);
 });
 $("#entryPaymentsList").addEventListener("click", (event) => {
+  const convertButton = event.target.closest("[data-convert-entry-risk]");
+  if (convertButton) {
+    convertEntryPaymentToOrganiserRisk(convertButton.dataset.convertEntryRisk);
+    return;
+  }
   const button=event.target.closest("[data-reverse-entry-payment]");
   if(button) reverseProvisionalEntryPayment(button.dataset.reverseEntryPayment);
 });
