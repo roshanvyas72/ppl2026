@@ -4139,7 +4139,7 @@ function renderAdminDirectory() {
           '</small></div><span class="verification-state ' + (girlsRosterPending ? 'is-pending' : 'is-verified') + '">' +
           escapeHtml(girlsRosterPending ? t("girlsRosterPendingShort") : t("girlsRosterReceived")) + '</span>' +
           '<button type="button" class="small ' + (girlsRosterPending ? 'primary' : 'outline') +
-          '" data-girls-player-list-received="' + (!girlsRosterPending) + '" data-id="' + escapeHtml(team.id) + '"' +
+          '" data-girls-player-list-received="' + girlsRosterPending + '" data-id="' + escapeHtml(team.id) + '"' +
           (girlsRosterPending && !girlsRosterPlayersReady ? ' disabled title="' + escapeHtml(t("girlsRosterNeedPlayers")) + '"' : '') + '>' +
           escapeHtml(girlsRosterPending ? t("girlsRosterMarkReceived") : t("girlsRosterMarkPending")) + '</button></div>' +
           (girlsRosterPending && !girlsRosterPlayersReady
