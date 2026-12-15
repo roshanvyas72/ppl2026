@@ -3312,6 +3312,11 @@ function renderWhatsAppEntryList() {
   const teamListReceivedEntries = fullTeams.filter(team => {
     const key = getTeamKey(team.sport,team.team_name);
     if (unassignedFeeReceivedEntries.has(key)) return false;
+    // Girls Volleyball has no entry fee. For this sport, this filter means
+    // the separate player-list status is Received; no payment is expected.
+    if (team.sport === "Volleyball-Girls") {
+      return team.player_list_received !== false;
+    }
     const ledger = ledgerByTeamId.get(String(team.id));
     const fee = ledger?.entry_fee !== null && ledger?.entry_fee !== undefined
       ? Number(ledger.entry_fee)
