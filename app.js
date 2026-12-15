@@ -119,7 +119,7 @@ function updateRegistrationWindowUI() {
   const captainEdit = document.querySelector("#register details.captain-edit");
   if (captainEdit) captainEdit.hidden = closed;
 
-  $('[data-view="register"]').forEach((control) => {
+  $$('[data-view="register"]').forEach((control) => {
     if ("disabled" in control) control.disabled = closed;
     control.classList.toggle("registration-window-closed", closed);
     control.setAttribute("aria-disabled", closed ? "true" : "false");
