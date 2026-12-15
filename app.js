@@ -409,6 +409,7 @@ const LANGUAGE_TEXT = {
     noTeamSearchResults:"इस खोज से कोई टीम नहीं मिली।", noPlayerSearchResults:"इस फ़िल्टर से कोई खिलाड़ी नहीं मिला।",
     directoryTeamCount:"{count} टीमें", playerDirectorySummary:"{players} खिलाड़ी • {teams} टीमें",
     directoryTranslationUnavailable:"कुछ नामों का भाषा रूपांतरण अभी उपलब्ध नहीं है; मूल प्रविष्टि दिखाई जा रही है।",
+    directoryTranslationNoCredits:"Hindi Automatic अभी उपलब्ध नहीं है क्योंकि Sarvam API में credits उपलब्ध नहीं हैं। Sarvam credits recharge करने के बाद portal refresh करें; बाकी नाम फिर से generate हो जाएंगे।",
     adminManagementTitle:"टीम और खिलाड़ी प्रबंधन", adminQueueTitle:"रजिस्ट्रेशन की स्थिति और लंबित काम", adminQueueIntro:"किसी काउंट पर टैप करके संबंधित टीमों की सूची देखें।", adminNeedsAttention:"ध्यान देने योग्य टीमें", adminQueueAll:"कुल टीमें", adminQueueCaptainPending:"कप्तान सत्यापन बाकी", adminQueuePaymentPending:"फीस सत्यापन बाकी", adminQueueReady:"पुष्टि के लिए तैयार", adminQueueConfirmed:"कन्फर्म टीमें", adminQueueViewHint:"टीमों की सूची देखें", adminManagementIntro:"टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।",
      adminVolleyballTeamTitle:"नई वॉलीबॉल टीम जोड़ें", adminVolleyballTeamIntro:"कप्तान सहित कम से कम 6 सदस्यों की पूरी सूची भरें। टीम Pending स्थिति में बनेगी; सत्यापन के बाद ही Confirm करें।", adminVolleyballTeamName:"टीम का नाम", adminVolleyballVillage:"गाँव", adminVolleyballCaptainName:"कप्तान का नाम", adminVolleyballCaptainFather:"कप्तान के पिता का नाम", adminVolleyballCaptainPhone:"कप्तान का मोबाइल नंबर", adminVolleyballRosterTitle:"खिलाड़ी सूची (कप्तान के अतिरिक्त कम से कम 5 खिलाड़ी)", adminVolleyballPlayerName:"खिलाड़ी का नाम", adminVolleyballPlayerFather:"पिता का नाम", adminVolleyballPlayerVillage:"गाँव", adminVolleyballPlayerMobile:"मोबाइल नंबर (वैकल्पिक)", adminVolleyballAddPlayer:"एक और खिलाड़ी जोड़ें", adminVolleyballRemovePlayer:"खिलाड़ी हटाएँ", adminVolleyballSubmit:"Pending वॉलीबॉल टीम जोड़ें", adminVolleyballCreating:"वॉलीबॉल टीम जोड़ी जा रही है…", adminVolleyballCreated:"वॉलीबॉल टीम Pending स्थिति में जोड़ दी गई है। कप्तान और भुगतान सत्यापन पूरा होने के बाद Confirm करें।", adminVolleyballFailed:"वॉलीबॉल टीम नहीं जोड़ी जा सकी: ", adminVolleyballFivePlayers:"वॉलीबॉल टीम में कप्तान के अतिरिक्त कम से कम 5 खिलाड़ियों की जानकारी आवश्यक है।", adminVolleyballPlayerInvalid:"हर खिलाड़ी का नाम, पिता का नाम और गाँव सही भरें। पिता के नाम में केवल हाइफ़न या डैश न डालें।", adminVolleyballMobileInvalid:"किसी खिलाड़ी का मोबाइल नंबर सही नहीं है।", adminVolleyballDuplicateMobile:"कप्तान और खिलाड़ियों के मोबाइल नंबर दोहराए नहीं जा सकते।", adminVolleyballPlayerMax:"एक टीम में अधिकतम 40 खिलाड़ी रिकॉर्ड जोड़े जा सकते हैं।",
      girlsPendingTeamTitle:"बालिका वॉलीबॉल टीम को कन्फर्म करें", girlsPendingTeamIntro:"टीम को अभी कन्फर्म सूची में जोड़ें। खिलाड़ी सूची बाद में जोड़ें; एंट्री फीस पूरी तरह निःशुल्क है।", girlsPendingTeamName:"टीम का नाम", girlsPendingVillage:"गाँव", girlsPendingCaptainName:"कप्तान का नाम", girlsPendingCaptainFather:"कप्तान के पिता का नाम", girlsPendingCaptainPhone:"कप्तान का मोबाइल नंबर", girlsPendingTeamCreate:"कन्फर्म टीम जोड़ें", girlsPendingTeamCreating:"टीम जोड़ी जा रही है…", girlsPendingTeamCreated:"बालिका वॉलीबॉल टीम कन्फर्म जोड़ दी गई है। खिलाड़ी सूची अभी लंबित है।", girlsPendingTeamFailed:"टीम नहीं जोड़ी जा सकी: ",
@@ -738,6 +739,7 @@ slotLabel:"स्लॉट",
     noTeamSearchResults:"No teams match this search.", noPlayerSearchResults:"No players match this filter.",
     directoryTeamCount:"{count} teams", playerDirectorySummary:"{players} players • {teams} teams",
     directoryTranslationUnavailable:"Some names could not be converted; their original entries are shown.",
+    directoryTranslationNoCredits:"Hindi Automatic is temporarily unavailable because the Sarvam API has no credits. Replenish the Sarvam credits, then refresh the portal to generate the remaining names.",
     adminManagementTitle:"Manage teams and players", adminQueueTitle:"Registration status and pending work", adminQueueIntro:"Select a count to view the teams that need attention.", adminNeedsAttention:"Teams needing attention", adminQueueAll:"All teams", adminQueueCaptainPending:"Captain verification pending", adminQueuePaymentPending:"Entry fee pending", adminQueueReady:"Ready to confirm", adminQueueConfirmed:"Confirmed teams", adminQueueViewHint:"View matching teams", adminManagementIntro:"Edit team and captain details. View, edit or remove players within each team.",
      adminVolleyballTeamTitle:"Add a Volleyball team", adminVolleyballTeamIntro:"Enter the complete roster with at least 6 members including the captain. The team will be created as Pending and can be confirmed after verification.", adminVolleyballTeamName:"Team name", adminVolleyballVillage:"Village", adminVolleyballCaptainName:"Captain name", adminVolleyballCaptainFather:"Captain’s father’s name", adminVolleyballCaptainPhone:"Captain’s mobile number", adminVolleyballRosterTitle:"Player list (at least 5 players in addition to the captain)", adminVolleyballPlayerName:"Player name", adminVolleyballPlayerFather:"Father’s name", adminVolleyballPlayerVillage:"Village", adminVolleyballPlayerMobile:"Mobile number (optional)", adminVolleyballAddPlayer:"Add another player", adminVolleyballRemovePlayer:"Remove player", adminVolleyballSubmit:"Add Pending Volleyball team", adminVolleyballCreating:"Adding Volleyball team…", adminVolleyballCreated:"Volleyball team added as Pending. Verify the captain and entry fee before confirming it.", adminVolleyballFailed:"Could not add the Volleyball team: ", adminVolleyballFivePlayers:"A Volleyball team needs at least five player entries in addition to the captain.", adminVolleyballPlayerInvalid:"Enter a valid name, father’s name and village for every player. A hyphen or dash alone is not a valid father’s name.", adminVolleyballMobileInvalid:"A player mobile number is invalid.", adminVolleyballDuplicateMobile:"The captain’s and players’ mobile numbers must be unique.", adminVolleyballPlayerMax:"A team can have up to 40 player records.",
      girlsPendingTeamTitle:"Confirm a Girls’ Volleyball team", girlsPendingTeamIntro:"Add the team to the confirmed list now. Add its player list later. Girls’ Volleyball has no entry fee.", girlsPendingTeamName:"Team name", girlsPendingVillage:"Village", girlsPendingCaptainName:"Captain name", girlsPendingCaptainFather:"Captain’s father’s name", girlsPendingCaptainPhone:"Captain’s mobile number", girlsPendingTeamCreate:"Add confirmed team", girlsPendingTeamCreating:"Adding team…", girlsPendingTeamCreated:"Girls’ Volleyball team added as Confirmed. Its player list is still pending.", girlsPendingTeamFailed:"Could not add the team: ",
@@ -2749,6 +2751,22 @@ function textNeedsScriptConversion(value, language = currentLanguage) {
   return language === "hi" ? hasLatin : hasDevanagari;
 }
 
+async function getDirectoryTranslationFailureMessage(error) {
+  let detail = String(error?.message || "");
+  const response = error?.context;
+  if (response && typeof response.clone === "function") {
+    try {
+      const body = await response.clone().json();
+      detail += " " + String(body?.error || body?.message || "");
+    } catch (_) {
+      // Retain the SDK error message when the response body is not JSON.
+    }
+  }
+  return /no credits available|insufficient credits|credit balance.*(?:empty|low|exhausted)/i.test(detail)
+    ? t("directoryTranslationNoCredits")
+    : t("directoryTranslationUnavailable");
+}
+
 function normalizeDirectoryText(value) {
   return String(value ?? "").replace(/[\r\n]+/g, " ").trim();
 }
@@ -2892,8 +2910,8 @@ async function loadDirectoryTranslations() {
   try {
     const allTranslations = [];
     strings.sort((a,b) => a.localeCompare(b));
-    for (let offset = 0; offset < strings.length; offset += 700) {
-      const batch = strings.slice(offset, offset + 700);
+    for (let offset = 0; offset < strings.length; offset += 40) {
+      const batch = strings.slice(offset, offset + 40);
       const requestKey = targetLanguage + "::transliterate::" + batch.join("\\u0000");
       let request = directoryTranslationInFlight.get(requestKey);
       if (!request) {
@@ -2954,7 +2972,7 @@ async function loadDirectoryTranslations() {
     if (requestId !== directoryTranslationRequestId) return;
     applyAdminTranslationOverrides();
     console.warn("PPL directory script conversion:", error);
-    if (status) { status.hidden = false; status.textContent = t("directoryTranslationUnavailable"); }
+    if (status) { status.hidden = false; status.textContent = await getDirectoryTranslationFailureMessage(error); }
     renderTeams();
     renderPublicFixturesResults();
     if (isAdmin) {
@@ -2970,8 +2988,8 @@ async function loadDirectoryTranslations() {
       try {
         const hindiTranslations = [];
         hindiNameStrings.sort((a,b) => a.localeCompare(b));
-        for (let offset = 0; offset < hindiNameStrings.length; offset += 700) {
-          const batch = hindiNameStrings.slice(offset, offset + 700);
+        for (let offset = 0; offset < hindiNameStrings.length; offset += 40) {
+          const batch = hindiNameStrings.slice(offset, offset + 40);
           const requestKey = "hi::transliterate::" + batch.join("\\u0000");
           let request = directoryTranslationInFlight.get(requestKey);
           if (!request) {
@@ -3000,6 +3018,11 @@ async function loadDirectoryTranslations() {
       } catch (error) {
         if (requestId === directoryTranslationRequestId) {
           console.warn("PPL Hindi name pre-generation:", error);
+          const status = $("#directoryTranslationStatus");
+          if (status) {
+            status.hidden = false;
+            status.textContent = await getDirectoryTranslationFailureMessage(error);
+          }
         }
       }
     }
