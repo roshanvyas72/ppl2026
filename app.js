@@ -3949,7 +3949,7 @@ function renderAdminQueueSummary() {
   const sportFilter = $("#adminManageSport")?.value || "";
   const teams = adminDirectoryTeams.filter((team) => !sportFilter || team.sport === sportFilter);
   const inReview = teams.filter((team) => team.status !== "Rejected" && team.status !== "Confirmed");
-  const requiresPayment = (team) => team.sport !== "Volleyball-Girls";
+  const requiresPayment = (team) => team.sport !== "Volleyball-Girls" && !isAayojakVillage(team.village);
   const captainPending = inReview.filter((team) => !team.captain_verified_at).length;
   const paymentPending = inReview.filter((team) => requiresPayment(team) && !team.payment_verified_at).length;
   const ready = inReview.filter((team) => Boolean(team.captain_verified_at) && (!requiresPayment(team) || Boolean(team.payment_verified_at)) && team.status === "Pending").length;
@@ -4084,8 +4084,8 @@ function renderAdminDirectory() {
   const query = ($("#adminManageSearch")?.value || "").trim().toLocaleLowerCase();
   const teams = adminDirectoryTeams.filter((team) => {
     if (activeAdminQuickFilter === "captain_pending" && (team.status === "Rejected" || team.status === "Confirmed" || team.captain_verified_at)) return false;
-    if (activeAdminQuickFilter === "payment_pending" && (team.status === "Rejected" || team.status === "Confirmed" || team.sport === "Volleyball-Girls" || team.payment_verified_at)) return false;
-    if (activeAdminQuickFilter === "ready" && (team.status !== "Pending" || !team.captain_verified_at || (team.sport !== "Volleyball-Girls" && !team.payment_verified_at))) return false;
+    if (activeAdminQuickFilter === "payment_pending" && (team.status === "Rejected" || team.status === "Confirmed" || team.sport === "Volleyball-Girls" || isAayojakVillage(team.village) || team.payment_verified_at)) return false;
+    if (activeAdminQuickFilter === "ready" && (team.status !== "Pending" || !team.captain_verified_at || (team.sport !== "Volleyball-Girls" && !isAayojakVillage(team.village) && !team.payment_verified_at))) return false;
     if (activeAdminQuickFilter === "confirmed" && team.status !== "Confirmed") return false;
     if (statusFilter && team.status !== statusFilter) return false;
     if (sportFilter && team.sport !== sportFilter) return false;
@@ -4136,10 +4136,11 @@ function renderAdminDirectory() {
               escapeHtml(t("captainChangeReject")) + '</button>' +
           '</div></details>'
       : '';
-    const noEntryFee = team.sport === "Volleyball-Girls";
-    const girlsRosterPending = noEntryFee && team.player_list_received === false;
+    const isGirlsVolleyball = team.sport === "Volleyball-Girls";
+    const noEntryFee = isGirlsVolleyball || isAayojakVillage(team.village);
+    const girlsRosterPending = isGirlsVolleyball && team.player_list_received === false;
     const girlsRosterPlayersReady = players.length >= minimumPlayersForSport("Volleyball-Girls") - 1;
-    const girlsRosterStatusPanel = noEntryFee
+    const girlsRosterStatusPanel = isGirlsVolleyball
       ? '<div class="team-verification-row girls-roster-status-row"><div><strong>' +
           escapeHtml(t("girlsRosterLabel")) + '</strong><small>' +
           escapeHtml(girlsRosterPending ? t("girlsRosterPendingBadge") : t("girlsRosterReceived")) +
