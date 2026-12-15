@@ -311,6 +311,11 @@
       <article class="entry-summary-card"><span id="entryExpectedLabel">कुल अपेक्षित फीस</span><strong id="entryExpectedTotal">₹0</strong></article>
       <article class="entry-summary-card"><span id="entryCollectedLabel">कुल जमा</span><strong id="entryCollectedTotal">₹0</strong></article>
       <article class="entry-summary-card"><span id="entryOutstandingLabel">बाकी राशि</span><strong id="entryOutstandingTotal">₹0</strong></article>
+      <article class="entry-summary-card entry-risk-summary-card">
+        <span id="entryRiskSummaryLabel">आयोजक के जोखिम पर बाकी</span>
+        <strong id="entryOrganiserRiskTotal">₹0</strong>
+        <small>Roshan: <b id="entryRiskRoshanTotal">₹0</b> • Sanjay: <b id="entryRiskSanjayTotal">₹0</b></small>
+      </article>
       <article class="entry-summary-card"><span id="entryLegacyReconcileLabel">पुरानी रसीदों का मिलान बाकी</span><strong id="entryLegacyReconcileTotal">₹0</strong></article>
       <article class="entry-summary-card"><span id="entryRoshanLabel">Roshan ने प्राप्त किए</span><strong id="entryRoshanTotal">₹0</strong></article>
       <article class="entry-summary-card"><span id="entrySanjayLabel">Sanjay ने प्राप्त किए</span><strong id="entrySanjayTotal">₹0</strong></article>
@@ -342,7 +347,7 @@
 
       <section class="panel entry-form-panel">
         <h3 id="entryPaymentHeading">भुगतान दर्ज करें</h3>
-        <p id="entryPaymentIntro" class="muted smalltext">हर रसीद अलग दर्ज करें। आंशिक भुगतान भी स्वीकार है; सिस्टम बाकी राशि अपने आप निकालेगा।</p>
+        <p id="entryPaymentIntro" class="muted smalltext">यहाँ केवल वास्तव में प्राप्त धन की रसीद दर्ज करें। जो फीस अभी नहीं मिली है, उसे टीम एंट्री में आयोजक के जोखिम पर अलग दर्ज करें।</p>
         <form id="entryPaymentForm" class="entry-form-grid">
           <label class="entry-form-wide"><span id="entryPaymentAllocationLabel">भुगतान किस प्रकार दर्ज करना है?</span>
             <select id="entryPaymentAllocation">
@@ -391,6 +396,11 @@
     <section class="entry-register-list-section">
       <div class="section-head"><div><h3 id="entryListHeading">प्रारंभिक टीम एंट्री</h3><p id="entryListIntro" class="muted smalltext">पूर्ण रजिस्ट्रेशन मिलने पर संबंधित Pending टीम को एंट्री से लिंक करें।</p></div></div>
       <div id="entryRegisterList" class="entry-register-list panel"><p class="muted">एंट्री लोड हो रही हैं…</p></div>
+    </section>
+
+    <section class="entry-register-list-section">
+      <div class="section-head"><div><h3 id="entryRiskHistoryHeading">आयोजक के जोखिम पर एंट्री</h3><p id="entryRiskHistoryIntro" class="muted smalltext">यह राशि अभी तक प्राप्त नहीं हुई है। वास्तविक भुगतान दर्ज होने पर जिम्मेदारी अपने आप कम या सेटल होगी।</p></div></div>
+      <div id="entryOrganiserRisksList" class="entry-payments-table-wrap panel"><p class="muted">आयोजक की जिम्मेदारी के रिकॉर्ड लोड हो रहे हैं…</p></div>
     </section>
 
     <section class="entry-register-list-section">
@@ -511,5 +521,5 @@
   </section>
 </div>
 <div id="modal" class="modal" hidden><div class="modalbox"><button type="button" id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button type="button" id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261216-hide-reversed-payments"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261216-organiser-risk-ledger"></script>
 </body></html>
