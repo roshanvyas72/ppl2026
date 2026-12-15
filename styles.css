@@ -1986,3 +1986,18 @@ footer{display:block;padding:24px 18px 22px}
   .admin-pending-review-copy p{font-size:11px}
 }
 
+
+/* Girls Volleyball: confirmed team with a separately tracked player list. */
+.admin-girls-roster-entry{margin:16px 0 20px;border-left:4px solid var(--gold,#d7ad51);display:grid;gap:12px}
+.admin-girls-roster-entry-head h3{margin:0 0 5px}
+.admin-girls-roster-entry-head p{margin:0}
+.admin-girls-roster-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.admin-girls-roster-form label{display:grid;gap:5px;font-size:13px;font-weight:700}
+.admin-girls-roster-form input{width:100%;min-width:0}
+.admin-girls-roster-form button{min-height:42px}
+.admin-girls-roster-entry .message{margin:0}
+.girls-roster-pending-pill{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:3px 8px;border-radius:999px;background:#fff2d9;color:#85540c;font-size:11px;font-weight:800;line-height:1.4}
+.girls-roster-pending-note{margin:0 0 10px;padding:9px 11px;border-radius:9px;background:#fff8e9;color:#79551d;font-size:12px;line-height:1.5}
+.girls-roster-status-row{margin-top:10px}
+@media(max-width:850px){.admin-girls-roster-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.admin-girls-roster-form{grid-template-columns:1fr}.admin-girls-roster-entry{padding:14px}.girls-roster-pending-pill{font-size:10px}}
