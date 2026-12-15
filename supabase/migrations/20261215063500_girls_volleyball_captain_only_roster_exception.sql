@@ -2,7 +2,7 @@
 -- player list is still pending. Once the organiser marks the list as received,
 -- the normal minimum of six members (captain + five player entries) is required.
 -- All other sports retain their existing minimum roster and mobile rules.
- 
+
 create or replace function public.ppl_assert_team_roster_rules(p_team_id uuid)
 returns void
 language plpgsql
@@ -56,11 +56,11 @@ begin
   select
     count(*)::integer,
     count(*) filter (
-      where nullif(regexp_replace(coalesce(p.mobile, ''), '\\D', '', 'g'), '') is null
+      where nullif(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g'), '') is null
     )::integer,
     count(*) filter (
-      where nullif(regexp_replace(coalesce(p.mobile, ''), '\\D', '', 'g'), '') is not null
-        and length(regexp_replace(coalesce(p.mobile, ''), '\\D', '', 'g')) not between 10 and 15
+      where nullif(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g'), '') is not null
+        and length(regexp_replace(coalesce(p.mobile, ''), '\D', '', 'g')) not between 10 and 15
     )::integer
   into v_player_count, v_missing_mobile_count, v_invalid_mobile_count
   from public.ppl_players p
@@ -68,7 +68,7 @@ begin
 
   -- The captain is stored on ppl_teams, separately from ppl_players.
   v_total_member_count := v_player_count + 1;
-  v_captain_mobile := regexp_replace(coalesce(v_captain_phone, ''), '\\D', '', 'g');
+  v_captain_mobile := regexp_replace(coalesce(v_captain_phone, ''), '\D', '', 'g');
 
   -- Only Girls Volleyball may bypass the minimum, and only while its player
   -- list is explicitly pending. The captain record is still mandatory.
