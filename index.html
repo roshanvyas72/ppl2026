@@ -250,6 +250,19 @@
 <div id="adminTabManagement" class="admin-tab-panel">
 <div class="section-head admin-management-head"><div><h2 id="adminManagementTitle">टीम और खिलाड़ी प्रबंधन</h2><p id="adminManagementIntro" class="muted">टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।</p></div></div>
 <section id="adminQueueSummary" class="admin-queue-summary" aria-labelledby="adminQueueTitle"><div class="admin-queue-summary-head"><div><h3 id="adminQueueTitle">रजिस्ट्रेशन की स्थिति और लंबित काम</h3><p id="adminQueueIntro" class="muted">किसी काउंट पर टैप करके संबंधित टीमों की सूची देखें।</p></div><span id="adminNeedsAttention" class="admin-needs-attention" aria-live="polite"></span></div><div id="adminQueueGrid" class="admin-queue-grid"></div></section>
+<section class="admin-girls-roster-entry panel" aria-labelledby="adminGirlsPendingTeamTitle">
+  <div class="admin-girls-roster-entry-head"><h3 id="adminGirlsPendingTeamTitle">बालिका वॉलीबॉल टीम को कन्फर्म करें</h3>
+    <p id="adminGirlsPendingTeamIntro" class="muted smalltext">टीम को अभी कन्फर्म सूची में जोड़ें। खिलाड़ी सूची बाद में जोड़ें; एंट्री फीस पूरी तरह निःशुल्क है।</p></div>
+  <form id="adminGirlsPendingTeamForm" class="admin-girls-roster-form">
+    <label><span id="girlsPendingTeamNameLabel">टीम का नाम</span><input id="girlsPendingTeamName" maxlength="80" required></label>
+    <label><span id="girlsPendingVillageLabel">गाँव</span><input id="girlsPendingVillage" maxlength="80" required></label>
+    <label><span id="girlsPendingCaptainNameLabel">कप्तान का नाम</span><input id="girlsPendingCaptainName" maxlength="100" required></label>
+    <label><span id="girlsPendingCaptainFatherLabel">कप्तान के पिता का नाम</span><input id="girlsPendingCaptainFather" maxlength="100" required></label>
+    <label><span id="girlsPendingCaptainPhoneLabel">कप्तान का मोबाइल नंबर</span><input id="girlsPendingCaptainPhone" type="tel" inputmode="tel" maxlength="18" autocomplete="tel" required></label>
+    <button id="girlsPendingTeamSubmit" type="submit" class="primary">कन्फर्म टीम जोड़ें</button>
+  </form>
+  <p id="girlsPendingTeamFeedback" class="message" aria-live="polite"></p>
+</section>
 <div class="admin-management-toolbar"><label><span id="adminSportLabel">खेल</span><select id="adminManageSport"><option value="">सभी खेल</option><option value="Cricket">Cricket</option><option value="Volleyball">Volleyball</option><option value="Shooting Ball">Shooting Ball</option><option value="Volleyball-Girls">Volleyball – Girls</option></select></label><label><span id="adminSearchLabel">खोजें</span><input id="adminManageSearch" type="search" placeholder="टीम, कप्तान या खिलाड़ी खोजें"></label><label class="admin-status-filter"><span id="adminStatusLabel">स्थिति</span><select id="adminStatus"><option value="">सभी स्थितियाँ</option><option value="Pending">लंबित</option><option value="Confirmed">पुष्ट</option><option value="Rejected">अस्वीकृत</option></select></label></div><div id="adminEditor" class="panel admin-editor" hidden></div><p id="adminVerificationMessage" class="message" aria-live="polite"></p><div id="adminList" class="admin-management-list panel"></div>
 </div>
 <div id="adminTabCaptainUpdates" class="admin-tab-panel" hidden>
