@@ -17,6 +17,7 @@ Backend: Supabase PostgreSQL and Auth.
 - Cricket entry fee: **₹1,100**.
 - Volleyball entry fee: **₹500**.
 - Shooting Ball entry fee: **₹500**.
+- **Aayojak village fee waiver:** All teams whose village is **Mehro Ka Guda** are exempt from entry fees in Cricket, Volleyball and Shooting Ball (₹0). This waiver is village-based and does not depend on the sport. Girls’ Volleyball remains free for teams from every village.
 - UPI payment options on the portal:
   - **Sanjay Pushkarna:** 8107971532 (`8107971532@ibl`)
   - **Roshan Vyas:** 8947075154 (`8947075154@yescred`)
