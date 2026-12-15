@@ -95,6 +95,7 @@ Run these migrations in Supabase SQL Editor, in this order:
 23. `supabase/migrations/20261215042522_girls_volleyball_confirmed_with_roster_pending.sql` — adds the Girls’ Volleyball admin workflow for confirming teams before their player list is received.
 24. `supabase/migrations/20261215063500_girls_volleyball_captain_only_roster_exception.sql` — allows those Girls’ Volleyball teams to be saved with the captain only while the player list is pending; restores the six-member minimum when the list is marked received.
 25. `supabase/migrations/20261215174500_aayojak_village_confirmation_fee_waiver.sql` — allows Mehro Ka Guda teams in Cricket, Volleyball and Shooting Ball to be confirmed without payment verification, while retaining mandatory captain verification.
+26. `supabase/migrations/20261216001500_admin_add_volleyball_team.sql` — adds an organiser-only workflow to create a complete regular Volleyball team as Pending, requiring the captain plus at least five players and reusing existing player validation, duplicate review and fee-ledger logic.
 
 It creates:
 - `ppl_public_players`, a public view showing confirmed player names, fathers’ names and villages only. Captain/player mobile numbers and other private registration fields are excluded from this public view.
