@@ -410,7 +410,7 @@ const LANGUAGE_TEXT = {
     directoryTeamCount:"{count} टीमें", playerDirectorySummary:"{players} खिलाड़ी • {teams} टीमें",
     directoryTranslationUnavailable:"कुछ नामों का भाषा रूपांतरण अभी उपलब्ध नहीं है; मूल प्रविष्टि दिखाई जा रही है।",
     adminManagementTitle:"टीम और खिलाड़ी प्रबंधन", adminQueueTitle:"रजिस्ट्रेशन की स्थिति और लंबित काम", adminQueueIntro:"किसी काउंट पर टैप करके संबंधित टीमों की सूची देखें।", adminNeedsAttention:"ध्यान देने योग्य टीमें", adminQueueAll:"कुल टीमें", adminQueueCaptainPending:"कप्तान सत्यापन बाकी", adminQueuePaymentPending:"फीस सत्यापन बाकी", adminQueueReady:"पुष्टि के लिए तैयार", adminQueueConfirmed:"कन्फर्म टीमें", adminQueueViewHint:"टीमों की सूची देखें", adminManagementIntro:"टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।",
-     girlsPendingTeamTitle:"बालिका वॉलीबॉल टीम को कन्फर्म करें", girlsPendingTeamIntro:"टीम को अभी कन्फर्म सूची में जोड़ें। खिलाड़ी सूची बाद में जोड़ें; एंट्री फीस पूरी तरह निःशुल्क है।", girlsPendingTeamName:"टीम का नाम", girlsPendingVillage:"गाँव", girlsPendingCaptainName:"कप्तान का नाम", girlsPendingCaptainFather:"कप्तान के पिता का नाम", girlsPendingCaptainPhone:"कप्तान का मोबाइल नंबर", girlsPendingTeamCreate:"कन्फर्म टीम जोड़ें", girlsPendingTeamCreating:"टीम जोड़ी जा रही है…", girlsPendingTeamCreated:"बालिका वॉलीबॉल टीम कन्फर्म जोड़ दी गई है। खिलाड़ी सूची अभी लंबित है।", girlsPendingTeamFailed:"टीम नहीं जोड़ी जा सकी: ",
+     adminVolleyballTeamTitle:"नई वॉलीबॉल टीम जोड़ें", adminVolleyballTeamIntro:"कप्तान सहित कम से कम 6 सदस्यों की पूरी सूची भरें। टीम Pending स्थिति में बनेगी; सत्यापन के बाद ही Confirm करें।", adminVolleyballTeamName:"टीम का नाम", adminVolleyballVillage:"गाँव", adminVolleyballCaptainName:"कप्तान का नाम", adminVolleyballCaptainFather:"कप्तान के पिता का नाम", adminVolleyballCaptainPhone:"कप्तान का मोबाइल नंबर", adminVolleyballRosterTitle:"खिलाड़ी सूची (कप्तान के अतिरिक्त कम से कम 5 खिलाड़ी)", adminVolleyballPlayerName:"खिलाड़ी का नाम", adminVolleyballPlayerFather:"पिता का नाम", adminVolleyballPlayerVillage:"गाँव", adminVolleyballPlayerMobile:"मोबाइल नंबर (वैकल्पिक)", adminVolleyballAddPlayer:"एक और खिलाड़ी जोड़ें", adminVolleyballRemovePlayer:"खिलाड़ी हटाएँ", adminVolleyballSubmit:"Pending वॉलीबॉल टीम जोड़ें", adminVolleyballCreating:"वॉलीबॉल टीम जोड़ी जा रही है…", adminVolleyballCreated:"वॉलीबॉल टीम Pending स्थिति में जोड़ दी गई है। कप्तान और भुगतान सत्यापन पूरा होने के बाद Confirm करें।", adminVolleyballFailed:"वॉलीबॉल टीम नहीं जोड़ी जा सकी: ", adminVolleyballFivePlayers:"वॉलीबॉल टीम में कप्तान के अतिरिक्त कम से कम 5 खिलाड़ियों की जानकारी आवश्यक है।", adminVolleyballPlayerInvalid:"हर खिलाड़ी का नाम, पिता का नाम और गाँव सही भरें। पिता के नाम में केवल हाइफ़न या डैश न डालें।", adminVolleyballMobileInvalid:"किसी खिलाड़ी का मोबाइल नंबर सही नहीं है।", adminVolleyballDuplicateMobile:"कप्तान और खिलाड़ियों के मोबाइल नंबर दोहराए नहीं जा सकते।", adminVolleyballPlayerMax:"एक टीम में अधिकतम 40 खिलाड़ी रिकॉर्ड जोड़े जा सकते हैं।",\n     girlsPendingTeamTitle:"बालिका वॉलीबॉल टीम को कन्फर्म करें", girlsPendingTeamIntro:"टीम को अभी कन्फर्म सूची में जोड़ें। खिलाड़ी सूची बाद में जोड़ें; एंट्री फीस पूरी तरह निःशुल्क है।", girlsPendingTeamName:"टीम का नाम", girlsPendingVillage:"गाँव", girlsPendingCaptainName:"कप्तान का नाम", girlsPendingCaptainFather:"कप्तान के पिता का नाम", girlsPendingCaptainPhone:"कप्तान का मोबाइल नंबर", girlsPendingTeamCreate:"कन्फर्म टीम जोड़ें", girlsPendingTeamCreating:"टीम जोड़ी जा रही है…", girlsPendingTeamCreated:"बालिका वॉलीबॉल टीम कन्फर्म जोड़ दी गई है। खिलाड़ी सूची अभी लंबित है।", girlsPendingTeamFailed:"टीम नहीं जोड़ी जा सकी: ",
      girlsRosterLabel:"खिलाड़ी सूची", girlsRosterPendingShort:"सूची लंबित", girlsRosterPendingBadge:"खिलाड़ी सूची लंबित", girlsRosterPublicPending:"पूरी खिलाड़ी सूची अभी प्राप्त नहीं हुई है। कप्तान का विवरण दिखाया जा रहा है।", girlsRosterAdminPendingCount:"कप्तान दर्ज • खिलाड़ी सूची लंबित", girlsRosterReceived:"सूची प्राप्त", girlsRosterMarkReceived:"खिलाड़ी सूची प्राप्त चिह्नित करें", girlsRosterMarkPending:"फिर से लंबित करें", girlsRosterMarkReceivedDone:"बालिका वॉलीबॉल की खिलाड़ी सूची प्राप्त चिह्नित हो गई।", girlsRosterMarkPendingDone:"बालिका वॉलीबॉल की खिलाड़ी सूची फिर लंबित कर दी गई।", girlsRosterMarkFailed:"खिलाड़ी सूची की स्थिति अपडेट नहीं हो सकी: ", girlsRosterNeedPlayers:"सूची प्राप्त चिह्नित करने से पहले कम से कम पाँच अन्य खिलाड़ियों के रिकॉर्ड जोड़ें।",
     adminTabManagement:"टीम एवं खिलाड़ी", adminTabCaptainUpdates:"कप्तान अपडेट",
     adminPendingReviewsTitle:"आयोजक की समीक्षा बाकी", adminPendingReviewsIntro:"लंबित अपडेट देखने और निर्णय लेने के लिए नीचे चुनें।", adminPendingCaptainLabel:"कप्तान अपडेट", adminPendingDuplicateLabel:"डुप्लिकेट खिलाड़ी", adminReviewOpen:"समीक्षा करें",
@@ -738,7 +738,7 @@ slotLabel:"स्लॉट",
     directoryTeamCount:"{count} teams", playerDirectorySummary:"{players} players • {teams} teams",
     directoryTranslationUnavailable:"Some names could not be converted; their original entries are shown.",
     adminManagementTitle:"Manage teams and players", adminQueueTitle:"Registration status and pending work", adminQueueIntro:"Select a count to view the teams that need attention.", adminNeedsAttention:"Teams needing attention", adminQueueAll:"All teams", adminQueueCaptainPending:"Captain verification pending", adminQueuePaymentPending:"Entry fee pending", adminQueueReady:"Ready to confirm", adminQueueConfirmed:"Confirmed teams", adminQueueViewHint:"View matching teams", adminManagementIntro:"Edit team and captain details. View, edit or remove players within each team.",
-     girlsPendingTeamTitle:"Confirm a Girls’ Volleyball team", girlsPendingTeamIntro:"Add the team to the confirmed list now. Add its player list later. Girls’ Volleyball has no entry fee.", girlsPendingTeamName:"Team name", girlsPendingVillage:"Village", girlsPendingCaptainName:"Captain name", girlsPendingCaptainFather:"Captain’s father’s name", girlsPendingCaptainPhone:"Captain’s mobile number", girlsPendingTeamCreate:"Add confirmed team", girlsPendingTeamCreating:"Adding team…", girlsPendingTeamCreated:"Girls’ Volleyball team added as Confirmed. Its player list is still pending.", girlsPendingTeamFailed:"Could not add the team: ",
+     adminVolleyballTeamTitle:"Add a Volleyball team", adminVolleyballTeamIntro:"Enter the complete roster with at least 6 members including the captain. The team will be created as Pending and can be confirmed after verification.", adminVolleyballTeamName:"Team name", adminVolleyballVillage:"Village", adminVolleyballCaptainName:"Captain name", adminVolleyballCaptainFather:"Captain’s father’s name", adminVolleyballCaptainPhone:"Captain’s mobile number", adminVolleyballRosterTitle:"Player list (at least 5 players in addition to the captain)", adminVolleyballPlayerName:"Player name", adminVolleyballPlayerFather:"Father’s name", adminVolleyballPlayerVillage:"Village", adminVolleyballPlayerMobile:"Mobile number (optional)", adminVolleyballAddPlayer:"Add another player", adminVolleyballRemovePlayer:"Remove player", adminVolleyballSubmit:"Add Pending Volleyball team", adminVolleyballCreating:"Adding Volleyball team…", adminVolleyballCreated:"Volleyball team added as Pending. Verify the captain and entry fee before confirming it.", adminVolleyballFailed:"Could not add the Volleyball team: ", adminVolleyballFivePlayers:"A Volleyball team needs at least five player entries in addition to the captain.", adminVolleyballPlayerInvalid:"Enter a valid name, father’s name and village for every player. A hyphen or dash alone is not a valid father’s name.", adminVolleyballMobileInvalid:"A player mobile number is invalid.", adminVolleyballDuplicateMobile:"The captain’s and players’ mobile numbers must be unique.", adminVolleyballPlayerMax:"A team can have up to 40 player records.",\n     girlsPendingTeamTitle:"Confirm a Girls’ Volleyball team", girlsPendingTeamIntro:"Add the team to the confirmed list now. Add its player list later. Girls’ Volleyball has no entry fee.", girlsPendingTeamName:"Team name", girlsPendingVillage:"Village", girlsPendingCaptainName:"Captain name", girlsPendingCaptainFather:"Captain’s father’s name", girlsPendingCaptainPhone:"Captain’s mobile number", girlsPendingTeamCreate:"Add confirmed team", girlsPendingTeamCreating:"Adding team…", girlsPendingTeamCreated:"Girls’ Volleyball team added as Confirmed. Its player list is still pending.", girlsPendingTeamFailed:"Could not add the team: ",
      girlsRosterLabel:"Player list", girlsRosterPendingShort:"List pending", girlsRosterPendingBadge:"Player list pending", girlsRosterPublicPending:"The complete player list has not yet been received. The captain’s details are shown.", girlsRosterAdminPendingCount:"Captain recorded • Player list pending", girlsRosterReceived:"List received", girlsRosterMarkReceived:"Mark player list received", girlsRosterMarkPending:"Reopen as pending", girlsRosterMarkReceivedDone:"Girls’ Volleyball player list marked as received.", girlsRosterMarkPendingDone:"Girls’ Volleyball player list moved back to pending.", girlsRosterMarkFailed:"Could not update player-list status: ", girlsRosterNeedPlayers:"Add at least five additional player records before marking the list as received.",
     adminTabManagement:"Teams & Players", adminTabCaptainUpdates:"Captain Updates",
     adminPendingReviewsTitle:"Organiser review required", adminPendingReviewsIntro:"Open either queue to review and resolve its pending items.", adminPendingCaptainLabel:"Captain Updates", adminPendingDuplicateLabel:"Duplicate Players", adminReviewOpen:"Review now",
@@ -1197,7 +1197,7 @@ function applyLanguage(language) {
     ["#pushNotificationBack","mobileAlertsBack"],
     ["#adminManagementTitle","adminManagementTitle"],
     ["#adminManagementIntro","adminManagementIntro"],
-    ["#adminGirlsPendingTeamTitle","girlsPendingTeamTitle"],
+    ["#adminVolleyballTeamTitle","adminVolleyballTeamTitle"], ["#adminVolleyballTeamIntro","adminVolleyballTeamIntro"],\n    ["#adminVolleyballTeamNameLabel","adminVolleyballTeamName"], ["#adminVolleyballVillageLabel","adminVolleyballVillage"],\n    ["#adminVolleyballCaptainNameLabel","adminVolleyballCaptainName"], ["#adminVolleyballCaptainFatherLabel","adminVolleyballCaptainFather"],\n    ["#adminVolleyballCaptainPhoneLabel","adminVolleyballCaptainPhone"], ["#adminVolleyballRosterTitle","adminVolleyballRosterTitle"],\n    ["#adminVolleyballAddPlayer","adminVolleyballAddPlayer"], ["#adminVolleyballTeamSubmit","adminVolleyballSubmit"],\n    ["#adminGirlsPendingTeamTitle","girlsPendingTeamTitle"],
     ["#adminGirlsPendingTeamIntro","girlsPendingTeamIntro"],
     ["#girlsPendingTeamNameLabel","girlsPendingTeamName"],
     ["#girlsPendingVillageLabel","girlsPendingVillage"],
@@ -1297,7 +1297,7 @@ function applyLanguage(language) {
     const element = $(selector);
     if (element) element.textContent = t(key);
   });
-  syncOrganiserLoginEntries();
+  $("[data-volleyball-translation-key]").forEach(element => {\n    element.textContent = t(element.dataset.volleyballTranslationKey);\n  });\n  $("[data-volleyball-remove-player]").forEach(button => {\n    button.title = t("adminVolleyballRemovePlayer");\n    button.setAttribute("aria-label", t("adminVolleyballRemovePlayer"));\n  });\n  syncOrganiserLoginEntries();
   applyEntryInfoLanguage();
   if (isAdmin) renderAdminEntryRegister();
   renderWhatsAppEntryList();
@@ -4602,6 +4602,140 @@ async function createProvisionalEntry(event) {
   }
 }
 
+function addAdminVolleyballTeamPlayerRow() {
+  const container = $("#adminVolleyballPlayerRows");
+  if (!container) return;
+  if (container.children.length >= 40) {
+    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballPlayerMax"), true);
+    return;
+  }
+
+  const row = document.createElement("div");
+  row.className = "admin-volleyball-player-row";
+  const fields = [
+    ["adminVolleyballPlayerName", "name", 100, true],
+    ["adminVolleyballPlayerFather", "father_name", 100, true],
+    ["adminVolleyballPlayerVillage", "village", 80, true],
+    ["adminVolleyballPlayerMobile", "mobile", 18, false]
+  ];
+  fields.forEach(([labelKey, key, maxLength, required]) => {
+    const label = document.createElement("label");
+    const caption = document.createElement("span");
+    caption.dataset.volleyballTranslationKey = labelKey;
+    caption.textContent = t(labelKey);
+    const input = document.createElement("input");
+    input.type = key === "mobile" ? "tel" : "text";
+    input.className = "admin-volleyball-player-" + key.replace("_", "-");
+    input.maxLength = maxLength;
+    input.autocomplete = "off";
+    if (key === "mobile") input.inputMode = "tel";
+    if (required) input.required = true;
+    label.append(caption, input);
+    row.append(label);
+  });
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "small outline admin-volleyball-remove-player";
+  remove.dataset.volleyballRemovePlayer = "true";
+  remove.textContent = "×";
+  remove.title = t("adminVolleyballRemovePlayer");
+  remove.setAttribute("aria-label", t("adminVolleyballRemovePlayer"));
+  remove.addEventListener("click", () => {
+    if (container.children.length > 5) {
+      row.remove();
+      updateAdminVolleyballPlayerRowControls();
+    }
+  });
+  row.append(remove);
+  container.append(row);
+  updateAdminVolleyballPlayerRowControls();
+}
+
+function updateAdminVolleyballPlayerRowControls() {
+  const container = $("#adminVolleyballPlayerRows");
+  if (!container) return;
+  const canRemove = container.children.length > 5;
+  container.querySelectorAll("[data-volleyball-remove-player]").forEach(button => {
+    button.disabled = !canRemove;
+  });
+}
+
+async function createAdminVolleyballTeam(event) {
+  event.preventDefault();
+  if (!isAdmin) return;
+
+  const form = $("#adminVolleyballTeamForm");
+  const button = $("#adminVolleyballTeamSubmit");
+  const captainPhone = normalisePhone($("#adminVolleyballCaptainPhone").value);
+  const captainFather = $("#adminVolleyballCaptainFather").value.trim();
+  const rows = $("#adminVolleyballPlayerRows .admin-volleyball-player-row");
+  const players = rows.map(row => ({
+    name: row.querySelector(".admin-volleyball-player-name")?.value.trim() || "",
+    father_name: row.querySelector(".admin-volleyball-player-father-name")?.value.trim() || "",
+    village: row.querySelector(".admin-volleyball-player-village")?.value.trim() || "",
+    mobile: rawMobileDigits(row.querySelector(".admin-volleyball-player-mobile")?.value || "")
+  }));
+
+  if (!captainPhone) {
+    showMessage("#adminVolleyballTeamFeedback", t("adminMobileError"), true);
+    return;
+  }
+  if (!isValidFatherName(captainFather)) {
+    showMessage("#adminVolleyballTeamFeedback", t("invalidFatherName"), true);
+    return;
+  }
+  if (players.length < 5) {
+    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballFivePlayers"), true);
+    return;
+  }
+  if (players.some(player =>
+    player.name.length < 2 || player.name.length > 100 ||
+    !isValidFatherName(player.father_name) ||
+    player.village.length < 2 || player.village.length > 80
+  )) {
+    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballPlayerInvalid"), true);
+    return;
+  }
+  if (players.some(player => !isValidPlayerMobile(player.mobile))) {
+    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballMobileInvalid"), true);
+    return;
+  }
+  const mobileIssue = findRosterMobileIssue(players, captainPhone, $("#adminVolleyballCaptainName").value.trim());
+  if (mobileIssue) {
+    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballDuplicateMobile"), true);
+    return;
+  }
+
+  setBusy(button, true, t("adminVolleyballCreating"));
+  try {
+    const { data, error } = await supabaseClient.rpc("ppl_admin_create_volleyball_team", {
+      p_team_name: $("#adminVolleyballTeamName").value.trim(),
+      p_village: $("#adminVolleyballVillage").value.trim(),
+      p_captain_name: $("#adminVolleyballCaptainName").value.trim(),
+      p_captain_father_name: captainFather,
+      p_captain_phone: captainPhone,
+      p_players: players
+    });
+    if (error) throw error;
+
+    form.reset();
+    $("#adminVolleyballPlayerRows").replaceChildren();
+    for (let i = 0; i < 5; i++) addAdminVolleyballTeamPlayerRow();
+    await loadAdmin();
+    await loadPublicData();
+    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballCreated"));
+    $("#adminManageSport").value = "Volleyball";
+    $("#adminStatus").value = "Pending";
+    activeAdminQuickFilter = "all";
+    renderAdminDirectory();
+  } catch (error) {
+    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballFailed") + (error.message || ""), true);
+  } finally {
+    if (button?.isConnected) setBusy(button, false);
+  }
+}
+
 async function createGirlsTeamWithPendingRoster(event) {
   event.preventDefault();
   if (!isAdmin) return;
@@ -5356,7 +5490,7 @@ $("#adminCaptainUpdatesList").addEventListener("click", (event) => {
 });
 $("#refreshCaptainUpdates").addEventListener("click", refreshCaptainUpdatesFromButton);
 $("#entryCreateForm").addEventListener("submit", createProvisionalEntry);
-$("#adminGirlsPendingTeamForm").addEventListener("submit", (event) => {
+$("#adminVolleyballTeamForm").addEventListener("submit", (event) => {\n  createAdminVolleyballTeam(event).catch(error => {\n    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballFailed") + (error?.message || ""), true);\n  });\n});\n$("#adminVolleyballAddPlayer").addEventListener("click", addAdminVolleyballTeamPlayerRow);\nfor (let i = 0; i < 5; i++) addAdminVolleyballTeamPlayerRow();\n$("#adminGirlsPendingTeamForm").addEventListener("submit", (event) => {
   createGirlsTeamWithPendingRoster(event).catch(error => {
     showMessage("#girlsPendingTeamFeedback",t("girlsPendingTeamFailed") + (error?.message || ""),true);
   });
