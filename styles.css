@@ -2046,3 +2046,6 @@ footer{display:block;padding:24px 18px 22px}
   .entry-payment-actions{min-width:150px}
 }
 
+
+.entry-risk-amount-field{display:grid;gap:3px;min-width:112px;flex:0 1 132px;font-size:11px;font-weight:700;color:var(--muted,#6d7280)}
+.entry-risk-amount-field input{width:100%;min-width:0}
