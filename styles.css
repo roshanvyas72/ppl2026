@@ -2021,3 +2021,28 @@ footer{display:block;padding:24px 18px 22px}
 .girls-roster-status-row{margin-top:10px}
 @media(max-width:850px){.admin-girls-roster-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.admin-girls-roster-form{grid-template-columns:1fr}.admin-girls-roster-entry{padding:14px}.girls-roster-pending-pill{font-size:10px}}
+
+/* Organiser-risk ledger controls and liability summary. */
+.entry-risk-summary{display:grid;gap:3px;margin-top:10px;padding:9px 11px;border-left:3px solid var(--gold,#c99b42);background:rgba(201,155,66,.08);border-radius:7px}
+.entry-risk-summary strong{font-size:13px}
+.entry-risk-summary small{color:var(--muted,#6d7280);font-size:12px}
+.entry-risk-control,.entry-risk-convert-control{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px}
+.entry-risk-control select,.entry-risk-convert-control select{min-width:150px;max-width:100%;flex:1 1 150px}
+.entry-risk-control input{width:118px;max-width:100%}
+.entry-risk-control button,.entry-risk-convert-control button{white-space:nowrap}
+.entry-payment-actions{display:grid;gap:7px;min-width:175px}
+.entry-payment-actions>button{justify-self:start}
+.entry-risk-convert-control{margin-top:0;align-items:stretch}
+.entry-risk-convert-control select{min-width:135px}
+.entry-risk-convert-control button{font-size:11px}
+.entry-risk-summary-card small{display:block;margin-top:5px;color:var(--muted,#6d7280);font-size:11px}
+.entry-risk-summary-card small b{color:var(--text,#242424);font-weight:800}
+.entry-risk-settled{opacity:.7}
+.entry-risk-open td:last-child{font-weight:700}
+@media(max-width:600px){
+  .entry-risk-control,.entry-risk-convert-control{align-items:stretch}
+  .entry-risk-control select,.entry-risk-convert-control select{flex-basis:100%;width:100%}
+  .entry-risk-control input{flex:1 1 100%;width:100%}
+  .entry-payment-actions{min-width:150px}
+}
+
