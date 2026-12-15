@@ -1773,6 +1773,10 @@ async function adminLogin(event) {
     });
     if (error) throw error;
     currentSession = data.session;
+    // A fresh sign-in must perform a fresh allowlist check, even if an older
+    // browser session previously set isAdmin=true.
+    isAdmin = false;
+    adminSessionRestorePromise = null;
     const authorised = await restoreAdminSession(data.session, true);
     if (!authorised) throw new Error(t("notAdmin"));
     showMessage("#adminLoginMsg", t("organiserSignedIn"));
@@ -1832,9 +1836,13 @@ async function checkAdminAccess() {
   isAdmin = false;
   syncOrganiserLoginEntries();
   const { data, error } = await supabaseClient.rpc("ppl_is_admin");
-  if (error || data !== true) {
+  if (error) {
     removeAdminNav();
-    return;
+    throw new Error("Could not verify organiser access: " + error.message);
+  }
+  if (data !== true) {
+    removeAdminNav();
+    return false;
   }
   isAdmin = true;
   syncOrganiserLoginEntries();
@@ -1855,8 +1863,30 @@ async function checkAdminAccess() {
     const adminButton = $('#nav [data-view="admin"]');
     if (adminButton) adminButton.insertAdjacentElement("afterend", alertsButton);
   }
-  await loadAdmin();
-  await loadDuplicateQueue();
+
+  // Authentication and organiser authorisation are complete at this point.
+  // A secondary dashboard query must not turn a valid login into a login failure.
+  const loadWarnings = [];
+  try {
+    const loaded = await loadAdmin();
+    if (loaded === false) loadWarnings.push("team dashboard data");
+  } catch (loadError) {
+    console.error("Organiser access verified, but the team dashboard did not finish loading:", loadError);
+    loadWarnings.push("team dashboard data");
+  }
+  try {
+    await loadDuplicateQueue();
+  } catch (loadError) {
+    console.error("Organiser access verified, but duplicate review data did not finish loading:", loadError);
+    loadWarnings.push("duplicate review data");
+  }
+  if (loadWarnings.length) {
+    const message = currentLanguage === "hi"
+      ? "आयोजक लॉगिन सफल है। कुछ डैशबोर्ड डेटा लोड नहीं हुआ: " + loadWarnings.join(", ")
+      : "Organiser login verified. Some dashboard data did not load: " + loadWarnings.join(", ");
+    showMessage("#adminVerificationMessage", message, true);
+  }
+  return true;
 }
 
 function removeAdminNav() {
