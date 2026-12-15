@@ -4524,12 +4524,22 @@ function renderAdminEntryRegister() {
 
   const history = $("#entryPaymentsList");
   if (!history) return;
-  if (!adminEntryPayments.length) {
+  // Keep the immutable reversed receipt in the database/audit ledger, but do not
+  // show payment rows belonging to withdrawn duplicate register entries here.
+  const withdrawnEntryIds = new Set(
+    adminProvisionalEntries
+      .filter(entry => entry.entry_status === "withdrawn")
+      .map(entry => String(entry.id))
+  );
+  const visibleHistoryPayments = adminEntryPayments.filter(payment =>
+    !payment.entry_id || !withdrawnEntryIds.has(String(payment.entry_id))
+  );
+  if (!visibleHistoryPayments.length) {
     history.innerHTML = '<p class="muted">' + escapeHtml(t("entryPaymentHistoryEmpty")) + '</p>';
   } else {
     history.innerHTML = '<table class="entry-payments-table"><thead><tr>' +
       ['entryTableDate','entryTableTeam','entryTableSport','entryTableAmount','entryTableCollector','entryTableMode','entryTableStatus','entryTableAction'].map(key=>'<th>'+escapeHtml(t(key))+'</th>').join("") +
-      '</tr></thead><tbody>' + adminEntryPayments.map(payment => {
+      '</tr></thead><tbody>' + visibleHistoryPayments.map(payment => {
         const reversed = payment.payment_status==="reversed";
         const modeText = payment.payment_mode + (payment.transaction_reference ? '<small>'+escapeHtml(payment.transaction_reference)+'</small>' : '');
         const dateText = formatVerificationTimestamp(payment.received_at);
