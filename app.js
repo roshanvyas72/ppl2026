@@ -3494,7 +3494,9 @@ function renderWhatsAppEntryList() {
         const rawName = String(entry.team_name || "").replace(/[\r\n]+/g, " ").trim();
         if (!rawName) return "";
         const name = directoryText(rawName).replace(/\s+/g, " ").trim();
-        const labels = entry.progressLabels || [];
+        // Girls' Volleyball entry-list rows show only the team name.
+        // Do not append roster progress or the no-entry-fee label for this sport.
+        const labels = entry.sport === "Volleyball-Girls" ? [] : (entry.progressLabels || []);
         const statusText = labels.length ? " (" + labels.join(" • ") + ")" : "";
         const provisionalText = entry.isProvisionalEntry ? " (प्रारंभिक)" : "";
         return name + provisionalText + statusText;
