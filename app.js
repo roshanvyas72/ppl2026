@@ -4589,7 +4589,8 @@ function renderAdminEntryRegister() {
       .map(entry => String(entry.id))
   );
   const visibleHistoryPayments = adminEntryPayments.filter(payment =>
-    !payment.entry_id || !withdrawnEntryIds.has(String(payment.entry_id))
+    payment.payment_status !== "reversed" &&
+    (!payment.entry_id || !withdrawnEntryIds.has(String(payment.entry_id)))
   );
   if (!visibleHistoryPayments.length) {
     history.innerHTML = '<p class="muted">' + escapeHtml(t("entryPaymentHistoryEmpty")) + '</p>';
