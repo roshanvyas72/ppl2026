@@ -1304,10 +1304,10 @@ function applyLanguage(language) {
     const element = $(selector);
     if (element) element.textContent = t(key);
   });
-  $("[data-volleyball-translation-key]").forEach(element => {
+  $$("[data-volleyball-translation-key]").forEach(element => {
     element.textContent = t(element.dataset.volleyballTranslationKey);
   });
-  $("[data-volleyball-remove-player]").forEach(button => {
+  $$("[data-volleyball-remove-player]").forEach(button => {
     button.title = t("adminVolleyballRemovePlayer");
     button.setAttribute("aria-label", t("adminVolleyballRemovePlayer"));
   });
@@ -4683,7 +4683,7 @@ async function createAdminVolleyballTeam(event) {
   const button = $("#adminVolleyballTeamSubmit");
   const captainPhone = normalisePhone($("#adminVolleyballCaptainPhone").value);
   const captainFather = $("#adminVolleyballCaptainFather").value.trim();
-  const rows = $("#adminVolleyballPlayerRows .admin-volleyball-player-row");
+  const rows = $$("#adminVolleyballPlayerRows .admin-volleyball-player-row");
   const players = rows.map(row => ({
     name: row.querySelector(".admin-volleyball-player-name")?.value.trim() || "",
     father_name: row.querySelector(".admin-volleyball-player-father-name")?.value.trim() || "",
