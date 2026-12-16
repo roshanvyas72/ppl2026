@@ -53,6 +53,7 @@ let adminEntryRisks = [];
 let adminEntrySummary = {};
 let adminDuplicateScanMatches = [];
 let adminDuplicateScanRecordCount = 0;
+let adminDuplicateMeetingRegister = null;
 let directoryTextTranslations = new Map();
 let scheduleTextTranslations = new Map();
 let adminTranslations = [];
@@ -4434,14 +4435,59 @@ function getAdminDuplicatePairIdentity(match) {
   };
 }
 
+function duplicateMeetingLabel(key) {
+  const labels = {
+    confirmed: { en:"Confirmed Duplicate", hi:"डुप्लीकेट की पुष्टि" },
+    pending: { en:"Pending Verification", hi:"सत्यापन लंबित" },
+    notDuplicate: { en:"Not Duplicate", hi:"डुप्लीकेट नहीं" },
+    conflict: { en:"Conflicting Decisions", hi:"निर्णयों में अंतर" },
+    caseLabel: { en:"Case", hi:"प्रकरण" },
+    fullScan: { en:"Full Player Scan", hi:"सभी खिलाड़ियों की जाँच" },
+    registrationAlert: { en:"Registration Duplicate Alert", hi:"रजिस्ट्रेशन डुप्लीकेट अलर्ट" },
+    player: { en:"Player", hi:"खिलाड़ी" },
+    captain: { en:"Captain", hi:"कप्तान" },
+    team: { en:"Team", hi:"टीम" },
+    teamCaptain: { en:"Team Captain", hi:"टीम कप्तान" },
+    father: { en:"Father's Name", hi:"पिता का नाम" },
+    village: { en:"Village", hi:"गाँव" },
+    mobile: { en:"Mobile", hi:"मोबाइल" },
+    teamStatus: { en:"Team Status", hi:"टीम की स्थिति" },
+    sourceDecision: { en:"Existing portal decisions", hi:"पोर्टल पर दर्ज निर्णय" },
+    evidence: { en:"Match evidence", hi:"मिलान का आधार" },
+    committeeDecision: { en:"Committee decision", hi:"कमेटी का निर्णय" },
+    validEntry: { en:"Valid team / registration", hi:"मान्य टीम / रजिस्ट्रेशन" },
+    remarks: { en:"Remarks", hi:"टिप्पणी" },
+    noAction: { en:"Previously cleared — no duplicate action pending.", hi:"पहले ही डुप्लीकेट नहीं माना गया — आगे कोई कार्रवाई लंबित नहीं।" },
+    noCases: { en:"No duplicate cases were found in this sport.", hi:"इस खेल में कोई डुप्लीकेट मामला नहीं मिला।" },
+    title: { en:"PPL 2026 — Duplicate Player Verification Register", hi:"PPL 2026 — डुप्लीकेट खिलाड़ी सत्यापन रजिस्टर" },
+    intro: { en:"Sport-wise consolidated list from registration alerts and the full player scan. The same player pair is shown once, with every source decision retained.", hi:"रजिस्ट्रेशन अलर्ट और सभी खिलाड़ियों की जाँच से तैयार खेल-वार संयुक्त सूची। एक ही खिलाड़ी जोड़ी को एक बार दिखाया गया है और सभी स्रोतों के निर्णय साथ रखे गए हैं।" },
+    note: { en:"A portal decision is a review status, not an automatic player removal or team rejection. The committee should verify identity and record its final decision below.", hi:"पोर्टल पर दर्ज स्थिति केवल जाँच का रिकॉर्ड है; इससे खिलाड़ी अपने-आप हटता या टीम रिजेक्ट नहीं होती। कमेटी पहचान की पुष्टि करके नीचे अंतिम निर्णय दर्ज करे।" },
+    generated: { en:"Generated", hi:"तैयार किया गया" },
+    sources: { en:"Source", hi:"स्रोत" },
+    people: { en:"Entries linked to this case", hi:"इस मामले से जुड़ी एंट्री" },
+    buildFailed: { en:"The meeting register could not be generated.", hi:"मीटिंग रजिस्टर तैयार नहीं हो सका।" },
+    generatedMessage: { en:"Meeting register updated. Review each sport section, then print or save as PDF.", hi:"मीटिंग रजिस्टर अपडेट हो गया है। प्रत्येक खेल का सेक्शन देखें, फिर प्रिंट करें या PDF के रूप में सेव करें।" },
+    scanReady: { en:"Preparing the full scan and registration-alert records…", hi:"सभी खिलाड़ियों की जाँच और रजिस्ट्रेशन अलर्ट लोड किए जा रहे हैं…" },
+    build: { en:"Build / Refresh Meeting Register", hi:"मीटिंग रजिस्टर तैयार / रिफ्रेश करें" },
+    print: { en:"Print / Save as PDF", hi:"प्रिंट / PDF सेव करें" },
+    confirmedGroup: { en:"Confirmed Duplicate", hi:"डुप्लीकेट की पुष्टि" },
+    pendingGroup: { en:"Pending Verification", hi:"सत्यापन लंबित" },
+    conflictGroup: { en:"Conflicting Decisions — Committee Review", hi:"अलग-अलग निर्णय — कमेटी की जाँच" },
+    notDuplicateGroup: { en:"Previously Marked Not Duplicate", hi:"पहले डुप्लीकेट नहीं माने गए" }
+  };
+  const item = labels[key];
+  return item ? item[currentLanguage === "hi" ? "hi" : "en"] : key;
+}
+
 function renderAdminDuplicateScanResults(matches, recordCount) {
   const list = $("#adminDuplicateScanResults");
   if (!list) return;
   adminDuplicateScanMatches = matches;
   adminDuplicateScanRecordCount = recordCount;
 
-  const pending = matches.filter(match => match.resolution !== "Not Duplicate");
-  const reviewed = matches.filter(match => match.resolution === "Not Duplicate");
+  const confirmed = matches.filter(match => match.resolution === "Confirmed Duplicate");
+  const pending = matches.filter(match => !["Confirmed Duplicate","Not Duplicate"].includes(match.resolution));
+  const notDuplicate = matches.filter(match => match.resolution === "Not Duplicate");
   const renderRecord = record => {
     const role = record.role === "captain" ? t("adminPlayerFinderCaptain") : t("adminPlayerFinderPlayer");
     const facts = [
@@ -4461,11 +4507,17 @@ function renderAdminDuplicateScanResults(matches, recordCount) {
   };
 
   const renderPair = (match,index) => {
-    const isReviewed = match.resolution === "Not Duplicate";
-    const action = isReviewed
-      ? '<span class="admin-duplicate-reviewed-pill">' + escapeHtml(t("adminDuplicateReviewedBadge")) + '</span>' +
-        '<button type="button" class="small outline" data-admin-duplicate-review data-review-resolution="Pending" data-review-index="' + index + '">' + escapeHtml(t("adminDuplicateReopenButton")) + '</button>'
-      : '<button type="button" class="small primary" data-admin-duplicate-review data-review-resolution="Not Duplicate" data-review-index="' + index + '">' + escapeHtml(t("adminDuplicateReviewButton")) + '</button>';
+    let action = "";
+    if (match.resolution === "Confirmed Duplicate") {
+      action = '<span class="admin-duplicate-confirmed-pill">' + escapeHtml(duplicateMeetingLabel("confirmed")) + '</span>' +
+        '<button type="button" class="small outline" data-admin-duplicate-review data-review-resolution="Pending" data-review-index="' + index + '">' + escapeHtml(t("adminDuplicateReopenButton")) + '</button>';
+    } else if (match.resolution === "Not Duplicate") {
+      action = '<span class="admin-duplicate-reviewed-pill">' + escapeHtml(duplicateMeetingLabel("notDuplicate")) + '</span>' +
+        '<button type="button" class="small outline" data-admin-duplicate-review data-review-resolution="Pending" data-review-index="' + index + '">' + escapeHtml(t("adminDuplicateReopenButton")) + '</button>';
+    } else {
+      action = '<button type="button" class="small primary" data-admin-duplicate-review data-review-resolution="Confirmed Duplicate" data-review-index="' + index + '">' + escapeHtml(t("confirmDuplicate")) + '</button> ' +
+        '<button type="button" class="small outline" data-admin-duplicate-review data-review-resolution="Not Duplicate" data-review-index="' + index + '">' + escapeHtml(t("markDifferent")) + '</button>';
+    }
 
     return '<article class="admin-duplicate-pair-card">' +
       '<div class="admin-duplicate-pair-head">' +
@@ -4486,25 +4538,25 @@ function renderAdminDuplicateScanResults(matches, recordCount) {
     '</article>';
   };
 
-  const pendingMarkup = pending.length
-    ? '<section class="admin-duplicate-result-group"><h4>' + escapeHtml(t("adminDuplicateOpenSectionTitle")) + ' (' + pending.length + ')</h4>' +
-      pending.slice(0,400).map(match => renderPair(match,matches.indexOf(match))).join("") + '</section>'
-    : '<p class="muted">' + escapeHtml(t("adminDuplicateScanNoMatches")) + '</p>';
+  const renderGroup = (items,title,open) => {
+    if (!items.length) return "";
+    const cards = items.slice(0,400).map(match => renderPair(match,matches.indexOf(match))).join("");
+    return '<section class="admin-duplicate-result-group"><h4>' + escapeHtml(title) + ' (' + items.length + ')</h4>' + cards + '</section>';
+  };
 
-  const reviewedMarkup = reviewed.length
-    ? '<details class="admin-duplicate-reviewed-section"><summary>' +
-      escapeHtml(t("adminDuplicateReviewedSectionTitle")) + ' (' + reviewed.length + ')</summary>' +
-      reviewed.slice(0,400).map(match => renderPair(match,matches.indexOf(match))).join("") + '</details>'
-    : '';
+  const markup = [
+    renderGroup(confirmed,duplicateMeetingLabel("confirmedGroup"),true),
+    renderGroup(pending,duplicateMeetingLabel("pendingGroup"),true),
+    renderGroup(notDuplicate,duplicateMeetingLabel("notDuplicateGroup"),true)
+  ].join("");
+  list.innerHTML = markup || '<p class="muted">' + escapeHtml(t("adminDuplicateScanNoMatches")) + '</p>';
 
-  list.innerHTML = pendingMarkup + reviewedMarkup;
-
-  const shown = Math.min(pending.length,400) + Math.min(reviewed.length,400);
+  const shown = Math.min(confirmed.length,400) + Math.min(pending.length,400) + Math.min(notDuplicate.length,400);
   const message = t("adminDuplicateScanResultsCount",{
     count:matches.length,
     records:recordCount,
     open:pending.length,
-    reviewed:reviewed.length,
+    reviewed:confirmed.length + notDuplicate.length,
     shown
   });
   $("#adminDuplicateScanMessage").textContent = message + " " + t("adminDuplicateScanTranslationNote");
@@ -4515,7 +4567,7 @@ async function saveAdminDuplicatePairReview(button) {
   const index = Number(button?.dataset.reviewIndex);
   const match = Number.isInteger(index) ? adminDuplicateScanMatches[index] : null;
   const resolution = button?.dataset.reviewResolution;
-  if (!match || !["Not Duplicate","Pending"].includes(resolution)) return;
+  if (!match || !["Confirmed Duplicate","Not Duplicate","Pending"].includes(resolution)) return;
 
   const userId = currentSession?.user?.id;
   if (!userId) {
@@ -4539,6 +4591,7 @@ async function saveAdminDuplicatePairReview(button) {
     if (error) throw error;
 
     match.resolution = resolution;
+    invalidateAdminDuplicateMeetingRegister();
     renderAdminDuplicateScanResults(adminDuplicateScanMatches,adminDuplicateScanRecordCount);
     $("#adminDuplicateScanMessage").textContent += " " + t(
       resolution === "Not Duplicate" ? "adminDuplicateReviewSaved" : "adminDuplicateReviewReopened"
@@ -4550,28 +4603,28 @@ async function saveAdminDuplicatePairReview(button) {
   }
 }
 
-async function scanAdminDuplicatePlayers() {
-  if (!isAdmin || !supabaseClient) return;
+async function scanAdminDuplicatePlayers(options = {}) {
+  if (!isAdmin || !supabaseClient) return null;
   const button = $("#adminDuplicateScanButton");
   setBusy(button,true,t("adminDuplicateScanRunning"));
   $("#adminDuplicateScanMessage").textContent = t("adminDuplicateScanRunning");
   $("#adminDuplicateScanMessage").classList.remove("error");
   $("#adminDuplicateScanResults").innerHTML = "";
+  adminDuplicateScanMatches = [];
+  adminDuplicateScanRecordCount = 0;
 
   try {
-    // Load the full organiser translation index when this admin session has not
-    // opened the Translation Corrections tab. The scan remains usable if it fails.
     if (!adminTranslations.length) await loadAdminTranslations();
 
-    const sportFilter = $("#adminDuplicateScanSport")?.value || "";
+    const sportFilter = options.allSports ? "" : ($("#adminDuplicateScanSport")?.value || "");
     const records = getAdminPlayerFinderRecords().filter(record =>
       (!sportFilter || record.sport === sportFilter)
     );
 
     if (records.length < 2) {
-      $("#adminDuplicateScanResults").innerHTML = '<p class="muted">' + escapeHtml(t("adminDuplicateScanNoRecords")) + '</p>';
+      renderAdminDuplicateScanResults([],records.length);
       $("#adminDuplicateScanMessage").textContent = t("adminDuplicateScanNoRecords");
-      return;
+      return [];
     }
 
     const translationIndex = buildPlayerFinderTranslationIndex();
@@ -4622,12 +4675,334 @@ async function scanAdminDuplicatePlayers() {
     if (!matches.length) {
       $("#adminDuplicateScanMessage").textContent = t("adminDuplicateScanNoMatches") + " " + t("adminDuplicateScanTranslationNote");
     }
+    return matches;
   } catch (error) {
     $("#adminDuplicateScanMessage").textContent = error?.message || t("loadFailed");
     $("#adminDuplicateScanMessage").classList.add("error");
+    return null;
   } finally {
     setBusy(button,false);
   }
+}
+
+function invalidateAdminDuplicateMeetingRegister() {
+  adminDuplicateMeetingRegister = null;
+  const report = $("#adminDuplicateMeetingReport");
+  const printButton = $("#adminDuplicateMeetingPrint");
+  if (printButton) printButton.disabled = true;
+  if (report) {
+    report.innerHTML = '<p class="muted">' + escapeHtml(currentLanguage === "hi"
+      ? "निर्णय बदल गए हैं। मीटिंग रजिस्टर दोबारा तैयार करें।"
+      : "Review decisions changed. Rebuild the meeting register before printing.") + '</p>';
+  }
+}
+
+function buildDuplicateMeetingCases(scanMatches, registrationRows) {
+  const teamsById = new Map(adminDirectoryTeams.map(team => [String(team.id),team]));
+  const pairMap = new Map();
+
+  const enrichRecord = record => {
+    const team = teamsById.get(String(record.team_id || "")) || {};
+    return {
+      id:String(record.id || ""),
+      role:record.role || "player",
+      name:record.name || "",
+      father_name:record.father_name || "",
+      village:record.village || "",
+      mobile:record.mobile || "",
+      team_id:String(record.team_id || ""),
+      team_name:record.team_name || team.team_name || "",
+      sport:record.sport || team.sport || "",
+      status:record.status || team.status || "",
+      captain_name:record.captain_name || team.captain_name || ""
+    };
+  };
+
+  const addPair = (sport,leftRecord,rightRecord,source,resolution,evidence,flagId) => {
+    if (!sport || !leftRecord?.id) return;
+    const left = enrichRecord(leftRecord);
+    const right = rightRecord?.id ? enrichRecord(rightRecord) : null;
+    const recordIds = [left.id];
+    if (right && right.id !== left.id) recordIds.push(right.id);
+    recordIds.sort();
+    const identity = recordIds.length > 1
+      ? recordIds.join("|")
+      : "single:" + recordIds[0] + ":" + String(flagId || source);
+    const key = String(sport) + "::" + identity;
+    let pair = pairMap.get(key);
+    if (!pair) {
+      pair = { sport, records:new Map(), recordIds, sources:[] };
+      pairMap.set(key,pair);
+    }
+    pair.records.set(left.id,left);
+    if (right) pair.records.set(right.id,right);
+    pair.sources.push({
+      source,
+      resolution:String(resolution || "Pending"),
+      evidence:String(evidence || "")
+    });
+  };
+
+  (Array.isArray(scanMatches) ? scanMatches : []).forEach(match => {
+    const evidence = (match.reasons || []).map(reason => t(reason)).join(", ");
+    addPair(
+      match.left?.sport,
+      match.left,
+      match.right,
+      "Full Player Scan",
+      match.resolution || "Pending",
+      evidence,
+      null
+    );
+  });
+
+  (Array.isArray(registrationRows) ? registrationRows : []).forEach(row => {
+    const submitted = {
+      id:"player:" + String(row.submitted_player_id || ""),
+      role:"player",
+      name:row.submitted_name || "",
+      father_name:row.submitted_father_name || "",
+      village:row.submitted_village || "",
+      mobile:row.submitted_mobile || "",
+      team_id:row.submitted_team_id || "",
+      team_name:row.submitted_team_name || "",
+      sport:row.sport || "",
+      status:row.submitted_team_status || ""
+    };
+    const matched = row.matched_player_id ? {
+      id:"player:" + String(row.matched_player_id),
+      role:"player",
+      name:row.matched_name || "",
+      father_name:row.matched_father_name || "",
+      village:row.matched_village || "",
+      mobile:row.matched_mobile || "",
+      team_id:row.matched_team_id || "",
+      team_name:row.matched_team_name || "",
+      sport:row.sport || "",
+      status:row.matched_team_status || ""
+    } : null;
+    const resolution = row.resolution === "Cleared" ? "Not Duplicate" : row.resolution;
+    addPair(
+      row.sport,
+      submitted,
+      matched,
+      "Registration Duplicate Alert",
+      resolution || "Pending",
+      displayDuplicateReason(row.reason || ""),
+      row.flag_id
+    );
+  });
+
+  const parent = new Map();
+  const ensure = key => { if (!parent.has(key)) parent.set(key,key); };
+  const find = key => {
+    ensure(key);
+    let root = key;
+    while (parent.get(root) !== root) root = parent.get(root);
+    let current = key;
+    while (parent.get(current) !== root) {
+      const next = parent.get(current);
+      parent.set(current,root);
+      current = next;
+    }
+    return root;
+  };
+  const union = (left,right) => {
+    const a = find(left);
+    const b = find(right);
+    if (a !== b) parent.set(b,a);
+  };
+  pairMap.forEach(pair => {
+    const nodes = pair.recordIds.map(id => pair.sport + "::" + id);
+    nodes.forEach(ensure);
+    for (let index=1; index<nodes.length; index++) union(nodes[0],nodes[index]);
+  });
+
+  const clustersByKey = new Map();
+  pairMap.forEach(pair => {
+    const first = pair.recordIds[0];
+    const root = find(pair.sport + "::" + first);
+    let cluster = clustersByKey.get(root);
+    if (!cluster) {
+      cluster = { sport:pair.sport, records:new Map(), pairs:[] };
+      clustersByKey.set(root,cluster);
+    }
+    pair.records.forEach((record,id) => cluster.records.set(id,record));
+    cluster.pairs.push(pair);
+  });
+
+  const priority = { "Confirmed Duplicate":0, "Conflicting Decisions":1, "Pending Verification":2, "Not Duplicate":3 };
+  const cases = [...clustersByKey.values()].map(cluster => {
+    const resolutions = cluster.pairs.flatMap(pair => pair.sources.map(item => item.resolution));
+    const hasDuplicate = resolutions.includes("Confirmed Duplicate");
+    const hasNotDuplicate = resolutions.some(value => ["Not Duplicate","Cleared"].includes(value));
+    const hasPending = resolutions.includes("Pending");
+    let status = "Pending Verification";
+    if (hasDuplicate && hasNotDuplicate) status = "Conflicting Decisions";
+    else if (hasDuplicate) status = "Confirmed Duplicate";
+    else if (hasPending) status = "Pending Verification";
+    else if (resolutions.length) status = "Not Duplicate";
+    const sources = [];
+    const evidence = [];
+    cluster.pairs.forEach(pair => pair.sources.forEach(item => {
+      const decision = item.resolution === "Cleared" || item.resolution === "Not Duplicate"
+        ? duplicateMeetingLabel("notDuplicate")
+        : item.resolution === "Confirmed Duplicate"
+          ? duplicateMeetingLabel("confirmed")
+          : duplicateMeetingLabel("pending");
+      const detail = item.source + ": " + decision;
+      if (!sources.includes(detail)) sources.push(detail);
+      if (item.evidence && !evidence.includes(item.evidence)) evidence.push(item.evidence);
+    }));
+    return {
+      sport:cluster.sport,
+      status,
+      records:[...cluster.records.values()].sort((a,b) =>
+        String(a.team_name).localeCompare(String(b.team_name)) ||
+        String(a.name).localeCompare(String(b.name))
+      ),
+      sources,
+      evidence,
+      pairCount:cluster.pairs.length
+    };
+  });
+
+  cases.sort((a,b) =>
+    priority[a.status]-priority[b.status] ||
+    String(a.sport).localeCompare(String(b.sport)) ||
+    String(a.records[0]?.name || "").localeCompare(String(b.records[0]?.name || ""))
+  );
+  return cases;
+}
+
+function renderAdminDuplicateMeetingRegister(cases, generatedAt) {
+  const report = $("#adminDuplicateMeetingReport");
+  const printButton = $("#adminDuplicateMeetingPrint");
+  if (!report) return;
+  const statusLabel = status => ({
+    "Confirmed Duplicate":duplicateMeetingLabel("confirmed"),
+    "Pending Verification":duplicateMeetingLabel("pending"),
+    "Not Duplicate":duplicateMeetingLabel("notDuplicate"),
+    "Conflicting Decisions":duplicateMeetingLabel("conflict")
+  })[status] || status;
+
+  const statusClass = status => ({
+    "Confirmed Duplicate":"confirmed",
+    "Pending Verification":"pending",
+    "Not Duplicate":"not-duplicate",
+    "Conflicting Decisions":"conflict"
+  })[status] || "pending";
+
+  const renderCase = (item,index) => {
+    const people = item.records.map(record =>
+      '<article class="duplicate-meeting-person">' +
+        '<strong>' + escapeHtml(record.name || "—") + '</strong>' +
+        '<span class="duplicate-meeting-role">' + escapeHtml(record.role === "captain" ? duplicateMeetingLabel("captain") : duplicateMeetingLabel("player")) + '</span>' +
+        '<div><b>' + escapeHtml(duplicateMeetingLabel("team")) + ':</b> ' + escapeHtml(record.team_name || "—") +
+          (record.captain_name ? ' &nbsp; <b>' + escapeHtml(duplicateMeetingLabel("teamCaptain")) + ':</b> ' + escapeHtml(record.captain_name) : '') + '</div>' +
+        '<div><b>' + escapeHtml(duplicateMeetingLabel("father")) + ':</b> ' + escapeHtml(record.father_name || "—") +
+          ' &nbsp; <b>' + escapeHtml(duplicateMeetingLabel("village")) + ':</b> ' + escapeHtml(record.village || "—") + '</div>' +
+        '<div><b>' + escapeHtml(duplicateMeetingLabel("mobile")) + ':</b> ' + escapeHtml(record.mobile || "—") +
+          ' &nbsp; <b>' + escapeHtml(duplicateMeetingLabel("teamStatus")) + ':</b> ' + escapeHtml(displayStatus(record.status || "")) + '</div>' +
+      '</article>'
+    ).join("");
+
+    return '<article class="duplicate-meeting-case">' +
+      '<header class="duplicate-meeting-case-head"><strong>' + escapeHtml(duplicateMeetingLabel("caseLabel")) + ' ' + (index + 1) + '</strong>' +
+        '<span class="duplicate-meeting-status ' + statusClass(item.status) + '">' + escapeHtml(statusLabel(item.status)) + '</span></header>' +
+      '<div class="duplicate-meeting-meta"><b>' + escapeHtml(duplicateMeetingLabel("sourceDecision")) + ':</b> ' +
+        escapeHtml(item.sources.join(" • ") || "—") + '</div>' +
+      (item.evidence.length ? '<div class="duplicate-meeting-meta"><b>' + escapeHtml(duplicateMeetingLabel("evidence")) + ':</b> ' + escapeHtml(item.evidence.join(" • ")) + '</div>' : '') +
+      '<div class="duplicate-meeting-people"><div class="duplicate-meeting-section-label">' + escapeHtml(duplicateMeetingLabel("people")) + '</div>' + people + '</div>' +
+      (item.status === "Not Duplicate"
+        ? '<p class="duplicate-meeting-cleared">' + escapeHtml(duplicateMeetingLabel("noAction")) + '</p>'
+        : '<div class="duplicate-meeting-decision-lines">' +
+            '<div><b>' + escapeHtml(duplicateMeetingLabel("committeeDecision")) + ':</b> ____________________________________</div>' +
+            '<div><b>' + escapeHtml(duplicateMeetingLabel("validEntry")) + ':</b> ____________________________________</div>' +
+            '<div><b>' + escapeHtml(duplicateMeetingLabel("remarks")) + ':</b> ________________________________________________</div>' +
+          '</div>') +
+    '</article>';
+  };
+
+  const sports = ["Cricket","Volleyball","Volleyball-Girls","Shooting Ball"];
+  const totals = {
+    "Confirmed Duplicate":cases.filter(item => item.status === "Confirmed Duplicate").length,
+    "Pending Verification":cases.filter(item => item.status === "Pending Verification").length,
+    "Conflicting Decisions":cases.filter(item => item.status === "Conflicting Decisions").length,
+    "Not Duplicate":cases.filter(item => item.status === "Not Duplicate").length
+  };
+  const sportSections = sports.map((sport,sportIndex) => {
+    const sportCases = cases.filter(item => item.sport === sport);
+    const groups = [
+      ["Confirmed Duplicate",duplicateMeetingLabel("confirmedGroup")],
+      ["Conflicting Decisions",duplicateMeetingLabel("conflictGroup")],
+      ["Pending Verification",duplicateMeetingLabel("pendingGroup")],
+      ["Not Duplicate",duplicateMeetingLabel("notDuplicateGroup")]
+    ];
+    const content = groups.map(([status,title]) => {
+      const groupCases = sportCases.filter(item => item.status === status);
+      if (!groupCases.length) return "";
+      return '<section class="duplicate-meeting-status-group"><h4>' + escapeHtml(title) + ' (' + groupCases.length + ')</h4>' +
+        groupCases.map(item => renderCase(item,sportCases.indexOf(item))).join("") + '</section>';
+    }).join("");
+    return '<section class="duplicate-meeting-sport' + (sportIndex ? ' page-break-before' : '') + '">' +
+      '<header class="duplicate-meeting-sport-head"><h2>' + escapeHtml(displaySport(sport)) + '</h2>' +
+      '<span>' + sportCases.length + ' ' + escapeHtml(currentLanguage === "hi" ? "मामले" : "cases") + '</span></header>' +
+      (content || '<p class="duplicate-meeting-no-cases">' + escapeHtml(duplicateMeetingLabel("noCases")) + '</p>') +
+      '</section>';
+  }).join("");
+
+  const generated = formatVerificationTimestamp(generatedAt || new Date().toISOString());
+  report.innerHTML =
+    '<div class="duplicate-meeting-print-head">' +
+      '<div class="duplicate-meeting-kicker">PPL-2026</div>' +
+      '<h1>' + escapeHtml(duplicateMeetingLabel("title")) + '</h1>' +
+      '<p>' + escapeHtml(duplicateMeetingLabel("intro")) + '</p>' +
+      '<div class="duplicate-meeting-generated">' + escapeHtml(duplicateMeetingLabel("generated")) + ': ' + escapeHtml(generated) + '</div>' +
+      '<div class="duplicate-meeting-summary">' +
+        '<span>' + escapeHtml(duplicateMeetingLabel("confirmed")) + ': <b>' + totals["Confirmed Duplicate"] + '</b></span>' +
+        '<span>' + escapeHtml(duplicateMeetingLabel("conflict")) + ': <b>' + totals["Conflicting Decisions"] + '</b></span>' +
+        '<span>' + escapeHtml(duplicateMeetingLabel("pending")) + ': <b>' + totals["Pending Verification"] + '</b></span>' +
+        '<span>' + escapeHtml(duplicateMeetingLabel("notDuplicate")) + ': <b>' + totals["Not Duplicate"] + '</b></span>' +
+      '</div>' +
+      '<p class="duplicate-meeting-note">' + escapeHtml(duplicateMeetingLabel("note")) + '</p>' +
+    '</div>' + sportSections;
+
+  if (printButton) printButton.disabled = cases.length === 0;
+  adminDuplicateMeetingRegister = { cases, generatedAt:generatedAt || new Date().toISOString() };
+}
+
+async function buildAdminDuplicateMeetingRegister() {
+  if (!isAdmin || !supabaseClient) return;
+  const button = $("#adminDuplicateMeetingBuild");
+  setBusy(button,true,duplicateMeetingLabel("scanReady"));
+  $("#adminDuplicateMeetingMessage").textContent = duplicateMeetingLabel("scanReady");
+  $("#adminDuplicateMeetingMessage").classList.remove("error");
+  try {
+    const scanMatches = await scanAdminDuplicatePlayers({allSports:true});
+    if (!Array.isArray(scanMatches)) throw new Error(duplicateMeetingLabel("buildFailed"));
+    const {data,error} = await supabaseClient.rpc("ppl_admin_duplicate_meeting_export");
+    if (error) throw error;
+    const registrationRows = Array.isArray(data) ? data : [];
+    const cases = buildDuplicateMeetingCases(scanMatches,registrationRows);
+    renderAdminDuplicateMeetingRegister(cases,new Date().toISOString());
+    $("#adminDuplicateMeetingMessage").textContent = duplicateMeetingLabel("generatedMessage") +
+      " " + registrationRows.length + " " + (currentLanguage === "hi" ? "रजिस्ट्रेशन अलर्ट शामिल" : "registration alerts included") + ".";
+  } catch(error) {
+    $("#adminDuplicateMeetingMessage").textContent = duplicateMeetingLabel("buildFailed") + " " + (error?.message || "");
+    $("#adminDuplicateMeetingMessage").classList.add("error");
+  } finally {
+    setBusy(button,false);
+  }
+}
+
+function printAdminDuplicateMeetingRegister() {
+  if (!isAdmin || !adminDuplicateMeetingRegister?.cases?.length) return;
+  document.body.classList.add("printing-duplicate-meeting-register");
+  window.addEventListener("afterprint",() => {
+    document.body.classList.remove("printing-duplicate-meeting-register");
+  },{once:true});
+  window.print();
 }
 
 function clearAdminDuplicateScan() {
@@ -5970,6 +6345,7 @@ async function resolveDuplicateFlag(flagId, resolution) {
     alert(error.message);
     return;
   }
+  invalidateAdminDuplicateMeetingRegister();
   await loadDuplicateQueue();
   await loadAdmin();
 }
@@ -6205,6 +6581,8 @@ $("#adminPlayerFinderForm").addEventListener("submit", findAdminPlayerNameMatche
 $("#adminPlayerFinderClear").addEventListener("click", clearAdminPlayerNameFinder);
 $("#adminDuplicateScanButton").addEventListener("click", scanAdminDuplicatePlayers);
 $("#adminDuplicateScanClear").addEventListener("click", clearAdminDuplicateScan);
+$("#adminDuplicateMeetingBuild").addEventListener("click",buildAdminDuplicateMeetingRegister);
+$("#adminDuplicateMeetingPrint").addEventListener("click",printAdminDuplicateMeetingRegister);
 $("#adminDuplicateScanResults").addEventListener("click", (event) => {
   const button = event.target.closest("[data-admin-duplicate-review]");
   if (button && isAdmin) saveAdminDuplicatePairReview(button);
