@@ -2073,3 +2073,42 @@ footer{display:block;padding:24px 18px 22px}
 [data-view="register"].registration-window-closed:disabled {
   pointer-events: none;
 }
+
+
+/* Organiser: one-time audit of possible duplicate players in existing entries. */
+.admin-duplicate-scan-section{display:grid;gap:12px;margin:18px 0 22px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#f8fafc}
+.admin-duplicate-scan-toolbar{display:grid;grid-template-columns:minmax(190px,.55fr) minmax(0,1fr);gap:12px;align-items:end}
+.admin-duplicate-scan-toolbar>label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:800}
+.admin-duplicate-scan-toolbar select{width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+.admin-duplicate-scan-toolbar .admin-player-finder-actions{justify-content:flex-start}
+.admin-duplicate-scan-results{display:grid;gap:12px}
+.admin-duplicate-pair-card{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.admin-duplicate-pair-head{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.admin-duplicate-level{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:900}
+.admin-duplicate-level.level-3{background:#fce8e6;color:#9b2720}
+.admin-duplicate-level.level-2{background:#fff1d6;color:#81540a}
+.admin-duplicate-level.level-1{background:#edf2f7;color:#465569}
+.admin-duplicate-pair-number{margin-left:auto;color:var(--muted);font-size:11px;font-weight:800}
+.admin-duplicate-reasons{display:flex;flex-wrap:wrap;gap:6px}
+.admin-duplicate-reasons>span{padding:5px 8px;border-radius:7px;background:#f1f5f9;color:#334155;font-size:11px;font-weight:800;line-height:1.4}
+.admin-duplicate-pair-grid{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:10px;align-items:stretch}
+.admin-duplicate-player-card{min-width:0;padding:11px;border:1px solid #e3e8ee;border-radius:10px;background:#fbfcfd}
+.admin-duplicate-player-name{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:7px}
+.admin-duplicate-player-name>strong{color:var(--navy);font-size:14px;overflow-wrap:anywhere}
+.admin-duplicate-player-facts{display:grid;gap:5px;color:var(--muted);font-size:11px;line-height:1.45}
+.admin-duplicate-player-facts>span{overflow-wrap:anywhere}
+.admin-duplicate-player-facts b{color:var(--ink)}
+.admin-duplicate-pair-separator{display:grid;place-items:center;color:#9aa6b2;font-size:18px;font-weight:900}
+@media(max-width:720px){
+  .admin-duplicate-scan-toolbar{grid-template-columns:1fr}
+  .admin-duplicate-scan-toolbar .admin-player-finder-actions{display:grid;grid-template-columns:1fr 1fr}
+  .admin-duplicate-scan-toolbar .admin-player-finder-actions button{width:100%}
+  .admin-duplicate-pair-grid{grid-template-columns:1fr}
+  .admin-duplicate-pair-separator{height:12px;transform:rotate(90deg)}
+}
+@media(max-width:480px){
+  .admin-duplicate-scan-section{padding:11px}
+  .admin-duplicate-pair-card{padding:10px}
+  .admin-duplicate-scan-toolbar .admin-player-finder-actions{grid-template-columns:1fr}
+  .admin-duplicate-scan-toolbar .admin-player-finder-actions button{width:100%}
+}
