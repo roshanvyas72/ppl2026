@@ -4856,6 +4856,11 @@ function buildDuplicateMeetingCases(scanMatches, registrationRows) {
   const priority = { "Confirmed Duplicate":0, "Conflicting Decisions":1, "Pending Verification":2, "Not Duplicate":3 };
   const cases = [...clustersByKey.values()].map(cluster => {
     const resolutions = cluster.pairs.flatMap(pair => pair.sources.map(item => item.resolution));
+    const confirmedPairs = cluster.pairs.filter(pair =>
+      pair.sources.some(item => item.resolution === "Confirmed Duplicate")
+    );
+    const confirmedRecords = new Map();
+    confirmedPairs.forEach(pair => pair.records.forEach((record,id) => confirmedRecords.set(id,record)));
     const hasDuplicate = resolutions.includes("Confirmed Duplicate");
     const hasNotDuplicate = resolutions.some(value => ["Not Duplicate","Cleared"].includes(value));
     const hasPending = resolutions.includes("Pending");
@@ -4880,6 +4885,10 @@ function buildDuplicateMeetingCases(scanMatches, registrationRows) {
       sport:cluster.sport,
       status,
       records:[...cluster.records.values()].sort((a,b) =>
+        String(a.team_name).localeCompare(String(b.team_name)) ||
+        String(a.name).localeCompare(String(b.name))
+      ),
+      confirmedRecords:[...confirmedRecords.values()].sort((a,b) =>
         String(a.team_name).localeCompare(String(b.team_name)) ||
         String(a.name).localeCompare(String(b.name))
       ),
@@ -4916,7 +4925,7 @@ function renderAdminDuplicateMeetingRegister(cases, generatedAt) {
   })[status] || "pending";
 
   const renderCase = (item,index) => {
-    const people = item.records.map(record =>
+    const renderPerson = record =>
       '<article class="duplicate-meeting-person">' +
         '<strong>' + escapeHtml(record.name || "—") + '</strong>' +
         '<span class="duplicate-meeting-role">' + escapeHtml(record.role === "captain" ? duplicateMeetingLabel("captain") : duplicateMeetingLabel("player")) + '</span>' +
@@ -4926,8 +4935,9 @@ function renderAdminDuplicateMeetingRegister(cases, generatedAt) {
           ' &nbsp; <b>' + escapeHtml(duplicateMeetingLabel("village")) + ':</b> ' + escapeHtml(record.village || "—") + '</div>' +
         '<div><b>' + escapeHtml(duplicateMeetingLabel("mobile")) + ':</b> ' + escapeHtml(record.mobile || "—") +
           ' &nbsp; <b>' + escapeHtml(duplicateMeetingLabel("teamStatus")) + ':</b> ' + escapeHtml(displayStatus(record.status || "")) + '</div>' +
-      '</article>'
-    ).join("");
+      '</article>';
+    const people = item.records.map(renderPerson).join("");
+    const confirmedPeople = (item.confirmedRecords || []).map(renderPerson).join("");
 
     return '<article class="duplicate-meeting-case">' +
       '<header class="duplicate-meeting-case-head"><strong>' + escapeHtml(duplicateMeetingLabel("caseLabel")) + ' ' + (index + 1) + '</strong>' +
@@ -4935,7 +4945,10 @@ function renderAdminDuplicateMeetingRegister(cases, generatedAt) {
       '<div class="duplicate-meeting-meta"><b>' + escapeHtml(duplicateMeetingLabel("sourceDecision")) + ':</b> ' +
         escapeHtml(item.sources.join(" • ") || "—") + '</div>' +
       (item.evidence.length ? '<div class="duplicate-meeting-meta"><b>' + escapeHtml(duplicateMeetingLabel("evidence")) + ':</b> ' + escapeHtml(item.evidence.join(" • ")) + '</div>' : '') +
-      '<div class="duplicate-meeting-people"><div class="duplicate-meeting-section-label">' + escapeHtml(duplicateMeetingLabel("people")) + '</div>' + people + '</div>' +
+      '<div class="duplicate-meeting-people duplicate-meeting-screen-people"><div class="duplicate-meeting-section-label">' + escapeHtml(duplicateMeetingLabel("people")) + '</div>' + people + '</div>' +
+      (item.status === "Confirmed Duplicate"
+        ? '<div class="duplicate-meeting-people duplicate-meeting-print-confirmed-people"><div class="duplicate-meeting-section-label">' + escapeHtml(duplicateMeetingLabel("people")) + '</div>' + confirmedPeople + '</div>'
+        : '') +
       (item.status === "Not Duplicate"
         ? '<p class="duplicate-meeting-cleared">' + escapeHtml(duplicateMeetingLabel("noAction")) + '</p>'
         : '<div class="duplicate-meeting-decision-lines">' +
@@ -4955,6 +4968,7 @@ function renderAdminDuplicateMeetingRegister(cases, generatedAt) {
   };
   const sportSections = sports.map((sport,sportIndex) => {
     const sportCases = cases.filter(item => item.sport === sport);
+    const confirmedSportCases = sportCases.filter(item => item.status === "Confirmed Duplicate");
     const groups = [
       ["Confirmed Duplicate",duplicateMeetingLabel("confirmedGroup")],
       ["Conflicting Decisions",duplicateMeetingLabel("conflictGroup")],
@@ -4964,12 +4978,16 @@ function renderAdminDuplicateMeetingRegister(cases, generatedAt) {
     const content = groups.map(([status,title]) => {
       const groupCases = sportCases.filter(item => item.status === status);
       if (!groupCases.length) return "";
-      return '<section class="duplicate-meeting-status-group"><h4>' + escapeHtml(title) + ' (' + groupCases.length + ')</h4>' +
+      const groupClass = status === "Confirmed Duplicate" ? "status-group-confirmed" :
+        status === "Not Duplicate" ? "status-group-not-duplicate" :
+        status === "Conflicting Decisions" ? "status-group-conflict" : "status-group-pending";
+      return '<section class="duplicate-meeting-status-group ' + groupClass + '"><h4>' + escapeHtml(title) + ' (' + groupCases.length + ')</h4>' +
         groupCases.map(item => renderCase(item,sportCases.indexOf(item))).join("") + '</section>';
     }).join("");
-    return '<section class="duplicate-meeting-sport' + (sportIndex ? ' page-break-before' : '') + '">' +
+    return '<section class="duplicate-meeting-sport' + (confirmedSportCases.length ? ' has-confirmed-duplicates' : '') + (sportIndex ? ' page-break-before' : '') + '">' +
       '<header class="duplicate-meeting-sport-head"><h2>' + escapeHtml(displaySport(sport)) + '</h2>' +
-      '<span>' + sportCases.length + ' ' + escapeHtml(currentLanguage === "hi" ? "मामले" : "cases") + '</span></header>' +
+      '<span class="duplicate-meeting-sport-count-all">' + sportCases.length + ' ' + escapeHtml(currentLanguage === "hi" ? "मामले" : "cases") + '</span>' +
+      '<span class="duplicate-meeting-sport-count-confirmed">' + confirmedSportCases.length + ' ' + escapeHtml(currentLanguage === "hi" ? "पुष्ट डुप्लीकेट" : "confirmed duplicates") + '</span></header>' +
       (content || '<p class="duplicate-meeting-no-cases">' + escapeHtml(duplicateMeetingLabel("noCases")) + '</p>') +
       '</section>';
   }).join("");
@@ -4979,13 +4997,16 @@ function renderAdminDuplicateMeetingRegister(cases, generatedAt) {
     '<div class="duplicate-meeting-print-head">' +
       '<div class="duplicate-meeting-kicker">PPL-2026</div>' +
       '<h1>' + escapeHtml(duplicateMeetingLabel("title")) + '</h1>' +
-      '<p>' + escapeHtml(duplicateMeetingLabel("intro")) + '</p>' +
+      '<p class="duplicate-meeting-screen-intro">' + escapeHtml(duplicateMeetingLabel("intro")) + '</p>' +
+      '<p class="duplicate-meeting-print-intro">' + escapeHtml(currentLanguage === "hi"
+        ? "इस PDF में केवल वे मामले शामिल हैं जिन्हें डुप्लीकेट के रूप में Confirm किया गया है। लंबित, अलग-अलग निर्णय और डुप्लीकेट नहीं माने गए मामले शामिल नहीं हैं।"
+        : "This PDF includes only cases confirmed as duplicates. Pending, conflicting and cases marked Not Duplicate are excluded.") + '</p>' +
       '<div class="duplicate-meeting-generated">' + escapeHtml(duplicateMeetingLabel("generated")) + ': ' + escapeHtml(generated) + '</div>' +
       '<div class="duplicate-meeting-summary">' +
-        '<span>' + escapeHtml(duplicateMeetingLabel("confirmed")) + ': <b>' + totals["Confirmed Duplicate"] + '</b></span>' +
-        '<span>' + escapeHtml(duplicateMeetingLabel("conflict")) + ': <b>' + totals["Conflicting Decisions"] + '</b></span>' +
-        '<span>' + escapeHtml(duplicateMeetingLabel("pending")) + ': <b>' + totals["Pending Verification"] + '</b></span>' +
-        '<span>' + escapeHtml(duplicateMeetingLabel("notDuplicate")) + ': <b>' + totals["Not Duplicate"] + '</b></span>' +
+        '<span class="duplicate-meeting-summary-confirmed">' + escapeHtml(duplicateMeetingLabel("confirmed")) + ': <b>' + totals["Confirmed Duplicate"] + '</b></span>' +
+        '<span class="duplicate-meeting-summary-nonconfirmed">' + escapeHtml(duplicateMeetingLabel("conflict")) + ': <b>' + totals["Conflicting Decisions"] + '</b></span>' +
+        '<span class="duplicate-meeting-summary-nonconfirmed">' + escapeHtml(duplicateMeetingLabel("pending")) + ': <b>' + totals["Pending Verification"] + '</b></span>' +
+        '<span class="duplicate-meeting-summary-nonconfirmed">' + escapeHtml(duplicateMeetingLabel("notDuplicate")) + ': <b>' + totals["Not Duplicate"] + '</b></span>' +
       '</div>' +
       '<p class="duplicate-meeting-note">' + escapeHtml(duplicateMeetingLabel("note")) + '</p>' +
     '</div>' + sportSections;
