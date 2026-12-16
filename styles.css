@@ -2263,3 +2263,36 @@ footer{display:block;padding:24px 18px 22px}
     display:inline-flex!important
   }
 }
+
+
+/* Dedicated confirmed-pairs-only print layout. */
+.duplicate-meeting-confirmed-pdf{display:none}
+.duplicate-meeting-confirmed-print-head{display:grid;gap:8px;padding:18px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.duplicate-meeting-confirmed-print-head h1{margin:0;color:var(--navy);font-size:22px;line-height:1.25}
+.duplicate-meeting-confirmed-print-head>p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.duplicate-meeting-pdf-sport{display:grid;gap:12px}
+.duplicate-meeting-pdf-sport.page-break-before{break-before:page;page-break-before:always}
+.duplicate-meeting-pdf-case{break-inside:avoid;page-break-inside:avoid}
+@media print{
+  body.printing-duplicate-meeting-register #adminDuplicateMeetingReport .duplicate-meeting-screen-report-head,
+  body.printing-duplicate-meeting-register #adminDuplicateMeetingReport>.duplicate-meeting-sport{
+    display:none!important
+  }
+  body.printing-duplicate-meeting-register #adminDuplicateMeetingReport .duplicate-meeting-confirmed-pdf{
+    display:grid!important;gap:10px!important;visibility:visible!important
+  }
+  body.printing-duplicate-meeting-register #adminDuplicateMeetingReport .duplicate-meeting-confirmed-pdf *{
+    visibility:visible!important
+  }
+  body.printing-duplicate-meeting-register .duplicate-meeting-confirmed-print-head{
+    padding:0 0 8px!important;border:0!important;border-bottom:2px solid #1f2937!important;border-radius:0!important;
+    break-after:avoid;page-break-after:avoid
+  }
+  body.printing-duplicate-meeting-register .duplicate-meeting-confirmed-print-head h1{font-size:17pt!important}
+  body.printing-duplicate-meeting-register .duplicate-meeting-pdf-sport{break-inside:auto;page-break-inside:auto}
+  body.printing-duplicate-meeting-register .duplicate-meeting-pdf-sport.page-break-before{break-before:page;page-break-before:always}
+  body.printing-duplicate-meeting-register .duplicate-meeting-pdf-sport .duplicate-meeting-sport-head{
+    background:#e9edf2!important;color:#111!important;border:1px solid #9ca3af!important
+  }
+  body.printing-duplicate-meeting-register .duplicate-meeting-pdf-case{break-inside:avoid;page-break-inside:avoid}
+}
