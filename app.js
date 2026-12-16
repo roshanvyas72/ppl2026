@@ -91,14 +91,12 @@ function setView(viewId) {
 
 function registrationClosedMessage() {
   return currentLanguage === "hi"
-    ? "क्रिकेट, वॉलीबॉल और शूटिंग बॉल की नई टीम एंट्री तथा कप्तान एडिट बंद हैं। बालिका वॉलीबॉल का रजिस्ट्रेशन अभी भी खुला है।"
-    : "New registrations and captain edits for Cricket, Volleyball and Shooting Ball are closed. Volleyball – Girls registration remains open.";
+    ? "टीम रजिस्ट्रेशन की अंतिम तिथि 15 दिसंबर 2026 रात 11:59 बजे (IST) थी। अब सभी खेलों में नई टीम एंट्री और कप्तान द्वारा टीम एडिट बंद हैं। आगे की एंट्री या बदलाव केवल आयोजक/Admin कर सकते हैं।"
+    : "The team registration deadline was 15 December 2026 at 11:59 PM IST. All public team registrations and captain edits are now closed. Only an organiser/admin can add or update teams.";
 }
 
-function isRegistrationClosedForPublic(sport = "") {
-  return Date.now() >= REGISTRATION_CUTOFF_UTC_MS &&
-    !isAdmin &&
-    String(sport || "") !== "Volleyball-Girls";
+function isRegistrationClosedForPublic() {
+  return Date.now() >= REGISTRATION_CUTOFF_UTC_MS && !isAdmin;
 }
 
 function updateRegistrationWindowUI() {
@@ -108,40 +106,27 @@ function updateRegistrationWindowUI() {
   }
 
   const deadlineReached = Date.now() >= REGISTRATION_CUTOFF_UTC_MS;
-  const girlsOnlyOpen = deadlineReached && !isAdmin;
+  const closed = deadlineReached && !isAdmin;
   const notice = $("#registrationClosedNotice");
   if (notice) {
-    notice.hidden = !girlsOnlyOpen;
-    notice.textContent = girlsOnlyOpen ? registrationClosedMessage() : "";
+    notice.hidden = !closed;
+    notice.textContent = closed ? registrationClosedMessage() : "";
   }
 
-  // After the general cutoff, leave the public registration form available
-  // but expose only Volleyball-Girls as a selectable sport.
   const teamForm = $("#teamForm");
-  if (teamForm) teamForm.hidden = false;
-  const sportSelect = $("#sport");
-  if (sportSelect) {
-    [...sportSelect.options].forEach(option => {
-      if (!option.value) return;
-      const unavailable = girlsOnlyOpen && option.value !== "Volleyball-Girls";
-      option.hidden = unavailable;
-      option.disabled = unavailable;
-    });
-    if (girlsOnlyOpen) sportSelect.value = "Volleyball-Girls";
-  }
+  if (teamForm) teamForm.hidden = closed;
+
+  const editReceipt = $("#editCodeReceipt");
+  if (editReceipt && closed) editReceipt.hidden = true;
 
   const captainEdit = document.querySelector("#register details.captain-edit");
-  if (captainEdit) captainEdit.hidden = false;
+  if (captainEdit) captainEdit.hidden = closed;
 
-  // Keep registration links active so visitors can reach the remaining open
-  // Girls Volleyball entry form after the general cutoff.
-  $$('[data-view="register"]').forEach((control) => {
-    if ("disabled" in control) control.disabled = false;
-    control.classList.remove("registration-window-closed");
-    control.setAttribute("aria-disabled", "false");
+  $('[data-view="register"]').forEach((control) => {
+    if ("disabled" in control) control.disabled = closed;
+    control.classList.toggle("registration-window-closed", closed);
+    control.setAttribute("aria-disabled", closed ? "true" : "false");
   });
-
-  if (girlsOnlyOpen) updateRosterMobileRequirements();
 
   if (!deadlineReached) {
     registrationCutoffTimer = window.setTimeout(
@@ -1548,14 +1533,12 @@ document.addEventListener("click", (event) => {
     setView("organiserLogin");
     return;
   }
-  if (trigger.dataset.view === "register") {
+  if (trigger.dataset.view === "register" && isRegistrationClosedForPublic()) {
     updateRegistrationWindowUI();
+    return;
   }
   if (trigger.dataset.sport) {
-    const requestedSport = trigger.dataset.sport;
-    $("#sport").value = isRegistrationClosedForPublic(requestedSport)
-      ? "Volleyball-Girls"
-      : requestedSport;
+    $("#sport").value = trigger.dataset.sport;
     updateRosterMobileRequirements();
   }
   setView(trigger.dataset.view);
@@ -1654,8 +1637,11 @@ function addCaptainEditPlayerRow(player = {}) {
 }
 
 async function loadCaptainEditTeam() {
-  // The verified team's sport is checked by the database after lookup.
-  // This permits Girls Volleyball captain edits while protecting closed sports.
+  if (isRegistrationClosedForPublic()) {
+    updateRegistrationWindowUI();
+    showMessage("#captainEditLookupMsg", registrationClosedMessage(), true);
+    return;
+  }
   if (!supabaseClient) return;
   const button=$("#loadCaptainEdit");
   const registrationCode=$("#captainEditRef").value.trim().toUpperCase();
@@ -1703,8 +1689,7 @@ async function loadCaptainEditTeam() {
 
 async function saveCaptainEdit(event) {
   event.preventDefault();
-  const captainEditSport = $("#captainEditForm")?.dataset.sport || "";
-  if (isRegistrationClosedForPublic(captainEditSport)) {
+  if (isRegistrationClosedForPublic()) {
     updateRegistrationWindowUI();
     showMessage("#captainEditLookupMsg", registrationClosedMessage(), true);
     return;
@@ -2191,8 +2176,7 @@ function appendCaptainWhatsAppVerificationLink(team, registrationCode) {
 
 async function submitTeam(event) {
   event.preventDefault();
-  const selectedSport = $("#sport")?.value || "";
-  if (isRegistrationClosedForPublic(selectedSport)) {
+  if (isRegistrationClosedForPublic()) {
     updateRegistrationWindowUI();
     showMessage("#regMsg", registrationClosedMessage(), true);
     return;
