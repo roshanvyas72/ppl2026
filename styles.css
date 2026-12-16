@@ -280,6 +280,31 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .translation-state{margin-left:4px;color:var(--muted);font-weight:600}
 .translation-state.corrected{color:#24724d}
 #adminTranslationsMessage{margin:6px 0}
+
+/* Bilingual organiser team-name duplicate finder */
+.admin-team-finder-section{margin:24px 0}
+.admin-team-finder-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.55fr) auto;gap:12px;align-items:end;margin:14px 0}
+.admin-team-finder-toolbar label{display:grid;gap:6px;min-width:0;color:var(--muted);font-size:12px;font-weight:800}
+.admin-team-finder-toolbar input,.admin-team-finder-toolbar select{width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+.admin-team-finder-actions{display:flex;gap:8px;align-items:center}
+.admin-team-finder-actions button{min-height:42px;white-space:nowrap}
+.admin-team-finder-results{display:grid;gap:10px;padding:12px}
+.admin-team-finder-card{display:grid;grid-template-columns:minmax(0,1fr);padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.admin-team-finder-card-main{min-width:0}
+.admin-team-finder-card-title{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.admin-team-finder-card-title>strong{color:var(--ink);font-size:14px;overflow-wrap:anywhere}
+.admin-team-finder-card-main>small{display:block;margin-top:7px;color:var(--muted);font-size:11px;font-weight:700}
+.admin-team-finder-card-main>p{margin:7px 0 0;color:var(--muted);font-size:12px}
+.admin-team-finder-alternatives{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:8px;color:var(--muted);font-size:12px}
+.admin-team-finder-alternatives span{overflow-wrap:anywhere}
+.admin-team-finder-same-sport{display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;background:#fff2d9;color:#87530b;font-size:10px;font-weight:800}
+#adminTeamFinderMessage{margin:7px 0}
+@media(max-width:760px){
+  .admin-team-finder-toolbar{grid-template-columns:1fr}
+  .admin-team-finder-actions{display:grid;grid-template-columns:1fr 1fr}
+  .admin-team-finder-actions button{width:100%}
+}
+
 @media(max-width:900px){
   .admin-translation-row{grid-template-columns:1fr 1fr}
   .admin-translation-original{grid-column:1/-1}
