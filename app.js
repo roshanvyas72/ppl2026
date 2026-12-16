@@ -1225,10 +1225,6 @@ function applyLanguage(language) {
     ["#adminManagementTitle","adminManagementTitle"],
     ["#adminManagementIntro","adminManagementIntro"],
     ["#adminVolleyballTeamTitle","adminVolleyballTeamTitle"], ["#adminVolleyballTeamIntro","adminVolleyballTeamIntro"],
-    ["#adminVolleyballTeamNameLabel","adminVolleyballTeamName"], ["#adminVolleyballVillageLabel","adminVolleyballVillage"],
-    ["#adminVolleyballCaptainNameLabel","adminVolleyballCaptainName"], ["#adminVolleyballCaptainFatherLabel","adminVolleyballCaptainFather"],
-    ["#adminVolleyballCaptainPhoneLabel","adminVolleyballCaptainPhone"], ["#adminVolleyballRosterTitle","adminVolleyballRosterTitle"],
-    ["#adminVolleyballAddPlayer","adminVolleyballAddPlayer"], ["#adminVolleyballTeamSubmit","adminVolleyballSubmit"],
     ["#adminGirlsPendingTeamTitle","girlsPendingTeamTitle"],
     ["#adminGirlsPendingTeamIntro","girlsPendingTeamIntro"],
     ["#girlsPendingTeamNameLabel","girlsPendingTeamName"],
@@ -4710,140 +4706,6 @@ async function createProvisionalEntry(event) {
   }
 }
 
-function addAdminVolleyballTeamPlayerRow() {
-  const container = $("#adminVolleyballPlayerRows");
-  if (!container) return;
-  if (container.children.length >= 40) {
-    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballPlayerMax"), true);
-    return;
-  }
-
-  const row = document.createElement("div");
-  row.className = "admin-volleyball-player-row";
-  const fields = [
-    ["adminVolleyballPlayerName", "name", 100, true],
-    ["adminVolleyballPlayerFather", "father_name", 100, true],
-    ["adminVolleyballPlayerVillage", "village", 80, true],
-    ["adminVolleyballPlayerMobile", "mobile", 18, false]
-  ];
-  fields.forEach(([labelKey, key, maxLength, required]) => {
-    const label = document.createElement("label");
-    const caption = document.createElement("span");
-    caption.dataset.volleyballTranslationKey = labelKey;
-    caption.textContent = t(labelKey);
-    const input = document.createElement("input");
-    input.type = key === "mobile" ? "tel" : "text";
-    input.className = "admin-volleyball-player-" + key.replace("_", "-");
-    input.maxLength = maxLength;
-    input.autocomplete = "off";
-    if (key === "mobile") input.inputMode = "tel";
-    if (required) input.required = true;
-    label.append(caption, input);
-    row.append(label);
-  });
-
-  const remove = document.createElement("button");
-  remove.type = "button";
-  remove.className = "small outline admin-volleyball-remove-player";
-  remove.dataset.volleyballRemovePlayer = "true";
-  remove.textContent = "×";
-  remove.title = t("adminVolleyballRemovePlayer");
-  remove.setAttribute("aria-label", t("adminVolleyballRemovePlayer"));
-  remove.addEventListener("click", () => {
-    if (container.children.length > 5) {
-      row.remove();
-      updateAdminVolleyballPlayerRowControls();
-    }
-  });
-  row.append(remove);
-  container.append(row);
-  updateAdminVolleyballPlayerRowControls();
-}
-
-function updateAdminVolleyballPlayerRowControls() {
-  const container = $("#adminVolleyballPlayerRows");
-  if (!container) return;
-  const canRemove = container.children.length > 5;
-  container.querySelectorAll("[data-volleyball-remove-player]").forEach(button => {
-    button.disabled = !canRemove;
-  });
-}
-
-async function createAdminVolleyballTeam(event) {
-  event.preventDefault();
-  if (!isAdmin) return;
-
-  const form = $("#adminVolleyballTeamForm");
-  const button = $("#adminVolleyballTeamSubmit");
-  const captainPhone = normalisePhone($("#adminVolleyballCaptainPhone").value);
-  const captainFather = $("#adminVolleyballCaptainFather").value.trim();
-  const rows = $$("#adminVolleyballPlayerRows .admin-volleyball-player-row");
-  const players = rows.map(row => ({
-    name: row.querySelector(".admin-volleyball-player-name")?.value.trim() || "",
-    father_name: row.querySelector(".admin-volleyball-player-father-name")?.value.trim() || "",
-    village: row.querySelector(".admin-volleyball-player-village")?.value.trim() || "",
-    mobile: rawMobileDigits(row.querySelector(".admin-volleyball-player-mobile")?.value || "")
-  }));
-
-  if (!captainPhone) {
-    showMessage("#adminVolleyballTeamFeedback", t("adminMobileError"), true);
-    return;
-  }
-  if (!isValidFatherName(captainFather)) {
-    showMessage("#adminVolleyballTeamFeedback", t("invalidFatherName"), true);
-    return;
-  }
-  if (players.length < 5) {
-    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballFivePlayers"), true);
-    return;
-  }
-  if (players.some(player =>
-    player.name.length < 2 || player.name.length > 100 ||
-    !isValidFatherName(player.father_name) ||
-    player.village.length < 2 || player.village.length > 80
-  )) {
-    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballPlayerInvalid"), true);
-    return;
-  }
-  if (players.some(player => !isValidPlayerMobile(player.mobile))) {
-    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballMobileInvalid"), true);
-    return;
-  }
-  const mobileIssue = findRosterMobileIssue(players, captainPhone, $("#adminVolleyballCaptainName").value.trim());
-  if (mobileIssue) {
-    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballDuplicateMobile"), true);
-    return;
-  }
-
-  setBusy(button, true, t("adminVolleyballCreating"));
-  try {
-    const { data, error } = await supabaseClient.rpc("ppl_admin_create_volleyball_team", {
-      p_team_name: $("#adminVolleyballTeamName").value.trim(),
-      p_village: $("#adminVolleyballVillage").value.trim(),
-      p_captain_name: $("#adminVolleyballCaptainName").value.trim(),
-      p_captain_father_name: captainFather,
-      p_captain_phone: captainPhone,
-      p_players: players
-    });
-    if (error) throw error;
-
-    form.reset();
-    $("#adminVolleyballPlayerRows").replaceChildren();
-    for (let i = 0; i < 5; i++) addAdminVolleyballTeamPlayerRow();
-    await loadAdmin();
-    await loadPublicData();
-    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballCreated"));
-    $("#adminManageSport").value = "Volleyball";
-    $("#adminStatus").value = "Pending";
-    activeAdminQuickFilter = "all";
-    renderAdminDirectory();
-  } catch (error) {
-    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballFailed") + (error.message || ""), true);
-  } finally {
-    if (button?.isConnected) setBusy(button, false);
-  }
-}
-
 async function createGirlsTeamWithPendingRoster(event) {
   event.preventDefault();
   if (!isAdmin) return;
@@ -5661,13 +5523,6 @@ $("#adminCaptainUpdatesList").addEventListener("click", (event) => {
 });
 $("#refreshCaptainUpdates").addEventListener("click", refreshCaptainUpdatesFromButton);
 $("#entryCreateForm").addEventListener("submit", createProvisionalEntry);
-$("#adminVolleyballTeamForm").addEventListener("submit", (event) => {
-  createAdminVolleyballTeam(event).catch(error => {
-    showMessage("#adminVolleyballTeamFeedback", t("adminVolleyballFailed") + (error?.message || ""), true);
-  });
-});
-$("#adminVolleyballAddPlayer").addEventListener("click", addAdminVolleyballTeamPlayerRow);
-for (let i = 0; i < 5; i++) addAdminVolleyballTeamPlayerRow();
 $("#adminGirlsPendingTeamForm").addEventListener("submit", (event) => {
   createGirlsTeamWithPendingRoster(event).catch(error => {
     showMessage("#girlsPendingTeamFeedback",t("girlsPendingTeamFailed") + (error?.message || ""),true);
