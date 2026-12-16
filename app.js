@@ -3267,6 +3267,9 @@ function parganaObjectionLabel(key) {
     player: ["खिलाड़ी / कप्तान चुनें", "Select player / captain"],
     category: ["आपत्ति का प्रकार", "Objection category"],
     reason: ["आपत्ति का कारण / नियम का विवरण", "Reason / rule details"],
+    reference: ["7 परगणा: गिरवा • चवदाई (बिलोदा) • नवानिया • रेवाड़ा • मोठा • बोहेड़ा • मालवा", "7 Parganas: Girwa • Chaudai (Biloda) • Navaniya • Rewara • Mohta • Boheda • Malwa"],
+    malwaSubdivisions: ["मालवा के उप-विभाग: धामनोद, बेहपुर और अमलावद", "Malwa subdivisions: Dhamnod, Behpur and Amlavad"],
+    manualIntro: ["किसी भी खिलाड़ी को चुनकर गाँव, टीम चयन, अन्य नियम या नियम परिवर्तन से जुड़ी आपत्ति दर्ज करें।", "Select any player to record an objection about village, team selection, another rule, or a rule change."],
     submit: ["आपत्ति दर्ज करें", "Record Objection"],
     selectPlayer: ["खिलाड़ी चुनें", "Choose a player"],
     reasonPlaceholder: ["उदाहरण: इस खिलाड़ी को अपने गाँव की टीम से खेलना चाहिए; वर्तमान टीम चयन पर आपत्ति है।", "Example: This player should represent their own village team; objection to the current team assignment."],
@@ -3555,7 +3558,7 @@ function renderParganaObjectionCase(record, kind) {
   }
 
   return '<article class="pargana-objection-case ' +
-      (isUnresolved ? "is-unresolved" : isAuto ? "is-automatic" : "is-manual") + '">' +
+      (isUnresolved ? "is-unresolved" : (isAuto || isSavedAuto) ? "is-automatic" : "is-manual") + '">' +
     '<div class="pargana-objection-case-head"><div><strong>' + escapeHtml(record.name || "—") +
       '</strong><span class="pargana-objection-role">' + escapeHtml(role) + '</span></div>' +
       '<span class="pargana-objection-case-type">' + escapeHtml(heading) + '</span></div>' +
@@ -3834,6 +3837,9 @@ function applyParganaObjectionInterfaceLanguage() {
     ["#adminParganaObjectionsTabLabel","tab"],
     ["#adminParganaObjectionTitle","title"],
     ["#adminParganaObjectionIntro","intro"],
+    ["#adminParganaReferenceMain","reference"],
+    ["#adminParganaReferenceSub","malwaSubdivisions"],
+    ["#adminParganaManualIntro","manualIntro"],
     ["#adminParganaObjectionBuild","build"],
     ["#adminParganaObjectionPrint","print"],
     ["#adminParganaManualTitle","manualTitle"],
