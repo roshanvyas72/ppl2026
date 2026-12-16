@@ -3860,7 +3860,12 @@ function applyParganaObjectionInterfaceLanguage() {
     if (element) element.textContent = parganaObjectionLabel(key);
   });
   const select = $("#parganaObjectionPlayer");
-  if (select?.options?.length) select.options[0].textContent = parganaObjectionLabel("selectPlayer");
+  if (adminParganaVillageRows.length) {
+    const selectedValue = select?.value || "";
+    renderParganaObjectionPlayerOptions(selectedValue);
+  } else if (select?.options?.length) {
+    select.options[0].textContent = parganaObjectionLabel("selectPlayer");
+  }
   const category = $("#parganaObjectionCategory");
   if (category) {
     const options = [
@@ -3876,6 +3881,9 @@ function applyParganaObjectionInterfaceLanguage() {
   }
   const reason = $("#parganaObjectionReason");
   if (reason) reason.placeholder = parganaObjectionLabel("reasonPlaceholder");
+  if (adminParganaObjectionRegister && adminParganaVillageRows.length) {
+    renderParganaObjectionRegister(getParganaAutoReviewCases());
+  }
   const message = $("#adminParganaObjectionMessage");
   if (message && !adminParganaObjectionRegister) message.textContent = parganaObjectionLabel("ready");
 }
