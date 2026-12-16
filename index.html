@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="PPL-2026">
 <link rel="apple-touch-icon" href="/assets/ppl-2026-logo.webp">
 <title>PPL-2026 | पुष्करणा प्रीमियर लीग 2026</title>
-<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261216-print-isolated-v1">
+<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261216-pargana-objections-v1">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#home" data-view="home" aria-label="PPL 2026 home"><img class="brandmark-image" src="assets/ppl-2026-logo.webp" alt="PPL-2026 official logo" width="56" height="56" decoding="async"><span><strong>PPL-2026</strong><small>पुष्करणा प्रीमियर लीग 2026</small></span></a><nav id="nav" aria-label="Main navigation"><button type="button" data-view="home" class="navbtn active">Overview</button><button type="button" data-view="teams" class="navbtn">Teams</button><button type="button" data-view="fixtures" class="navbtn">Fixtures</button><button type="button" data-view="results" class="navbtn">Results</button><button type="button" id="cricheroesNavLink" class="navbtn cricheroes-nav-link" data-view="cricketLive" aria-label="Open CricHeroes cricket live centre">🏏 क्रिकेट लाइव</button><button type="button" data-view="register" class="navbtn navbtn-register">टीम पंजीकृत करें</button></nav><div class="topbar-actions"><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch to English">English</button><button type="button" id="organiserSessionButton" class="organiser-entry" aria-label="आयोजक लॉगिन">आयोजक लॉगिन</button></div></header>
@@ -227,6 +227,7 @@
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="entries" tabindex="-1"><span id="adminEntryPaymentTabLabel">एंट्री एवं भुगतान</span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="translations" tabindex="-1">भाषा रूपांतरण</button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="duplicates" tabindex="-1"><span id="adminDuplicatesTabLabel">डुप्लिकेट खिलाड़ी</span><span id="adminTabDuplicateBadge" class="admin-tab-attention-badge" hidden></span></button>
+  <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="parganaObjections" tabindex="-1"><span id="adminParganaObjectionsTabLabel">परगणा / खिलाड़ी आपत्ति</span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="whatsapp" tabindex="-1"><span id="whatsappEntryTabLabel">WhatsApp लिस्ट</span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="announcements" tabindex="-1"><span id="websiteAnnouncementTabLabel">वेबसाइट सूचना</span></button>
 <div id="adminPendingReviewBanner" class="admin-pending-review-banner" aria-labelledby="adminPendingReviewsTitle" aria-live="polite" hidden>
@@ -472,6 +473,59 @@
 <div class="section-head admin-management-head"><div><h3 id="adminDuplicateQueueTitle">Flagged duplicate registrations awaiting review</h3><p id="adminDuplicateQueueIntro" class="muted">These are possible duplicates detected during registration or player-list updates.</p></div></div>
 <div id="duplicateQueue" class="panel"><p class="muted">No duplicate cases loaded.</p></div>
 </div>
+
+<div id="adminTabParganaObjections" class="admin-tab-panel" hidden>
+  <section class="admin-pargana-objection-section" aria-labelledby="adminParganaObjectionTitle">
+    <div class="section-head admin-management-head"><div>
+      <h2 id="adminParganaObjectionTitle">PPL 2026 — परगणा एवं खिलाड़ी आपत्ति रजिस्टर</h2>
+      <p id="adminParganaObjectionIntro" class="muted">खिलाड़ी के गाँव और टीम के गाँव के परगणे की स्वचालित जाँच करें। आयोजक अन्य नियमों और नियम परिवर्तन से प्रभावित खिलाड़ियों पर मैन्युअल आपत्ति भी दर्ज कर सकते हैं।</p>
+    </div></div>
+    <div class="admin-pargana-reference-note">
+      <strong>7 परगणा:</strong> Girwa • Chaudai (Biloda) • Navaniya • Rewara • Mohta • Boheda • Malwa
+      <span>Malwa subdivisions: Dhamnod, Behpur and Amlavad</span>
+    </div>
+    <div class="admin-pargana-objection-toolbar">
+      <button id="adminParganaObjectionBuild" type="button" class="primary">रजिस्टर तैयार / रिफ्रेश करें</button>
+      <button id="adminParganaObjectionPrint" type="button" class="outline" disabled>प्रिंट / PDF सेव करें</button>
+    </div>
+    <p id="adminParganaObjectionMessage" class="message" aria-live="polite">रजिस्टर तैयार करने के लिए ऊपर बटन दबाएँ।</p>
+
+    <form id="adminParganaObjectionForm" class="admin-pargana-manual-form">
+      <div class="admin-pargana-form-heading">
+        <h3 id="adminParganaManualTitle">खिलाड़ी पर मैन्युअल आपत्ति दर्ज करें</h3>
+        <p class="muted">किसी भी खिलाड़ी को चुनकर गाँव, टीम चयन, अन्य नियम या नियम परिवर्तन से जुड़ी आपत्ति दर्ज करें।</p>
+      </div>
+      <label>
+        <span id="parganaObjectionPlayerLabel">खिलाड़ी / कप्तान चुनें</span>
+        <select id="parganaObjectionPlayer" required>
+          <option value="">खिलाड़ी चुनें</option>
+        </select>
+      </label>
+      <label>
+        <span id="parganaObjectionCategoryLabel">आपत्ति का प्रकार</span>
+        <select id="parganaObjectionCategory">
+          <option value="pargana_mismatch">परगणा अलग है</option>
+          <option value="wrong_team_village">गलत टीम / गाँव चयन</option>
+          <option value="other_rule">अन्य टूर्नामेंट नियम</option>
+          <option value="rule_change_fairness">नियम परिवर्तन / निष्पक्षता पर विचार</option>
+          <option value="other">अन्य आपत्ति</option>
+        </select>
+      </label>
+      <label class="admin-pargana-reason-field">
+        <span id="parganaObjectionReasonLabel">आपत्ति का कारण / नियम का विवरण</span>
+        <textarea id="parganaObjectionReason" rows="3" maxlength="1500" minlength="5" required placeholder="उदाहरण: इस खिलाड़ी को अपने गाँव की टीम से खेलना चाहिए; वर्तमान टीम चयन पर आपत्ति है।"></textarea>
+      </label>
+      <div class="admin-pargana-form-actions">
+        <button id="parganaObjectionSubmit" type="submit" class="primary">आपत्ति दर्ज करें</button>
+      </div>
+    </form>
+
+    <div id="adminParganaObjectionReport" class="admin-pargana-objection-report">
+      <p class="muted">रजिस्टर तैयार करने के लिए ऊपर बटन दबाएँ।</p>
+    </div>
+  </section>
+</div>
+
 <div id="adminTabWhatsapp" class="admin-tab-panel" hidden>
   <section class="whatsapp-entry-section" aria-labelledby="whatsappEntryTitle">
     <div class="section-head admin-management-head"><div>
@@ -556,5 +610,5 @@
   </section>
 </div>
 <div id="modal" class="modal" hidden><div class="modalbox"><button type="button" id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button type="button" id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261216-print-isolated-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261216-pargana-objections-v1"></script>
 </body></html>
