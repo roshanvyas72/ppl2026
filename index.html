@@ -432,6 +432,29 @@
   <p id="adminPlayerFinderMessage" class="message" aria-live="polite"></p>
   <div id="adminPlayerFinderResults" class="admin-player-finder-results panel"><p class="muted">Enter a player name to search in Hindi and English.</p></div>
 </section>
+<section class="admin-duplicate-scan-section">
+  <div class="section-head admin-management-head"><div>
+    <h3 id="adminDuplicateScanTitle">Scan all existing players for duplicates</h3>
+    <p id="adminDuplicateScanIntro" class="muted">Compare players and captains in all active teams within the same sport using name, father’s name, village and mobile. This is a review report only; no records will be changed.</p>
+  </div></div>
+  <div class="admin-duplicate-scan-toolbar">
+    <label><span id="adminDuplicateScanSportLabel">Choose sport</span>
+      <select id="adminDuplicateScanSport">
+        <option value="">All sports</option>
+        <option value="Cricket">Cricket</option>
+        <option value="Volleyball">Volleyball</option>
+        <option value="Shooting Ball">Shooting Ball</option>
+        <option value="Volleyball-Girls">Volleyball – Girls</option>
+      </select>
+    </label>
+    <div class="admin-player-finder-actions">
+      <button id="adminDuplicateScanButton" type="button" class="primary">Scan all players</button>
+      <button id="adminDuplicateScanClear" type="button" class="outline">Clear report</button>
+    </div>
+  </div>
+  <p id="adminDuplicateScanMessage" class="message" aria-live="polite">Run the scan to find possible duplicates in existing entries.</p>
+  <div id="adminDuplicateScanResults" class="admin-duplicate-scan-results"></div>
+</section>
 <div class="section-head admin-management-head"><div><h3 id="adminDuplicateQueueTitle">Flagged duplicate registrations awaiting review</h3><p id="adminDuplicateQueueIntro" class="muted">These are possible duplicates detected during registration or player-list updates.</p></div></div>
 <div id="duplicateQueue" class="panel"><p class="muted">No duplicate cases loaded.</p></div>
 </div>
