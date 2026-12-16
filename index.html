@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="PPL-2026">
 <link rel="apple-touch-icon" href="/assets/ppl-2026-logo.webp">
 <title>PPL-2026 | पुष्करणा प्रीमियर लीग 2026</title>
-<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261216-registration-closed-label-v1">
+<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261216-remove-admin-volleyball-create-v1">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#home" data-view="home" aria-label="PPL 2026 home"><img class="brandmark-image" src="assets/ppl-2026-logo.webp" alt="PPL-2026 official logo" width="56" height="56" decoding="async"><span><strong>PPL-2026</strong><small>पुष्करणा प्रीमियर लीग 2026</small></span></a><nav id="nav" aria-label="Main navigation"><button type="button" data-view="home" class="navbtn active">Overview</button><button type="button" data-view="teams" class="navbtn">Teams</button><button type="button" data-view="fixtures" class="navbtn">Fixtures</button><button type="button" data-view="results" class="navbtn">Results</button><button type="button" id="cricheroesNavLink" class="navbtn cricheroes-nav-link" data-view="cricketLive" aria-label="Open CricHeroes cricket live centre">🏏 क्रिकेट लाइव</button><button type="button" data-view="register" class="navbtn navbtn-register">टीम पंजीकृत करें</button></nav><div class="topbar-actions"><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch to English">English</button><button type="button" id="organiserSessionButton" class="organiser-entry" aria-label="आयोजक लॉगिन">आयोजक लॉगिन</button></div></header>
@@ -263,30 +263,7 @@
   </form>
   <p id="girlsPendingTeamFeedback" class="message" aria-live="polite"></p>
 </section>
-<section class="admin-volleyball-create panel" aria-labelledby="adminVolleyballTeamTitle">
-  <div class="admin-volleyball-create-head">
-    <h3 id="adminVolleyballTeamTitle">नई वॉलीबॉल टीम जोड़ें</h3>
-    <p id="adminVolleyballTeamIntro" class="muted smalltext">कप्तान सहित कम से कम 6 सदस्यों की पूरी सूची भरें। टीम Pending स्थिति में बनेगी; सत्यापन के बाद ही Confirm करें।</p>
-  </div>
-  <form id="adminVolleyballTeamForm" class="admin-volleyball-team-form">
-    <div class="admin-volleyball-team-details">
-      <label><span id="adminVolleyballTeamNameLabel">टीम का नाम</span><input id="adminVolleyballTeamName" maxlength="80" required></label>
-      <label><span id="adminVolleyballVillageLabel">गाँव</span><input id="adminVolleyballVillage" maxlength="80" required></label>
-      <label><span id="adminVolleyballCaptainNameLabel">कप्तान का नाम</span><input id="adminVolleyballCaptainName" maxlength="100" required></label>
-      <label><span id="adminVolleyballCaptainFatherLabel">कप्तान के पिता का नाम</span><input id="adminVolleyballCaptainFather" maxlength="100" required></label>
-      <label><span id="adminVolleyballCaptainPhoneLabel">कप्तान का मोबाइल नंबर</span><input id="adminVolleyballCaptainPhone" type="tel" inputmode="tel" maxlength="18" autocomplete="tel" required></label>
-    </div>
-    <div class="admin-volleyball-roster-head">
-      <strong id="adminVolleyballRosterTitle">खिलाड़ी सूची (कप्तान के अतिरिक्त कम से कम 5 खिलाड़ी)</strong>
-      <button type="button" id="adminVolleyballAddPlayer" class="outline small">एक और खिलाड़ी जोड़ें</button>
-    </div>
-    <div id="adminVolleyballPlayerRows" class="admin-volleyball-player-rows"></div>
-    <div class="admin-volleyball-submit-row">
-      <button id="adminVolleyballTeamSubmit" type="submit" class="primary">Pending वॉलीबॉल टीम जोड़ें</button>
-    </div>
-  </form>
-  <p id="adminVolleyballTeamFeedback" class="message" aria-live="polite"></p>
-</section>
+
 <div class="admin-management-toolbar"><label><span id="adminSportLabel">खेल</span><select id="adminManageSport"><option value="">सभी खेल</option><option value="Cricket">Cricket</option><option value="Volleyball">Volleyball</option><option value="Shooting Ball">Shooting Ball</option><option value="Volleyball-Girls">Volleyball – Girls</option></select></label><label><span id="adminSearchLabel">खोजें</span><input id="adminManageSearch" type="search" placeholder="टीम, कप्तान या खिलाड़ी खोजें"></label><label class="admin-status-filter"><span id="adminStatusLabel">स्थिति</span><select id="adminStatus"><option value="">सभी स्थितियाँ</option><option value="Pending">लंबित</option><option value="Confirmed">पुष्ट</option><option value="Rejected">अस्वीकृत</option></select></label></div><div id="adminEditor" class="panel admin-editor" hidden></div><p id="adminVerificationMessage" class="message" aria-live="polite"></p><div id="adminList" class="admin-management-list panel"></div>
 </div>
 <div id="adminTabCaptainUpdates" class="admin-tab-panel" hidden>
@@ -522,5 +499,5 @@
   </section>
 </div>
 <div id="modal" class="modal" hidden><div class="modalbox"><button type="button" id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button type="button" id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261216-registration-closed-label-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261216-remove-admin-volleyball-create-v1"></script>
 </body></html>
