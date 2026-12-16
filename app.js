@@ -3462,9 +3462,16 @@ function getParganaRosterRecordByKey(key) {
 function renderParganaObjectionCase(record, kind) {
   const isAuto = kind === "automatic";
   const isUnresolved = kind === "unresolved";
+  const statusLabels = {
+    "Pending":parganaObjectionLabel("pending"),
+    "Under Review":parganaObjectionLabel("underReview"),
+    "Cleared":parganaObjectionLabel("cleared"),
+    "Violation Confirmed":parganaObjectionLabel("confirmed"),
+    "Exception Granted":parganaObjectionLabel("exception")
+  };
   const status = isUnresolved
     ? parganaObjectionLabel("unresolved")
-    : isAuto ? parganaObjectionLabel("pending") : record.status;
+    : isAuto ? parganaObjectionLabel("pending") : (statusLabels[record.status] || record.status);
   const teamPargana = record.team_pargana ||
     (record.team_match?.status === "mapped" ? record.team_match.pargana : null);
   const playerPargana = record.player_pargana ||
@@ -3569,7 +3576,11 @@ function renderParganaObjectionRegister(data) {
   const printButton = $("#adminParganaObjectionPrint");
   if (!report) return;
   const {mismatches, unresolved} = data;
-  const savedRows = adminParganaObjections.slice();
+  const savedRows = adminParganaObjections.map(row => ({
+    ...row,
+    team_match:findParganaForVillage(row.team_village),
+    player_match:findParganaForVillage(row.player_village)
+  }));
   const savedAutoKeys = new Set(savedRows.filter(row => row.source === "automatic").map(row =>
     row.record_type + ":" + String(row.team_id || "") + ":" + String(row.player_id || "")
   ));
@@ -3739,7 +3750,7 @@ async function recordAutomaticParganaObjection(key) {
   );
   if (exists) return;
   const reason = "Automatic Pargana mismatch: player village " + record.village +
-    " belongs to " + teamMatch.pargana.pargana_name_en + " / " + playerMatch.pargana.pargana_name_en +
+    " belongs to " + playerMatch.pargana.pargana_name_en +
     " while the team village " + record.team_village + " belongs to " + teamMatch.pargana.pargana_name_en + ".";
   try {
     const {error} = await supabaseClient.from("ppl_player_objections").insert({
@@ -3815,6 +3826,7 @@ function prefillParganaObjectionPlayer(key) {
 
 function applyParganaObjectionInterfaceLanguage() {
   const ids = [
+    ["#adminParganaObjectionsTabLabel","tab"],
     ["#adminParganaObjectionTitle","title"],
     ["#adminParganaObjectionIntro","intro"],
     ["#adminParganaObjectionBuild","build"],
@@ -3858,7 +3870,9 @@ function printParganaObjectionRegister() {
   const printRoot = document.createElement("div");
   printRoot.id = "pplParganaPrintRoot";
   printRoot.className = "ppl-pargana-print-root";
-  printRoot.append(source.cloneNode(true));
+  const printClone = source.cloneNode(true);
+  printClone.querySelectorAll("details").forEach(detail => { detail.open = true; });
+  printRoot.append(printClone);
   document.body.append(printRoot);
   document.body.classList.add("printing-pargana-objection-register");
   window.addEventListener("afterprint",() => {
