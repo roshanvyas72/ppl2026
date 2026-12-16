@@ -4488,13 +4488,13 @@ function renderAdminDuplicateScanResults(matches, recordCount) {
 
   const pendingMarkup = pending.length
     ? '<section class="admin-duplicate-result-group"><h4>' + escapeHtml(t("adminDuplicateOpenSectionTitle")) + ' (' + pending.length + ')</h4>' +
-      pending.map(match => renderPair(match,matches.indexOf(match))).join("") + '</section>'
+      pending.slice(0,400).map(match => renderPair(match,matches.indexOf(match))).join("") + '</section>'
     : '<p class="muted">' + escapeHtml(t("adminDuplicateScanNoMatches")) + '</p>';
 
   const reviewedMarkup = reviewed.length
     ? '<details class="admin-duplicate-reviewed-section"><summary>' +
       escapeHtml(t("adminDuplicateReviewedSectionTitle")) + ' (' + reviewed.length + ')</summary>' +
-      reviewed.map(match => renderPair(match,matches.indexOf(match))).join("") + '</details>'
+      reviewed.slice(0,400).map(match => renderPair(match,matches.indexOf(match))).join("") + '</details>'
     : '';
 
   list.innerHTML = pendingMarkup + reviewedMarkup;
