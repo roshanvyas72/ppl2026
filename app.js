@@ -448,6 +448,18 @@ const LANGUAGE_TEXT = {
     adminPlayerFinderMatchExact:"नाम बिल्कुल मेल खाता है", adminPlayerFinderMatchContains:"नाम का हिस्सा मेल खाता है", adminPlayerFinderMatchSimilar:"वर्तनी मिलती-जुलती है",
     adminPlayerFinderHindi:"हिन्दी नाम", adminPlayerFinderEnglish:"English नाम", adminPlayerFinderSameSport:"इसी खेल में अन्य मिलान",
     adminPlayerFinderCaptain:"कप्तान", adminPlayerFinderPlayer:"खिलाड़ी", adminPlayerFinderFather:"पिता का नाम", adminPlayerFinderVillage:"गाँव", adminPlayerFinderMobile:"मोबाइल", adminPlayerFinderTeam:"टीम",
+    adminDuplicateScanTitle:"सभी मौजूदा खिलाड़ियों में डुप्लिकेट खोजें", adminDuplicateScanIntro:"सभी सक्रिय टीमों के खिलाड़ी और कप्तान एक ही खेल के भीतर नाम, पिता का नाम, गाँव और मोबाइल के आधार पर जाँचे जाएँगे। यह केवल समीक्षा रिपोर्ट है; किसी रिकॉर्ड में बदलाव नहीं होगा।",
+    adminDuplicateScanSportLabel:"खेल चुनें", adminDuplicateScanAllSports:"सभी खेल", adminDuplicateScanButton:"सभी खिलाड़ियों की जाँच करें", adminDuplicateScanClear:"रिपोर्ट साफ़ करें",
+    adminDuplicateScanReady:"मौजूदा एंट्री में संभावित डुप्लिकेट खोजने के लिए जाँच शुरू करें।", adminDuplicateScanRunning:"मौजूदा खिलाड़ी रिकॉर्ड की तुलना की जा रही है…",
+    adminDuplicateScanNoRecords:"जाँच के लिए कोई सक्रिय खिलाड़ी या कप्तान रिकॉर्ड नहीं मिला।", adminDuplicateScanNoMatches:"चुने गए खेल में इन संयोजनों के आधार पर कोई संभावित डुप्लिकेट नहीं मिला।",
+    adminDuplicateScanResultsCount:"{records} रिकॉर्ड में {count} संभावित डुप्लिकेट जोड़े मिले। {shown} जोड़े दिखाए जा रहे हैं।",
+    adminDuplicateScanTranslationNote:"हिन्दी और English के नाम पहले से उपलब्ध रूपांतरणों के आधार पर भी मिलाए गए हैं। जहाँ रूपांतरण उपलब्ध नहीं है, वहाँ मूल नाम की तुलना की गई है।",
+    adminDuplicateReasonNameFatherVillage:"समान नाम + पिता का नाम + गाँव", adminDuplicateReasonNameFather:"समान नाम + पिता का नाम",
+    adminDuplicateReasonNameVillage:"समान नाम + गाँव", adminDuplicateReasonNameMobile:"समान नाम + मोबाइल", adminDuplicateReasonMobile:"समान मोबाइल नंबर",
+    adminDuplicateReasonSimilarFatherVillage:"मिलता-जुलता नाम + समान पिता का नाम + गाँव", adminDuplicateReasonSimilarFather:"मिलता-जुलता नाम + समान पिता का नाम",
+    adminDuplicateReasonSimilarVillage:"मिलता-जुलता नाम + समान गाँव",
+    adminDuplicateLevelVeryHigh:"बहुत अधिक संभावना", adminDuplicateLevelHigh:"अधिक संभावना", adminDuplicateLevelMedium:"जाँच आवश्यक",
+    adminDuplicateSameTeam:"एक ही टीम में", adminDuplicateStatusLabel:"स्थिति",
     adminDuplicateQueueTitle:"डुप्लिकेट के रूप में चिह्नित रजिस्ट्रेशन", adminDuplicateQueueIntro:"रजिस्ट्रेशन या खिलाड़ी सूची अपडेट के दौरान पहचाने गए संभावित डुप्लिकेट यहाँ समीक्षा के लिए दिखते हैं।",
     adminTabDuplicates:"डुप्लिकेट खिलाड़ी",
     adminTabWhatsapp:"WhatsApp लिस्ट",
@@ -789,6 +801,18 @@ slotLabel:"स्लॉट",
     adminPlayerFinderMatchExact:"Exact name match", adminPlayerFinderMatchContains:"Name contains search", adminPlayerFinderMatchSimilar:"Similar spelling",
     adminPlayerFinderHindi:"Hindi name", adminPlayerFinderEnglish:"English name", adminPlayerFinderSameSport:"Other matches in this sport",
     adminPlayerFinderCaptain:"Captain", adminPlayerFinderPlayer:"Player", adminPlayerFinderFather:"Father’s name", adminPlayerFinderVillage:"Village", adminPlayerFinderMobile:"Mobile", adminPlayerFinderTeam:"Team",
+    adminDuplicateScanTitle:"Scan all existing players for duplicates", adminDuplicateScanIntro:"Compare players and captains in all active teams within the same sport using name, father’s name, village and mobile. This is a review report only; no records will be changed.",
+    adminDuplicateScanSportLabel:"Choose sport", adminDuplicateScanAllSports:"All sports", adminDuplicateScanButton:"Scan all players", adminDuplicateScanClear:"Clear report",
+    adminDuplicateScanReady:"Run the scan to find possible duplicates in existing entries.", adminDuplicateScanRunning:"Comparing existing player records…",
+    adminDuplicateScanNoRecords:"No active player or captain records were found to scan.", adminDuplicateScanNoMatches:"No possible duplicates were found for the selected sport using these combinations.",
+    adminDuplicateScanResultsCount:"Found {count} possible duplicate pairs among {records} records. Showing {shown} pairs.",
+    adminDuplicateScanTranslationNote:"Hindi and English names are also compared using available saved transliterations. Where a transliteration is unavailable, the original name is compared.",
+    adminDuplicateReasonNameFatherVillage:"Same name + father’s name + village", adminDuplicateReasonNameFather:"Same name + father’s name",
+    adminDuplicateReasonNameVillage:"Same name + village", adminDuplicateReasonNameMobile:"Same name + mobile", adminDuplicateReasonMobile:"Same mobile number",
+    adminDuplicateReasonSimilarFatherVillage:"Similar name + same father’s name + village", adminDuplicateReasonSimilarFather:"Similar name + same father’s name",
+    adminDuplicateReasonSimilarVillage:"Similar name + same village",
+    adminDuplicateLevelVeryHigh:"Very high likelihood", adminDuplicateLevelHigh:"High likelihood", adminDuplicateLevelMedium:"Review required",
+    adminDuplicateSameTeam:"Same team", adminDuplicateStatusLabel:"Status",
     adminDuplicateQueueTitle:"Duplicate registrations flagged for review", adminDuplicateQueueIntro:"Possible duplicates identified during registration or player-list updates appear here for organiser review.",
     adminTabDuplicates:"Duplicate Players",
     adminTabWhatsapp:"WhatsApp List",
@@ -1309,6 +1333,9 @@ function applyLanguage(language) {
     ["#adminPlayerFinderNameLabel","adminPlayerFinderNameLabel"], ["#adminPlayerFinderSportLabel","adminPlayerFinderSportLabel"],
     ["#adminPlayerFinderSport option[value=\"\"]","adminPlayerFinderAllSports"],
     ["#adminPlayerFinderSubmit","adminPlayerFinderSubmit"], ["#adminPlayerFinderClear","adminPlayerFinderClear"],
+    ["#adminDuplicateScanTitle","adminDuplicateScanTitle"], ["#adminDuplicateScanIntro","adminDuplicateScanIntro"],
+    ["#adminDuplicateScanSportLabel","adminDuplicateScanSportLabel"], ["#adminDuplicateScanSport option[value=\"\"]","adminDuplicateScanAllSports"],
+    ["#adminDuplicateScanButton","adminDuplicateScanButton"], ["#adminDuplicateScanClear","adminDuplicateScanClear"],
     ["#adminDuplicateQueueTitle","adminDuplicateQueueTitle"], ["#adminDuplicateQueueIntro","adminDuplicateQueueIntro"],
     ["#whatsappEntryTabLabel","adminTabWhatsapp"],
     ["#websiteAnnouncementTabLabel","adminTabAnnouncements"],
@@ -4120,6 +4147,7 @@ function getAdminPlayerFinderRecords() {
     if (!team) return;
     records.push({
       id:"player:" + String(player.id),
+      team_id:String(team.id),
       role:"player",
       name:player.name || "",
       father_name:player.father_name || "",
@@ -4138,6 +4166,7 @@ function getAdminPlayerFinderRecords() {
     if (!String(team.captain_name || "").trim()) return;
     records.push({
       id:"captain:" + String(team.id),
+      team_id:String(team.id),
       role:"captain",
       name:team.captain_name || "",
       father_name:team.captain_father_name || "",
@@ -4304,6 +4333,206 @@ function clearAdminPlayerNameFinder() {
   $("#adminPlayerFinderMessage").textContent = "";
   $("#adminPlayerFinderMessage").classList.remove("error");
   $("#adminPlayerFinderResults").innerHTML = '<p class="muted">'+escapeHtml(t("adminPlayerFinderReady"))+'</p>';
+}
+
+
+function playerIdentityVariantsMatch(leftVariants, rightVariants) {
+  if (!leftVariants?.length || !rightVariants?.length) return false;
+  const right = new Set(rightVariants);
+  return leftVariants.some(value => right.has(value));
+}
+
+function playerIdentityVariantsSimilarity(leftVariants, rightVariants) {
+  let best = 0;
+  for (const left of leftVariants || []) {
+    for (const right of rightVariants || []) {
+      best = Math.max(best, playerFinderSimilarity(left, right));
+      if (best >= 0.99) return best;
+    }
+  }
+  return best;
+}
+
+function prepareAdminDuplicateRecord(record, translationIndex) {
+  return {
+    ...record,
+    _nameVariants:getPlayerFinderNameVariants(record.name,translationIndex).map(normalizePlayerFinderName).filter(Boolean),
+    _fatherVariants:getPlayerFinderNameVariants(record.father_name,translationIndex).map(normalizePlayerFinderName).filter(Boolean),
+    _villageVariants:getPlayerFinderNameVariants(record.village,translationIndex).map(normalizePlayerFinderName).filter(Boolean),
+    _mobile:record.mobile && isValidPlayerMobile(record.mobile) ? canonicalMobile(record.mobile) : ""
+  };
+}
+
+function compareAdminDuplicateRecords(left, right) {
+  if (!left.sport || left.sport !== right.sport) return null;
+
+  const sameName = playerIdentityVariantsMatch(left._nameVariants,right._nameVariants);
+  const sameFather = playerIdentityVariantsMatch(left._fatherVariants,right._fatherVariants);
+  const sameVillage = playerIdentityVariantsMatch(left._villageVariants,right._villageVariants);
+  const sameMobile = Boolean(left._mobile && right._mobile && left._mobile === right._mobile);
+  const nameSimilarity = sameName ? 1 : playerIdentityVariantsSimilarity(left._nameVariants,right._nameVariants);
+  const reasons = [];
+
+  if (sameMobile) reasons.push(sameName ? "adminDuplicateReasonNameMobile" : "adminDuplicateReasonMobile");
+
+  if (sameName && sameFather && sameVillage) {
+    reasons.push("adminDuplicateReasonNameFatherVillage");
+  } else if (sameName && sameFather) {
+    reasons.push("adminDuplicateReasonNameFather");
+  } else if (sameName && sameVillage) {
+    reasons.push("adminDuplicateReasonNameVillage");
+  }
+
+  if (!sameName && nameSimilarity >= 0.87 && sameFather && sameVillage) {
+    reasons.push("adminDuplicateReasonSimilarFatherVillage");
+  } else if (!sameName && nameSimilarity >= 0.90 && sameFather) {
+    reasons.push("adminDuplicateReasonSimilarFather");
+  } else if (!sameName && nameSimilarity >= 0.90 && sameVillage) {
+    reasons.push("adminDuplicateReasonSimilarVillage");
+  }
+
+  if (!reasons.length) return null;
+
+  let priority = 1;
+  let levelKey = "adminDuplicateLevelMedium";
+  if ((sameName && sameFather && sameVillage) || (sameName && sameMobile)) {
+    priority = 3;
+    levelKey = "adminDuplicateLevelVeryHigh";
+  } else if ((sameName && sameFather) || (!sameName && nameSimilarity >= 0.87 && sameFather && sameVillage)) {
+    priority = 2;
+    levelKey = "adminDuplicateLevelHigh";
+  }
+
+  return {
+    left,
+    right,
+    reasons,
+    priority,
+    levelKey,
+    sameTeam:Boolean(left.team_id && right.team_id && left.team_id === right.team_id),
+    nameSimilarity
+  };
+}
+
+function renderAdminDuplicateScanResults(matches, recordCount) {
+  const list = $("#adminDuplicateScanResults");
+  if (!list) return;
+
+  if (!matches.length) {
+    list.innerHTML = '<p class="muted">' + escapeHtml(t("adminDuplicateScanNoMatches")) + '</p>';
+    return;
+  }
+
+  const shown = matches.slice(0, 400);
+  const renderRecord = record => {
+    const role = record.role === "captain" ? t("adminPlayerFinderCaptain") : t("adminPlayerFinderPlayer");
+    const facts = [
+      [t("adminPlayerFinderTeam"),record.team_name],
+      [t("adminPlayerFinderFather"),record.father_name],
+      [t("adminPlayerFinderVillage"),record.village],
+      [t("adminPlayerFinderMobile"),record.mobile],
+      [t("adminDuplicateStatusLabel"),displayStatus(record.status)]
+    ].filter(item => String(item[1] || "").trim());
+
+    return '<div class="admin-duplicate-player-card">' +
+      '<div class="admin-duplicate-player-name"><strong>' + escapeHtml(record.name || "—") + '</strong>' +
+      '<span class="admin-player-finder-role">' + escapeHtml(role) + '</span></div>' +
+      '<div class="admin-duplicate-player-facts">' + facts.map(item =>
+        '<span><b>' + escapeHtml(item[0]) + ':</b> ' + escapeHtml(item[1]) + '</span>'
+      ).join("") + '</div></div>';
+  };
+
+  list.innerHTML = shown.map((match,index) =>
+    '<article class="admin-duplicate-pair-card">' +
+      '<div class="admin-duplicate-pair-head">' +
+        '<span class="admin-duplicate-level level-' + match.priority + '">' + escapeHtml(t(match.levelKey)) + '</span>' +
+        '<span class="entry-sport-tag">' + escapeHtml(displaySport(match.left.sport)) + '</span>' +
+        (match.sameTeam ? '<span class="admin-player-finder-same-sport">' + escapeHtml(t("adminDuplicateSameTeam")) + '</span>' : '') +
+        '<span class="admin-duplicate-pair-number">#' + (index + 1) + '</span>' +
+      '</div>' +
+      '<div class="admin-duplicate-reasons">' + match.reasons.map(reason =>
+        '<span>' + escapeHtml(t(reason)) + '</span>'
+      ).join("") + '</div>' +
+      '<div class="admin-duplicate-pair-grid">' +
+        renderRecord(match.left) +
+        '<div class="admin-duplicate-pair-separator" aria-hidden="true">↔</div>' +
+        renderRecord(match.right) +
+      '</div></article>'
+  ).join("");
+
+  const message = t("adminDuplicateScanResultsCount",{
+    count:matches.length,
+    records:recordCount,
+    shown:shown.length
+  });
+  $("#adminDuplicateScanMessage").textContent = message + " " + t("adminDuplicateScanTranslationNote");
+}
+
+async function scanAdminDuplicatePlayers() {
+  if (!isAdmin || !supabaseClient) return;
+  const button = $("#adminDuplicateScanButton");
+  setBusy(button,true,t("adminDuplicateScanRunning"));
+  $("#adminDuplicateScanMessage").textContent = t("adminDuplicateScanRunning");
+  $("#adminDuplicateScanMessage").classList.remove("error");
+  $("#adminDuplicateScanResults").innerHTML = "";
+
+  try {
+    // Load the full organiser translation index when this admin session has not
+    // opened the Translation Corrections tab. The scan remains usable if it fails.
+    if (!adminTranslations.length) await loadAdminTranslations();
+
+    const sportFilter = $("#adminDuplicateScanSport")?.value || "";
+    const records = getAdminPlayerFinderRecords().filter(record =>
+      (!sportFilter || record.sport === sportFilter)
+    );
+
+    if (records.length < 2) {
+      $("#adminDuplicateScanResults").innerHTML = '<p class="muted">' + escapeHtml(t("adminDuplicateScanNoRecords")) + '</p>';
+      $("#adminDuplicateScanMessage").textContent = t("adminDuplicateScanNoRecords");
+      return;
+    }
+
+    const translationIndex = buildPlayerFinderTranslationIndex();
+    const prepared = records.map(record => prepareAdminDuplicateRecord(record,translationIndex));
+    const bySport = new Map();
+    prepared.forEach(record => {
+      if (!bySport.has(record.sport)) bySport.set(record.sport,[]);
+      bySport.get(record.sport).push(record);
+    });
+
+    const matches = [];
+    bySport.forEach(group => {
+      for (let i = 0; i < group.length; i++) {
+        for (let j = i + 1; j < group.length; j++) {
+          const match = compareAdminDuplicateRecords(group[i],group[j]);
+          if (match) matches.push(match);
+        }
+      }
+    });
+
+    matches.sort((a,b) =>
+      b.priority-a.priority ||
+      b.nameSimilarity-a.nameSimilarity ||
+      String(a.left.sport).localeCompare(String(b.left.sport)) ||
+      String(a.left.name).localeCompare(String(b.left.name))
+    );
+
+    renderAdminDuplicateScanResults(matches,records.length);
+    if (!matches.length) {
+      $("#adminDuplicateScanMessage").textContent = t("adminDuplicateScanNoMatches") + " " + t("adminDuplicateScanTranslationNote");
+    }
+  } catch (error) {
+    $("#adminDuplicateScanMessage").textContent = error?.message || t("loadFailed");
+    $("#adminDuplicateScanMessage").classList.add("error");
+  } finally {
+    setBusy(button,false);
+  }
+}
+
+function clearAdminDuplicateScan() {
+  $("#adminDuplicateScanMessage").textContent = t("adminDuplicateScanReady");
+  $("#adminDuplicateScanMessage").classList.remove("error");
+  $("#adminDuplicateScanResults").innerHTML = "";
 }
 
 function formatVerificationTimestamp(value) {
@@ -5873,6 +6102,8 @@ $("#adminTranslationTabs").addEventListener("click", (event) => {
 $("#adminTranslationsSearch").addEventListener("input", renderAdminTranslations);
 $("#adminPlayerFinderForm").addEventListener("submit", findAdminPlayerNameMatches);
 $("#adminPlayerFinderClear").addEventListener("click", clearAdminPlayerNameFinder);
+$("#adminDuplicateScanButton").addEventListener("click", scanAdminDuplicatePlayers);
+$("#adminDuplicateScanClear").addEventListener("click", clearAdminDuplicateScan);
 $("#adminTranslationsList").addEventListener("click", (event) => {
   const button = event.target.closest("[data-save-translation]");
   if (button) saveAdminTranslation(button);
