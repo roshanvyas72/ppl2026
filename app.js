@@ -4860,7 +4860,16 @@ function buildDuplicateMeetingCases(scanMatches, registrationRows) {
       pair.sources.some(item => item.resolution === "Confirmed Duplicate")
     );
     const confirmedRecords = new Map();
-    confirmedPairs.forEach(pair => pair.records.forEach((record,id) => confirmedRecords.set(id,record)));
+    const confirmedSources = [];
+    const confirmedEvidence = [];
+    confirmedPairs.forEach(pair => {
+      pair.records.forEach((record,id) => confirmedRecords.set(id,record));
+      pair.sources.filter(item => item.resolution === "Confirmed Duplicate").forEach(item => {
+        const detail = item.source + ": " + duplicateMeetingLabel("confirmed");
+        if (!confirmedSources.includes(detail)) confirmedSources.push(detail);
+        if (item.evidence && !confirmedEvidence.includes(item.evidence)) confirmedEvidence.push(item.evidence);
+      });
+    });
     const hasDuplicate = resolutions.includes("Confirmed Duplicate");
     const hasNotDuplicate = resolutions.some(value => ["Not Duplicate","Cleared"].includes(value));
     const hasPending = resolutions.includes("Pending");
@@ -4892,6 +4901,8 @@ function buildDuplicateMeetingCases(scanMatches, registrationRows) {
         String(a.team_name).localeCompare(String(b.team_name)) ||
         String(a.name).localeCompare(String(b.name))
       ),
+      confirmedSources,
+      confirmedEvidence,
       sources,
       evidence,
       pairCount:cluster.pairs.length
@@ -4942,9 +4953,13 @@ function renderAdminDuplicateMeetingRegister(cases, generatedAt) {
     return '<article class="duplicate-meeting-case">' +
       '<header class="duplicate-meeting-case-head"><strong>' + escapeHtml(duplicateMeetingLabel("caseLabel")) + ' ' + (index + 1) + '</strong>' +
         '<span class="duplicate-meeting-status ' + statusClass(item.status) + '">' + escapeHtml(statusLabel(item.status)) + '</span></header>' +
-      '<div class="duplicate-meeting-meta"><b>' + escapeHtml(duplicateMeetingLabel("sourceDecision")) + ':</b> ' +
+      '<div class="duplicate-meeting-meta duplicate-meeting-screen-meta"><b>' + escapeHtml(duplicateMeetingLabel("sourceDecision")) + ':</b> ' +
         escapeHtml(item.sources.join(" • ") || "—") + '</div>' +
-      (item.evidence.length ? '<div class="duplicate-meeting-meta"><b>' + escapeHtml(duplicateMeetingLabel("evidence")) + ':</b> ' + escapeHtml(item.evidence.join(" • ")) + '</div>' : '') +
+      (item.evidence.length ? '<div class="duplicate-meeting-meta duplicate-meeting-screen-meta"><b>' + escapeHtml(duplicateMeetingLabel("evidence")) + ':</b> ' + escapeHtml(item.evidence.join(" • ")) + '</div>' : '') +
+      (item.status === "Confirmed Duplicate"
+        ? '<div class="duplicate-meeting-meta duplicate-meeting-print-confirmed-meta"><b>' + escapeHtml(duplicateMeetingLabel("sourceDecision")) + ':</b> ' + escapeHtml((item.confirmedSources || []).join(" • ")) + '</div>' +
+          ((item.confirmedEvidence || []).length ? '<div class="duplicate-meeting-meta duplicate-meeting-print-confirmed-meta"><b>' + escapeHtml(duplicateMeetingLabel("evidence")) + ':</b> ' + escapeHtml(item.confirmedEvidence.join(" • ")) + '</div>' : '')
+        : '') +
       '<div class="duplicate-meeting-people duplicate-meeting-screen-people"><div class="duplicate-meeting-section-label">' + escapeHtml(duplicateMeetingLabel("people")) + '</div>' + people + '</div>' +
       (item.status === "Confirmed Duplicate"
         ? '<div class="duplicate-meeting-people duplicate-meeting-print-confirmed-people"><div class="duplicate-meeting-section-label">' + escapeHtml(duplicateMeetingLabel("people")) + '</div>' + confirmedPeople + '</div>'
