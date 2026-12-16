@@ -5150,8 +5150,21 @@ async function buildAdminDuplicateMeetingRegister() {
 
 function printAdminDuplicateMeetingRegister() {
   if (!isAdmin || !adminDuplicateMeetingRegister?.confirmedPairs?.length) return;
+  const source = $("#adminDuplicateMeetingReport .duplicate-meeting-confirmed-pdf");
+  if (!source) return;
+
+  // Print a standalone clone so the hidden portal shell and other report panels
+  // do not participate in browser pagination or generate trailing blank pages.
+  $("#pplDuplicatePrintRoot")?.remove();
+  const printRoot = document.createElement("div");
+  printRoot.id = "pplDuplicatePrintRoot";
+  printRoot.className = "ppl-duplicate-print-root";
+  printRoot.append(source.cloneNode(true));
+  document.body.append(printRoot);
+
   document.body.classList.add("printing-duplicate-meeting-register");
   window.addEventListener("afterprint",() => {
+    printRoot.remove();
     document.body.classList.remove("printing-duplicate-meeting-register");
   },{once:true});
   window.print();
