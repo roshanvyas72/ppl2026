@@ -4462,9 +4462,10 @@ function renderAdminEntryRegister() {
   const list = $("#entryRegisterList");
   if (!list) return;
   const activeEntries = adminProvisionalEntries.filter(entry => entry.entry_status === "active");
-  // Show genuine provisional reservations, plus full registrations that
-  // still have an outstanding fee. Hide settled full registrations from this list.
+  // Show only entries with an outstanding amount explicitly assigned
+  // to an organiser's risk. Keep all underlying records and payment options intact.
   const entries = activeEntries.filter(entry => {
+    if (Number(entry.organiser_risk_total || 0) <= 0) return false;
     if (entry.entry_source === "provisional") {
       return !entry.linked_team_id || entry.linked_team_status === "Pending";
     }
