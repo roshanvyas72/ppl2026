@@ -135,7 +135,7 @@ function updateRegistrationWindowUI() {
 
   // Keep registration links active so visitors can reach the remaining open
   // Girls Volleyball entry form after the general cutoff.
-  $('[data-view="register"]').forEach((control) => {
+  $$('[data-view="register"]').forEach((control) => {
     if ("disabled" in control) control.disabled = false;
     control.classList.remove("registration-window-closed");
     control.setAttribute("aria-disabled", "false");
