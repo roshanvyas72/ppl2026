@@ -4,11 +4,9 @@
 DO $migration$
 DECLARE
   v_definition text;
-  v_old_cutoff text := $old$
-if now() >= timestamptz '2026-12-16 00:00:00+05:30' and not public.ppl_is_admin() then
+  v_old_cutoff text := $old$if now() >= timestamptz '2026-12-16 00:00:00+05:30' and not public.ppl_is_admin() then
     raise exception 'Team registration and captain edits closed after 15 December 2026 at 11:59 PM IST.';
-  end if;
-$old$;
+  end if;$old$;
   v_new_submit_cutoff text := $new$
 if now() >= timestamptz '2026-12-16 00:00:00+05:30'
      and not public.ppl_is_admin()
@@ -16,9 +14,7 @@ if now() >= timestamptz '2026-12-16 00:00:00+05:30'
     raise exception 'Cricket, Volleyball and Shooting Ball registration is closed. Volleyball-Girls registration remains open.';
   end if;
 $new$;
-  v_lookup_anchor text := $anchor$
-if not found then raise exception 'Registration reference or captain mobile security key is incorrect.'; end if;
-$anchor$;
+  v_lookup_anchor text := $anchor$if not found then raise exception 'Registration reference or captain mobile security key is incorrect.'; end if;$anchor$;
   v_sport_check text := $check$
 if now() >= timestamptz '2026-12-16 00:00:00+05:30'
      and not public.ppl_is_admin()
