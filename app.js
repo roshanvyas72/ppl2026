@@ -1582,6 +1582,7 @@ function applyLanguage(language) {
   if (teamSearch) teamSearch.placeholder = t("teamSearchPlaceholder");
   const playerSearch = $("#playerDirectorySearch");
   if (playerSearch) playerSearch.placeholder = t("playerSearchPlaceholder");
+  applyDuplicateMeetingInterfaceLanguage();
 
   updateRosterMobileRequirements();
   refreshAllMobileFeedback();
@@ -3789,6 +3790,7 @@ async function loadAdmin() {
   const data = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
   adminDirectoryTeams = Array.isArray(data?.teams) ? data.teams : [];
   adminDirectoryPlayers = Array.isArray(data?.players) ? data.players : [];
+  invalidateAdminDuplicateMeetingRegister();
 
   // Show team registrations as soon as the primary admin export arrives.
   // The entry/payment ledger and announcements are supplementary data and
@@ -4438,6 +4440,7 @@ function getAdminDuplicatePairIdentity(match) {
 function duplicateMeetingLabel(key) {
   const labels = {
     confirmed: { en:"Confirmed Duplicate", hi:"डुप्लीकेट की पुष्टि" },
+    confirmedSaved: { en:"Confirmed Duplicate decision saved.", hi:"डुप्लीकेट की पुष्टि का निर्णय सेव हो गया।" },
     pending: { en:"Pending Verification", hi:"सत्यापन लंबित" },
     notDuplicate: { en:"Not Duplicate", hi:"डुप्लीकेट नहीं" },
     conflict: { en:"Conflicting Decisions", hi:"निर्णयों में अंतर" },
@@ -4463,6 +4466,7 @@ function duplicateMeetingLabel(key) {
     intro: { en:"Sport-wise consolidated list from registration alerts and the full player scan. The same player pair is shown once, with every source decision retained.", hi:"रजिस्ट्रेशन अलर्ट और सभी खिलाड़ियों की जाँच से तैयार खेल-वार संयुक्त सूची। एक ही खिलाड़ी जोड़ी को एक बार दिखाया गया है और सभी स्रोतों के निर्णय साथ रखे गए हैं।" },
     note: { en:"A portal decision is a review status, not an automatic player removal or team rejection. The committee should verify identity and record its final decision below.", hi:"पोर्टल पर दर्ज स्थिति केवल जाँच का रिकॉर्ड है; इससे खिलाड़ी अपने-आप हटता या टीम रिजेक्ट नहीं होती। कमेटी पहचान की पुष्टि करके नीचे अंतिम निर्णय दर्ज करे।" },
     generated: { en:"Generated", hi:"तैयार किया गया" },
+    emptyPrompt: { en:"Build the register to see the consolidated duplicate cases by sport.", hi:"खेल-वार संयुक्त डुप्लीकेट सूची देखने के लिए मीटिंग रजिस्टर तैयार करें।" },
     sources: { en:"Source", hi:"स्रोत" },
     people: { en:"Entries linked to this case", hi:"इस मामले से जुड़ी एंट्री" },
     buildFailed: { en:"The meeting register could not be generated.", hi:"मीटिंग रजिस्टर तैयार नहीं हो सका।" },
@@ -4477,6 +4481,21 @@ function duplicateMeetingLabel(key) {
   };
   const item = labels[key];
   return item ? item[currentLanguage === "hi" ? "hi" : "en"] : key;
+}
+
+function applyDuplicateMeetingInterfaceLanguage() {
+  const title = $("#adminDuplicateMeetingTitle");
+  const intro = $("#adminDuplicateMeetingIntro");
+  const buildButton = $("#adminDuplicateMeetingBuild");
+  const printButton = $("#adminDuplicateMeetingPrint");
+  const report = $("#adminDuplicateMeetingReport");
+  if (title) title.textContent = duplicateMeetingLabel("title");
+  if (intro) intro.textContent = duplicateMeetingLabel("intro");
+  if (buildButton) buildButton.textContent = duplicateMeetingLabel("build");
+  if (printButton) printButton.textContent = duplicateMeetingLabel("print");
+  if (report && !adminDuplicateMeetingRegister) {
+    report.innerHTML = '<p class="muted">' + escapeHtml(duplicateMeetingLabel("emptyPrompt")) + '</p>';
+  }
 }
 
 function renderAdminDuplicateScanResults(matches, recordCount) {
@@ -4593,9 +4612,12 @@ async function saveAdminDuplicatePairReview(button) {
     match.resolution = resolution;
     invalidateAdminDuplicateMeetingRegister();
     renderAdminDuplicateScanResults(adminDuplicateScanMatches,adminDuplicateScanRecordCount);
-    $("#adminDuplicateScanMessage").textContent += " " + t(
-      resolution === "Not Duplicate" ? "adminDuplicateReviewSaved" : "adminDuplicateReviewReopened"
-    );
+    const savedMessage = resolution === "Pending"
+      ? t("adminDuplicateReviewReopened")
+      : resolution === "Confirmed Duplicate"
+        ? duplicateMeetingLabel("confirmedSaved")
+        : t("adminDuplicateReviewSaved");
+    $("#adminDuplicateScanMessage").textContent += " " + savedMessage;
   } catch (error) {
     $("#adminDuplicateScanMessage").textContent = error?.message || t("loadFailed");
     $("#adminDuplicateScanMessage").classList.add("error");
@@ -4749,7 +4771,7 @@ function buildDuplicateMeetingCases(scanMatches, registrationRows) {
       match.left?.sport,
       match.left,
       match.right,
-      "Full Player Scan",
+      duplicateMeetingLabel("fullScan"),
       match.resolution || "Pending",
       evidence,
       null
@@ -4786,7 +4808,7 @@ function buildDuplicateMeetingCases(scanMatches, registrationRows) {
       row.sport,
       submitted,
       matched,
-      "Registration Duplicate Alert",
+      duplicateMeetingLabel("registrationAlert"),
       resolution || "Pending",
       displayDuplicateReason(row.reason || ""),
       row.flag_id
