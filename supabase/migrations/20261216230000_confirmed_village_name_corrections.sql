@@ -17,9 +17,7 @@ WHERE pargana_code = 'MOH'
 
 UPDATE public.ppl_pargana_village_map
 SET village_name_hi = 'पालसोड़ा',
-    village_aliases = ARRAY['Palasoda']::text[],
-    subdivision_en = NULL,
-    subdivision_hi = NULL
+    village_aliases = ARRAY['Palasoda']::text[]
 WHERE pargana_code = 'MAL'
   AND village_name_hi = 'पालसोड़ा';
 
@@ -29,7 +27,7 @@ INSERT INTO public.ppl_pargana_village_map
   (pargana_code, pargana_name_en, pargana_name_hi,
    subdivision_en, subdivision_hi, village_name_hi, village_aliases, sort_order)
 SELECT
-  'MAL', 'Malwa', 'मालवा', NULL, NULL, 'पालसोड़ा',
+  'MAL', 'Malwa', 'मालवा', 'Dhamnod', 'धामनोद', 'पालसोड़ा',
   ARRAY['Palasoda']::text[], 58
 WHERE NOT EXISTS (
   SELECT 1
