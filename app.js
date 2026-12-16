@@ -439,18 +439,6 @@ const LANGUAGE_TEXT = {
     adminPendingReviewsTitle:"आयोजक की समीक्षा बाकी", adminPendingReviewsIntro:"लंबित अपडेट देखने और निर्णय लेने के लिए नीचे चुनें।", adminPendingCaptainLabel:"कप्तान अपडेट", adminPendingDuplicateLabel:"डुप्लिकेट खिलाड़ी", adminReviewOpen:"समीक्षा करें",
     captainUpdatesTitle:"कप्तानों के लंबित अपडेट", captainUpdatesIntro:"कप्तानों द्वारा भेजे गए टीम और खिलाड़ी बदलाव यहाँ एक साथ दिखेंगे। यह सूची हर 60 सेकंड में अपने आप अपडेट होती है।", captainUpdatesCount:"{count} अपडेट मंज़ूरी के लिए लंबित", captainUpdatesEmpty:"अभी किसी टीम का अपडेट मंज़ूरी के लिए लंबित नहीं है।", captainUpdatesSubmitted:"भेजने का समय", captainUpdatesChanges:"बदले गए विवरण", captainUpdatesTeamName:"टीम का नाम", captainUpdatesCaptain:"कप्तान का नाम", captainUpdatesFatherName:"पिता का नाम", captainUpdatesVillage:"गाँव", captainUpdatesPhone:"मोबाइल नंबर", captainUpdatesRosterOnly:"खिलाड़ी सूची में बदलाव भेजा गया है।", captainUpdatesProposedPlayers:"प्रस्तावित खिलाड़ी सूची", captainUpdatesNoPlayers:"इस प्रस्ताव में अलग खिलाड़ी प्रविष्टियाँ नहीं हैं।", refreshCaptainUpdatesLabel:"अभी अपडेट करें",
     adminTabTranslations:"भाषा रूपांतरण",
-    adminTabTeamFinder:"टीम डुप्लिकेट खोजें",
-    adminTeamFinderTitle:"संभावित डुप्लिकेट टीम खोजें", adminTeamFinderIntro:"टीम का नाम हिन्दी या English में दर्ज करें। खोज दोनों लिपियों में नाम मिलाएगी। एक ही खेल में मिलने वाले नामों की विशेष रूप से जाँच करें।",
-    adminTeamFinderNameLabel:"टीम का नाम (हिन्दी या English)", adminTeamFinderSportLabel:"खेल", adminTeamFinderAllSports:"सभी खेल",
-    adminTeamFinderSearchPlaceholder:"जैसे: श्री राम / Shree Ram", adminTeamFinderSubmit:"मिलते-जुलते नाम खोजें", adminTeamFinderClear:"साफ़ करें",
-    adminTeamFinderReady:"टीम का नाम दर्ज करके खोजें।", adminTeamFinderTooShort:"कृपया कम से कम दो अक्षर दर्ज करें।", adminTeamFinderSearching:"हिन्दी और English दोनों लिपियों में खोज हो रही है…",
-    adminTeamFinderResultsCount:"{count} संभावित मिलान मिले। एक ही खेल के नामों को पहले जाँचें।",
-    adminTeamFinderNoMatches:"इस नाम से कोई मिलती-जुलती टीम नहीं मिली।", adminTeamFinderNoTeams:"अभी टीम रिकॉर्ड उपलब्ध नहीं हैं।",
-    adminTeamFinderCrossLanguageUnavailable:"लिपि रूपांतरण उपलब्ध नहीं था; केवल उपलब्ध नामों और पहले से सहेजे गए रूपांतरणों में खोज की गई।",
-    adminTeamFinderMatchExact:"सटीक नाम मिलान", adminTeamFinderMatchContains:"नाम का हिस्सा मेल खाता है", adminTeamFinderMatchSimilar:"वर्तनी मिलती-जुलती है",
-    adminTeamFinderAltHindi:"हिन्दी", adminTeamFinderAltEnglish:"English", adminTeamFinderSameSportMatches:"इसी खेल में कई मिलान",
-    adminTeamFinderProvisional:"प्रारंभिक टीम नाम आरक्षण",
-    adminTeamFinderSameSportNote:"नोट: एक ही नाम अलग-अलग खेलों में होना आवश्यक नहीं कि डुप्लिकेट हो।",
     adminTabDuplicates:"डुप्लिकेट खिलाड़ी",
     adminTabWhatsapp:"WhatsApp लिस्ट",
     adminTabAnnouncements:"वेबसाइट सूचना",
@@ -782,18 +770,6 @@ slotLabel:"स्लॉट",
     adminPendingReviewsTitle:"Organiser review required", adminPendingReviewsIntro:"Open either queue to review and resolve its pending items.", adminPendingCaptainLabel:"Captain Updates", adminPendingDuplicateLabel:"Duplicate Players", adminReviewOpen:"Review now",
     captainUpdatesTitle:"Captain-submitted updates", captainUpdatesIntro:"All team and player changes submitted by captains appear here. This queue refreshes automatically every 60 seconds.", captainUpdatesCount:"{count} updates awaiting approval", captainUpdatesEmpty:"There are no captain-submitted updates awaiting approval.", captainUpdatesSubmitted:"Submitted", captainUpdatesChanges:"Changed details", captainUpdatesTeamName:"Team name", captainUpdatesCaptain:"Captain name", captainUpdatesFatherName:"Father’s name", captainUpdatesVillage:"Village", captainUpdatesPhone:"Mobile number", captainUpdatesRosterOnly:"A player-list update has been submitted.", captainUpdatesProposedPlayers:"Proposed player list", captainUpdatesNoPlayers:"There are no separate player entries in this proposal.", refreshCaptainUpdatesLabel:"Refresh now",
     adminTabTranslations:"Translation Corrections",
-    adminTabTeamFinder:"Team Duplicate Finder",
-    adminTeamFinderTitle:"Find possible duplicate teams", adminTeamFinderIntro:"Enter a team name in Hindi or English. The search checks both scripts and highlights names found in the same sport for review.",
-    adminTeamFinderNameLabel:"Team name (Hindi or English)", adminTeamFinderSportLabel:"Sport", adminTeamFinderAllSports:"All sports",
-    adminTeamFinderSearchPlaceholder:"E.g. Shri Ram / Shree Ram", adminTeamFinderSubmit:"Find matching names", adminTeamFinderClear:"Clear",
-    adminTeamFinderReady:"Enter a team name to search.", adminTeamFinderTooShort:"Enter at least two characters.", adminTeamFinderSearching:"Searching in both Hindi and English scripts…",
-    adminTeamFinderResultsCount:"Found {count} possible name matches. Review same-sport entries first.",
-    adminTeamFinderNoMatches:"No matching team names were found.", adminTeamFinderNoTeams:"No team records are currently available.",
-    adminTeamFinderCrossLanguageUnavailable:"Script conversion was unavailable; the search used literal names and previously saved transliterations.",
-    adminTeamFinderMatchExact:"Exact name match", adminTeamFinderMatchContains:"Name contains search", adminTeamFinderMatchSimilar:"Similar spelling",
-    adminTeamFinderAltHindi:"Hindi", adminTeamFinderAltEnglish:"English", adminTeamFinderSameSportMatches:"Multiple matches in this sport",
-    adminTeamFinderProvisional:"Provisional team-name reservation",
-    adminTeamFinderSameSportNote:"Note: the same name in different sports is not necessarily a duplicate.",
     adminTabDuplicates:"Duplicate Players",
     adminTabWhatsapp:"WhatsApp List",
     adminTabAnnouncements:"Website Notice",
@@ -1258,12 +1234,6 @@ function applyLanguage(language) {
     ["#girlsPendingCaptainPhoneLabel","girlsPendingCaptainPhone"],
     ["#girlsPendingTeamSubmit","girlsPendingTeamCreate"],
     ["#adminManagementTabLabel","adminTabManagement"],
-    ["#adminTeamFinderTabLabel","adminTabTeamFinder"],
-    ["#adminTeamFinderTitle","adminTeamFinderTitle"], ["#adminTeamFinderIntro","adminTeamFinderIntro"],
-    ["#adminTeamFinderSameSportNote","adminTeamFinderSameSportNote"],
-    ["#adminTeamFinderNameLabel","adminTeamFinderNameLabel"], ["#adminTeamFinderSportLabel","adminTeamFinderSportLabel"],
-    ["#adminTeamFinderSport option[value=\"\"]","adminTeamFinderAllSports"],
-    ["#adminTeamFinderSubmit","adminTeamFinderSubmit"], ["#adminTeamFinderClear","adminTeamFinderClear"],
     ["#adminCaptainUpdatesTabLabel","adminTabCaptainUpdates"],
     ["#adminPendingReviewsTitle","adminPendingReviewsTitle"], ["#adminPendingReviewsIntro","adminPendingReviewsIntro"],
     ["#adminPendingCaptainLabel","adminPendingCaptainLabel"], ["#adminPendingDuplicateLabel","adminPendingDuplicateLabel"],
@@ -1315,6 +1285,11 @@ function applyLanguage(language) {
     ['#adminTabs [data-admin-tab="management"]',"adminTabManagement"],
     ['#adminTabs [data-admin-tab="translations"]',"adminTabTranslations"],
     ["#adminDuplicatesTabLabel","adminTabDuplicates"],
+    ["#adminPlayerFinderTitle","adminPlayerFinderTitle"], ["#adminPlayerFinderIntro","adminPlayerFinderIntro"],
+    ["#adminPlayerFinderNameLabel","adminPlayerFinderNameLabel"], ["#adminPlayerFinderSportLabel","adminPlayerFinderSportLabel"],
+    ["#adminPlayerFinderSport option[value=\"\"]","adminPlayerFinderAllSports"],
+    ["#adminPlayerFinderSubmit","adminPlayerFinderSubmit"], ["#adminPlayerFinderClear","adminPlayerFinderClear"],
+    ["#adminDuplicateQueueTitle","adminDuplicateQueueTitle"], ["#adminDuplicateQueueIntro","adminDuplicateQueueIntro"],
     ["#whatsappEntryTabLabel","adminTabWhatsapp"],
     ["#websiteAnnouncementTabLabel","adminTabAnnouncements"],
     ["#websiteAnnouncementPanelTitle","websiteAnnouncementPanelTitle"],
@@ -1544,8 +1519,8 @@ function applyLanguage(language) {
   if (adminSearch) adminSearch.placeholder = t("adminSearchPlaceholder");
   const adminTranslationsSearch = $("#adminTranslationsSearch");
   if (adminTranslationsSearch) adminTranslationsSearch.placeholder = t("adminTranslationsSearchPlaceholder");
-  const adminTeamFinderSearch = $("#adminTeamFinderSearch");
-  if (adminTeamFinderSearch) adminTeamFinderSearch.placeholder = t("adminTeamFinderSearchPlaceholder");
+  const adminPlayerFinderSearch = $("#adminPlayerFinderSearch");
+  if (adminPlayerFinderSearch) adminPlayerFinderSearch.placeholder = t("adminPlayerFinderSearchPlaceholder");
   renderAdminTranslations();
   const teamSearch = $("#teamDirectorySearch");
   if (teamSearch) teamSearch.placeholder = t("teamSearchPlaceholder");
@@ -3218,7 +3193,7 @@ function renderPlayerDirectory(sportTeams) {
   }).join("");
 }
 function setAdminTab(tab) {
-  const allowed = ["management", "captainUpdates", "entries", "translations", "teamFinder", "duplicates", "whatsapp", "announcements"];
+  const allowed = ["management", "captainUpdates", "entries", "translations", "duplicates", "whatsapp", "announcements"];
   activeAdminTab = allowed.includes(tab) ? tab : "management";
   allowed.forEach((key) => {
     const panel = $("#adminTab" + key[0].toUpperCase() + key.slice(1));
@@ -4049,7 +4024,7 @@ async function saveAdminTranslation(button) {
   }
 }
 
-function normalizeTeamFinderName(value) {
+function normalizePlayerFinderName(value) {
   return String(value ?? "")
     .normalize("NFKC")
     .toLocaleLowerCase("en-IN")
@@ -4059,7 +4034,7 @@ function normalizeTeamFinderName(value) {
     .replace(/\s+/g, " ");
 }
 
-function teamFinderLevenshtein(left, right) {
+function playerFinderLevenshtein(left, right) {
   const a = Array.from(left);
   const b = Array.from(right);
   if (!a.length) return b.length;
@@ -4079,26 +4054,26 @@ function teamFinderLevenshtein(left, right) {
   return previous[b.length];
 }
 
-function teamFinderSimilarity(left, right) {
+function playerFinderSimilarity(left, right) {
   const a = left.replace(/\s+/g, "");
   const b = right.replace(/\s+/g, "");
   if (Math.min(a.length,b.length) < 5) return 0;
-  return 1 - teamFinderLevenshtein(a,b) / Math.max(a.length,b.length);
+  return 1 - playerFinderLevenshtein(a,b) / Math.max(a.length,b.length);
 }
 
-function buildTeamFinderTranslationIndex() {
+function buildPlayerFinderTranslationIndex() {
   const index = new Map();
   adminTranslations.forEach(item => {
-    const key = normalizeTeamFinderName(item.source_text);
+    const key = normalizePlayerFinderName(item.source_text);
     if (key) index.set(key,item);
   });
   return index;
 }
 
-function getTeamFinderNameVariants(value, translationIndex) {
+function getPlayerFinderNameVariants(value, translationIndex) {
   const raw = String(value || "").trim();
   const variants = [raw];
-  const row = translationIndex.get(normalizeTeamFinderName(raw));
+  const row = translationIndex.get(normalizePlayerFinderName(raw));
   if (row) variants.push(row.hindi_text,row.english_text);
   ["hi","en"].forEach(language => {
     const converted = directoryTextTranslations.get(language + "::" + normalizeDirectoryText(raw));
@@ -4106,48 +4081,65 @@ function getTeamFinderNameVariants(value, translationIndex) {
   });
   const seen = new Set();
   return variants.filter(item => {
-    const normalized = normalizeTeamFinderName(item);
+    const normalized = normalizePlayerFinderName(item);
     if (!normalized || seen.has(normalized)) return false;
     seen.add(normalized);
     return true;
   });
 }
 
-function getAdminTeamFinderRecords() {
-  const records = adminDirectoryTeams.map(team => ({
-    id:String(team.id),
-    recordType:"team",
-    team_name:team.team_name,
-    sport:team.sport,
-    village:team.village || "",
-    captain_name:team.captain_name || "",
-    status:team.status || "",
-    created_at:team.created_at || ""
-  }));
-  adminProvisionalEntries
-    .filter(entry => entry.entry_source === "provisional" &&
-      entry.entry_status === "active" && !entry.linked_team_id)
-    .forEach(entry => records.push({
-      id:String(entry.id),
-      recordType:"provisional",
-      team_name:entry.team_name,
-      sport:entry.sport,
-      village:entry.village || "",
-      captain_name:entry.contact_name || "",
-      status:"provisional",
-      created_at:entry.created_at || ""
-    }));
+function getAdminPlayerFinderRecords() {
+  const teamsById = new Map(
+    adminDirectoryTeams
+      .filter(team => team.status !== "Rejected")
+      .map(team => [String(team.id),team])
+  );
+  const records = [];
+  adminDirectoryPlayers.forEach(player => {
+    const team = teamsById.get(String(player.team_id));
+    if (!team) return;
+    records.push({
+      id:"player:" + String(player.id),
+      role:"player",
+      name:player.name || "",
+      father_name:player.father_name || "",
+      village:player.village || "",
+      mobile:player.mobile || "",
+      team_name:player.team_name || team.team_name || "",
+      sport:player.sport || team.sport || "",
+      status:team.status || "",
+      created_at:player.created_at || team.created_at || ""
+    });
+  });
+
+  // Captains are part of the team roster but stored on the team record.
+  // Include them so a captain entered in another team's player list can match.
+  teamsById.forEach(team => {
+    if (!String(team.captain_name || "").trim()) return;
+    records.push({
+      id:"captain:" + String(team.id),
+      role:"captain",
+      name:team.captain_name || "",
+      father_name:team.captain_father_name || "",
+      village:team.village || "",
+      mobile:team.captain_phone || "",
+      team_name:team.team_name || "",
+      sport:team.sport || "",
+      status:team.status || "",
+      created_at:team.created_at || ""
+    });
+  });
   return records;
 }
 
-function scoreTeamFinderMatch(queryVariants, candidateVariants) {
+function scorePlayerFinderMatch(queryVariants, candidateVariants) {
   let best = 0;
   for (const queryValue of queryVariants) {
-    const query = normalizeTeamFinderName(queryValue);
+    const query = normalizePlayerFinderName(queryValue);
     if (!query) continue;
     const queryCompact = query.replace(/\s+/g,"");
     for (const candidateValue of candidateVariants) {
-      const candidate = normalizeTeamFinderName(candidateValue);
+      const candidate = normalizePlayerFinderName(candidateValue);
       if (!candidate) continue;
       const candidateCompact = candidate.replace(/\s+/g,"");
       if (query === candidate || queryCompact === candidateCompact) {
@@ -4162,78 +4154,78 @@ function scoreTeamFinderMatch(queryVariants, candidateVariants) {
         best = Math.max(best,88);
         continue;
       }
-      if (query.length >= 3 && query.includes(candidate)) {
+      if (query.length >= 4 && query.includes(candidate)) {
         best = Math.max(best,82);
         continue;
       }
-      const similarity = teamFinderSimilarity(query,candidate);
-      if (similarity >= 0.82) {
-        best = Math.max(best,82 + Math.round((similarity - 0.82) * 100));
+      const similarity = playerFinderSimilarity(query,candidate);
+      if (similarity >= 0.80) {
+        best = Math.max(best,82 + Math.round((similarity - 0.80) * 90));
       }
     }
   }
   return best;
 }
 
-function getTeamFinderMatchLabel(score) {
-  if (score >= 98) return t("adminTeamFinderMatchExact");
-  if (score >= 88) return t("adminTeamFinderMatchContains");
-  return t("adminTeamFinderMatchSimilar");
+function getPlayerFinderMatchLabel(score) {
+  if (score >= 98) return t("adminPlayerFinderMatchExact");
+  if (score >= 88) return t("adminPlayerFinderMatchContains");
+  return t("adminPlayerFinderMatchSimilar");
 }
 
-function renderAdminTeamFinderResults(matches, translationIndex) {
-  const list = $("#adminTeamFinderResults");
+function renderAdminPlayerFinderResults(matches, translationIndex) {
+  const list = $("#adminPlayerFinderResults");
   if (!list) return;
   if (!matches.length) {
-    list.innerHTML = '<p class="muted">' + escapeHtml(t("adminTeamFinderNoMatches")) + '</p>';
+    list.innerHTML = '<p class="muted">' + escapeHtml(t("adminPlayerFinderNoMatches")) + '</p>';
     return;
   }
   const sameSportCounts = new Map();
   matches.forEach(item => sameSportCounts.set(item.record.sport,(sameSportCounts.get(item.record.sport)||0)+1));
   list.innerHTML = matches.map(({record,score}) => {
-    const row = translationIndex.get(normalizeTeamFinderName(record.team_name));
-    const hindi = row?.hindi_text || directoryTextTranslations.get("hi::"+normalizeDirectoryText(record.team_name)) || "";
-    const english = row?.english_text || directoryTextTranslations.get("en::"+normalizeDirectoryText(record.team_name)) || "";
+    const row = translationIndex.get(normalizePlayerFinderName(record.name));
+    const hindi = row?.hindi_text || directoryTextTranslations.get("hi::"+normalizeDirectoryText(record.name)) || "";
+    const english = row?.english_text || directoryTextTranslations.get("en::"+normalizeDirectoryText(record.name)) || "";
     const alternatives = [];
-    if (hindi && normalizeTeamFinderName(hindi)!==normalizeTeamFinderName(record.team_name)) {
-      alternatives.push('<span><strong>'+escapeHtml(t("adminTeamFinderAltHindi"))+':</strong> '+escapeHtml(hindi)+'</span>');
+    if (hindi && normalizePlayerFinderName(hindi)!==normalizePlayerFinderName(record.name)) {
+      alternatives.push('<span><strong>'+escapeHtml(t("adminPlayerFinderHindi"))+':</strong> '+escapeHtml(hindi)+'</span>');
     }
-    if (english && normalizeTeamFinderName(english)!==normalizeTeamFinderName(record.team_name)) {
-      alternatives.push('<span><strong>'+escapeHtml(t("adminTeamFinderAltEnglish"))+':</strong> '+escapeHtml(english)+'</span>');
+    if (english && normalizePlayerFinderName(english)!==normalizePlayerFinderName(record.name)) {
+      alternatives.push('<span><strong>'+escapeHtml(t("adminPlayerFinderEnglish"))+':</strong> '+escapeHtml(english)+'</span>');
     }
-    const duplicateSportFlag = (sameSportCounts.get(record.sport)||0) > 1
-      ? '<span class="admin-team-finder-same-sport">'+escapeHtml(t("adminTeamFinderSameSportMatches"))+'</span>'
+    const sameSportFlag = (sameSportCounts.get(record.sport)||0) > 1
+      ? '<span class="admin-player-finder-same-sport">'+escapeHtml(t("adminPlayerFinderSameSport"))+'</span>'
       : '';
-    const statusText = record.recordType==="provisional"
-      ? t("adminTeamFinderProvisional")
-      : displayStatus(record.status);
-    const details = [
-      record.village ? escapeHtml(record.village) : "",
-      record.captain_name ? escapeHtml(record.captain_name) : ""
-    ].filter(Boolean).join(" • ");
-    return '<article class="admin-team-finder-card">' +
-      '<div class="admin-team-finder-card-main"><div class="admin-team-finder-card-title"><strong>'+escapeHtml(record.team_name)+'</strong>' +
-      '<span class="entry-sport-tag">'+escapeHtml(displaySport(record.sport))+'</span>'+duplicateSportFlag+'</div>' +
-      '<small>'+escapeHtml(getTeamFinderMatchLabel(score))+' • '+escapeHtml(statusText)+'</small>' +
-      (details ? '<p>'+details+'</p>' : '') +
-      (alternatives.length ? '<div class="admin-team-finder-alternatives">'+alternatives.join("")+'</div>' : '') +
+    const roleLabel = record.role==="captain" ? t("adminPlayerFinderCaptain") : t("adminPlayerFinderPlayer");
+    const detailParts = [];
+    if (record.father_name) detailParts.push('<span><strong>'+escapeHtml(t("adminPlayerFinderFather"))+':</strong> '+escapeHtml(record.father_name)+'</span>');
+    if (record.village) detailParts.push('<span><strong>'+escapeHtml(t("adminPlayerFinderVillage"))+':</strong> '+escapeHtml(record.village)+'</span>');
+    if (record.mobile) detailParts.push('<span><strong>'+escapeHtml(t("adminPlayerFinderMobile"))+':</strong> '+escapeHtml(record.mobile)+'</span>');
+    return '<article class="admin-player-finder-card">' +
+      '<div class="admin-player-finder-card-main"><div class="admin-player-finder-card-title"><strong>'+escapeHtml(record.name)+'</strong>' +
+      '<span class="entry-sport-tag">'+escapeHtml(displaySport(record.sport))+'</span>' +
+      '<span class="admin-player-finder-role">'+escapeHtml(roleLabel)+'</span>'+sameSportFlag+'</div>' +
+      '<small>'+escapeHtml(getPlayerFinderMatchLabel(score))+' • '+escapeHtml(displayStatus(record.status))+'</small>' +
+      '<p><strong>'+escapeHtml(t("adminPlayerFinderTeam"))+':</strong> '+escapeHtml(record.team_name)+'</p>' +
+      '<div class="admin-player-finder-details">'+detailParts.join("")+'</div>' +
+      (alternatives.length ? '<div class="admin-player-finder-alternatives">'+alternatives.join("")+'</div>' : '') +
       '</div></article>';
   }).join("");
 }
 
-async function findAdminTeamNameMatches(event) {
+async function findAdminPlayerNameMatches(event) {
   event.preventDefault();
   if (!isAdmin || !supabaseClient) return;
-  const query = ($("#adminTeamFinderSearch")?.value || "").trim();
-  const sportFilter = $("#adminTeamFinderSport")?.value || "";
-  if (query.length < 2) {
-    $("#adminTeamFinderMessage").textContent = t("adminTeamFinderTooShort");
+  const query = ($("#adminPlayerFinderSearch")?.value || "").trim();
+  const sportFilter = $("#adminPlayerFinderSport")?.value || "";
+  if (Array.from(query).length < 2) {
+    $("#adminPlayerFinderMessage").textContent = t("adminPlayerFinderTooShort");
     return;
   }
-  const button = $("#adminTeamFinderSubmit");
-  setBusy(button,true,t("adminTeamFinderSearching"));
-  $("#adminTeamFinderMessage").textContent = t("adminTeamFinderSearching");
-  $("#adminTeamFinderMessage").classList.remove("error");
+  const button = $("#adminPlayerFinderSubmit");
+  setBusy(button,true,t("adminPlayerFinderSearching"));
+  $("#adminPlayerFinderMessage").textContent = t("adminPlayerFinderSearching");
+  $("#adminPlayerFinderMessage").classList.remove("error");
   const queryVariants = [query];
   let crossLanguageUnavailable = false;
   try {
@@ -4253,47 +4245,45 @@ async function findAdminTeamNameMatches(event) {
     }
   } catch (error) {
     crossLanguageUnavailable = true;
-    console.warn("PPL team-name finder transliteration:",error);
+    console.warn("PPL player-name finder transliteration:",error);
   }
 
   try {
-    const translationIndex = buildTeamFinderTranslationIndex();
-    queryVariants.push(...getTeamFinderNameVariants(query,translationIndex));
-    const uniqueQueryVariants = [...new Set(queryVariants.map(item=>String(item||"").trim()).filter(Boolean))];
-    const records = getAdminTeamFinderRecords().filter(record=>!sportFilter||record.sport===sportFilter);
+    const records = getAdminPlayerFinderRecords().filter(record=>!sportFilter||record.sport===sportFilter);
     if (!records.length) {
-      $("#adminTeamFinderMessage").textContent = t("adminTeamFinderNoTeams");
-      $("#adminTeamFinderResults").innerHTML = '<p class="muted">' + escapeHtml(t("adminTeamFinderNoTeams")) + '</p>';
+      $("#adminPlayerFinderResults").innerHTML = '<p class="muted">'+escapeHtml(t("adminPlayerFinderNoRecords"))+'</p>';
+      $("#adminPlayerFinderMessage").textContent = t("adminPlayerFinderNoRecords");
       return;
     }
-    const matches = records.map(record => {
-      const variants = getTeamFinderNameVariants(record.team_name,translationIndex);
-      return {record,score:scoreTeamFinderMatch(uniqueQueryVariants,variants)};
-    }).filter(item=>item.score>=82);
+    const translationIndex = buildPlayerFinderTranslationIndex();
+    queryVariants.push(...getPlayerFinderNameVariants(query,translationIndex));
+    const uniqueQueryVariants = [...new Set(queryVariants.map(item=>String(item||"").trim()).filter(Boolean))];
+    const matches = records.map(record => ({
+      record,
+      score:scorePlayerFinderMatch(uniqueQueryVariants,getPlayerFinderNameVariants(record.name,translationIndex))
+    })).filter(item=>item.score>=82);
     matches.sort((a,b)=>
       b.score-a.score ||
-      String(a.record.created_at||"").localeCompare(String(b.record.created_at||"")) ||
+      String(a.record.name||"").localeCompare(String(b.record.name||"")) ||
       String(a.record.team_name||"").localeCompare(String(b.record.team_name||""))
     );
-    renderAdminTeamFinderResults(matches,translationIndex);
-    const message = t("adminTeamFinderResultsCount",{count:matches.length}) +
-      (crossLanguageUnavailable ? " " + t("adminTeamFinderCrossLanguageUnavailable") : "");
-    $("#adminTeamFinderMessage").textContent = matches.length ? message : (
-      t("adminTeamFinderNoMatches") + (crossLanguageUnavailable ? " " + t("adminTeamFinderCrossLanguageUnavailable") : "")
-    );
+    renderAdminPlayerFinderResults(matches,translationIndex);
+    const countMessage = t("adminPlayerFinderResultsCount",{count:matches.length});
+    $("#adminPlayerFinderMessage").textContent = (matches.length ? countMessage : t("adminPlayerFinderNoMatches")) +
+      (crossLanguageUnavailable ? " " + t("adminPlayerFinderCrossLanguageUnavailable") : "");
   } catch (error) {
-    $("#adminTeamFinderMessage").textContent = error?.message || t("loadFailed");
-    $("#adminTeamFinderMessage").classList.add("error");
+    $("#adminPlayerFinderMessage").textContent = error?.message || t("loadFailed");
+    $("#adminPlayerFinderMessage").classList.add("error");
   } finally {
     setBusy(button,false);
   }
 }
 
-function clearAdminTeamNameFinder() {
-  $("#adminTeamFinderForm").reset();
-  $("#adminTeamFinderMessage").textContent = "";
-  $("#adminTeamFinderMessage").classList.remove("error");
-  $("#adminTeamFinderResults").innerHTML = '<p class="muted">'+escapeHtml(t("adminTeamFinderReady"))+'</p>';
+function clearAdminPlayerNameFinder() {
+  $("#adminPlayerFinderForm").reset();
+  $("#adminPlayerFinderMessage").textContent = "";
+  $("#adminPlayerFinderMessage").classList.remove("error");
+  $("#adminPlayerFinderResults").innerHTML = '<p class="muted">'+escapeHtml(t("adminPlayerFinderReady"))+'</p>';
 }
 
 function formatVerificationTimestamp(value) {
@@ -5861,8 +5851,8 @@ $("#adminTranslationTabs").addEventListener("click", (event) => {
   if (button) setTranslationCategory(button.dataset.translationCategory);
 });
 $("#adminTranslationsSearch").addEventListener("input", renderAdminTranslations);
-$("#adminTeamFinderForm").addEventListener("submit", findAdminTeamNameMatches);
-$("#adminTeamFinderClear").addEventListener("click", clearAdminTeamNameFinder);
+$("#adminPlayerFinderForm").addEventListener("submit", findAdminPlayerNameMatches);
+$("#adminPlayerFinderClear").addEventListener("click", clearAdminPlayerNameFinder);
 $("#adminTranslationsList").addEventListener("click", (event) => {
   const button = event.target.closest("[data-save-translation]");
   if (button) saveAdminTranslation(button);
