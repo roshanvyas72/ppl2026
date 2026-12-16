@@ -2227,3 +2227,34 @@ footer{display:block;padding:24px 18px 22px}
   body.printing-duplicate-meeting-register .duplicate-meeting-person{font-size:8.5pt!important}
   body.printing-duplicate-meeting-register .duplicate-meeting-decision-lines{font-size:9pt!important}
 }
+
+
+/* The PDF is a confirmed-duplicates-only handout; keep the full register on screen. */
+.duplicate-meeting-print-intro,
+.duplicate-meeting-print-confirmed-people,
+.duplicate-meeting-sport-count-confirmed{display:none}
+@media print{
+  body.printing-duplicate-meeting-register .duplicate-meeting-print-intro,
+  body.printing-duplicate-meeting-register .duplicate-meeting-print-confirmed-people,
+  body.printing-duplicate-meeting-register .duplicate-meeting-sport-count-confirmed{display:grid!important}
+  body.printing-duplicate-meeting-register .duplicate-meeting-screen-intro,
+  body.printing-duplicate-meeting-register .duplicate-meeting-screen-people,
+  body.printing-duplicate-meeting-register .duplicate-meeting-summary-nonconfirmed,
+  body.printing-duplicate-meeting-register .duplicate-meeting-sport-count-all,
+  body.printing-duplicate-meeting-register .duplicate-meeting-status-group:not(.status-group-confirmed),
+  body.printing-duplicate-meeting-register .duplicate-meeting-sport:not(.has-confirmed-duplicates){
+    display:none!important
+  }
+  body.printing-duplicate-meeting-register .duplicate-meeting-sport.has-confirmed-duplicates{
+    break-inside:auto;page-break-inside:auto
+  }
+  body.printing-duplicate-meeting-register .duplicate-meeting-sport.has-confirmed-duplicates.page-break-before{
+    break-before:page;page-break-before:always
+  }
+  body.printing-duplicate-meeting-register .duplicate-meeting-print-confirmed-people{
+    display:grid!important
+  }
+  body.printing-duplicate-meeting-register .duplicate-meeting-sport-count-confirmed{
+    display:inline-flex!important
+  }
+}
