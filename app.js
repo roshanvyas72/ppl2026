@@ -3345,6 +3345,13 @@ function getParganaVillageVariants(value) {
   });
 }
 
+function formatParganaName(row) {
+  if (!row) return "—";
+  const main = currentLanguage === "hi" ? row.pargana_name_hi : row.pargana_name_en;
+  const subdivision = currentLanguage === "hi" ? row.subdivision_hi : row.subdivision_en;
+  return subdivision ? main + " (" + subdivision + ")" : main;
+}
+
 function findParganaForVillage(village) {
   const variants = new Set(getParganaVillageVariants(village).map(normalizeParganaVillage));
   const matches = adminParganaVillageRows.filter(row => {
@@ -3483,10 +3490,10 @@ function renderParganaObjectionCase(record, kind) {
   const playerPargana = record.player_pargana ||
     (record.player_match?.status === "mapped" ? record.player_match.pargana : null);
   const teamParganaLabel = teamPargana
-    ? (currentLanguage === "hi" ? teamPargana.pargana_name_hi : teamPargana.pargana_name_en)
+    ? formatParganaName(teamPargana)
     : (record.team_match?.status === "ambiguous" ? parganaObjectionLabel("ambiguousMapping") : "—");
   const playerParganaLabel = playerPargana
-    ? (currentLanguage === "hi" ? playerPargana.pargana_name_hi : playerPargana.pargana_name_en)
+    ? formatParganaName(playerPargana)
     : (record.player_match?.status === "ambiguous" ? parganaObjectionLabel("ambiguousMapping") : "—");
 
   const categoryLabels = {
