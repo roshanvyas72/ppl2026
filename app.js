@@ -4599,12 +4599,20 @@ async function scanAdminDuplicatePlayers() {
       String(a.left.name).localeCompare(String(b.left.name))
     );
 
-    const {data:reviewRows,error:reviewError} = await supabaseClient
-      .from("ppl_duplicate_scan_reviews")
-      .select("pair_key,resolution")
-      .limit(5000);
-    if (reviewError) throw reviewError;
-    const reviewsByPair = new Map((reviewRows || []).map(row => [row.pair_key,row.resolution]));
+    const reviewRows = [];
+    const reviewPageSize = 1000;
+    for (let offset = 0; ; offset += reviewPageSize) {
+      const {data:page,error:reviewError} = await supabaseClient
+        .from("ppl_duplicate_scan_reviews")
+        .select("pair_key,resolution")
+        .order("pair_key",{ascending:true})
+        .range(offset,offset + reviewPageSize - 1);
+      if (reviewError) throw reviewError;
+      const rows = Array.isArray(page) ? page : [];
+      reviewRows.push(...rows);
+      if (rows.length < reviewPageSize) break;
+    }
+    const reviewsByPair = new Map(reviewRows.map(row => [row.pair_key,row.resolution]));
     matches.forEach(match => {
       const identity = getAdminDuplicatePairIdentity(match);
       match.resolution = reviewsByPair.get(identity.pair_key) || "Pending";
