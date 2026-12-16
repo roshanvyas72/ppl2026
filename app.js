@@ -99,6 +99,16 @@ function isRegistrationClosedForPublic() {
   return Date.now() >= REGISTRATION_CUTOFF_UTC_MS && !isAdmin;
 }
 
+function registrationClosedButtonLabel() {
+  return currentLanguage === "hi" ? "रजिस्ट्रेशन बंद" : "Registration closed";
+}
+
+function captureRegistrationOpenLabels() {
+  $('[data-view="register"]').forEach((control) => {
+    control.dataset.registrationOpenLabel = control.textContent.trim();
+  });
+}
+
 function updateRegistrationWindowUI() {
   if (registrationCutoffTimer) {
     window.clearTimeout(registrationCutoffTimer);
@@ -123,9 +133,17 @@ function updateRegistrationWindowUI() {
   if (captainEdit) captainEdit.hidden = closed;
 
   $('[data-view="register"]').forEach((control) => {
-    if ("disabled" in control) control.disabled = closed;
+    if (!control.dataset.registrationOpenLabel) {
+      control.dataset.registrationOpenLabel = control.textContent.trim();
+    }
+    control.disabled = closed;
+    control.textContent = closed
+      ? registrationClosedButtonLabel()
+      : control.dataset.registrationOpenLabel;
     control.classList.toggle("registration-window-closed", closed);
     control.setAttribute("aria-disabled", closed ? "true" : "false");
+    if (closed) control.setAttribute("title", registrationClosedButtonLabel());
+    else control.removeAttribute("title");
   });
 
   if (!deadlineReached) {
@@ -1521,6 +1539,7 @@ function applyLanguage(language) {
     renderPublicFixturesResults();
     $("#teamList").innerHTML = '<p class="muted">' + escapeHtml(t("previewMode")) + '</p>';
   }
+  captureRegistrationOpenLabels();
   updateRegistrationWindowUI();
 }
 
