@@ -4474,6 +4474,7 @@ function duplicateMeetingLabel(key) {
     scanReady: { en:"Preparing the full scan and registration-alert records…", hi:"सभी खिलाड़ियों की जाँच और रजिस्ट्रेशन अलर्ट लोड किए जा रहे हैं…" },
     build: { en:"Build / Refresh Meeting Register", hi:"मीटिंग रजिस्टर तैयार / रिफ्रेश करें" },
     print: { en:"Print / Save as PDF", hi:"प्रिंट / PDF सेव करें" },
+    noConfirmedForPdf: { en:"No cases are currently marked Confirmed Duplicate, so the PDF is unavailable.", hi:"अभी कोई मामला डुप्लीकेट के रूप में Confirm नहीं है, इसलिए PDF उपलब्ध नहीं है।" },
     confirmedGroup: { en:"Confirmed Duplicate", hi:"डुप्लीकेट की पुष्टि" },
     pendingGroup: { en:"Pending Verification", hi:"सत्यापन लंबित" },
     conflictGroup: { en:"Conflicting Decisions — Committee Review", hi:"अलग-अलग निर्णय — कमेटी की जाँच" },
@@ -5026,7 +5027,8 @@ function renderAdminDuplicateMeetingRegister(cases, generatedAt) {
       '<p class="duplicate-meeting-note">' + escapeHtml(duplicateMeetingLabel("note")) + '</p>' +
     '</div>' + sportSections;
 
-  if (printButton) printButton.disabled = cases.length === 0;
+  const hasConfirmedDuplicates = cases.some(item => item.status === "Confirmed Duplicate");
+  if (printButton) printButton.disabled = !hasConfirmedDuplicates;
   adminDuplicateMeetingRegister = { cases, generatedAt:generatedAt || new Date().toISOString() };
 }
 
@@ -5045,7 +5047,8 @@ async function buildAdminDuplicateMeetingRegister() {
     const cases = buildDuplicateMeetingCases(scanMatches,registrationRows);
     renderAdminDuplicateMeetingRegister(cases,new Date().toISOString());
     $("#adminDuplicateMeetingMessage").textContent = duplicateMeetingLabel("generatedMessage") +
-      " " + registrationRows.length + " " + (currentLanguage === "hi" ? "रजिस्ट्रेशन अलर्ट शामिल" : "registration alerts included") + ".";
+      " " + registrationRows.length + " " + (currentLanguage === "hi" ? "रजिस्ट्रेशन अलर्ट शामिल" : "registration alerts included") + "." +
+      (cases.some(item => item.status === "Confirmed Duplicate") ? "" : " " + duplicateMeetingLabel("noConfirmedForPdf"));
   } catch(error) {
     $("#adminDuplicateMeetingMessage").textContent = duplicateMeetingLabel("buildFailed") + " " + (error?.message || "");
     $("#adminDuplicateMeetingMessage").classList.add("error");
@@ -5055,7 +5058,7 @@ async function buildAdminDuplicateMeetingRegister() {
 }
 
 function printAdminDuplicateMeetingRegister() {
-  if (!isAdmin || !adminDuplicateMeetingRegister?.cases?.length) return;
+  if (!isAdmin || !adminDuplicateMeetingRegister?.cases?.some(item => item.status === "Confirmed Duplicate")) return;
   document.body.classList.add("printing-duplicate-meeting-register");
   window.addEventListener("afterprint",() => {
     document.body.classList.remove("printing-duplicate-meeting-register");
