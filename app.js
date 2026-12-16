@@ -51,6 +51,8 @@ let adminProvisionalEntries = [];
 let adminEntryPayments = [];
 let adminEntryRisks = [];
 let adminEntrySummary = {};
+let adminDuplicateScanMatches = [];
+let adminDuplicateScanRecordCount = 0;
 let directoryTextTranslations = new Map();
 let scheduleTextTranslations = new Map();
 let adminTranslations = [];
@@ -452,7 +454,10 @@ const LANGUAGE_TEXT = {
     adminDuplicateScanSportLabel:"खेल चुनें", adminDuplicateScanAllSports:"सभी खेल", adminDuplicateScanButton:"सभी खिलाड़ियों की जाँच करें", adminDuplicateScanClear:"रिपोर्ट साफ़ करें",
     adminDuplicateScanReady:"मौजूदा एंट्री में संभावित डुप्लिकेट खोजने के लिए जाँच शुरू करें।", adminDuplicateScanRunning:"मौजूदा खिलाड़ी रिकॉर्ड की तुलना की जा रही है…",
     adminDuplicateScanNoRecords:"जाँच के लिए कोई सक्रिय खिलाड़ी या कप्तान रिकॉर्ड नहीं मिला।", adminDuplicateScanNoMatches:"चुने गए खेल में इन संयोजनों के आधार पर कोई संभावित डुप्लिकेट नहीं मिला।",
-    adminDuplicateScanResultsCount:"{records} रिकॉर्ड में {count} संभावित डुप्लिकेट जोड़े मिले। {shown} जोड़े दिखाए जा रहे हैं।",
+    adminDuplicateScanResultsCount:"{records} रिकॉर्ड में {count} संभावित डुप्लिकेट जोड़े मिले। {open} की समीक्षा बाकी है और {reviewed} को डुप्लिकेट नहीं के रूप में पुष्टि की गई है। {shown} जोड़े दिखाए जा रहे हैं।",
+    adminDuplicateOpenSectionTitle:"समीक्षा के लिए संभावित डुप्लिकेट", adminDuplicateReviewedSectionTitle:"डुप्लिकेट नहीं के रूप में पुष्टि किए गए",
+    adminDuplicateReviewButton:"डुप्लिकेट नहीं है — पुष्टि करें", adminDuplicateReviewedBadge:"डुप्लिकेट नहीं (पुष्टि)", adminDuplicateReopenButton:"फिर से समीक्षा खोलें",
+    adminDuplicateReviewSaved:"निर्णय सुरक्षित कर दिया गया।", adminDuplicateReviewReopened:"जोड़ी फिर से समीक्षा के लिए खोल दी गई।",
     adminDuplicateScanTranslationNote:"हिन्दी और English के नाम पहले से उपलब्ध रूपांतरणों के आधार पर भी मिलाए गए हैं। जहाँ रूपांतरण उपलब्ध नहीं है, वहाँ मूल नाम की तुलना की गई है।",
     adminDuplicateReasonNameFatherVillage:"समान नाम + पिता का नाम + गाँव", adminDuplicateReasonNameFather:"समान नाम + पिता का नाम",
     adminDuplicateReasonNameVillage:"समान नाम + गाँव", adminDuplicateReasonNameMobile:"समान नाम + मोबाइल", adminDuplicateReasonMobile:"समान मोबाइल नंबर",
@@ -805,7 +810,10 @@ slotLabel:"स्लॉट",
     adminDuplicateScanSportLabel:"Choose sport", adminDuplicateScanAllSports:"All sports", adminDuplicateScanButton:"Scan all players", adminDuplicateScanClear:"Clear report",
     adminDuplicateScanReady:"Run the scan to find possible duplicates in existing entries.", adminDuplicateScanRunning:"Comparing existing player records…",
     adminDuplicateScanNoRecords:"No active player or captain records were found to scan.", adminDuplicateScanNoMatches:"No possible duplicates were found for the selected sport using these combinations.",
-    adminDuplicateScanResultsCount:"Found {count} possible duplicate pairs among {records} records. Showing {shown} pairs.",
+    adminDuplicateScanResultsCount:"Found {count} possible duplicate pairs among {records} records. {open} need review and {reviewed} are confirmed Not Duplicate. Showing {shown} pairs.",
+    adminDuplicateOpenSectionTitle:"Possible duplicates awaiting review", adminDuplicateReviewedSectionTitle:"Confirmed as Not Duplicate",
+    adminDuplicateReviewButton:"Confirm Not Duplicate", adminDuplicateReviewedBadge:"Confirmed Not Duplicate", adminDuplicateReopenButton:"Reopen for review",
+    adminDuplicateReviewSaved:"Decision saved.", adminDuplicateReviewReopened:"Pair reopened for review.",
     adminDuplicateScanTranslationNote:"Hindi and English names are also compared using available saved transliterations. Where a transliteration is unavailable, the original name is compared.",
     adminDuplicateReasonNameFatherVillage:"Same name + father’s name + village", adminDuplicateReasonNameFather:"Same name + father’s name",
     adminDuplicateReasonNameVillage:"Same name + village", adminDuplicateReasonNameMobile:"Same name + mobile", adminDuplicateReasonMobile:"Same mobile number",
@@ -4417,16 +4425,23 @@ function compareAdminDuplicateRecords(left, right) {
   };
 }
 
+function getAdminDuplicatePairIdentity(match) {
+  const recordKeys = [String(match.left.id),String(match.right.id)].sort();
+  return {
+    pair_key:recordKeys[0] + "|" + recordKeys[1],
+    left_record_key:recordKeys[0],
+    right_record_key:recordKeys[1]
+  };
+}
+
 function renderAdminDuplicateScanResults(matches, recordCount) {
   const list = $("#adminDuplicateScanResults");
   if (!list) return;
+  adminDuplicateScanMatches = matches;
+  adminDuplicateScanRecordCount = recordCount;
 
-  if (!matches.length) {
-    list.innerHTML = '<p class="muted">' + escapeHtml(t("adminDuplicateScanNoMatches")) + '</p>';
-    return;
-  }
-
-  const shown = matches.slice(0, 400);
+  const pending = matches.filter(match => match.resolution !== "Not Duplicate");
+  const reviewed = matches.filter(match => match.resolution === "Not Duplicate");
   const renderRecord = record => {
     const role = record.role === "captain" ? t("adminPlayerFinderCaptain") : t("adminPlayerFinderPlayer");
     const facts = [
@@ -4445,8 +4460,14 @@ function renderAdminDuplicateScanResults(matches, recordCount) {
       ).join("") + '</div></div>';
   };
 
-  list.innerHTML = shown.map((match,index) =>
-    '<article class="admin-duplicate-pair-card">' +
+  const renderPair = (match,index) => {
+    const isReviewed = match.resolution === "Not Duplicate";
+    const action = isReviewed
+      ? '<span class="admin-duplicate-reviewed-pill">' + escapeHtml(t("adminDuplicateReviewedBadge")) + '</span>' +
+        '<button type="button" class="small outline" data-admin-duplicate-review data-review-resolution="Pending" data-review-index="' + index + '">' + escapeHtml(t("adminDuplicateReopenButton")) + '</button>'
+      : '<button type="button" class="small primary" data-admin-duplicate-review data-review-resolution="Not Duplicate" data-review-index="' + index + '">' + escapeHtml(t("adminDuplicateReviewButton")) + '</button>';
+
+    return '<article class="admin-duplicate-pair-card">' +
       '<div class="admin-duplicate-pair-head">' +
         '<span class="admin-duplicate-level level-' + match.priority + '">' + escapeHtml(t(match.levelKey)) + '</span>' +
         '<span class="entry-sport-tag">' + escapeHtml(displaySport(match.left.sport)) + '</span>' +
@@ -4460,15 +4481,73 @@ function renderAdminDuplicateScanResults(matches, recordCount) {
         renderRecord(match.left) +
         '<div class="admin-duplicate-pair-separator" aria-hidden="true">↔</div>' +
         renderRecord(match.right) +
-      '</div></article>'
-  ).join("");
+      '</div>' +
+      '<div class="admin-duplicate-pair-actions">' + action + '</div>' +
+    '</article>';
+  };
 
+  const pendingMarkup = pending.length
+    ? '<section class="admin-duplicate-result-group"><h4>' + escapeHtml(t("adminDuplicateOpenSectionTitle")) + ' (' + pending.length + ')</h4>' +
+      pending.map(match => renderPair(match,matches.indexOf(match))).join("") + '</section>'
+    : '<p class="muted">' + escapeHtml(t("adminDuplicateScanNoMatches")) + '</p>';
+
+  const reviewedMarkup = reviewed.length
+    ? '<details class="admin-duplicate-reviewed-section"><summary>' +
+      escapeHtml(t("adminDuplicateReviewedSectionTitle")) + ' (' + reviewed.length + ')</summary>' +
+      reviewed.map(match => renderPair(match,matches.indexOf(match))).join("") + '</details>'
+    : '';
+
+  list.innerHTML = pendingMarkup + reviewedMarkup;
+
+  const shown = Math.min(pending.length,400) + Math.min(reviewed.length,400);
   const message = t("adminDuplicateScanResultsCount",{
     count:matches.length,
     records:recordCount,
-    shown:shown.length
+    open:pending.length,
+    reviewed:reviewed.length,
+    shown
   });
   $("#adminDuplicateScanMessage").textContent = message + " " + t("adminDuplicateScanTranslationNote");
+}
+
+async function saveAdminDuplicatePairReview(button) {
+  if (!isAdmin || !supabaseClient) return;
+  const index = Number(button?.dataset.reviewIndex);
+  const match = Number.isInteger(index) ? adminDuplicateScanMatches[index] : null;
+  const resolution = button?.dataset.reviewResolution;
+  if (!match || !["Not Duplicate","Pending"].includes(resolution)) return;
+
+  const userId = currentSession?.user?.id;
+  if (!userId) {
+    $("#adminDuplicateScanMessage").textContent = t("loadFailed");
+    $("#adminDuplicateScanMessage").classList.add("error");
+    return;
+  }
+
+  const identity = getAdminDuplicatePairIdentity(match);
+  setBusy(button,true);
+  try {
+    const {error} = await supabaseClient
+      .from("ppl_duplicate_scan_reviews")
+      .upsert({
+        ...identity,
+        sport:match.left.sport,
+        resolution,
+        reviewed_by:userId,
+        reviewed_at:new Date().toISOString()
+      },{onConflict:"pair_key"});
+    if (error) throw error;
+
+    match.resolution = resolution;
+    renderAdminDuplicateScanResults(adminDuplicateScanMatches,adminDuplicateScanRecordCount);
+    $("#adminDuplicateScanMessage").textContent += " " + t(
+      resolution === "Not Duplicate" ? "adminDuplicateReviewSaved" : "adminDuplicateReviewReopened"
+    );
+  } catch (error) {
+    $("#adminDuplicateScanMessage").textContent = error?.message || t("loadFailed");
+    $("#adminDuplicateScanMessage").classList.add("error");
+    setBusy(button,false);
+  }
 }
 
 async function scanAdminDuplicatePlayers() {
@@ -4519,6 +4598,17 @@ async function scanAdminDuplicatePlayers() {
       String(a.left.sport).localeCompare(String(b.left.sport)) ||
       String(a.left.name).localeCompare(String(b.left.name))
     );
+
+    const {data:reviewRows,error:reviewError} = await supabaseClient
+      .from("ppl_duplicate_scan_reviews")
+      .select("pair_key,resolution")
+      .limit(5000);
+    if (reviewError) throw reviewError;
+    const reviewsByPair = new Map((reviewRows || []).map(row => [row.pair_key,row.resolution]));
+    matches.forEach(match => {
+      const identity = getAdminDuplicatePairIdentity(match);
+      match.resolution = reviewsByPair.get(identity.pair_key) || "Pending";
+    });
 
     renderAdminDuplicateScanResults(matches,records.length);
     if (!matches.length) {
@@ -6107,6 +6197,10 @@ $("#adminPlayerFinderForm").addEventListener("submit", findAdminPlayerNameMatche
 $("#adminPlayerFinderClear").addEventListener("click", clearAdminPlayerNameFinder);
 $("#adminDuplicateScanButton").addEventListener("click", scanAdminDuplicatePlayers);
 $("#adminDuplicateScanClear").addEventListener("click", clearAdminDuplicateScan);
+$("#adminDuplicateScanResults").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-admin-duplicate-review]");
+  if (button && isAdmin) saveAdminDuplicatePairReview(button);
+});
 $("#adminTranslationsList").addEventListener("click", (event) => {
   const button = event.target.closest("[data-save-translation]");
   if (button) saveAdminTranslation(button);
