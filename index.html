@@ -226,6 +226,7 @@
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="captainUpdates" tabindex="-1"><span id="adminCaptainUpdatesTabLabel">कप्तान अपडेट</span><span id="adminCaptainUpdatesTabBadge" class="admin-tab-attention-badge" hidden></span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="entries" tabindex="-1"><span id="adminEntryPaymentTabLabel">एंट्री एवं भुगतान</span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="translations" tabindex="-1">भाषा रूपांतरण</button>
+  <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="teamFinder" tabindex="-1"><span id="adminTeamFinderTabLabel">टीम डुप्लिकेट खोजें</span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="duplicates" tabindex="-1"><span id="adminDuplicatesTabLabel">डुप्लिकेट खिलाड़ी</span><span id="adminTabDuplicateBadge" class="admin-tab-attention-badge" hidden></span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="whatsapp" tabindex="-1"><span id="whatsappEntryTabLabel">WhatsApp लिस्ट</span></button>
   <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="announcements" tabindex="-1"><span id="websiteAnnouncementTabLabel">वेबसाइट सूचना</span></button>
@@ -411,6 +412,26 @@
   <p id="adminTranslationsMessage" class="message" aria-live="polite"></p>
   <div id="adminTranslationsList" class="admin-translation-list panel"><p class="muted">Translations will appear here.</p></div>
 </section>
+</div>
+<div id="adminTabTeamFinder" class="admin-tab-panel" hidden>
+  <section class="admin-team-finder-section">
+    <div class="section-head admin-management-head"><div>
+      <h2 id="adminTeamFinderTitle">संभावित डुप्लिकेट टीम खोजें</h2>
+      <p id="adminTeamFinderIntro" class="muted">टीम का नाम हिन्दी या English में दर्ज करें। खोज दोनों लिपियों में नाम मिलाएगी। एक ही खेल में मिलने वाले नामों की विशेष रूप से जाँच करें।</p>
+    </div></div>
+    <form id="adminTeamFinderForm" class="admin-team-finder-toolbar">
+      <label><span id="adminTeamFinderNameLabel">टीम का नाम (हिन्दी या English)</span><input id="adminTeamFinderSearch" type="search" maxlength="100" autocomplete="off" placeholder="जैसे: श्री राम / Shree Ram" required></label>
+      <label><span id="adminTeamFinderSportLabel">खेल</span><select id="adminTeamFinderSport">
+        <option value="">सभी खेल</option><option value="Cricket">Cricket</option><option value="Volleyball">Volleyball</option><option value="Shooting Ball">Shooting Ball</option><option value="Volleyball-Girls">Volleyball – Girls</option>
+      </select></label>
+      <div class="admin-team-finder-actions">
+        <button id="adminTeamFinderSubmit" type="submit" class="primary">मिलते-जुलते नाम खोजें</button>
+        <button id="adminTeamFinderClear" type="button" class="outline">साफ़ करें</button>
+      </div>
+    </form>
+    <p id="adminTeamFinderMessage" class="message" aria-live="polite"></p>
+    <div id="adminTeamFinderResults" class="admin-team-finder-results panel"><p class="muted">टीम का नाम दर्ज करके खोजें।</p></div>
+  </section>
 </div>
 <div id="adminTabDuplicates" class="admin-tab-panel" hidden>
 <div class="section-head"><div><h2>Potential duplicate players</h2><p class="muted">Only administrators can view these identity details.</p></div></div><div id="duplicateQueue" class="panel"><p class="muted">No duplicate cases loaded.</p></div>
