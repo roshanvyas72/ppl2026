@@ -448,7 +448,7 @@ const LANGUAGE_TEXT = {
     adminPlayerFinderMatchExact:"नाम बिल्कुल मेल खाता है", adminPlayerFinderMatchContains:"नाम का हिस्सा मेल खाता है", adminPlayerFinderMatchSimilar:"वर्तनी मिलती-जुलती है",
     adminPlayerFinderHindi:"हिन्दी नाम", adminPlayerFinderEnglish:"English नाम", adminPlayerFinderSameSport:"इसी खेल में अन्य मिलान",
     adminPlayerFinderCaptain:"कप्तान", adminPlayerFinderPlayer:"खिलाड़ी", adminPlayerFinderFather:"पिता का नाम", adminPlayerFinderVillage:"गाँव", adminPlayerFinderMobile:"मोबाइल", adminPlayerFinderTeam:"टीम",
-    adminDuplicateScanTitle:"सभी मौजूदा खिलाड़ियों में डुप्लिकेट खोजें", adminDuplicateScanIntro:"सभी सक्रिय टीमों के खिलाड़ी और कप्तान एक ही खेल के भीतर नाम, पिता का नाम, गाँव और मोबाइल के आधार पर जाँचे जाएँगे। यह केवल समीक्षा रिपोर्ट है; किसी रिकॉर्ड में बदलाव नहीं होगा।",
+    adminDuplicateScanTitle:"सभी मौजूदा खिलाड़ियों में डुप्लिकेट खोजें", adminDuplicateScanIntro:"Duplicate Players टैब खोलते ही सभी सक्रिय टीमों के खिलाड़ी और कप्तान एक ही खेल के भीतर नाम, पिता का नाम, गाँव और मोबाइल के आधार पर जाँचे जाएँगे। यह केवल समीक्षा रिपोर्ट है; किसी रिकॉर्ड में बदलाव नहीं होगा।",
     adminDuplicateScanSportLabel:"खेल चुनें", adminDuplicateScanAllSports:"सभी खेल", adminDuplicateScanButton:"सभी खिलाड़ियों की जाँच करें", adminDuplicateScanClear:"रिपोर्ट साफ़ करें",
     adminDuplicateScanReady:"मौजूदा एंट्री में संभावित डुप्लिकेट खोजने के लिए जाँच शुरू करें।", adminDuplicateScanRunning:"मौजूदा खिलाड़ी रिकॉर्ड की तुलना की जा रही है…",
     adminDuplicateScanNoRecords:"जाँच के लिए कोई सक्रिय खिलाड़ी या कप्तान रिकॉर्ड नहीं मिला।", adminDuplicateScanNoMatches:"चुने गए खेल में इन संयोजनों के आधार पर कोई संभावित डुप्लिकेट नहीं मिला।",
@@ -801,7 +801,7 @@ slotLabel:"स्लॉट",
     adminPlayerFinderMatchExact:"Exact name match", adminPlayerFinderMatchContains:"Name contains search", adminPlayerFinderMatchSimilar:"Similar spelling",
     adminPlayerFinderHindi:"Hindi name", adminPlayerFinderEnglish:"English name", adminPlayerFinderSameSport:"Other matches in this sport",
     adminPlayerFinderCaptain:"Captain", adminPlayerFinderPlayer:"Player", adminPlayerFinderFather:"Father’s name", adminPlayerFinderVillage:"Village", adminPlayerFinderMobile:"Mobile", adminPlayerFinderTeam:"Team",
-    adminDuplicateScanTitle:"Scan all existing players for duplicates", adminDuplicateScanIntro:"Compare players and captains in all active teams within the same sport using name, father’s name, village and mobile. This is a review report only; no records will be changed.",
+    adminDuplicateScanTitle:"Scan all existing players for duplicates", adminDuplicateScanIntro:"Opening the Duplicate Players tab automatically compares players and captains in all active teams within the same sport using name, father’s name, village and mobile. This is a review report only; no records will be changed.",
     adminDuplicateScanSportLabel:"Choose sport", adminDuplicateScanAllSports:"All sports", adminDuplicateScanButton:"Scan all players", adminDuplicateScanClear:"Clear report",
     adminDuplicateScanReady:"Run the scan to find possible duplicates in existing entries.", adminDuplicateScanRunning:"Comparing existing player records…",
     adminDuplicateScanNoRecords:"No active player or captain records were found to scan.", adminDuplicateScanNoMatches:"No possible duplicates were found for the selected sport using these combinations.",
@@ -3252,6 +3252,9 @@ function setAdminTab(tab) {
       button.tabIndex = key === activeAdminTab ? 0 : -1;
     }
   });
+  if (activeAdminTab === "duplicates" && isAdmin) {
+    void scanAdminDuplicatePlayers();
+  }
 }
 
 function getWhatsAppEntryProgress(ledgerEntry, teamListReceived, paymentVerified = false) {
