@@ -5000,7 +5000,12 @@ function renderAdminDuplicateMeetingRegister(cases, generatedAt) {
       return '<section class="duplicate-meeting-status-group ' + groupClass + '"><h4>' + escapeHtml(title) + ' (' + groupCases.length + ')</h4>' +
         groupCases.map(item => renderCase(item,sportCases.indexOf(item))).join("") + '</section>';
     }).join("");
-    return '<section class="duplicate-meeting-sport' + (confirmedSportCases.length ? ' has-confirmed-duplicates' : '') + (sportIndex ? ' page-break-before' : '') + '">' +
+    const hasEarlierConfirmedSport = sportIndex > 0 && sports
+      .slice(0,sportIndex)
+      .some(previousSport => cases.some(item =>
+        item.sport === previousSport && item.status === "Confirmed Duplicate"
+      ));
+    return '<section class="duplicate-meeting-sport' + (confirmedSportCases.length ? ' has-confirmed-duplicates' : '') + (hasEarlierConfirmedSport ? ' page-break-before' : '') + '">' +
       '<header class="duplicate-meeting-sport-head"><h2>' + escapeHtml(displaySport(sport)) + '</h2>' +
       '<span class="duplicate-meeting-sport-count-all">' + sportCases.length + ' ' + escapeHtml(currentLanguage === "hi" ? "मामले" : "cases") + '</span>' +
       '<span class="duplicate-meeting-sport-count-confirmed">' + confirmedSportCases.length + ' ' + escapeHtml(currentLanguage === "hi" ? "पुष्ट डुप्लीकेट" : "confirmed duplicates") + '</span></header>' +
