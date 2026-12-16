@@ -443,7 +443,7 @@ const LANGUAGE_TEXT = {
     adminTeamFinderTitle:"संभावित डुप्लिकेट टीम खोजें", adminTeamFinderIntro:"टीम का नाम हिन्दी या English में दर्ज करें। खोज दोनों लिपियों में नाम मिलाएगी। एक ही खेल में मिलने वाले नामों की विशेष रूप से जाँच करें।",
     adminTeamFinderNameLabel:"टीम का नाम (हिन्दी या English)", adminTeamFinderSportLabel:"खेल", adminTeamFinderAllSports:"सभी खेल",
     adminTeamFinderSearchPlaceholder:"जैसे: श्री राम / Shree Ram", adminTeamFinderSubmit:"मिलते-जुलते नाम खोजें", adminTeamFinderClear:"साफ़ करें",
-    adminTeamFinderReady:"टीम का नाम दर्ज करके खोजें।", adminTeamFinderSearching:"हिन्दी और English दोनों लिपियों में खोज हो रही है…",
+    adminTeamFinderReady:"टीम का नाम दर्ज करके खोजें।", adminTeamFinderTooShort:"कृपया कम से कम दो अक्षर दर्ज करें।", adminTeamFinderSearching:"हिन्दी और English दोनों लिपियों में खोज हो रही है…",
     adminTeamFinderResultsCount:"{count} संभावित मिलान मिले। एक ही खेल के नामों को पहले जाँचें।",
     adminTeamFinderNoMatches:"इस नाम से कोई मिलती-जुलती टीम नहीं मिली।", adminTeamFinderNoTeams:"अभी टीम रिकॉर्ड उपलब्ध नहीं हैं।",
     adminTeamFinderCrossLanguageUnavailable:"लिपि रूपांतरण उपलब्ध नहीं था; केवल उपलब्ध नामों और पहले से सहेजे गए रूपांतरणों में खोज की गई।",
@@ -786,7 +786,7 @@ slotLabel:"स्लॉट",
     adminTeamFinderTitle:"Find possible duplicate teams", adminTeamFinderIntro:"Enter a team name in Hindi or English. The search checks both scripts and highlights names found in the same sport for review.",
     adminTeamFinderNameLabel:"Team name (Hindi or English)", adminTeamFinderSportLabel:"Sport", adminTeamFinderAllSports:"All sports",
     adminTeamFinderSearchPlaceholder:"E.g. Shri Ram / Shree Ram", adminTeamFinderSubmit:"Find matching names", adminTeamFinderClear:"Clear",
-    adminTeamFinderReady:"Enter a team name to search.", adminTeamFinderSearching:"Searching in both Hindi and English scripts…",
+    adminTeamFinderReady:"Enter a team name to search.", adminTeamFinderTooShort:"Enter at least two characters.", adminTeamFinderSearching:"Searching in both Hindi and English scripts…",
     adminTeamFinderResultsCount:"Found {count} possible name matches. Review same-sport entries first.",
     adminTeamFinderNoMatches:"No matching team names were found.", adminTeamFinderNoTeams:"No team records are currently available.",
     adminTeamFinderCrossLanguageUnavailable:"Script conversion was unavailable; the search used literal names and previously saved transliterations.",
@@ -4227,7 +4227,7 @@ async function findAdminTeamNameMatches(event) {
   const query = ($("#adminTeamFinderSearch")?.value || "").trim();
   const sportFilter = $("#adminTeamFinderSport")?.value || "";
   if (query.length < 2) {
-    $("#adminTeamFinderMessage").textContent = t("adminTeamFinderSearchPlaceholder");
+    $("#adminTeamFinderMessage").textContent = t("adminTeamFinderTooShort");
     return;
   }
   const button = $("#adminTeamFinderSubmit");
@@ -4261,6 +4261,11 @@ async function findAdminTeamNameMatches(event) {
     queryVariants.push(...getTeamFinderNameVariants(query,translationIndex));
     const uniqueQueryVariants = [...new Set(queryVariants.map(item=>String(item||"").trim()).filter(Boolean))];
     const records = getAdminTeamFinderRecords().filter(record=>!sportFilter||record.sport===sportFilter);
+    if (!records.length) {
+      $("#adminTeamFinderMessage").textContent = t("adminTeamFinderNoTeams");
+      $("#adminTeamFinderResults").innerHTML = '<p class="muted">' + escapeHtml(t("adminTeamFinderNoTeams")) + '</p>';
+      return;
+    }
     const matches = records.map(record => {
       const variants = getTeamFinderNameVariants(record.team_name,translationIndex);
       return {record,score:scoreTeamFinderMatch(uniqueQueryVariants,variants)};
