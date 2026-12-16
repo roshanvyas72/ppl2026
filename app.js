@@ -1260,6 +1260,7 @@ function applyLanguage(language) {
     ["#adminManagementTabLabel","adminTabManagement"],
     ["#adminTeamFinderTabLabel","adminTabTeamFinder"],
     ["#adminTeamFinderTitle","adminTeamFinderTitle"], ["#adminTeamFinderIntro","adminTeamFinderIntro"],
+    ["#adminTeamFinderSameSportNote","adminTeamFinderSameSportNote"],
     ["#adminTeamFinderNameLabel","adminTeamFinderNameLabel"], ["#adminTeamFinderSportLabel","adminTeamFinderSportLabel"],
     ["#adminTeamFinderSport option[value=\"\"]","adminTeamFinderAllSports"],
     ["#adminTeamFinderSubmit","adminTeamFinderSubmit"], ["#adminTeamFinderClear","adminTeamFinderClear"],
@@ -4190,7 +4191,6 @@ function renderAdminTeamFinderResults(matches, translationIndex) {
   const sameSportCounts = new Map();
   matches.forEach(item => sameSportCounts.set(item.record.sport,(sameSportCounts.get(item.record.sport)||0)+1));
   list.innerHTML = matches.map(({record,score}) => {
-    const variants = getTeamFinderNameVariants(record.team_name,translationIndex);
     const row = translationIndex.get(normalizeTeamFinderName(record.team_name));
     const hindi = row?.hindi_text || directoryTextTranslations.get("hi::"+normalizeDirectoryText(record.team_name)) || "";
     const english = row?.english_text || directoryTextTranslations.get("en::"+normalizeDirectoryText(record.team_name)) || "";
@@ -4233,6 +4233,7 @@ async function findAdminTeamNameMatches(event) {
   const button = $("#adminTeamFinderSubmit");
   setBusy(button,true,t("adminTeamFinderSearching"));
   $("#adminTeamFinderMessage").textContent = t("adminTeamFinderSearching");
+  $("#adminTeamFinderMessage").classList.remove("error");
   const queryVariants = [query];
   let crossLanguageUnavailable = false;
   try {
