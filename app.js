@@ -104,7 +104,7 @@ function registrationClosedButtonLabel() {
 }
 
 function captureRegistrationOpenLabels() {
-  $('[data-view="register"]').forEach((control) => {
+  document.querySelectorAll('[data-view="register"]').forEach((control) => {
     control.dataset.registrationOpenLabel = control.textContent.trim();
   });
 }
@@ -132,7 +132,7 @@ function updateRegistrationWindowUI() {
   const captainEdit = document.querySelector("#register details.captain-edit");
   if (captainEdit) captainEdit.hidden = closed;
 
-  $('[data-view="register"]').forEach((control) => {
+  document.querySelectorAll('[data-view="register"]').forEach((control) => {
     if (!control.dataset.registrationOpenLabel) {
       control.dataset.registrationOpenLabel = control.textContent.trim();
     }
