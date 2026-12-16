@@ -4370,7 +4370,7 @@ function compareAdminDuplicateRecords(left, right) {
   const sameFather = playerIdentityVariantsMatch(left._fatherVariants,right._fatherVariants);
   const sameVillage = playerIdentityVariantsMatch(left._villageVariants,right._villageVariants);
   const sameMobile = Boolean(left._mobile && right._mobile && left._mobile === right._mobile);
-  const nameSimilarity = sameName ? 1 : playerIdentityVariantsSimilarity(left._nameVariants,right._nameVariants);
+  const nameSimilarity = sameName ? 1 : ((sameFather || sameVillage) ? playerIdentityVariantsSimilarity(left._nameVariants,right._nameVariants) : 0);
   const reasons = [];
 
   if (sameMobile) reasons.push(sameName ? "adminDuplicateReasonNameMobile" : "adminDuplicateReasonMobile");
