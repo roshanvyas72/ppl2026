@@ -2296,3 +2296,52 @@ footer{display:block;padding:24px 18px 22px}
   }
   body.printing-duplicate-meeting-register .duplicate-meeting-pdf-case{break-inside:avoid;page-break-inside:avoid}
 }
+
+
+/* Isolated PDF print surface: remove the portal shell from the print flow entirely. */
+.ppl-duplicate-print-root{display:none}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  body.printing-duplicate-meeting-register{
+    display:block!important;margin:0!important;padding:0!important;
+    min-height:0!important;height:auto!important;overflow:visible!important;background:#fff!important
+  }
+  body.printing-duplicate-meeting-register> *:not(#pplDuplicatePrintRoot){
+    display:none!important;visibility:hidden!important
+  }
+  body.printing-duplicate-meeting-register>#pplDuplicatePrintRoot{
+    display:block!important;position:static!important;inset:auto!important;
+    width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;
+    margin:0!important;padding:0!important;overflow:visible!important;
+    color:#111!important;background:#fff!important;visibility:visible!important
+  }
+  body.printing-duplicate-meeting-register>#pplDuplicatePrintRoot *{
+    visibility:visible!important
+  }
+  body.printing-duplicate-meeting-register .ppl-duplicate-print-root .duplicate-meeting-confirmed-pdf{
+    display:block!important;position:static!important;width:100%!important;height:auto!important;
+    margin:0!important;padding:0!important;overflow:visible!important;visibility:visible!important
+  }
+  body.printing-duplicate-meeting-register .ppl-duplicate-print-root .duplicate-meeting-confirmed-print-head{
+    display:grid!important;gap:6px!important;margin:0 0 10px!important;padding:0 0 8px!important;
+    border:0!important;border-bottom:2px solid #1f2937!important;border-radius:0!important;
+    break-after:avoid!important;page-break-after:avoid!important
+  }
+  body.printing-duplicate-meeting-register .ppl-duplicate-print-root .duplicate-meeting-pdf-sport{
+    display:block!important;position:static!important;width:100%!important;height:auto!important;
+    margin:0 0 12px!important;padding:0!important;overflow:visible!important;
+    break-before:auto!important;page-break-before:auto!important;
+    break-after:auto!important;page-break-after:auto!important
+  }
+  body.printing-duplicate-meeting-register .ppl-duplicate-print-root .duplicate-meeting-pdf-sport.page-break-before{
+    break-before:auto!important;page-break-before:auto!important
+  }
+  body.printing-duplicate-meeting-register .ppl-duplicate-print-root .duplicate-meeting-sport-head{
+    background:#e9edf2!important;color:#111!important;border:1px solid #9ca3af!important
+  }
+  body.printing-duplicate-meeting-register .ppl-duplicate-print-root .duplicate-meeting-pdf-case{
+    display:block!important;position:static!important;width:100%!important;height:auto!important;
+    margin:0 0 9px!important;overflow:visible!important;
+    break-inside:avoid!important;page-break-inside:avoid!important
+  }
+}
