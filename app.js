@@ -3405,7 +3405,9 @@ function getParganaRosterRecords() {
 function getParganaAutoReviewCases() {
   const mismatches = [];
   const unresolved = [];
-  getParganaRosterRecords().forEach(record => {
+  // Captains do not have a separately stored personal-village field. Include them in the manual selector,
+  // but do not infer their own eligibility from the team village stored on the captain record.
+  getParganaRosterRecords().filter(record => record.record_type === "player").forEach(record => {
     const teamMatch = findParganaForVillage(record.team_village);
     const playerMatch = findParganaForVillage(record.village);
     if (teamMatch.status === "mapped" && playerMatch.status === "mapped") {
@@ -3461,6 +3463,7 @@ function getParganaRosterRecordByKey(key) {
 
 function renderParganaObjectionCase(record, kind) {
   const isAuto = kind === "automatic";
+  const isSavedAuto = !isAuto && kind !== "unresolved" && record.source === "automatic";
   const isUnresolved = kind === "unresolved";
   const statusLabels = {
     "Pending":parganaObjectionLabel("pending"),
@@ -3493,7 +3496,7 @@ function renderParganaObjectionCase(record, kind) {
   const category = categoryLabels[record.objection_type] || parganaObjectionLabel("catOther");
   const heading = isUnresolved
     ? parganaObjectionLabel("unresolved")
-    : isAuto ? parganaObjectionLabel("autoMismatch") : parganaObjectionLabel("manual");
+    : (isAuto || isSavedAuto) ? parganaObjectionLabel("autoMismatch") : parganaObjectionLabel("manual");
   const role = record.record_type === "captain"
     ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole");
   const identity = record.record_type + ":" + record.team_id +
@@ -3538,7 +3541,7 @@ function renderParganaObjectionCase(record, kind) {
   }
 
   let reason = "";
-  if (isAuto) {
+  if (isAuto || isSavedAuto) {
     reason = (currentLanguage === "hi" ? "खिलाड़ी का गाँव " : "Player village ") +
       (record.village || "—") + " (" + playerParganaLabel + ") " +
       (currentLanguage === "hi" ? "और टीम का गाँव " : "differs from team village ") +
@@ -3587,6 +3590,8 @@ function renderParganaObjectionRegister(data) {
   const autoRows = mismatches.filter(row => !savedAutoKeys.has(
     row.record_type + ":" + String(row.team_id || "") + ":" + String(row.player_id || "")
   ));
+  const savedAutoCount = savedRows.filter(row => row.source === "automatic").length;
+  const savedManualCount = savedRows.length - savedAutoCount;
   const allCaseCount = autoRows.length + savedRows.length;
   const generatedAt = new Intl.DateTimeFormat(currentLanguage === "hi" ? "hi-IN" : "en-IN", {
     dateStyle:"medium", timeStyle:"short"
@@ -3614,8 +3619,8 @@ function renderParganaObjectionRegister(data) {
 
   const summary =
     '<div class="pargana-objection-summary">' +
-      '<span><strong>' + autoRows.length + '</strong>' + escapeHtml(parganaObjectionLabel("totalAuto")) + '</span>' +
-      '<span><strong>' + savedRows.length + '</strong>' + escapeHtml(parganaObjectionLabel("totalManual")) + '</span>' +
+      '<span><strong>' + (autoRows.length + savedAutoCount) + '</strong>' + escapeHtml(parganaObjectionLabel("totalAuto")) + '</span>' +
+      '<span><strong>' + savedManualCount + '</strong>' + escapeHtml(parganaObjectionLabel("totalManual")) + '</span>' +
       '<span><strong>' + unresolved.length + '</strong>' + escapeHtml(parganaObjectionLabel("totalUnresolved")) + '</span>' +
     '</div>';
 
