@@ -3465,11 +3465,18 @@ function renderParganaReviewActions(record) {
     : decision === "add_to_objection"
       ? parganaObjectionLabel("addToObjection")
       : parganaObjectionLabel("notReviewed");
+  const noteValue = review?.review_note ||
+    (record._isSavedObjection && record.source !== "automatic" ? record.objection_reason : "") || "";
   return '<div class="pargana-objection-review-actions">' +
     '<div class="pargana-objection-review-heading"><strong>' +
       escapeHtml(parganaObjectionLabel("reviewActionTitle")) + '</strong>' +
       '<span class="pargana-objection-review-state ' + (decision || "unreviewed") + '">' +
         escapeHtml(statusLabel) + '</span></div>' +
+    '<label class="pargana-objection-review-note"><span>' +
+      escapeHtml(parganaObjectionLabel("reviewNoteLabel")) + '</span>' +
+      '<textarea rows="3" maxlength="2000" data-pargana-review-note="' + escapeHtml(key) +
+        '" placeholder="' + escapeHtml(parganaObjectionLabel("reviewNotePlaceholder")) + '">' +
+        escapeHtml(noteValue) + '</textarea></label>' +
     '<div class="pargana-objection-review-buttons">' +
       '<button type="button" class="outline' + (decision === "no_objection" ? ' is-selected' : '') +
         '" data-pargana-review-key="' + escapeHtml(key) + '" data-pargana-review-decision="no_objection" aria-pressed="' + (decision === "no_objection" ? "true" : "false") + '">' +
@@ -3549,7 +3556,7 @@ function renderParganaObjectionCase(record, kind) {
           escapeHtml(parganaObjectionLabel("addAuto")) + '</button>';
   } else if (isUnresolved) {
     action = '<button type="button" class="outline" data-prefill-pargana-player="' +
-      escapeHtml(identity) + '">' + escapeHtml(currentLanguage === "hi" ? "मैन्युअल आपत्ति के लिए चुनें" : "Select for manual objection") + '</button>';
+      escapeHtml(identity) + '">मामला दर्ज करने के लिए चुनें</button>';
   } else {
     const statusOptions = [
       ["Pending", parganaObjectionLabel("pending")],
@@ -3575,10 +3582,7 @@ function renderParganaObjectionCase(record, kind) {
 
   let reason = "";
   if (isAuto || isSavedAuto) {
-    reason = (currentLanguage === "hi" ? "खिलाड़ी का गाँव " : "Player village ") +
-      (record.village || "—") + " (" + playerParganaLabel + ") " +
-      (currentLanguage === "hi" ? "और टीम का गाँव " : "differs from team village ") +
-      (record.team_village || "—") + " (" + teamParganaLabel + ").";
+    reason = parganaAutomaticReasonHindi(record,teamParganaLabel,playerParganaLabel);
   } else if (isUnresolved) {
     reason = record.team_match?.status === "ambiguous" || record.player_match?.status === "ambiguous"
       ? parganaObjectionLabel("ambiguousMapping")
@@ -3594,12 +3598,12 @@ function renderParganaObjectionCase(record, kind) {
       '<span class="pargana-objection-case-type">' + escapeHtml(heading) + '</span></div>' +
     '<div class="pargana-objection-facts">' +
       '<span><b>' + escapeHtml(parganaObjectionLabel("team")) + ':</b> ' + escapeHtml(record.team_name || "—") + '</span>' +
-      '<span><b>' + escapeHtml(parganaObjectionLabel("sport")) + ':</b> ' + escapeHtml(displaySport(record.sport)) + '</span>' +
+      '<span><b>' + escapeHtml(parganaObjectionLabel("sport")) + ':</b> ' + escapeHtml(parganaSportLabel(record.sport)) + '</span>' +
       '<span><b>' + escapeHtml(parganaObjectionLabel("teamVillage")) + ':</b> ' + escapeHtml(record.team_village || "—") + '</span>' +
       '<span><b>' + escapeHtml(parganaObjectionLabel("playerVillage")) + ':</b> ' + escapeHtml(record.village || "—") + '</span>' +
       '<span><b>' + escapeHtml(parganaObjectionLabel("teamPargana")) + ':</b> ' + escapeHtml(teamParganaLabel) + '</span>' +
       '<span><b>' + escapeHtml(parganaObjectionLabel("playerPargana")) + ':</b> ' + escapeHtml(playerParganaLabel) + '</span>' +
-      (record.father_name ? '<span><b>' + escapeHtml(t("adminPlayerFinderFather")) + ':</b> ' + escapeHtml(record.father_name) + '</span>' : '') +
+      (record.father_name ? '<span><b>पिता का नाम:</b> ' + escapeHtml(record.father_name) + '</span>' : '') +
       (!isAuto && !isUnresolved ? '<span><b>' + escapeHtml(parganaObjectionLabel("reasonLabel")) + ':</b> ' + escapeHtml(category) + '</span>' : '') +
     '</div>' +
     '<p class="pargana-objection-reason"><b>' + escapeHtml(parganaObjectionLabel("reasonLabel")) + ':</b> ' + escapeHtml(reason) + '</p>' +
@@ -3634,7 +3638,7 @@ function renderParganaObjectionRegister(data) {
   const savedAutoCount = savedRows.filter(row => row.source === "automatic").length;
   const savedManualCount = savedRows.length - savedAutoCount;
   const allCaseCount = autoRows.length + savedRows.length;
-  const generatedAt = new Intl.DateTimeFormat(currentLanguage === "hi" ? "hi-IN" : "en-IN", {
+  const generatedAt = new Intl.DateTimeFormat("hi-IN", {
     dateStyle:"medium", timeStyle:"short"
   }).format(new Date());
 
@@ -3654,8 +3658,8 @@ function renderParganaObjectionRegister(data) {
     const cases = allRecords.filter(row => row.sport === sport);
     const unresolvedCases = unresolved.filter(row => row.sport === sport);
     return '<section class="pargana-objection-sport-section">' +
-      '<header><h2>' + escapeHtml(displaySport(sport)) + '</h2><span>' +
-        (cases.length + unresolvedCases.length) + ' ' + escapeHtml(currentLanguage === "hi" ? "रिकॉर्ड" : "records") + '</span></header>' +
+      '<header><h2>' + escapeHtml(parganaSportLabel(sport)) + '</h2><span>' +
+        (cases.length + unresolvedCases.length) + ' रिकॉर्ड</span></header>' +
       (cases.length ? cases.map(row => renderParganaObjectionCase(row,row._kind === "automatic" ? "automatic" : "saved")).join("") : '') +
       (unresolvedCases.length ? '<details class="pargana-objection-unresolved"><summary>' +
         escapeHtml(parganaObjectionLabel("unresolved")) + ' (' + unresolvedCases.length + ')</summary>' +
@@ -3694,7 +3698,7 @@ function renderParganaObjectionRegister(data) {
     const sportRows = shortlistRows.filter(row => row.sport === sport);
     if (!sportRows.length) return "";
     return '<section class="pargana-objection-shortlist-sport"><header><h2>' +
-      escapeHtml(displaySport(sport)) + '</h2><span>' + sportRows.length + '</span></header>' +
+      escapeHtml(parganaSportLabel(sport)) + '</h2><span>' + sportRows.length + '</span></header>' +
       sportRows.map((row,index) => {
         const teamPargana = row.team_pargana || (row.team_match?.status === "mapped" ? row.team_match.pargana : null);
         const playerPargana = row.player_pargana || (row.player_match?.status === "mapped" ? row.player_match.pargana : null);
@@ -3702,22 +3706,23 @@ function renderParganaObjectionRegister(data) {
         const playerParganaLabel = playerPargana ? formatParganaName(playerPargana) : "—";
         const role = row.record_type === "captain" ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole");
         const review = getParganaReviewDecision(row);
-        const reason = row.objection_reason || (row._reviewCaseType === "village_mapping_unverified"
-          ? parganaObjectionLabel("needsMapping")
-          : row._reviewCaseType === "pargana_mismatch"
-            ? parganaObjectionLabel("autoMismatch") : parganaObjectionLabel("manual"));
+        const savedReview = getParganaReviewDecision(row);
+        const reason = savedReview?.review_note ||
+          (row.source === "automatic" || row._reviewCaseType === "pargana_mismatch"
+            ? parganaAutomaticReasonHindi(row,teamParganaLabel,playerParganaLabel)
+            : row.objection_reason || parganaObjectionLabel("manual"));
         return '<article class="pargana-objection-shortlist-card"><header><strong>' + (index+1) + '. ' +
-          escapeHtml(row.name || "—") + '</strong><span>' + escapeHtml(role) + '</span></header>' +
+          escapeHtml(row.name || row.player_name || "—") + '</strong><span>' + escapeHtml(role) + '</span></header>' +
           '<div><b>' + escapeHtml(parganaObjectionLabel("team")) + ':</b> ' + escapeHtml(row.team_name || "—") +
-            ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("sport")) + ':</b> ' + escapeHtml(displaySport(row.sport)) + '</div>' +
+            ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("sport")) + ':</b> ' + escapeHtml(parganaSportLabel(row.sport)) + '</div>' +
           '<div><b>' + escapeHtml(parganaObjectionLabel("teamVillage")) + ':</b> ' + escapeHtml(row.team_village || "—") +
             ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("playerVillage")) + ':</b> ' + escapeHtml(row.village || "—") + '</div>' +
-          '<div><b>' + escapeHtml(t("adminPlayerFinderFather")) + ':</b> ' + escapeHtml(row.father_name || "—") +
-            ' &nbsp; <b>' + escapeHtml(t("adminPlayerMobile")) + ':</b> ' + escapeHtml(row.player_mobile || row.mobile || "—") + '</div>' +
+          '<div><b>पिता का नाम:</b> ' + escapeHtml(row.father_name || "—") +
+            ' &nbsp; <b>मोबाइल नंबर:</b> ' + escapeHtml(row.player_mobile || row.mobile || "—") + '</div>' +
           '<div><b>' + escapeHtml(parganaObjectionLabel("teamPargana")) + ':</b> ' + escapeHtml(teamParganaLabel) +
             ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("playerPargana")) + ':</b> ' + escapeHtml(playerParganaLabel) + '</div>' +
           '<div><b>' + escapeHtml(parganaObjectionLabel("reviewActionTitle")) + ':</b> ' + escapeHtml(parganaObjectionLabel("addToObjection")) + '</div>' +
-          '<div><b>' + escapeHtml(parganaObjectionLabel("reasonLabel")) + ':</b> ' + escapeHtml(reason) + '</div></article>';
+          '<div class="pargana-objection-shortlist-ground"><b>कमेटी के समक्ष रखने का आधार:</b> ' + escapeHtml(reason) + '</div></article>';
       }).join("") + '</section>';
   }).join("");
   const shortlistHeader = '<header class="pargana-objection-shortlist-head"><div>PPL-2026 • PUSHKARNA PREMIER LEAGUE</div>' +
@@ -3898,6 +3903,18 @@ async function saveParganaPlayerReviewDecision(button) {
   const message = $("#adminParganaObjectionMessage");
   setBusy(button,true);
   try {
+    const noteField = document.querySelector('[data-pargana-review-note="' + CSS.escape(key) + '"]');
+    const reviewNote = String(noteField?.value || "").trim();
+    const existingReview = getParganaReviewDecision(record);
+    if (decision === "add_to_objection" && reviewNote.length < 10) {
+      if (message) {
+        message.textContent = parganaObjectionLabel("reviewNoteRequired");
+        message.classList.add("error");
+      }
+      noteField?.focus();
+      noteField?.scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
     const caseType = record._reviewCaseType ||
       (record.team_match || record.player_match ? "village_mapping_unverified" :
         record.source === "automatic" ? "pargana_mismatch" : "manual_objection");
@@ -3915,6 +3932,7 @@ async function saveParganaPlayerReviewDecision(button) {
       player_mobile:record.mobile || record.player_mobile || null,
       case_type:caseType,
       decision,
+      review_note:reviewNote || existingReview?.review_note || null,
       updated_by:currentSession?.user?.id || null,
       updated_at:new Date().toISOString()
     },{onConflict:"record_key"});
