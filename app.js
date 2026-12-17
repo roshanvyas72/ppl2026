@@ -3810,7 +3810,8 @@ function applyParganaObjectionFilter(filter = "all") {
     else if (adminParganaObjectionActiveFilter === "all") details.open = false;
   });
   report.querySelectorAll(".pargana-objection-sport-section").forEach(section => {
-    section.hidden = ![...section.querySelectorAll(".pargana-objection-case")].some(card => !card.hidden);
+    section.hidden = adminParganaObjectionActiveFilter !== "all" &&
+      ![...section.querySelectorAll(".pargana-objection-case")].some(card => !card.hidden);
   });
 
   report.querySelectorAll("[data-pargana-filter]").forEach(button => {
