@@ -4008,7 +4008,11 @@ function printAdminSportRoster(scope, language) {
         '</tr></thead><tbody>' + rows + '</tbody></table></section>';
     }).join("");
 
-    return '<section class="ppl-print-sport-group"><h2>' +
+    const twoTeamsPerPage = sport === "Volleyball" || sport === "Shooting Ball";
+    const startOnNewPage = twoTeamsPerPage && scope === "all";
+    return '<section class="ppl-print-sport-group"' +
+      (twoTeamsPerPage ? ' data-two-teams-per-page="true"' : '') +
+      (startOnNewPage ? ' data-start-new-page="true"' : '') + '><h2>' +
       escapeHtml(sportRosterDisplaySport(sport, language)) + ' · ' + sportTeams.length +
       '</h2>' + teamSections + '</section>';
   }).join("");
