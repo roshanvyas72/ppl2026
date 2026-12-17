@@ -2491,6 +2491,9 @@ footer{display:block;padding:24px 18px 22px}
   .pargana-objection-facts{grid-template-columns:1fr}
   .pargana-objection-decision-tools{grid-template-columns:1fr}
   .pargana-objection-decision-tools button{width:100%}
+  .pargana-objection-review-actions{grid-template-columns:1fr}
+  .pargana-objection-review-buttons{display:grid;grid-template-columns:1fr 1fr}
+  .pargana-objection-review-buttons button{width:100%;white-space:normal}
 }
 @media print{
   @page{size:A4 portrait;margin:10mm}
