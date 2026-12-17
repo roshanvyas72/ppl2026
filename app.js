@@ -3598,7 +3598,8 @@ function renderParganaObjectionRegister(data) {
     team_match:findParganaForVillage(row.team_village),
     player_match:findParganaForVillage(row.player_village || row.village),
     _isSavedObjection:true,
-    _reviewCaseType:"manual_objection"
+    _reviewCaseType:(row.source === "automatic" || row.objection_type === "pargana_mismatch")
+      ? "pargana_mismatch" : "manual_objection"
   }));
   const savedAutoKeys = new Set(savedRows.filter(row => row.source === "automatic").map(row =>
     row.record_type + ":" + String(row.team_id || "") + ":" + String(row.player_id || "")
@@ -3640,9 +3641,11 @@ function renderParganaObjectionRegister(data) {
     '</section>';
   }).join("");
 
-  const noObjectionCount = adminParganaPlayerReviews.filter(item => item.decision === "no_objection").length;
+  const noObjectionCount = reviewCandidates.filter(row =>
+    getParganaReviewDecision(row)?.decision === "no_objection"
+  ).length;
   const shortlistRows = getParganaObjectionShortlist(reviewCandidates);
-  const reviewedCount = adminParganaPlayerReviews.length;
+  const reviewedCount = reviewCandidates.filter(row => getParganaReviewDecision(row)).length;
   const summary =
     '<div class="pargana-objection-summary">' +
       '<span><strong>' + (autoRows.length + savedAutoCount) + '</strong>' + escapeHtml(parganaObjectionLabel("totalAuto")) + '</span>' +
