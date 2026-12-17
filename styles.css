@@ -278,10 +278,9 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .admin-translation-bulk-toolbar input[type="checkbox"]{width:17px;height:17px;accent-color:var(--primary,#245b8f)}
 .admin-translation-selected-count{margin-left:auto;color:var(--muted);font-size:12px;font-weight:800}
 .admin-translation-bulk-toolbar button{min-height:38px}
-.admin-translation-row{grid-template-columns:24px minmax(150px,1fr) minmax(240px,1.2fr) minmax(240px,1.2fr)}
 .admin-translation-select-row{display:flex;align-items:flex-start;justify-content:center;padding-top:5px}
 .admin-translation-select-row input{width:17px;height:17px;accent-color:var(--primary,#245b8f)}
-.admin-translation-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(240px,1.2fr) minmax(240px,1.2fr);gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.admin-translation-row{display:grid;grid-template-columns:24px minmax(150px,1fr) minmax(240px,1.2fr) minmax(240px,1.2fr);gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .admin-translation-original,.admin-translation-field{display:grid;gap:6px;min-width:0}
 .admin-translation-original>span,.admin-translation-field>span{color:var(--muted);font-size:11px;font-weight:800}
 .admin-translation-original strong{color:var(--ink);font-size:13px;overflow-wrap:anywhere}
