@@ -2569,13 +2569,13 @@ footer{display:block;padding:24px 18px 22px}
     margin:5px 0 0!important;font-size:7pt!important;color:#555!important
   }
   body.printing-sport-roster .ppl-print-team-section{
-    display:block!important;margin:0 0 24px!important;padding:8px!important;
+    display:block!important;margin:0 0 36px!important;padding:8px!important;
     border:1px solid #b8c0ca!important;border-radius:5px!important;background:#fff!important;
     break-inside:avoid-page!important;page-break-inside:avoid!important
   }
   /* Compact two-team sport cards to make better use of A4 page height. */
   body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"]>.ppl-print-team-section{
-    margin:0 0 18px!important;padding:6px!important
+    margin:0 0 28px!important;padding:6px!important
   }
   body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"]>.ppl-print-team-section .ppl-print-captain-details{
     gap:4px 9px!important;margin:6px 0 5px!important;padding:6px 8px!important
