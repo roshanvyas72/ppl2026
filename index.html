@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="PPL-2026">
 <link rel="apple-touch-icon" href="/assets/ppl-2026-logo.webp">
 <title>PPL-2026 | पुष्करणा प्रीमियर लीग 2026</title>
-<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261217-admin-only-sport-pdf-v1">
+<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261217-admin-pdf-language-v2">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#home" data-view="home" aria-label="PPL 2026 home"><img class="brandmark-image" src="assets/ppl-2026-logo.webp" alt="PPL-2026 official logo" width="56" height="56" decoding="async"><span><strong>PPL-2026</strong><small>पुष्करणा प्रीमियर लीग 2026</small></span></a><nav id="nav" aria-label="Main navigation"><button type="button" data-view="home" class="navbtn active">Overview</button><button type="button" data-view="teams" class="navbtn">Teams</button><button type="button" data-view="fixtures" class="navbtn">Fixtures</button><button type="button" data-view="results" class="navbtn">Results</button><button type="button" id="cricheroesNavLink" class="navbtn cricheroes-nav-link" data-view="cricketLive" aria-label="Open CricHeroes cricket live centre">🏏 क्रिकेट लाइव</button><button type="button" data-view="register" class="navbtn navbtn-register">टीम पंजीकृत करें</button></nav><div class="topbar-actions"><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch to English">English</button><button type="button" id="organiserSessionButton" class="organiser-entry" aria-label="आयोजक लॉगिन">आयोजक लॉगिन</button></div></header>
@@ -254,16 +254,29 @@
 <div class="section-head admin-management-head"><div><h2 id="adminManagementTitle">टीम और खिलाड़ी प्रबंधन</h2><p id="adminManagementIntro" class="muted">टीम और कप्तान का विवरण एडिट करें। हर टीम के खिलाड़ियों को देखें, सुधारें या हटाएँ।</p></div></div>
 <section class="admin-sport-roster-pdf panel" aria-labelledby="adminSportRosterPdfTitle">
   <div class="admin-sport-roster-pdf-heading">
-    <h3 id="adminSportRosterPdfTitle">टीम एवं खिलाड़ी सूची PDF</h3>
-    <p class="muted smalltext">यह सुविधा केवल अधिकृत आयोजक लॉगिन में उपलब्ध है। खेल चुनकर उसकी पुष्ट टीमों और उपलब्ध खिलाड़ी सूची का PDF तैयार करें।</p>
+    <h3 id="adminSportRosterPdfTitle">टीम एवं खिलाड़ी सूची PDF / Team & Player List PDF</h3>
+    <p class="muted smalltext">केवल अधिकृत आयोजक के लिए। सभी खेलों की सभी पुष्ट टीमें एक PDF में या किसी एक खेल की सभी पुष्ट टीमें चुनें। रिपोर्ट की भाषा अलग से चुन सकते हैं।</p>
   </div>
-  <div class="admin-sport-roster-pdf-actions">
-    <button type="button" class="outline small" data-admin-print-sport="Cricket">🏏 Cricket PDF / प्रिंट</button>
-    <button type="button" class="outline small" data-admin-print-sport="Volleyball">🏐 Volleyball PDF / प्रिंट</button>
-    <button type="button" class="outline small" data-admin-print-sport="Shooting Ball">🏐 Shooting Ball PDF / प्रिंट</button>
-    <button type="button" class="outline small" data-admin-print-sport="Volleyball-Girls">🏐 बालिका Volleyball PDF / प्रिंट</button>
+  <div class="admin-sport-roster-pdf-options">
+    <label for="adminSportRosterScope"><span>टीम सूची / Team scope</span>
+      <select id="adminSportRosterScope">
+        <option value="all">सभी खेल — सभी पुष्ट टीमें / All sports — all confirmed teams</option>
+        <option value="Cricket">क्रिकेट — सभी पुष्ट टीमें / Cricket — all confirmed teams</option>
+        <option value="Volleyball">वॉलीबॉल — सभी पुष्ट टीमें / Volleyball — all confirmed teams</option>
+        <option value="Shooting Ball">शूटिंग बॉल — सभी पुष्ट टीमें / Shooting Ball — all confirmed teams</option>
+        <option value="Volleyball-Girls">बालिका वॉलीबॉल — सभी पुष्ट टीमें / Girls Volleyball — all confirmed teams</option>
+      </select>
+    </label>
+    <label for="adminSportRosterLanguage"><span>प्रिंट की भाषा / Print language</span>
+      <select id="adminSportRosterLanguage">
+        <option value="en">Everything in English</option>
+        <option value="hi">Everything in Hindi / सब कुछ हिंदी में</option>
+      </select>
+    </label>
+    <button type="button" id="adminGenerateSportRosterPdf" class="primary">📄 Print team & player list / PDF प्रिंट करें</button>
   </div>
-  <small>PDF खुलने के बाद Print dialog में Destination / Printer → Save as PDF चुनें और Save दबाएँ। मोबाइल पर उपलब्ध Print / Save as PDF विकल्प चुनें।</small>
+  <small>PDF खुलने के बाद Print dialog में Destination / Printer → Save as PDF चुनें और Save दबाएँ। रिपोर्ट में कप्तान सहित खिलाड़ी विवरण रहेगा; मोबाइल नंबर शामिल नहीं होंगे।</small>
+  <p id="adminSportRosterPdfFeedback" class="message" aria-live="polite"></p>
 </section>
 <section id="adminQueueSummary" class="admin-queue-summary" aria-labelledby="adminQueueTitle"><div class="admin-queue-summary-head"><div><h3 id="adminQueueTitle">रजिस्ट्रेशन की स्थिति और लंबित काम</h3><p id="adminQueueIntro" class="muted">किसी काउंट पर टैप करके संबंधित टीमों की सूची देखें।</p></div><span id="adminNeedsAttention" class="admin-needs-attention" aria-live="polite"></span></div><div id="adminQueueGrid" class="admin-queue-grid"></div></section>
 <section class="admin-girls-roster-entry panel" aria-labelledby="adminGirlsPendingTeamTitle">
@@ -625,5 +638,5 @@
   </section>
 </div>
 <div id="modal" class="modal" hidden><div class="modalbox"><button type="button" id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button type="button" id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261217-admin-only-sport-pdf-v1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261217-admin-pdf-language-v2"></script>
 </body></html>
