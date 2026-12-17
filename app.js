@@ -3854,6 +3854,8 @@ function sportRosterPrintText(key, language = "hi") {
     teamCount: ["कुल टीमें", "Total teams"],
     playerCount: ["कुल खिलाड़ी (कप्तान सहित)", "Total players (including captains)"],
     captain: ["कप्तान", "Captain"],
+    captainFather: ["कप्तान के पिता का नाम", "Captain's father's name"],
+    captainMobile: ["कप्तान का मोबाइल नंबर", "Captain mobile"],
     village: ["गाँव", "Village"],
     player: ["खिलाड़ी", "Player"],
     father: ["पिता का नाम", "Father's name"],
@@ -3862,7 +3864,7 @@ function sportRosterPrintText(key, language = "hi") {
     playerRole: ["खिलाड़ी", "Player"],
     pending: ["खिलाड़ी सूची लंबित — अभी केवल कप्तान का विवरण उपलब्ध है।", "Player list pending — only the captain's details are currently available."],
     noRoster: ["खिलाड़ी सूची उपलब्ध नहीं है।", "Player list is not available."],
-    pageNote: ["यह सूची पोर्टल में उपलब्ध पुष्ट टीमों के रिकॉर्ड पर आधारित है। मोबाइल नंबर शामिल नहीं हैं।", "This list contains all confirmed team records available in the portal. Mobile numbers are not included."],
+    pageNote: ["इस सूची में सभी पुष्ट टीमों के रिकॉर्ड हैं। कप्तान का मोबाइल नंबर शामिल है; अन्य खिलाड़ियों के मोबाइल नंबर शामिल नहीं हैं।", "This list contains all confirmed team records. The captain's mobile number is included; other players' mobile numbers are not included."],
     untranslated: ["कुछ नामों का सेव किया हुआ हिंदी रूप उपलब्ध नहीं था; उन नामों को मूल वर्तनी में रखा गया है।", "Some saved English translations were unavailable; those names are shown in their original script."]
   };
   const item = labels[key];
@@ -3982,11 +3984,20 @@ function printAdminSportRoster(scope, language) {
         escapeHtml((language === "hi" ? "टीम" : "Team") + " " + (index + 1)) +
         '</span><h2>' + escapeHtml(directoryPrintText(team.team_name || "—", language, translationRows)) + '</h2></div>' +
         '<strong>' + visibleRoster.length + '</strong></div>' +
-        '<p class="ppl-print-team-meta"><b>' + escapeHtml(sportRosterPrintText("captain", language)) + ':</b> ' +
-        escapeHtml(directoryPrintText(captainName || "—", language, translationRows)) + ' &nbsp; | &nbsp; <b>' +
-        escapeHtml(sportRosterPrintText("village", language)) + ':</b> ' +
-        escapeHtml(directoryPrintText(team.village || "—", language, translationRows)) +
-        '</p>' +
+        '<div class="ppl-print-captain-details">' +
+          '<div class="ppl-print-captain-detail ppl-print-captain-name"><span>' +
+            escapeHtml(sportRosterPrintText("captain", language)) + '</span><strong>' +
+            escapeHtml(directoryPrintText(captainName || "—", language, translationRows)) + '</strong></div>' +
+          '<div class="ppl-print-captain-detail"><span>' +
+            escapeHtml(sportRosterPrintText("captainFather", language)) + '</span><strong>' +
+            escapeHtml(directoryPrintText(team.captain_father_name || "—", language, translationRows)) + '</strong></div>' +
+          '<div class="ppl-print-captain-detail ppl-print-captain-phone"><span>' +
+            escapeHtml(sportRosterPrintText("captainMobile", language)) + '</span><strong>' +
+            escapeHtml(String(team.captain_phone || "—")) + '</strong></div>' +
+          '<div class="ppl-print-captain-detail"><span>' +
+            escapeHtml(sportRosterPrintText("village", language)) + '</span><strong>' +
+            escapeHtml(directoryPrintText(team.village || "—", language, translationRows)) + '</strong></div>' +
+        '</div>' +
         (girlsRosterPending ? '<p class="ppl-print-pending">' + escapeHtml(sportRosterPrintText("pending", language)) + '</p>' : '') +
         '<table class="ppl-print-roster-table"><thead><tr>' +
         '<th>' + (language === "hi" ? "क्र." : "No.") + '</th>' +
