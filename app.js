@@ -56,6 +56,7 @@ let adminDuplicateScanRecordCount = 0;
 let adminDuplicateMeetingRegister = null;
 let adminParganaVillageRows = [];
 let adminParganaObjections = [];
+let adminParganaPlayerReviews = [];
 let adminParganaObjectionRegister = null;
 
 let directoryTextTranslations = new Map();
@@ -3233,6 +3234,19 @@ function parganaObjectionLabel(key) {
     reasonLabel: ["आपत्ति", "Objection"],
     committeeDecision: ["कमेटी का निर्णय / टिप्पणी", "Committee decision / remarks"],
     saveDecision: ["निर्णय सेव करें", "Save Decision"],
+    reviewActionTitle: ["कमेटी की प्रारंभिक समीक्षा", "Committee screening decision"],
+    noObjection: ["कोई आपत्ति नहीं", "No Objection"],
+    addToObjection: ["आपत्ति में जोड़ें", "Add to Objection"],
+    notReviewed: ["समीक्षा बाकी", "Not reviewed"],
+    reviewSaved: ["समीक्षा निर्णय सेव हो गया।", "Review decision saved."],
+    reviewFailed: ["समीक्षा निर्णय सेव नहीं हुआ: ", "Could not save review decision: "],
+    shortlistPrint: ["आपत्ति में जोड़े गए सदस्यों की PDF", "Print Objection Shortlist PDF"],
+    shortlistTitle: ["PPL 2026 — आपत्ति हेतु चुने गए खिलाड़ी", "PPL 2026 — Players Added to Objection"],
+    shortlistIntro: ["इस PDF में कमेटी द्वारा आपत्ति सूची में जोड़े गए सदस्य शामिल हैं।", "This PDF contains members selected by the committee for objection review."],
+    shortlistEmpty: ["अभी किसी सदस्य को आपत्ति सूची में नहीं जोड़ा गया है।", "No members have been added to the objection shortlist yet."],
+    totalReviewed: ["समीक्षा किए गए", "Reviewed"],
+    totalNoObjection: ["कोई आपत्ति नहीं", "No Objection"],
+    totalAddedToObjection: ["आपत्ति में जोड़े", "Added to Objection"],
     generated: ["रजिस्टर तैयार किया गया", "Register generated"],
     totalAuto: ["स्वचालित संभावित mismatch", "Potential Pargana mismatches"],
     totalManual: ["दर्ज आपत्तियाँ", "Recorded objections"],
@@ -3408,6 +3422,54 @@ function getParganaRosterRecordByKey(key) {
   }) || null;
 }
 
+function parganaReviewRecordKey(record) {
+  return record.record_type + ":" + String(record.team_id || "") + ":" +
+    (record.record_type === "player" ? String(record.player_id || "") : "captain");
+}
+
+function getParganaReviewDecision(record) {
+  const key = parganaReviewRecordKey(record);
+  return adminParganaPlayerReviews.find(item => item.record_key === key) || null;
+}
+
+function renderParganaReviewActions(record) {
+  const key = parganaReviewRecordKey(record);
+  const review = getParganaReviewDecision(record);
+  const decision = review?.decision || (record._isSavedObjection ? "add_to_objection" : "");
+  const statusLabel = decision === "no_objection"
+    ? parganaObjectionLabel("noObjection")
+    : decision === "add_to_objection"
+      ? parganaObjectionLabel("addToObjection")
+      : parganaObjectionLabel("notReviewed");
+  return '<div class="pargana-objection-review-actions">' +
+    '<div class="pargana-objection-review-heading"><strong>' +
+      escapeHtml(parganaObjectionLabel("reviewActionTitle")) + '</strong>' +
+      '<span class="pargana-objection-review-state ' + (decision || "unreviewed") + '">' +
+        escapeHtml(statusLabel) + '</span></div>' +
+    '<div class="pargana-objection-review-buttons">' +
+      '<button type="button" class="outline' + (decision === "no_objection" ? ' is-selected' : '') +
+        '" data-pargana-review-key="' + escapeHtml(key) + '" data-pargana-review-decision="no_objection" aria-pressed="' + (decision === "no_objection" ? "true" : "false") + '">' +
+        escapeHtml(parganaObjectionLabel("noObjection")) + '</button>' +
+      '<button type="button" class="primary' + (decision === "add_to_objection" ? ' is-selected' : '') +
+        '" data-pargana-review-key="' + escapeHtml(key) + '" data-pargana-review-decision="add_to_objection" aria-pressed="' + (decision === "add_to_objection" ? "true" : "false") + '">' +
+        escapeHtml(parganaObjectionLabel("addToObjection")) + '</button>' +
+    '</div></div>';
+}
+
+function getParganaObjectionShortlist(records) {
+  const selected = new Map();
+  records.forEach(record => {
+    const review = getParganaReviewDecision(record);
+    const decision = review?.decision || (record._isSavedObjection ? "add_to_objection" : "");
+    if (decision === "add_to_objection") selected.set(parganaReviewRecordKey(record), record);
+  });
+  return [...selected.values()].sort((a,b) =>
+    ["Cricket","Volleyball","Volleyball-Girls","Shooting Ball"].indexOf(a.sport) -
+      ["Cricket","Volleyball","Volleyball-Girls","Shooting Ball"].indexOf(b.sport) ||
+    String(a.name || "").localeCompare(String(b.name || ""), currentLanguage === "hi" ? "hi-IN" : "en-IN")
+  );
+}
+
 function renderParganaObjectionCase(record, kind) {
   const isAuto = kind === "automatic";
   const isSavedAuto = !isAuto && kind !== "unresolved" && record.source === "automatic";
@@ -3518,6 +3580,7 @@ function renderParganaObjectionCase(record, kind) {
     '</div>' +
     '<p class="pargana-objection-reason"><b>' + escapeHtml(parganaObjectionLabel("reasonLabel")) + ':</b> ' + escapeHtml(reason) + '</p>' +
     '<div class="pargana-objection-case-foot"><span class="pargana-objection-status">' + escapeHtml(status) + '</span>' + action + '</div>' +
+    renderParganaReviewActions(record) +
   '</article>';
 }
 
@@ -3526,10 +3589,16 @@ function renderParganaObjectionRegister(data) {
   const printButton = $("#adminParganaObjectionPrint");
   if (!report) return;
   const {mismatches, unresolved} = data;
+  // Database objection snapshots use player_name / player_village; the
+  // screen renderer uses name / village. Normalize both fields here.
   const savedRows = adminParganaObjections.map(row => ({
     ...row,
+    name:row.player_name || row.name || "",
+    village:row.player_village || row.village || "",
     team_match:findParganaForVillage(row.team_village),
-    player_match:findParganaForVillage(row.player_village)
+    player_match:findParganaForVillage(row.player_village || row.village),
+    _isSavedObjection:true,
+    _reviewCaseType:"manual_objection"
   }));
   const savedAutoKeys = new Set(savedRows.filter(row => row.source === "automatic").map(row =>
     row.record_type + ":" + String(row.team_id || "") + ":" + String(row.player_id || "")
@@ -3544,9 +3613,16 @@ function renderParganaObjectionRegister(data) {
     dateStyle:"medium", timeStyle:"short"
   }).format(new Date());
 
+  const savedKeys = new Set(savedRows.map(parganaReviewRecordKey));
   const allRecords = [
-    ...autoRows.map(row => ({...row, _kind:"automatic"})),
-    ...savedRows.map(row => ({...row, _kind:"saved"}))
+    ...savedRows.map(row => ({...row, _kind:"saved"})),
+    ...autoRows.filter(row => !savedKeys.has(parganaReviewRecordKey(row))).map(row => ({
+      ...row, _kind:"automatic", _isSavedObjection:false, _reviewCaseType:"pargana_mismatch"
+    }))
+  ];
+  const reviewCandidates = [
+    ...allRecords,
+    ...unresolved.map(row => ({...row, _kind:"unresolved", _isSavedObjection:false, _reviewCaseType:"village_mapping_unverified"}))
   ];
   const sportOrder = ["Cricket","Volleyball","Volleyball-Girls","Shooting Ball"];
   const sections = sportOrder.map(sport => {
@@ -3564,11 +3640,17 @@ function renderParganaObjectionRegister(data) {
     '</section>';
   }).join("");
 
+  const noObjectionCount = adminParganaPlayerReviews.filter(item => item.decision === "no_objection").length;
+  const shortlistRows = getParganaObjectionShortlist(reviewCandidates);
+  const reviewedCount = adminParganaPlayerReviews.length;
   const summary =
     '<div class="pargana-objection-summary">' +
       '<span><strong>' + (autoRows.length + savedAutoCount) + '</strong>' + escapeHtml(parganaObjectionLabel("totalAuto")) + '</span>' +
       '<span><strong>' + savedManualCount + '</strong>' + escapeHtml(parganaObjectionLabel("totalManual")) + '</span>' +
       '<span><strong>' + unresolved.length + '</strong>' + escapeHtml(parganaObjectionLabel("totalUnresolved")) + '</span>' +
+      '<span><strong>' + reviewedCount + '</strong>' + escapeHtml(parganaObjectionLabel("totalReviewed")) + '</span>' +
+      '<span><strong>' + noObjectionCount + '</strong>' + escapeHtml(parganaObjectionLabel("totalNoObjection")) + '</span>' +
+      '<span><strong>' + shortlistRows.length + '</strong>' + escapeHtml(parganaObjectionLabel("totalAddedToObjection")) + '</span>' +
     '</div>';
 
   const header =
@@ -3581,9 +3663,49 @@ function renderParganaObjectionRegister(data) {
       '<p class="pargana-objection-report-note">' + escapeHtml(parganaObjectionLabel("reportNote")) + '</p>' +
     '</div>';
 
-  report.innerHTML = '<div class="pargana-objection-print">' + header + sections + '</div>';
+  const shortlistSections = ["Cricket","Volleyball","Volleyball-Girls","Shooting Ball"].map(sport => {
+    const sportRows = shortlistRows.filter(row => row.sport === sport);
+    if (!sportRows.length) return "";
+    return '<section class="pargana-objection-shortlist-sport"><header><h2>' +
+      escapeHtml(displaySport(sport)) + '</h2><span>' + sportRows.length + '</span></header>' +
+      sportRows.map((row,index) => {
+        const teamPargana = row.team_pargana || (row.team_match?.status === "mapped" ? row.team_match.pargana : null);
+        const playerPargana = row.player_pargana || (row.player_match?.status === "mapped" ? row.player_match.pargana : null);
+        const teamParganaLabel = teamPargana ? formatParganaName(teamPargana) : "—";
+        const playerParganaLabel = playerPargana ? formatParganaName(playerPargana) : "—";
+        const role = row.record_type === "captain" ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole");
+        const review = getParganaReviewDecision(row);
+        const reason = row.objection_reason || (row._reviewCaseType === "village_mapping_unverified"
+          ? parganaObjectionLabel("needsMapping")
+          : row._reviewCaseType === "pargana_mismatch"
+            ? parganaObjectionLabel("autoMismatch") : parganaObjectionLabel("manual"));
+        return '<article class="pargana-objection-shortlist-card"><header><strong>' + (index+1) + '. ' +
+          escapeHtml(row.name || "—") + '</strong><span>' + escapeHtml(role) + '</span></header>' +
+          '<div><b>' + escapeHtml(parganaObjectionLabel("team")) + ':</b> ' + escapeHtml(row.team_name || "—") +
+            ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("sport")) + ':</b> ' + escapeHtml(displaySport(row.sport)) + '</div>' +
+          '<div><b>' + escapeHtml(parganaObjectionLabel("teamVillage")) + ':</b> ' + escapeHtml(row.team_village || "—") +
+            ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("playerVillage")) + ':</b> ' + escapeHtml(row.village || "—") + '</div>' +
+          '<div><b>' + escapeHtml(t("adminPlayerFinderFather")) + ':</b> ' + escapeHtml(row.father_name || "—") +
+            ' &nbsp; <b>' + escapeHtml(t("adminPlayerMobile")) + ':</b> ' + escapeHtml(row.player_mobile || row.mobile || "—") + '</div>' +
+          '<div><b>' + escapeHtml(parganaObjectionLabel("teamPargana")) + ':</b> ' + escapeHtml(teamParganaLabel) +
+            ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("playerPargana")) + ':</b> ' + escapeHtml(playerParganaLabel) + '</div>' +
+          '<div><b>' + escapeHtml(parganaObjectionLabel("reviewActionTitle")) + ':</b> ' + escapeHtml(parganaObjectionLabel("addToObjection")) + '</div>' +
+          '<div><b>' + escapeHtml(parganaObjectionLabel("reasonLabel")) + ':</b> ' + escapeHtml(reason) + '</div></article>';
+      }).join("") + '</section>';
+  }).join("");
+  const shortlistHeader = '<header class="pargana-objection-shortlist-head"><div>PPL-2026 • PUSHKARNA PREMIER LEAGUE</div>' +
+    '<h1>' + escapeHtml(parganaObjectionLabel("shortlistTitle")) + '</h1><p>' +
+    escapeHtml(parganaObjectionLabel("shortlistIntro")) + '</p><small>' +
+    escapeHtml(parganaObjectionLabel("generated")) + ': ' + escapeHtml(generatedAt) +
+    ' • ' + shortlistRows.length + '</small></header>';
+  const shortlistPrint = '<div class="pargana-objection-shortlist-print">' + shortlistHeader +
+    (shortlistRows.length ? shortlistSections : '<p>' + escapeHtml(parganaObjectionLabel("shortlistEmpty")) + '</p>') +
+    '</div>';
+  report.innerHTML = '<div class="pargana-objection-print">' + header + sections + '</div>' + shortlistPrint;
   if (printButton) printButton.disabled = allCaseCount + unresolved.length === 0;
-  adminParganaObjectionRegister = {mismatches, unresolved, generatedAt:new Date().toISOString()};
+  const shortlistButton = $("#adminParganaObjectionSelectedPrint");
+  if (shortlistButton) shortlistButton.disabled = shortlistRows.length === 0;
+  adminParganaObjectionRegister = {mismatches, unresolved, reviewCandidates, generatedAt:new Date().toISOString()};
 }
 
 async function buildParganaObjectionRegister() {
@@ -3596,14 +3718,17 @@ async function buildParganaObjectionRegister() {
     message.classList.remove("error");
   }
   try {
-    const [mapResult, objectionResult] = await Promise.all([
+    const [mapResult, objectionResult, reviewResult] = await Promise.all([
       supabaseClient.from("ppl_pargana_village_map").select("*").order("pargana_code").order("sort_order"),
-      supabaseClient.from("ppl_player_objections").select("*").order("created_at",{ascending:false})
+      supabaseClient.from("ppl_player_objections").select("*").order("created_at",{ascending:false}),
+      supabaseClient.from("ppl_pargana_player_reviews").select("*").order("updated_at",{ascending:false})
     ]);
     if (mapResult.error) throw mapResult.error;
     if (objectionResult.error) throw objectionResult.error;
+    if (reviewResult.error) throw reviewResult.error;
     adminParganaVillageRows = Array.isArray(mapResult.data) ? mapResult.data : [];
     adminParganaObjections = Array.isArray(objectionResult.data) ? objectionResult.data : [];
+    adminParganaPlayerReviews = Array.isArray(reviewResult.data) ? reviewResult.data : [];
     renderParganaObjectionPlayerOptions();
     const data = getParganaAutoReviewCases();
     renderParganaObjectionRegister(data);
@@ -3734,6 +3859,54 @@ async function recordAutomaticParganaObjection(key) {
   }
 }
 
+async function saveParganaPlayerReviewDecision(button) {
+  if (!isAdmin || !supabaseClient) return;
+  const key = button?.dataset.parganaReviewKey;
+  const decision = button?.dataset.parganaReviewDecision;
+  if (!key || !["no_objection","add_to_objection"].includes(decision)) return;
+  const record = (adminParganaObjectionRegister?.reviewCandidates || []).find(item =>
+    parganaReviewRecordKey(item) === key
+  );
+  if (!record) return;
+  const message = $("#adminParganaObjectionMessage");
+  setBusy(button,true);
+  try {
+    const caseType = record._reviewCaseType ||
+      (record.team_match || record.player_match ? "village_mapping_unverified" :
+        record.source === "automatic" ? "pargana_mismatch" : "manual_objection");
+    const {error} = await supabaseClient.from("ppl_pargana_player_reviews").upsert({
+      record_key:key,
+      record_type:record.record_type,
+      team_id:record.team_id || null,
+      player_id:record.record_type === "player" ? record.player_id : null,
+      sport:record.sport,
+      team_name:record.team_name || "—",
+      team_village:record.team_village || null,
+      player_name:record.name || record.player_name || "—",
+      father_name:record.father_name || null,
+      player_village:record.village || record.player_village || null,
+      player_mobile:record.mobile || record.player_mobile || null,
+      case_type:caseType,
+      decision,
+      updated_by:currentSession?.user?.id || null,
+      updated_at:new Date().toISOString()
+    },{onConflict:"record_key"});
+    if (error) throw error;
+    await buildParganaObjectionRegister();
+    if (message) {
+      message.textContent = parganaObjectionLabel("reviewSaved");
+      message.classList.remove("error");
+    }
+  } catch(error) {
+    if (message) {
+      message.textContent = parganaObjectionLabel("reviewFailed") + (error?.message || "");
+      message.classList.add("error");
+    }
+  } finally {
+    setBusy(button,false);
+  }
+}
+
 async function saveParganaObjectionDecision(button) {
   if (!isAdmin || !supabaseClient) return;
   const id = button?.dataset.saveParganaDecision;
@@ -3786,6 +3959,7 @@ function applyParganaObjectionInterfaceLanguage() {
     ["#adminParganaManualIntro","manualIntro"],
     ["#adminParganaObjectionBuild","build"],
     ["#adminParganaObjectionPrint","print"],
+    ["#adminParganaObjectionSelectedPrint","shortlistPrint"],
     ["#adminParganaManualTitle","manualTitle"],
     ["#parganaObjectionPlayerLabel","player"],
     ["#parganaObjectionCategoryLabel","category"],
@@ -3823,6 +3997,24 @@ function applyParganaObjectionInterfaceLanguage() {
   }
   const message = $("#adminParganaObjectionMessage");
   if (message && !adminParganaObjectionRegister) message.textContent = parganaObjectionLabel("ready");
+}
+
+function printParganaObjectionShortlist() {
+  if (!isAdmin || !adminParganaObjectionRegister?.reviewCandidates?.length) return;
+  const source = $("#adminParganaObjectionReport .pargana-objection-shortlist-print");
+  if (!source || !getParganaObjectionShortlist(adminParganaObjectionRegister.reviewCandidates).length) return;
+  $("#pplParganaShortlistPrintRoot")?.remove();
+  const printRoot = document.createElement("div");
+  printRoot.id = "pplParganaShortlistPrintRoot";
+  printRoot.className = "ppl-pargana-shortlist-print-root";
+  printRoot.append(source.cloneNode(true));
+  document.body.append(printRoot);
+  document.body.classList.add("printing-pargana-objection-shortlist");
+  window.addEventListener("afterprint",() => {
+    printRoot.remove();
+    document.body.classList.remove("printing-pargana-objection-shortlist");
+  },{once:true});
+  window.print();
 }
 
 function printParganaObjectionRegister() {
@@ -7708,8 +7900,11 @@ $("#adminDuplicateMeetingBuild").addEventListener("click",buildAdminDuplicateMee
 $("#adminDuplicateMeetingPrint").addEventListener("click",printAdminDuplicateMeetingRegister);
 $("#adminParganaObjectionBuild").addEventListener("click",buildParganaObjectionRegister);
 $("#adminParganaObjectionPrint").addEventListener("click",printParganaObjectionRegister);
+$("#adminParganaObjectionSelectedPrint").addEventListener("click",printParganaObjectionShortlist);
 $("#adminParganaObjectionForm").addEventListener("submit",saveManualParganaObjection);
 $("#adminParganaObjectionReport").addEventListener("click",(event) => {
+  const reviewButton = event.target.closest("[data-pargana-review-decision]");
+  if (reviewButton && isAdmin) { void saveParganaPlayerReviewDecision(reviewButton); return; }
   const autoButton = event.target.closest("[data-record-pargana-auto]");
   if (autoButton && isAdmin) { void recordAutomaticParganaObjection(autoButton.dataset.recordParganaAuto); return; }
   const prefillButton = event.target.closest("[data-prefill-pargana-player]");
