@@ -2396,11 +2396,29 @@ footer{display:block;padding:24px 18px 22px}
 .pargana-objection-report-head p{margin:0;color:var(--muted);font-size:11px;line-height:1.55}
 .pargana-objection-report-head small{color:var(--muted);font-size:10px}
 .pargana-objection-summary{display:flex;flex-wrap:wrap;gap:8px}
-.pargana-objection-summary>span{
-  display:inline-flex;gap:6px;align-items:center;padding:6px 9px;
-  border:1px solid var(--line);border-radius:8px;background:#f8fafc;font-size:11px;color:var(--ink)
+.pargana-objection-summary>button{
+  display:inline-flex;gap:7px;align-items:center;padding:7px 10px;
+  border:1px solid var(--line);border-radius:8px;background:#f8fafc;
+  color:var(--ink);font:inherit;font-size:11px;text-align:left;cursor:pointer;
+  transition:background .15s ease,border-color .15s ease,box-shadow .15s ease
 }
-.pargana-objection-summary strong{font-size:14px;color:var(--navy)}
+.pargana-objection-summary>button:hover{border-color:#7890ad;background:#f0f5fb}
+.pargana-objection-summary>button:focus-visible{outline:2px solid #315d91;outline-offset:2px}
+.pargana-objection-summary>button.is-active{
+  border-color:var(--navy);background:#eaf0f7;box-shadow:inset 0 0 0 1px var(--navy)
+}
+.pargana-objection-summary>button strong{font-size:15px;line-height:1;color:var(--navy)}
+.pargana-objection-summary>button span{line-height:1.25}
+.pargana-objection-summary>button.pargana-objection-filter-reset{
+  color:var(--navy);font-weight:800;background:#fff
+}
+.pargana-objection-filter-status{
+  margin:8px 0 12px;padding:7px 10px;border-left:3px solid var(--navy);
+  border-radius:4px;background:#f1f5f9;font-size:11px;color:var(--ink)
+}
+.pargana-objection-sport-section[hidden],
+.pargana-objection-case[hidden],
+.pargana-objection-unresolved[hidden]{display:none!important}
 .pargana-objection-report-note{padding:9px 11px;border-left:3px solid var(--gold,#b88a32);background:#fff9eb}
 .pargana-objection-sport-section{display:grid;gap:9px}
 .pargana-objection-sport-section>header{
