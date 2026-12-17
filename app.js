@@ -3198,19 +3198,19 @@ function parganaObjectionLabel(key) {
   const labels = {
     tab: ["परगणा / खिलाड़ी आपत्ति", "Pargana & Player Objections"],
     title: ["PPL 2026 — परगणा एवं खिलाड़ी आपत्ति रजिस्टर", "PPL 2026 — Pargana & Player Objection Register"],
-    intro: ["खिलाड़ी के गाँव और टीम के गाँव के परगणे की स्वचालित जाँच करें। गलत टीम, गाँव-आधारित नियम, अन्य नियम या नियम परिवर्तन से प्रभावित खिलाड़ियों पर आयोजक मैन्युअल आपत्ति भी दर्ज कर सकते हैं।", "Automatically compare the player's village Pargana with the team's village Pargana. Organisers can also record manual objections for wrong team selection, village-specific rules, other rules, or fairness concerns arising from rule changes."],
+    intro: ["यह आयोजक रजिस्टर उन सदस्यों के मामले दर्ज करने के लिए है जो नए गाँव / परगणा नियमों से प्रभावित हो सकते हैं। पुराने टीम प्रतिनिधित्व, भाणेज़ का मामा के गाँव में रहना, वास्तविक निवास तथा राशन कार्ड / आधार जैसे दस्तावेज़ों के आधार पर प्रत्येक मामला कमेटी के सामने रखा जा सकता है। यह रजिस्टर किसी को स्वतः अयोग्य घोषित नहीं करता।", "यह आयोजक रजिस्टर समिति-समीक्षा के लिए है।"],
     build: ["रजिस्टर तैयार / रिफ्रेश करें", "Build / Refresh Register"],
     print: ["प्रिंट / PDF सेव करें", "Print / Save as PDF"],
-    manualTitle: ["खिलाड़ी पर मैन्युअल आपत्ति दर्ज करें", "Raise a Manual Player Objection"],
+    manualTitle: ["कमेटी के समक्ष विचारार्थ मामला दर्ज करें", "कमेटी के समक्ष विचारार्थ मामला दर्ज करें"],
     player: ["खिलाड़ी / कप्तान चुनें", "Select player / captain"],
     category: ["आपत्ति का प्रकार", "Objection category"],
-    reason: ["आपत्ति का कारण / नियम का विवरण", "Reason / rule details"],
+    reason: ["मामले का आधार / विस्तृत विवरण", "मामले का आधार / विस्तृत विवरण"],
     reference: ["7 परगणा: गिरवा • चवदाई (बिलोदा) • नवानिया • रेवाड़ा • मोठा • बोहेड़ा • मालवा", "7 Parganas: Girwa • Chaudai (Biloda) • Navaniya • Rewara • Mohta • Boheda • Malwa"],
     malwaSubdivisions: ["मालवा के उप-विभाग: धामनोद, बेहपुर और अमलावद", "Malwa subdivisions: Dhamnod, Behpur and Amlavad"],
-    manualIntro: ["किसी भी खिलाड़ी को चुनकर गाँव, टीम चयन, अन्य नियम या नियम परिवर्तन से जुड़ी आपत्ति दर्ज करें।", "Select any player to record an objection about village, team selection, another rule, or a rule change."],
+    manualIntro: ["किसी भी सदस्य का नाम चुनकर उसके पुराने टीम प्रतिनिधित्व, निवास, पारिवारिक परिस्थिति, दस्तावेज़ों या नए नियम से होने वाले प्रभाव का पूरा विवरण लिखें।", "सदस्य का पूरा विवरण लिखें।"],
     submit: ["आपत्ति दर्ज करें", "Record Objection"],
     selectPlayer: ["खिलाड़ी चुनें", "Choose a player"],
-    reasonPlaceholder: ["उदाहरण: इस खिलाड़ी को अपने गाँव की टीम से खेलना चाहिए; वर्तमान टीम चयन पर आपत्ति है।", "Example: This player should represent their own village team; objection to the current team assignment."],
+    reasonPlaceholder: ["उदाहरण: यह खिलाड़ी वर्षों से लकड़वास 7 से खेलता आया है और अपने पैतृक गाँव अरनेड़ से कभी नहीं खेला। नए नियम से उसका पुराना प्रतिनिधित्व बदल रहा है। भाणेज़ के मामा के गाँव में रहने, वास्तविक निवास तथा राशन कार्ड / आधार दूसरे गाँव या परगणे में होने जैसी परिस्थितियाँ भी स्पष्ट लिखें।", "हिंदी में पूरा विवरण लिखें।"],
     ready: ["रजिस्टर तैयार करने के लिए ऊपर बटन दबाएँ।", "Select Build / Refresh Register to scan current team and player entries."],
     loading: ["परगणा सूची और खिलाड़ी रिकॉर्ड की जाँच हो रही है…", "Loading the Pargana map and checking player records…"],
     loadFailed: ["रजिस्टर लोड नहीं हो सका: ", "Could not load the register: "],
@@ -3234,25 +3234,28 @@ function parganaObjectionLabel(key) {
     reasonLabel: ["आपत्ति", "Objection"],
     committeeDecision: ["कमेटी का निर्णय / टिप्पणी", "Committee decision / remarks"],
     saveDecision: ["निर्णय सेव करें", "Save Decision"],
-    reviewActionTitle: ["कमेटी की प्रारंभिक समीक्षा", "Committee screening decision"],
-    noObjection: ["कोई आपत्ति नहीं", "No Objection"],
-    addToObjection: ["आपत्ति में जोड़ें", "Add to Objection"],
-    notReviewed: ["समीक्षा बाकी", "Not reviewed"],
-    reviewSaved: ["समीक्षा निर्णय सेव हो गया।", "Review decision saved."],
-    reviewFailed: ["समीक्षा निर्णय सेव नहीं हुआ: ", "Could not save review decision: "],
-    shortlistPrint: ["आपत्ति में जोड़े गए सदस्यों की PDF", "Print Objection Shortlist PDF"],
-    shortlistTitle: ["PPL 2026 — आपत्ति हेतु चुने गए खिलाड़ी", "PPL 2026 — Players Added to Objection"],
-    shortlistIntro: ["इस PDF में कमेटी द्वारा आपत्ति सूची में जोड़े गए सदस्य शामिल हैं।", "This PDF contains members selected by the committee for objection review."],
-    shortlistEmpty: ["अभी किसी सदस्य को आपत्ति सूची में नहीं जोड़ा गया है।", "No members have been added to the objection shortlist yet."],
-    totalReviewed: ["समीक्षा किए गए", "Reviewed"],
-    totalNoObjection: ["कोई आपत्ति नहीं", "No Objection"],
-    totalAddedToObjection: ["आपत्ति में जोड़े", "Added to Objection"],
+    reviewActionTitle: ["कमेटी के समक्ष प्रस्तुत करने का निर्णय", "कमेटी के समक्ष प्रस्तुत करने का निर्णय"],
+    reviewNoteLabel: ["कमेटी के समक्ष रखने का आधार / सदस्य की परिस्थिति", "कमेटी के समक्ष रखने का आधार"],
+    reviewNotePlaceholder: ["हिंदी में पूरा मामला लिखें। जैसे: वर्षों से लकड़वास 7 से खेलना; भाणेज़ का मामा के गाँव में रहना; राशन कार्ड / आधार और वास्तविक निवास दूसरे गाँव या परगणे में होना; नए नियम से पड़ने वाला प्रभाव।", "हिंदी में पूरा विवरण लिखें।"],
+    reviewNoteRequired: ["कमेटी के समक्ष रखने से पहले सदस्य के मामले का पूरा विवरण हिंदी में लिखें (कम से कम 10 अक्षर)।", "मामले का विवरण लिखें।"],
+    noObjection: ["इस सदस्य पर आपत्ति नहीं", "इस सदस्य पर आपत्ति नहीं"],
+    addToObjection: ["कमेटी के समक्ष रखें", "कमेटी के समक्ष रखें"],
+    notReviewed: ["निर्णय बाकी", "निर्णय बाकी"],
+    reviewSaved: ["समीक्षा निर्णय और विवरण सेव हो गया।", "समीक्षा निर्णय और विवरण सेव हो गया।"],
+    reviewFailed: ["समीक्षा विवरण सेव नहीं हुआ: ", "समीक्षा विवरण सेव नहीं हुआ: "],
+    shortlistPrint: ["कमेटी के लिए चयनित मामलों की PDF", "कमेटी के लिए चयनित मामलों की PDF"],
+    shortlistTitle: ["PPL 2026 — कमेटी के समक्ष विचारार्थ मामले", "PPL 2026 — कमेटी के समक्ष विचारार्थ मामले"],
+    shortlistIntro: ["इस PDF में आयोजक द्वारा कमेटी के समक्ष रखने के लिए चुने गए सदस्यों के नाम और उनके मामलों का विवरण है।", "चयनित सदस्यों के मामलों का विवरण।"],
+    shortlistEmpty: ["अभी किसी सदस्य का मामला कमेटी के समक्ष रखने के लिए चयनित नहीं है।", "अभी कोई मामला चयनित नहीं है।"],
+    totalReviewed: ["निर्णय दिए गए", "निर्णय दिए गए"],
+    totalNoObjection: ["आपत्ति हेतु नहीं", "आपत्ति हेतु नहीं"],
+    totalAddedToObjection: ["कमेटी हेतु चयनित", "कमेटी हेतु चयनित"],
     generated: ["रजिस्टर तैयार किया गया", "Register generated"],
-    totalAuto: ["स्वचालित संभावित mismatch", "Potential Pargana mismatches"],
-    totalManual: ["दर्ज आपत्तियाँ", "Recorded objections"],
-    totalUnresolved: ["सत्यापन आवश्यक", "Need village verification"],
-    sportNone: ["इस खेल में कोई मामला नहीं मिला।", "No cases found for this sport."],
-    reportNote: ["स्वचालित mismatch केवल जाँच के लिए है। मैन्युअल आपत्ति भी अपने-आप अयोग्यता नहीं मानी जाएगी। अंतिम निर्णय कमेटी करेगी।", "Automatic mismatches are review candidates, not disqualifications. A manual objection is also an allegation for review; the committee records the final decision."],
+    totalAuto: ["परगणा का अंतर", "परगणा का अंतर"],
+    totalManual: ["पहले से दर्ज मामले", "पहले से दर्ज मामले"],
+    totalUnresolved: ["गाँव की पुष्टि आवश्यक", "गाँव की पुष्टि आवश्यक"],
+    sportNone: ["इस खेल में कोई मामला नहीं मिला।", "इस खेल में कोई मामला नहीं मिला।"],
+    reportNote: ["यह रजिस्टर नए नियमों से प्रभावित सदस्यों की परिस्थितियाँ कमेटी के सामने रखने के लिए है। प्रत्येक चयनित मामले पर अंतिम निर्णय कमेटी करेगी; केवल गाँव या परगणा का अंतर अपने-आप अनुचितता या अयोग्यता का प्रमाण नहीं है।", "इस रजिस्टर का उद्देश्य कमेटी के समक्ष परिस्थितियाँ रखना है।"],
     confirmed: ["उल्लंघन की पुष्टि", "Violation Confirmed"],
     exception: ["विशेष अनुमति / नियम परिवर्तन के आधार पर स्वीकार", "Exception / Rule-change Consideration Granted"],
     pending: ["समीक्षा लंबित", "Pending Review"],
@@ -3268,7 +3271,8 @@ function parganaObjectionLabel(key) {
     printNote: ["केवल आयोजक/कमेटी की समीक्षा के लिए। यह सूची किसी खिलाड़ी को स्वतः अयोग्य घोषित नहीं करती।", "For organiser / committee review only. This register does not automatically disqualify any player."]
   };
   const item = labels[key];
-  return item ? item[currentLanguage === "hi" ? 0 : 1] : key;
+  // The entire Pargana objection section and both exports are Hindi-only.
+  return item ? item[0] : key;
 }
 
 function normalizeParganaVillage(value) {
@@ -3298,9 +3302,24 @@ function getParganaVillageVariants(value) {
 
 function formatParganaName(row) {
   if (!row) return "—";
-  const main = currentLanguage === "hi" ? row.pargana_name_hi : row.pargana_name_en;
-  const subdivision = currentLanguage === "hi" ? row.subdivision_hi : row.subdivision_en;
+  const main = row.pargana_name_hi || row.pargana_name_en || "—";
+  const subdivision = row.subdivision_hi || row.subdivision_en;
   return subdivision ? main + " (" + subdivision + ")" : main;
+}
+
+function parganaSportLabel(sport) {
+  return ({
+    "Cricket":"क्रिकेट",
+    "Volleyball":"वॉलीबॉल",
+    "Volleyball-Girls":"वॉलीबॉल (महिला)",
+    "Shooting Ball":"शूटिंग बॉल"
+  })[sport] || sport || "—";
+}
+
+function parganaAutomaticReasonHindi(record, teamParganaLabel = "—", playerParganaLabel = "—") {
+  return "खिलाड़ी का दर्ज गाँव " + (record.village || "—") + " (" + playerParganaLabel +
+    ") तथा टीम का गाँव " + (record.team_village || "—") + " (" + teamParganaLabel +
+    ") अलग परगणों में आते हैं। सदस्य की वास्तविक परिस्थिति और पुराने प्रतिनिधित्व की कमेटी द्वारा अलग से जाँच आवश्यक है।";
 }
 
 function findParganaForVillage(village) {
@@ -3399,7 +3418,7 @@ function renderParganaObjectionPlayerOptions(selectedValue = "") {
   const select = $("#parganaObjectionPlayer");
   if (!select) return;
   const records = getParganaRosterRecords().sort((a,b) =>
-    String(a.name).localeCompare(String(b.name), currentLanguage === "hi" ? "hi" : "en")
+    String(a.name).localeCompare(String(b.name), "hi-IN")
   );
   select.innerHTML =
     '<option value="">' + escapeHtml(parganaObjectionLabel("selectPlayer")) + '</option>' +
@@ -3471,7 +3490,7 @@ function getParganaObjectionShortlist(records) {
   return [...selected.values()].sort((a,b) =>
     ["Cricket","Volleyball","Volleyball-Girls","Shooting Ball"].indexOf(a.sport) -
       ["Cricket","Volleyball","Volleyball-Girls","Shooting Ball"].indexOf(b.sport) ||
-    String(a.name || "").localeCompare(String(b.name || ""), currentLanguage === "hi" ? "hi-IN" : "en-IN")
+    String(a.name || a.player_name || "").localeCompare(String(b.name || b.player_name || ""), "hi-IN")
   );
 }
 
