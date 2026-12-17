@@ -58,6 +58,7 @@ let adminParganaVillageRows = [];
 let adminParganaObjections = [];
 let adminParganaPlayerReviews = [];
 let adminParganaObjectionRegister = null;
+let adminParganaObjectionActiveFilter = "all";
 
 let directoryTextTranslations = new Map();
 let scheduleTextTranslations = new Map();
@@ -3607,8 +3608,17 @@ function renderParganaObjectionCase(record, kind) {
     reason = parganaReviewGroundHindi(record,getParganaReviewDecision(record),teamParganaLabel,playerParganaLabel);
   }
 
+  const reviewDecision = getParganaReviewDecision(record)?.decision ||
+    (record._isSavedObjection ? "add_to_objection" : "unreviewed");
+  const filterKind = isUnresolved
+    ? "unresolved"
+    : (isAuto || isSavedAuto)
+      ? "mismatch"
+      : "recorded";
+
   return '<article class="pargana-objection-case ' +
-      (isUnresolved ? "is-unresolved" : (isAuto || isSavedAuto) ? "is-automatic" : "is-manual") + '">' +
+      (isUnresolved ? "is-unresolved" : (isAuto || isSavedAuto) ? "is-automatic" : "is-manual") +
+      '" data-pargana-kind="' + filterKind + '" data-pargana-review="' + reviewDecision + '">' +
     '<div class="pargana-objection-case-head"><div><strong>' + escapeHtml(record.name || record.player_name || "—") +
       '</strong><span class="pargana-objection-role">' + escapeHtml(role) + '</span></div>' +
       '<span class="pargana-objection-case-type">' + escapeHtml(heading) + '</span></div>' +
@@ -3690,15 +3700,29 @@ function renderParganaObjectionRegister(data) {
   ).length;
   const shortlistRows = getParganaObjectionShortlist(reviewCandidates);
   const reviewedCount = reviewCandidates.filter(row => getParganaReviewDecision(row)).length;
+  const summaryFilters = [
+    ["mismatch",autoRows.length + savedAutoCount,"totalAuto"],
+    ["recorded",savedManualCount,"totalManual"],
+    ["unresolved",unresolved.length,"totalUnresolved"],
+    ["reviewed",reviewedCount,"totalReviewed"],
+    ["no_objection",noObjectionCount,"totalNoObjection"],
+    ["committee",shortlistRows.length,"totalAddedToObjection"]
+  ];
   const summary =
-    '<div class="pargana-objection-summary">' +
-      '<span><strong>' + (autoRows.length + savedAutoCount) + '</strong>' + escapeHtml(parganaObjectionLabel("totalAuto")) + '</span>' +
-      '<span><strong>' + savedManualCount + '</strong>' + escapeHtml(parganaObjectionLabel("totalManual")) + '</span>' +
-      '<span><strong>' + unresolved.length + '</strong>' + escapeHtml(parganaObjectionLabel("totalUnresolved")) + '</span>' +
-      '<span><strong>' + reviewedCount + '</strong>' + escapeHtml(parganaObjectionLabel("totalReviewed")) + '</span>' +
-      '<span><strong>' + noObjectionCount + '</strong>' + escapeHtml(parganaObjectionLabel("totalNoObjection")) + '</span>' +
-      '<span><strong>' + shortlistRows.length + '</strong>' + escapeHtml(parganaObjectionLabel("totalAddedToObjection")) + '</span>' +
-    '</div>';
+    '<div class="pargana-objection-summary" role="group" aria-label="मामलों के अनुसार छँटाई">' +
+      summaryFilters.map(([filter,count,label]) =>
+        '<button type="button" class="pargana-objection-summary-card' +
+          (adminParganaObjectionActiveFilter === filter ? ' is-active' : '') +
+          '" data-pargana-filter="' + filter + '" aria-pressed="' +
+          (adminParganaObjectionActiveFilter === filter ? "true" : "false") + '">' +
+          '<strong>' + count + '</strong><span>' + escapeHtml(parganaObjectionLabel(label)) + '</span></button>'
+      ).join("") +
+      '<button type="button" class="pargana-objection-filter-reset' +
+        (adminParganaObjectionActiveFilter === "all" ? ' is-active' : '') +
+        '" data-pargana-filter="all" aria-pressed="' +
+        (adminParganaObjectionActiveFilter === "all" ? "true" : "false") +
+        '">सभी मामले दिखाएँ</button>' +
+    '</div><p class="pargana-objection-filter-status" data-pargana-filter-status hidden></p>';
 
   const header =
     '<div class="pargana-objection-report-head">' +
@@ -3751,6 +3775,61 @@ function renderParganaObjectionRegister(data) {
   const shortlistButton = $("#adminParganaObjectionSelectedPrint");
   if (shortlistButton) shortlistButton.disabled = shortlistRows.length === 0;
   adminParganaObjectionRegister = {mismatches, unresolved, reviewCandidates, generatedAt:new Date().toISOString()};
+  applyParganaObjectionFilter(adminParganaObjectionActiveFilter);
+}
+
+function applyParganaObjectionFilter(filter = "all") {
+  const report = $("#adminParganaObjectionReport");
+  if (!report) return;
+  const validFilters = ["all","mismatch","recorded","unresolved","reviewed","no_objection","committee"];
+  adminParganaObjectionActiveFilter = validFilters.includes(filter) ? filter : "all";
+
+  const cards = [...report.querySelectorAll(".pargana-objection-print .pargana-objection-case")];
+  const matches = card => {
+    if (adminParganaObjectionActiveFilter === "all") return true;
+    const kind = card.dataset.parganaKind || "";
+    const decision = card.dataset.parganaReview || "unreviewed";
+    if (adminParganaObjectionActiveFilter === "mismatch") return kind === "mismatch";
+    if (adminParganaObjectionActiveFilter === "recorded") return kind === "recorded";
+    if (adminParganaObjectionActiveFilter === "unresolved") return kind === "unresolved";
+    if (adminParganaObjectionActiveFilter === "reviewed") return decision === "no_objection" || decision === "add_to_objection";
+    if (adminParganaObjectionActiveFilter === "no_objection") return decision === "no_objection";
+    if (adminParganaObjectionActiveFilter === "committee") return decision === "add_to_objection";
+    return true;
+  };
+
+  cards.forEach(card => { card.hidden = !matches(card); });
+  report.querySelectorAll(".pargana-objection-unresolved").forEach(details => {
+    const hasVisible = [...details.querySelectorAll(".pargana-objection-case")].some(card => !card.hidden);
+    details.hidden = !hasVisible;
+    if (adminParganaObjectionActiveFilter === "unresolved" && hasVisible) details.open = true;
+    else if (adminParganaObjectionActiveFilter === "all") details.open = false;
+  });
+  report.querySelectorAll(".pargana-objection-sport-section").forEach(section => {
+    section.hidden = ![...section.querySelectorAll(".pargana-objection-case")].some(card => !card.hidden);
+  });
+
+  report.querySelectorAll("[data-pargana-filter]").forEach(button => {
+    const active = button.dataset.parganaFilter === adminParganaObjectionActiveFilter;
+    button.classList.toggle("is-active",active);
+    button.setAttribute("aria-pressed",active ? "true" : "false");
+  });
+  const status = report.querySelector("[data-pargana-filter-status]");
+  if (status) {
+    const labels = {
+      mismatch:"परगणा का अंतर",
+      recorded:"पहले से दर्ज मामले",
+      unresolved:"गाँव की पुष्टि आवश्यक",
+      reviewed:"निर्णय दिए गए",
+      no_objection:"आपत्ति हेतु नहीं",
+      committee:"कमेटी हेतु चयनित"
+    };
+    const visibleCount = cards.filter(card => !card.hidden).length;
+    status.hidden = adminParganaObjectionActiveFilter === "all";
+    status.textContent = adminParganaObjectionActiveFilter === "all"
+      ? ""
+      : "फ़िल्टर: " + labels[adminParganaObjectionActiveFilter] + " • " + visibleCount + " मामले दिख रहे हैं।";
+  }
 }
 
 async function buildParganaObjectionRegister() {
@@ -4085,6 +4164,10 @@ function printParganaObjectionRegister() {
   printRoot.id = "pplParganaPrintRoot";
   printRoot.className = "ppl-pargana-print-root";
   const printClone = source.cloneNode(true);
+  // A filtered screen view must never produce a partial full-register PDF.
+  printClone.querySelectorAll("[hidden]").forEach(element => element.removeAttribute("hidden"));
+  printClone.querySelectorAll(".pargana-objection-summary").forEach(element => element.remove());
+  printClone.querySelectorAll(".pargana-objection-filter-status").forEach(element => element.remove());
   printClone.querySelectorAll("details").forEach(detail => { detail.open = true; });
   printRoot.append(printClone);
   document.body.append(printRoot);
@@ -7962,6 +8045,14 @@ $("#adminParganaObjectionPrint").addEventListener("click",printParganaObjectionR
 $("#adminParganaObjectionSelectedPrint").addEventListener("click",printParganaObjectionShortlist);
 $("#adminParganaObjectionForm").addEventListener("submit",saveManualParganaObjection);
 $("#adminParganaObjectionReport").addEventListener("click",(event) => {
+  const filterButton = event.target.closest("[data-pargana-filter]");
+  if (filterButton) {
+    const nextFilter = filterButton.dataset.parganaFilter || "all";
+    applyParganaObjectionFilter(
+      nextFilter === adminParganaObjectionActiveFilter && nextFilter !== "all" ? "all" : nextFilter
+    );
+    return;
+  }
   const reviewButton = event.target.closest("[data-pargana-review-decision]");
   if (reviewButton && isAdmin) { void saveParganaPlayerReviewDecision(reviewButton); return; }
   const autoButton = event.target.closest("[data-record-pargana-auto]");
