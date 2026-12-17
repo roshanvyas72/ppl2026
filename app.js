@@ -4701,7 +4701,7 @@ function applyAdminTranslationOverrides() {
 }
 
 async function loadAdminTranslations() {
-  if (!supabaseClient || !isAdmin) return;
+  if (!supabaseClient || !isAdmin) return false;
   const requestId = ++adminTranslationsRequestId;
   const pageSize = 500;
   const allRows = [];
@@ -4714,10 +4714,10 @@ async function loadAdminTranslations() {
       .rpc("ppl_admin_list_transliterations")
       .range(offset, offset + pageSize - 1);
 
-    if (requestId !== adminTranslationsRequestId || !isAdmin) return;
+    if (requestId !== adminTranslationsRequestId || !isAdmin) return false;
     if (error) {
       $("#adminTranslationsList").textContent = t("adminTranslationsLoadFailed") + error.message;
-      return;
+      return false;
     }
 
     const page = Array.isArray(data) ? data : [];
@@ -4725,13 +4725,14 @@ async function loadAdminTranslations() {
     if (page.length < pageSize) break;
   }
 
-  if (requestId !== adminTranslationsRequestId || !isAdmin) return;
+  if (requestId !== adminTranslationsRequestId || !isAdmin) return false;
   adminTranslations = allRows;
   applyAdminTranslationOverrides();
   renderAdminTranslations();
   renderTeams();
   renderAdminDirectory();
   renderWhatsAppEntryList();
+  return true;
 }
 
 function getAdminTranslationCategories() {
@@ -7417,11 +7418,29 @@ $("#directoryTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-directory-view]");
   if (button) setDirectoryView(button.dataset.directoryView);
 });
-$("#adminGenerateSportRosterPdf").addEventListener("click", () => {
+$("#adminGenerateSportRosterPdf").addEventListener("click", async () => {
   if (!isAdmin) return;
-  const scope = $("#adminSportRosterScope")?.value || "all";
-  const language = $("#adminSportRosterLanguage")?.value || "en";
-  printAdminSportRoster(scope, language);
+  const button = $("#adminGenerateSportRosterPdf");
+  setBusy(button, true, currentLanguage === "hi" ? "अनुवाद अपडेट हो रहे हैं…" : "Refreshing translations…");
+  try {
+    // Always load the latest saved Admin overrides/cache immediately before
+    // generating the PDF, including corrections saved in another tab/session.
+    const translationsLoaded = await loadAdminTranslations();
+    if (!translationsLoaded) {
+      showMessage("#adminSportRosterPdfFeedback",
+        currentLanguage === "hi"
+          ? "हिंदी अनुवाद लोड नहीं हो सके। कृपया फिर प्रयास करें।"
+          : "Saved translations could not be refreshed. Please try again.",
+        true
+      );
+      return;
+    }
+    const scope = $("#adminSportRosterScope")?.value || "all";
+    const language = $("#adminSportRosterLanguage")?.value || "en";
+    printAdminSportRoster(scope, language);
+  } finally {
+    setBusy(button, false);
+  }
 });
 $("#fixtureSportTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-fixture-sport]");
