@@ -3956,6 +3956,7 @@ function printAdminSportRoster(scope, language) {
         name: player.name,
         father_name: player.father_name,
         village: player.village,
+        mobile: player.mobile,
         isCaptain: false
       }));
       // Captain details are already shown above; the player table lists only other squad members.
