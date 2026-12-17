@@ -3608,8 +3608,10 @@ function renderParganaObjectionCase(record, kind) {
     reason = parganaReviewGroundHindi(record,getParganaReviewDecision(record),teamParganaLabel,playerParganaLabel);
   }
 
-  const reviewDecision = getParganaReviewDecision(record)?.decision ||
-    (record._isSavedObjection ? "add_to_objection" : "unreviewed");
+  const savedReview = getParganaReviewDecision(record);
+  const reviewDecision = savedReview?.decision || "unreviewed";
+  const committeeSelected = reviewDecision === "add_to_objection" ||
+    (!savedReview && record._isSavedObjection);
   const filterKind = isUnresolved
     ? "unresolved"
     : (isAuto || isSavedAuto)
@@ -3618,7 +3620,9 @@ function renderParganaObjectionCase(record, kind) {
 
   return '<article class="pargana-objection-case ' +
       (isUnresolved ? "is-unresolved" : (isAuto || isSavedAuto) ? "is-automatic" : "is-manual") +
-      '" data-pargana-kind="' + filterKind + '" data-pargana-review="' + reviewDecision + '">' +
+      '" data-pargana-kind="' + filterKind + '" data-pargana-review="' + reviewDecision +
+      '" data-pargana-reviewed="' + (savedReview ? "yes" : "no") +
+      '" data-pargana-committee="' + (committeeSelected ? "yes" : "no") + '">' +
     '<div class="pargana-objection-case-head"><div><strong>' + escapeHtml(record.name || record.player_name || "—") +
       '</strong><span class="pargana-objection-role">' + escapeHtml(role) + '</span></div>' +
       '<span class="pargana-objection-case-type">' + escapeHtml(heading) + '</span></div>' +
@@ -3792,9 +3796,9 @@ function applyParganaObjectionFilter(filter = "all") {
     if (adminParganaObjectionActiveFilter === "mismatch") return kind === "mismatch";
     if (adminParganaObjectionActiveFilter === "recorded") return kind === "recorded";
     if (adminParganaObjectionActiveFilter === "unresolved") return kind === "unresolved";
-    if (adminParganaObjectionActiveFilter === "reviewed") return decision === "no_objection" || decision === "add_to_objection";
+    if (adminParganaObjectionActiveFilter === "reviewed") return card.dataset.parganaReviewed === "yes";
     if (adminParganaObjectionActiveFilter === "no_objection") return decision === "no_objection";
-    if (adminParganaObjectionActiveFilter === "committee") return decision === "add_to_objection";
+    if (adminParganaObjectionActiveFilter === "committee") return card.dataset.parganaCommittee === "yes";
     return true;
   };
 
