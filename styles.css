@@ -2445,18 +2445,25 @@ footer{display:block;padding:24px 18px 22px}
 .pargana-objection-unresolved>summary{cursor:pointer;color:#644b85;font-size:12px;font-weight:900}
 .pargana-objection-empty{margin:0;padding:10px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:11px}
 .pargana-objection-review-actions{
-  display:grid;grid-template-columns:minmax(170px,1fr) auto;align-items:center;gap:10px;
-  padding:9px 10px;border:1px solid #d8e0e8;border-radius:8px;background:#f8fafc
+  display:grid;grid-template-columns:1fr;align-items:center;gap:9px;
+  padding:10px;border:1px solid #d8e0e8;border-radius:8px;background:#f8fafc
 }
 .pargana-objection-review-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pargana-objection-review-heading strong{font-size:11px;color:var(--ink)}
+.pargana-objection-review-note{display:grid;gap:5px;min-width:0}
+.pargana-objection-review-note>span{font-size:11px;font-weight:800;color:var(--ink)}
+.pargana-objection-review-note textarea{
+  width:100%;min-width:0;min-height:76px;padding:8px 10px;border:1px solid var(--line);
+  border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:12px;
+  line-height:1.5;resize:vertical
+}
 .pargana-objection-review-state{
   display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;
   background:#edf2f7;color:#475569;font-size:10px;font-weight:900
 }
 .pargana-objection-review-state.no_objection{background:#e8f4ec;color:#24623c}
 .pargana-objection-review-state.add_to_objection{background:#fff1d6;color:#81540a}
-.pargana-objection-review-buttons{display:flex;gap:7px;flex-wrap:wrap}
+.pargana-objection-review-buttons{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}
 .pargana-objection-review-buttons button{min-height:34px}
 .pargana-objection-review-buttons button.is-selected{box-shadow:inset 0 0 0 2px currentColor;font-weight:900}
 .pargana-objection-shortlist-print{display:none}
@@ -2481,6 +2488,7 @@ footer{display:block;padding:24px 18px 22px}
 .pargana-objection-shortlist-card>header strong{font-size:11pt}
 .pargana-objection-shortlist-card>header span{font-size:8pt;font-weight:800;color:#475569}
 .pargana-objection-shortlist-card>div{line-height:1.4;overflow-wrap:anywhere}
+.pargana-objection-shortlist-ground{white-space:pre-wrap;line-height:1.5!important;padding-top:4px;border-top:1px solid #e2e8f0}
 .ppl-pargana-print-root,.ppl-pargana-shortlist-print-root{display:none}
 @media(max-width:680px){
   .admin-pargana-objection-toolbar{display:grid;grid-template-columns:1fr}
