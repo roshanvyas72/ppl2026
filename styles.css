@@ -2604,10 +2604,8 @@ footer{display:block;padding:24px 18px 22px}
   body.printing-sport-roster .ppl-print-roster-table th{background:#edf1f5!important;font-weight:800!important}
   body.printing-sport-roster .ppl-print-roster-table th:nth-child(1),
   body.printing-sport-roster .ppl-print-roster-table td:nth-child(1){width:7%!important;text-align:center!important}
-  body.printing-sport-roster .ppl-print-roster-table th:nth-child(2){width:27%!important}
-  body.printing-sport-roster .ppl-print-roster-table th:nth-child(3){width:25%!important}
-  body.printing-sport-roster .ppl-print-roster-table th:nth-child(4){width:23%!important}
-  body.printing-sport-roster .ppl-print-roster-table th:nth-child(5){width:18%!important}
-  body.printing-sport-roster .ppl-print-captain-row{background:#f7f9fb!important}
+  body.printing-sport-roster .ppl-print-roster-table th:nth-child(2){width:33%!important}
+  body.printing-sport-roster .ppl-print-roster-table th:nth-child(3){width:33%!important}
+  body.printing-sport-roster .ppl-print-roster-table th:nth-child(4){width:27%!important}
 }
 
