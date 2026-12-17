@@ -3434,20 +3434,45 @@ function getParganaAutoReviewCases() {
 function renderParganaObjectionPlayerOptions(selectedValue = "") {
   const select = $("#parganaObjectionPlayer");
   if (!select) return;
+  const searchField = $("#parganaObjectionPlayerSearch");
+  const searchQuery = normalizePlayerFinderName(searchField?.value || "");
   const records = getParganaRosterRecords().sort((a,b) =>
     String(a.name).localeCompare(String(b.name), "hi-IN")
   );
+  const filteredRecords = searchQuery
+    ? records.filter(record => normalizePlayerFinderName([
+        record.name,
+        record.father_name,
+        record.mobile,
+        record.player_mobile,
+        record.team_name,
+        record.team_village,
+        record.village,
+        record.sport,
+        record.record_type === "captain" ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole")
+      ].filter(Boolean).join(" ")).includes(searchQuery))
+    : records;
+
   select.innerHTML =
     '<option value="">' + escapeHtml(parganaObjectionLabel("selectPlayer")) + '</option>' +
-    records.map(record => {
+    filteredRecords.map(record => {
       const key = record.record_type + ":" + record.team_id +
         (record.record_type === "player" ? ":" + record.player_id : "");
       const label = record.name + " — " + record.team_name + " (" +
         (record.village || "—") + ")" + (record.record_type === "captain"
           ? " — " + parganaObjectionLabel("captainRole") : "");
       return '<option value="' + escapeHtml(key) + '">' + escapeHtml(label) + '</option>';
-    }).join("");
+    }).join("") +
+    (!filteredRecords.length && searchQuery
+      ? '<option value="" disabled>कोई सदस्य नहीं मिला</option>'
+      : "");
   if (selectedValue) select.value = selectedValue;
+  const searchStatus = $("#parganaObjectionPlayerSearchStatus");
+  if (searchStatus) {
+    searchStatus.textContent = searchQuery
+      ? filteredRecords.length + " सदस्य मिले। नीचे सूची से सही सदस्य चुनें।"
+      : records.length + " सदस्य उपलब्ध हैं।";
+  }
 }
 
 function getParganaRosterRecordByKey(key) {
@@ -8165,6 +8190,19 @@ $("#adminParganaObjectionSelectedPrint").addEventListener("click",printParganaOb
 $("#adminParganaObjectionDownload").addEventListener("click",() => downloadParganaObjectionList(false));
 $("#adminParganaObjectionSelectedDownload").addEventListener("click",() => downloadParganaObjectionList(true));
 $("#adminParganaObjectionForm").addEventListener("submit",saveManualParganaObjection);
+$("#parganaObjectionPlayerSearch").addEventListener("input",() => {
+  const select = $("#parganaObjectionPlayer");
+  if (select) select.value = "";
+  renderParganaObjectionPlayerOptions();
+});
+$("#parganaObjectionPlayer").addEventListener("change",() => {
+  const select = $("#parganaObjectionPlayer");
+  const search = $("#parganaObjectionPlayerSearch");
+  if (select?.value && search) {
+    search.value = "";
+    renderParganaObjectionPlayerOptions(select.value);
+  }
+});
 $("#adminParganaObjectionReport").addEventListener("click",(event) => {
   const filterButton = event.target.closest("[data-pargana-filter]");
   if (filterButton) {
