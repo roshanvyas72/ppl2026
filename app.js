@@ -3322,6 +3322,22 @@ function parganaAutomaticReasonHindi(record, teamParganaLabel = "—", playerPar
     ") अलग परगणों में आते हैं। सदस्य की वास्तविक परिस्थिति और पुराने प्रतिनिधित्व की कमेटी द्वारा अलग से जाँच आवश्यक है।";
 }
 
+function isHindiParganaCaseText(value) {
+  return /[\u0900-\u097F]/.test(String(value || ""));
+}
+
+function parganaReviewGroundHindi(record, review, teamParganaLabel = "—", playerParganaLabel = "—") {
+  const savedGround = String(review?.review_note || "").trim();
+  if (savedGround && isHindiParganaCaseText(savedGround)) return savedGround;
+  const oldGround = String(record.objection_reason || "").trim();
+  if (oldGround && isHindiParganaCaseText(oldGround)) return oldGround;
+  if (record.source === "automatic" || record._reviewCaseType === "pargana_mismatch") {
+    return parganaAutomaticReasonHindi(record,teamParganaLabel,playerParganaLabel);
+  }
+  if (record._reviewCaseType === "village_mapping_unverified") return parganaObjectionLabel("needsMapping");
+  return "इस सदस्य का मामला कमेटी के समक्ष विचारार्थ दर्ज है। विस्तृत विवरण हिंदी में अद्यतन किया जाना शेष है।";
+}
+
 function findParganaForVillage(village) {
   const variants = new Set(getParganaVillageVariants(village).map(normalizeParganaVillage));
   const matches = adminParganaVillageRows.filter(row => {
@@ -3588,7 +3604,7 @@ function renderParganaObjectionCase(record, kind) {
       ? parganaObjectionLabel("ambiguousMapping")
       : parganaObjectionLabel("needsMapping");
   } else {
-    reason = record.objection_reason || "";
+    reason = parganaReviewGroundHindi(record,getParganaReviewDecision(record),teamParganaLabel,playerParganaLabel);
   }
 
   return '<article class="pargana-objection-case ' +
@@ -3707,10 +3723,7 @@ function renderParganaObjectionRegister(data) {
         const role = row.record_type === "captain" ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole");
         const review = getParganaReviewDecision(row);
         const savedReview = getParganaReviewDecision(row);
-        const reason = savedReview?.review_note ||
-          (row.source === "automatic" || row._reviewCaseType === "pargana_mismatch"
-            ? parganaAutomaticReasonHindi(row,teamParganaLabel,playerParganaLabel)
-            : row.objection_reason || parganaObjectionLabel("manual"));
+        const reason = parganaReviewGroundHindi(row,savedReview,teamParganaLabel,playerParganaLabel);
         return '<article class="pargana-objection-shortlist-card"><header><strong>' + (index+1) + '. ' +
           escapeHtml(row.name || row.player_name || "—") + '</strong><span>' + escapeHtml(role) + '</span></header>' +
           '<div><b>' + escapeHtml(parganaObjectionLabel("team")) + ':</b> ' + escapeHtml(row.team_name || "—") +
@@ -3792,11 +3805,13 @@ async function saveManualParganaObjection(event) {
   const reason = $("#parganaObjectionReason");
   const feedback = $("#adminParganaObjectionMessage");
   const record = getParganaRosterRecordByKey(select?.value || "");
-  if (!record || !reason?.value.trim()) {
+  const manualGround = String(reason?.value || "").trim();
+  if (!record || manualGround.length < 10 || !isHindiParganaCaseText(manualGround)) {
     if (feedback) {
-      feedback.textContent = "सदस्य चुनें और मामले का विवरण हिंदी में लिखें।";
+      feedback.textContent = "सदस्य चुनें और मामले का विवरण कम से कम 10 अक्षरों में हिंदी में लिखें।";
       feedback.classList.add("error");
     }
+    reason?.focus();
     return;
   }
   const button = $("#parganaObjectionSubmit");
@@ -3904,7 +3919,8 @@ async function saveParganaPlayerReviewDecision(button) {
     const noteField = document.querySelector('[data-pargana-review-note="' + CSS.escape(key) + '"]');
     const reviewNote = String(noteField?.value || "").trim();
     const existingReview = getParganaReviewDecision(record);
-    if (decision === "add_to_objection" && reviewNote.length < 10) {
+    if (decision === "add_to_objection" &&
+        (reviewNote.length < 10 || !isHindiParganaCaseText(reviewNote))) {
       if (message) {
         message.textContent = parganaObjectionLabel("reviewNoteRequired");
         message.classList.add("error");
