@@ -4870,9 +4870,15 @@ function updateAdminTranslationBulkControls() {
   const list = $("#adminTranslationsList");
   const selectVisible = $("#adminTranslationsSelectVisible");
   const selectedCount = $("#adminTranslationsSelectedCount");
+  const selectVisibleLabel = $("#adminTranslationsSelectVisibleLabel");
   const markButton = $("#adminTranslationsMarkCorrected");
   if (!list || !selectVisible || !selectedCount || !markButton) return;
 
+  if (selectVisibleLabel) {
+    selectVisibleLabel.textContent = currentLanguage === "hi"
+      ? "दिखाई गई सभी उपलब्ध एंट्री चुनें"
+      : "Select all available translations shown";
+  }
   const selectable = [...list.querySelectorAll("[data-bulk-translation]:not(:disabled)")];
   const selected = selectable.filter(input => input.checked);
   selectVisible.disabled = !selectable.length;
