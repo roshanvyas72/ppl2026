@@ -2587,6 +2587,31 @@ footer{display:block;padding:24px 18px 22px}
   body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"]>.ppl-print-team-section .ppl-print-roster-table td{
     padding:3px 4px!important
   }
+  /* Cricket roster: keep teams in fixed pairs, with each pair on its own A4 page. */
+  body.printing-sport-roster .ppl-print-cricket-pair{
+    display:block!important;margin:0!important;padding:0!important;
+    break-inside:avoid-page!important;page-break-inside:avoid!important
+  }
+  body.printing-sport-roster .ppl-print-cricket-pair:not(:last-child){
+    break-after:page!important;page-break-after:always!important
+  }
+  body.printing-sport-roster .ppl-print-cricket-pair>.ppl-print-team-section{
+    margin:0 0 8px!important;padding:6px!important;
+    break-inside:avoid-page!important;page-break-inside:avoid!important
+  }
+  body.printing-sport-roster .ppl-print-cricket-pair>.ppl-print-team-section:last-child{
+    margin-bottom:0!important
+  }
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-captain-details{
+    gap:4px 9px!important;margin:6px 0 5px!important;padding:6px 8px!important
+  }
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-roster-table{
+    margin:3px 0 0!important;font-size:7.5pt!important
+  }
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-roster-table th,
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-roster-table td{
+    padding:3px 4px!important
+  }
   body.printing-sport-roster .ppl-print-team-heading{
     display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
     padding:0 0 5px!important;border-bottom:1px solid #d6dbe1!important
