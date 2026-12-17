@@ -68,6 +68,7 @@ const REGISTRATION_CUTOFF_UTC_MS = Date.UTC(2026, 11, 15, 18, 30, 0);
 let activeAdminQuickFilter = "all";
 let activeTranslationCategory = "team";
 let directoryTranslationRequestId = 0;
+let directoryTranslationCreditsExhausted = false;
 let adminTranslationsRequestId = 0;
 const directoryTranslationInFlight = new Map();
 
@@ -2552,7 +2553,8 @@ async function loadPublicData() {
   publicFixtures = fixtures.data || [];
   publicResults = results.data || [];
   renderPublicFixturesResults();
-  await loadDirectoryTranslations();
+  // Translation is a background enhancement and must never delay public data.
+  void loadDirectoryTranslations();
 }
 
 function displayScheduleRound(value) {
@@ -2855,9 +2857,9 @@ async function getDirectoryTranslationFailureMessage(error) {
       // Retain the SDK error message when the response body is not JSON.
     }
   }
-  return /no credits available|insufficient credits|credit balance.*(?:empty|low|exhausted)/i.test(detail)
-    ? t("directoryTranslationNoCredits")
-    : t("directoryTranslationUnavailable");
+  const noCredits = /no credits available|insufficient credits|credit balance.*(?:empty|low|exhausted)/i.test(detail);
+  if (noCredits) directoryTranslationCreditsExhausted = true;
+  return noCredits ? t("directoryTranslationNoCredits") : t("directoryTranslationUnavailable");
 }
 
 function normalizeDirectoryText(value) {
@@ -2906,6 +2908,17 @@ function directorySearchText(value) {
 
 async function loadDirectoryTranslations() {
   if (!supabaseClient) return;
+  if (directoryTranslationCreditsExhausted) {
+    applyAdminTranslationOverrides();
+    renderTeams();
+    renderPublicFixturesResults();
+    if (isAdmin) {
+      renderAdminDirectory();
+      renderAdminCaptainUpdates();
+      renderWhatsAppEntryList();
+    }
+    return;
+  }
   const requestId = ++directoryTranslationRequestId;
   const targetLanguage = currentLanguage;
   const status = $("#directoryTranslationStatus");
@@ -2919,8 +2932,6 @@ async function loadDirectoryTranslations() {
   const seen = new Set();
   const scheduleStrings = [];
   const scheduleSeen = new Set();
-  const hindiNameStrings = [];
-  const hindiNameSeen = new Set();
 
   const add = (value) => {
     const text = normalizeDirectoryText(value);
@@ -2940,33 +2951,6 @@ async function loadDirectoryTranslations() {
       scheduleSeen.add(text);
     }
   };
-  const addHindiName = (value) => {
-    const text = normalizeDirectoryText(value);
-    const cacheKey = "hi::" + text;
-    if (text && textNeedsScriptConversion(text, "hi") &&
-        !directoryTextTranslations.has(cacheKey) && !hindiNameSeen.has(text)) {
-      hindiNameStrings.push(text);
-      hindiNameSeen.add(text);
-    }
-  };
-
-  // Generate Hindi for every directory name category, not just team names.
-  // This is especially important because organiser view opens in English.
-  if (targetLanguage !== "hi") {
-    sourceTeams.forEach((team) => {
-      addHindiName(team.team_name);
-      addHindiName(team.captain_name);
-      addHindiName(team.captain_father_name);
-      addHindiName(team.village);
-    });
-    sourcePlayers.forEach((player) => {
-      addHindiName(player.name);
-      addHindiName(player.father_name);
-      addHindiName(player.village);
-    });
-    if (isAdmin) adminProvisionalEntries.forEach((entry) => addHindiName(entry.team_name));
-  }
-
   sourceTeams.forEach((team) => {
     add(team.team_name); add(team.captain_name); add(team.captain_father_name); add(team.village);
   });
@@ -2985,7 +2969,7 @@ async function loadDirectoryTranslations() {
     addScheduleTranslation(result.result_text);
   });
 
-  if (!strings.length && !scheduleStrings.length && !hindiNameStrings.length) {
+  if (!strings.length && !scheduleStrings.length) {
     applyAdminTranslationOverrides();
     if (status) { status.hidden = true; status.textContent = ""; }
     renderTeams();
@@ -3073,55 +3057,8 @@ async function loadDirectoryTranslations() {
       renderAdminCaptainUpdates();
       renderWhatsAppEntryList();
     }
-  } finally {
-    // Keep Hindi name generation independent of the currently selected
-    // language conversion. A failed English conversion must not skip it.
-    if (targetLanguage !== "hi" && hindiNameStrings.length &&
-        requestId === directoryTranslationRequestId) {
-      try {
-        const hindiTranslations = [];
-        hindiNameStrings.sort((a,b) => a.localeCompare(b));
-        for (let offset = 0; offset < hindiNameStrings.length; offset += 40) {
-          const batch = hindiNameStrings.slice(offset, offset + 40);
-          const requestKey = "hi::transliterate::" + batch.join("\\u0000");
-          let request = directoryTranslationInFlight.get(requestKey);
-          if (!request) {
-            request = supabaseClient.functions.invoke("ppl-transliterate", {
-              body: { texts: batch, target_language: "hi", conversion_mode: "transliterate" }
-            }).finally(() => directoryTranslationInFlight.delete(requestKey));
-            directoryTranslationInFlight.set(requestKey, request);
-          }
-          const { data, error } = await request;
-          if (error) throw error;
-          hindiTranslations.push(...(data?.translations || []));
-        }
-        if (requestId !== directoryTranslationRequestId) return;
-        hindiTranslations.forEach((item) => {
-          if (item && typeof item.source_text === "string" && typeof item.translated_text === "string") {
-            directoryTextTranslations.set("hi::" + normalizeDirectoryText(item.source_text), item.translated_text);
-          }
-        });
-        applyAdminTranslationOverrides();
-        if (isAdmin) {
-          await loadAdminTranslations();
-        } else {
-          renderTeams();
-          renderPublicFixturesResults();
-        }
-      } catch (error) {
-        if (requestId === directoryTranslationRequestId) {
-          console.warn("PPL Hindi name pre-generation:", error);
-          const status = $("#directoryTranslationStatus");
-          if (status) {
-            status.hidden = false;
-            status.textContent = await getDirectoryTranslationFailureMessage(error);
-          }
-        }
-      }
-    }
   }
 }
-
 function setDirectoryView(view) {
   activeDirectoryView = view === "players" ? "players" : "teams";
   if (activeDirectoryView !== "players") expandAllPlayerGroups = false;
