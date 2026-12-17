@@ -2821,3 +2821,32 @@ footer{display:block;padding:24px 18px 22px}
     text-align:center;
   }
 }
+
+
+/* Direct search for players in the Pargana manual objection form. */
+.admin-pargana-player-search-field input{
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:11px 12px;
+  border:1px solid #b8c8da;
+  border-radius:9px;
+  background:#fff;
+  color:var(--ink);
+  font:inherit;
+  font-size:14px;
+}
+.admin-pargana-player-search-field input:focus{
+  outline:3px solid rgba(49,93,145,.16);
+  border-color:#315d91;
+}
+.admin-pargana-player-search-status{
+  min-height:16px;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:600;
+  line-height:1.4;
+}
+@media(max-width:600px){
+  .admin-pargana-player-search-field input{min-height:48px;font-size:16px}
+}
