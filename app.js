@@ -3216,7 +3216,7 @@ function parganaObjectionLabel(key) {
     loadFailed: ["रजिस्टर लोड नहीं हो सका: ", "Could not load the register: "],
     saved: ["आपत्ति दर्ज कर दी गई।", "Objection recorded."],
     statusSaved: ["कमेटी का निर्णय सेव हो गया।", "Committee decision saved."],
-    addAuto: ["आपत्ति रजिस्टर में जोड़ें", "Add to Objection Register"],
+    addAuto: ["स्वचालित आपत्ति दर्ज करें", "Record Automatic Objection"],
     alreadySaved: ["आपत्ति पहले से दर्ज है", "Already recorded"],
     noCases: ["इस समय कोई परगणा mismatch या दर्ज आपत्ति नहीं मिली।", "No Pargana mismatches or recorded objections were found."],
     autoMismatch: ["स्वचालित परगणा mismatch", "Automatic Pargana mismatch"],
