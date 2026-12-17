@@ -3867,7 +3867,8 @@ function sportRosterPrintText(key) {
   return item ? item[currentLanguage === "hi" ? 0 : 1] : key;
 }
 
-function printPublicSportRoster(sport) {
+function printAdminSportRoster(sport) {
+  if (!isAdmin) return;
   const allowedSports = ["Cricket", "Volleyball", "Shooting Ball", "Volleyball-Girls"];
   if (!allowedSports.includes(sport)) return;
   const teams = publicTeams.filter(team => team.sport === sport);
@@ -7321,15 +7322,10 @@ $("#directoryTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-directory-view]");
   if (button) setDirectoryView(button.dataset.directoryView);
 });
-$("#sportRosterPrintButtons").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-print-sport]");
-  if (button) printPublicSportRoster(button.dataset.printSport);
-});
-$("#downloadSelectedSportTeamsPdf").addEventListener("click", () => {
-  printPublicSportRoster(activePublicSport);
-});
-$("#downloadSelectedSportPlayersPdf").addEventListener("click", () => {
-  printPublicSportRoster(activePublicSport);
+$("#admin").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-admin-print-sport]");
+  if (!button || !isAdmin) return;
+  printAdminSportRoster(button.dataset.adminPrintSport);
 });
 $("#fixtureSportTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-fixture-sport]");
