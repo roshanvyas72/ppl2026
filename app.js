@@ -4819,6 +4819,13 @@ function renderAdminTranslations() {
     return [item.source_text, item.hindi_text, item.english_text]
       .filter(Boolean).join(" ").toLocaleLowerCase().includes(query);
   }).sort((a, b) => {
+    // Put records with no Hindi translation at the top so organisers can
+    // work through the missing entries first. Within each group, retain the
+    // existing newest-registration-first ordering.
+    const missingHindiA = !String(a.hindi_text || "").trim();
+    const missingHindiB = !String(b.hindi_text || "").trim();
+    if (missingHindiA !== missingHindiB) return missingHindiA ? -1 : 1;
+
     const sourceA = normalizeDirectoryText(a.source_text);
     const sourceB = normalizeDirectoryText(b.source_text);
     const timeA = newestBySource.get(sourceA) || 0;
