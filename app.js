@@ -7325,6 +7325,12 @@ $("#sportRosterPrintButtons").addEventListener("click", (event) => {
   const button = event.target.closest("[data-print-sport]");
   if (button) printPublicSportRoster(button.dataset.printSport);
 });
+$("#downloadSelectedSportTeamsPdf").addEventListener("click", () => {
+  printPublicSportRoster(activePublicSport);
+});
+$("#downloadSelectedSportPlayersPdf").addEventListener("click", () => {
+  printPublicSportRoster(activePublicSport);
+});
 $("#fixtureSportTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-fixture-sport]");
   if (!button) return;
