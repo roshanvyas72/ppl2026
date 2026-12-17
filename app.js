@@ -4819,13 +4819,19 @@ function renderAdminTranslations() {
     return [item.source_text, item.hindi_text, item.english_text]
       .filter(Boolean).join(" ").toLocaleLowerCase().includes(query);
   }).sort((a, b) => {
-    // Put records with no Hindi translation at the top so organisers can
-    // work through the missing entries first. Within each group, retain the
-    // existing newest-registration-first ordering.
-    const missingHindiA = !String(a.hindi_text || "").trim();
-    const missingHindiB = !String(b.hindi_text || "").trim();
-    if (missingHindiA !== missingHindiB) return missingHindiA ? -1 : 1;
+    // Translation work order:
+    // 1) Hindi field is empty.
+    // 2) Hindi translation exists but is automatic (not manually corrected).
+    // 3) Manually corrected Hindi translations, kept at the bottom.
+    const hindiPriority = item => {
+      if (!String(item.hindi_text || "").trim()) return 0;
+      return item.hindi_is_override ? 2 : 1;
+    };
+    const priorityA = hindiPriority(a);
+    const priorityB = hindiPriority(b);
+    if (priorityA !== priorityB) return priorityA - priorityB;
 
+    // Within each work group, retain newest-registration-first ordering.
     const sourceA = normalizeDirectoryText(a.source_text);
     const sourceB = normalizeDirectoryText(b.source_text);
     const timeA = newestBySource.get(sourceA) || 0;
