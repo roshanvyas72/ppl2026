@@ -4840,8 +4840,13 @@ function renderAdminTranslations() {
   });
   const count = $("#adminTranslationsCount");
   if (count) count.textContent = t("adminTranslationCount", {count: filtered.length});
-  list.innerHTML = filtered.length ? filtered.map((item) =>
-    '<article class="admin-translation-row" data-translation-source="' + escapeHtml(item.source_text) + '">' +
+  list.innerHTML = filtered.length ? filtered.map((item) => {
+    const canMarkReviewed = Boolean(String(item.hindi_text || "").trim()) && !item.hindi_is_override;
+    return '<article class="admin-translation-row" data-translation-source="' + escapeHtml(item.source_text) + '">' +
+      '<label class="admin-translation-select-row" title="' + escapeHtml(currentLanguage === "hi" ? "मैन्युअल समीक्षा के लिए चुनें" : "Select for manual review") + '">' +
+        '<input type="checkbox" data-bulk-translation value="' + escapeHtml(item.source_text) + '"' +
+        (canMarkReviewed ? "" : " disabled") + ' aria-label="' + escapeHtml(item.source_text) + '">' +
+      '</label>' +
       '<div class="admin-translation-original"><span>' + escapeHtml(t("adminTranslationOriginal")) +
       '</span><strong>' + escapeHtml(item.source_text) + '</strong></div>' +
       '<label class="admin-translation-field"><span>' + escapeHtml(t("adminTranslationHindi")) +
@@ -4856,9 +4861,75 @@ function renderAdminTranslations() {
       '</span><div class="admin-translation-control"><input type="text" maxlength="500" data-translation-field="en" value="' +
       escapeHtml(properCaseName(item.english_text || "")) + '" placeholder="' + escapeHtml(t("adminTranslationNotGenerated")) + '">' +
       '<button type="button" class="small primary" data-save-translation="en">' + escapeHtml(t("adminSaveTranslation")) + '</button></div></label>' +
-    '</article>'
-  ).join("") : '<p class="muted">' + escapeHtml(t("adminNoTranslations")) + '</p>';
+    '</article>';
+  }).join("") : '<p class="muted">' + escapeHtml(t("adminNoTranslations")) + '</p>';
+  updateAdminTranslationBulkControls();
 }
+
+function updateAdminTranslationBulkControls() {
+  const list = $("#adminTranslationsList");
+  const selectVisible = $("#adminTranslationsSelectVisible");
+  const selectedCount = $("#adminTranslationsSelectedCount");
+  const markButton = $("#adminTranslationsMarkCorrected");
+  if (!list || !selectVisible || !selectedCount || !markButton) return;
+
+  const selectable = [...list.querySelectorAll("[data-bulk-translation]:not(:disabled)")];
+  const selected = selectable.filter(input => input.checked);
+  selectVisible.disabled = !selectable.length;
+  selectVisible.checked = selectable.length > 0 && selected.length === selectable.length;
+  selectVisible.indeterminate = selected.length > 0 && selected.length < selectable.length;
+  selectedCount.textContent = currentLanguage === "hi"
+    ? selected.length + " चयनित"
+    : selected.length + " selected";
+  markButton.textContent = currentLanguage === "hi"
+    ? "चयनित को मैन्युअल रूप से सही चिह्नित करें"
+    : "Mark selected as manually corrected";
+  markButton.disabled = !isAdmin || selected.length === 0;
+}
+
+async function markSelectedAdminTranslationsCorrected() {
+  if (!isAdmin || !supabaseClient) return;
+  const list = $("#adminTranslationsList");
+  const button = $("#adminTranslationsMarkCorrected");
+  const selectedSources = [...(list?.querySelectorAll("[data-bulk-translation]:checked") || [])]
+    .map(input => input.value)
+    .filter(Boolean);
+  if (!selectedSources.length) return;
+
+  setBusy(button, true, currentLanguage === "hi" ? "सेव हो रहा है…" : "Saving…");
+  try {
+    const { data, error } = await supabaseClient.rpc("ppl_admin_mark_transliterations_reviewed", {
+      p_source_texts: selectedSources
+    });
+    if (error) throw error;
+
+    const result = typeof data === "string" ? JSON.parse(data) : (data || {});
+    directoryTranslationRequestId += 1;
+    const refreshed = await loadAdminTranslations();
+    if (!refreshed) throw new Error(currentLanguage === "hi"
+      ? "अनुवाद सूची रीफ्रेश नहीं हो सकी।"
+      : "The translation list could not be refreshed.");
+
+    const marked = Number(result.marked_count || 0);
+    const skipped = Number(result.skipped_count || 0);
+    const message = currentLanguage === "hi"
+      ? marked + " अनुवाद मैन्युअल रूप से सही चिह्नित किए गए।" +
+        (skipped ? " " + skipped + " बिना हिंदी अनुवाद के छोड़े गए।" : "")
+      : marked + " translations marked as manually corrected." +
+        (skipped ? " " + skipped + " without a Hindi translation were skipped." : "");
+    showMessage("#adminTranslationsMessage", message);
+  } catch (error) {
+    showMessage("#adminTranslationsMessage",
+      (currentLanguage === "hi" ? "चयनित अनुवाद सेव नहीं हुए: " : "Could not mark selected translations: ") +
+      (error?.message || ""),
+      true
+    );
+  } finally {
+    setBusy(button, false);
+    updateAdminTranslationBulkControls();
+  }
+}
+
 async function saveAdminTranslation(button) {
   if (!isAdmin) return;
   const row = button.closest("[data-translation-source]");
@@ -7581,6 +7652,16 @@ $("#adminTranslationTabs").addEventListener("click", (event) => {
   if (button) setTranslationCategory(button.dataset.translationCategory);
 });
 $("#adminTranslationsSearch").addEventListener("input", renderAdminTranslations);
+$("#adminTranslationsSelectVisible").addEventListener("change", (event) => {
+  if (!isAdmin) return;
+  $("#adminTranslationsList").querySelectorAll("[data-bulk-translation]:not(:disabled)")
+    .forEach(input => { input.checked = event.target.checked; });
+  updateAdminTranslationBulkControls();
+});
+$("#adminTranslationsList").addEventListener("change", (event) => {
+  if (event.target.matches("[data-bulk-translation]")) updateAdminTranslationBulkControls();
+});
+$("#adminTranslationsMarkCorrected").addEventListener("click", markSelectedAdminTranslationsCorrected);
 $("#adminPlayerFinderForm").addEventListener("submit", findAdminPlayerNameMatches);
 $("#adminPlayerFinderClear").addEventListener("click", clearAdminPlayerNameFinder);
 $("#adminDuplicateScanButton").addEventListener("click", scanAdminDuplicatePlayers);
