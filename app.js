@@ -3686,7 +3686,7 @@ function renderParganaObjectionRegister(data) {
 
   const header =
     '<div class="pargana-objection-report-head">' +
-      '<div class="pargana-objection-report-kicker">PPL-2026 • PUSHKARNA PREMIER LEAGUE</div>' +
+      '<div class="pargana-objection-report-kicker">पीपीएल-2026 • पुष्करणा प्रीमियर लीग</div>' +
       '<h1>' + escapeHtml(parganaObjectionLabel("title")) + '</h1>' +
       '<p>' + escapeHtml(parganaObjectionLabel("printNote")) + '</p>' +
       '<small>' + escapeHtml(parganaObjectionLabel("generated")) + ': ' + escapeHtml(generatedAt) + '</small>' +
@@ -3725,7 +3725,7 @@ function renderParganaObjectionRegister(data) {
           '<div class="pargana-objection-shortlist-ground"><b>कमेटी के समक्ष रखने का आधार:</b> ' + escapeHtml(reason) + '</div></article>';
       }).join("") + '</section>';
   }).join("");
-  const shortlistHeader = '<header class="pargana-objection-shortlist-head"><div>PPL-2026 • PUSHKARNA PREMIER LEAGUE</div>' +
+  const shortlistHeader = '<header class="pargana-objection-shortlist-head"><div>पीपीएल-2026 • पुष्करणा प्रीमियर लीग</div>' +
     '<h1>' + escapeHtml(parganaObjectionLabel("shortlistTitle")) + '</h1><p>' +
     escapeHtml(parganaObjectionLabel("shortlistIntro")) + '</p><small>' +
     escapeHtml(parganaObjectionLabel("generated")) + ': ' + escapeHtml(generatedAt) +
