@@ -3845,10 +3845,11 @@ function printParganaObjectionRegister() {
   window.print();
 }
 
-function sportRosterPrintText(key) {
+function sportRosterPrintText(key, language = "hi") {
   const labels = {
     title: ["पुष्करणा प्रीमियर लीग 2026 — टीम एवं खिलाड़ी सूची", "Pushkarna Premier League 2026 — Team & Player List"],
     sport: ["खेल", "Sport"],
+    allSports: ["सभी खेल", "All sports"],
     generated: ["तैयार करने का समय", "Generated"],
     teamCount: ["कुल टीमें", "Total teams"],
     playerCount: ["कुल खिलाड़ी (कप्तान सहित)", "Total players (including captains)"],
@@ -3861,73 +3862,158 @@ function sportRosterPrintText(key) {
     playerRole: ["खिलाड़ी", "Player"],
     pending: ["खिलाड़ी सूची लंबित — अभी केवल कप्तान का विवरण उपलब्ध है।", "Player list pending — only the captain's details are currently available."],
     noRoster: ["खिलाड़ी सूची उपलब्ध नहीं है।", "Player list is not available."],
-    pageNote: ["यह सूची पोर्टल में उपलब्ध पुष्ट टीमों के रिकॉर्ड पर आधारित है। मोबाइल नंबर शामिल नहीं हैं।", "This list is based on confirmed team records currently available on the portal. Mobile numbers are not included."]
+    pageNote: ["यह सूची पोर्टल में उपलब्ध पुष्ट टीमों के रिकॉर्ड पर आधारित है। मोबाइल नंबर शामिल नहीं हैं।", "This list contains all confirmed team records available in the portal. Mobile numbers are not included."],
+    untranslated: ["कुछ नामों का सेव किया हुआ हिंदी रूप उपलब्ध नहीं था; उन नामों को मूल वर्तनी में रखा गया है।", "Some saved English translations were unavailable; those names are shown in their original script."]
   };
   const item = labels[key];
-  return item ? item[currentLanguage === "hi" ? 0 : 1] : key;
+  return item ? item[language === "hi" ? 0 : 1] : key;
 }
 
-function printAdminSportRoster(sport) {
+function sportRosterDisplaySport(sport, language) {
+  const labels = {
+    Cricket: ["क्रिकेट", "Cricket"],
+    Volleyball: ["वॉलीबॉल", "Volleyball"],
+    "Shooting Ball": ["शूटिंग बॉल", "Shooting Ball"],
+    "Volleyball-Girls": ["बालिका वॉलीबॉल", "Volleyball – Girls"]
+  };
+  const item = labels[sport];
+  return item ? item[language === "hi" ? 0 : 1] : sport;
+}
+
+function directoryPrintText(value, language, translationRows) {
+  const raw = String(value ?? "");
+  if (!raw) return "—";
+  const key = normalizeDirectoryText(raw);
+  const row = translationRows.get(key);
+  const cached = directoryTextTranslations.get(language + "::" + key);
+  const stored = language === "hi" ? row?.hindi_text : row?.english_text;
+  const translatedRaw = String(stored || cached || raw);
+  if (language === "hi") return preserveStandaloneLatinLetters(key, translatedRaw);
+  return properCaseName(translatedRaw);
+}
+
+function printAdminSportRoster(scope, language) {
   if (!isAdmin) return;
   const allowedSports = ["Cricket", "Volleyball", "Shooting Ball", "Volleyball-Girls"];
-  if (!allowedSports.includes(sport)) return;
-  const teams = publicTeams.filter(team => team.sport === sport);
+  const selectedSports = scope === "all" ? allowedSports : allowedSports.filter(sport => sport === scope);
+  if (!selectedSports.length || !["hi", "en"].includes(language)) return;
+
+  // The Admin export is the source of truth here: print every confirmed team
+  // in the chosen sport scope, not just teams currently present in the public list.
+  const teams = adminDirectoryTeams
+    .filter(team => team.status === "Confirmed" && selectedSports.includes(team.sport))
+    .sort((a, b) => {
+      const sportOrder = selectedSports.indexOf(a.sport) - selectedSports.indexOf(b.sport);
+      return sportOrder || String(a.team_name || "").localeCompare(String(b.team_name || ""), language === "hi" ? "hi" : "en");
+    });
+
   if (!teams.length) {
-    alert(t("noConfirmedTeams", {sport: displaySport(sport)}));
+    const message = language === "hi"
+      ? "चुने गए खेल में कोई पुष्ट टीम उपलब्ध नहीं है।"
+      : "No confirmed teams are available for the selected sport scope.";
+    showMessage("#adminSportRosterPdfFeedback", message, true);
     return;
   }
 
+  const teamIds = new Set(teams.map(team => String(team.id)));
+  const playersByTeam = new Map();
+  adminDirectoryPlayers.forEach(player => {
+    const teamId = String(player.team_id);
+    if (!teamIds.has(teamId)) return;
+    if (!playersByTeam.has(teamId)) playersByTeam.set(teamId, []);
+    playersByTeam.get(teamId).push(player);
+  });
+
+  const translationRows = new Map(
+    adminTranslations.map(item => [normalizeDirectoryText(item.source_text), item])
+  );
+  const relevantValues = [];
+  teams.forEach(team => relevantValues.push(
+    team.team_name, team.captain_name, team.captain_father_name, team.village
+  ));
+  adminDirectoryPlayers.forEach(player => {
+    if (teamIds.has(String(player.team_id))) {
+      relevantValues.push(player.name, player.father_name, player.village);
+    }
+  });
+  const missingTranslationKeys = new Set();
+  relevantValues.forEach(value => {
+    const key = normalizeDirectoryText(value);
+    if (!key || !textNeedsScriptConversion(key, language)) return;
+    const row = translationRows.get(key);
+    const stored = language === "hi" ? row?.hindi_text : row?.english_text;
+    const cached = directoryTextTranslations.get(language + "::" + key);
+    if (!stored && !cached) missingTranslationKeys.add(key);
+  });
+
   let totalPlayers = 0;
-  const teamSections = teams.map((team, index) => {
-    const captainName = String(team.captain_name || "").trim();
-    const roster = publicPlayers
-      .filter(player => String(player.team_id) === String(team.id))
-      .map(player => ({
+  const sportGroups = selectedSports.map(sport => {
+    const sportTeams = teams.filter(team => team.sport === sport);
+    if (!sportTeams.length) return "";
+    const teamSections = sportTeams.map((team, index) => {
+      const captainName = String(team.captain_name || "").trim();
+      const roster = (playersByTeam.get(String(team.id)) || []).map(player => ({
         name: player.name,
         father_name: player.father_name,
         village: player.village,
         isCaptain: false
       }));
-    const visibleRoster = captainName
-      ? [{name:team.captain_name, father_name:team.captain_father_name, village:team.village, isCaptain:true}, ...roster]
-      : roster;
-    totalPlayers += visibleRoster.length;
+      const visibleRoster = captainName
+        ? [{name:team.captain_name, father_name:team.captain_father_name, village:team.village, isCaptain:true}, ...roster]
+        : roster;
+      totalPlayers += visibleRoster.length;
 
-    const girlsRosterPending = sport === "Volleyball-Girls" && team.player_list_received === false;
-    const rows = visibleRoster.length
-      ? visibleRoster.map((player, playerIndex) =>
-          '<tr' + (player.isCaptain ? ' class="ppl-print-captain-row"' : '') + '>' +
-            '<td class="ppl-print-number">' + (playerIndex + 1) + '</td>' +
-            '<td><strong>' + escapeHtml(directoryText(player.name || "—")) + '</strong></td>' +
-            '<td>' + escapeHtml(directoryText(player.father_name || "—")) + '</td>' +
-            '<td>' + escapeHtml(directoryText(player.village || "—")) + '</td>' +
-            '<td>' + escapeHtml(sportRosterPrintText(player.isCaptain ? "captainRole" : "playerRole")) + '</td>' +
-          '</tr>'
-        ).join("")
-      : '<tr><td colspan="5">' + escapeHtml(sportRosterPrintText("noRoster")) + '</td></tr>';
+      const girlsRosterPending = sport === "Volleyball-Girls" && team.player_list_received === false;
+      const rows = visibleRoster.length
+        ? visibleRoster.map((player, playerIndex) =>
+            '<tr' + (player.isCaptain ? ' class="ppl-print-captain-row"' : '') + '>' +
+              '<td class="ppl-print-number">' + (playerIndex + 1) + '</td>' +
+              '<td><strong>' + escapeHtml(directoryPrintText(player.name || "—", language, translationRows)) + '</strong></td>' +
+              '<td>' + escapeHtml(directoryPrintText(player.father_name || "—", language, translationRows)) + '</td>' +
+              '<td>' + escapeHtml(directoryPrintText(player.village || "—", language, translationRows)) + '</td>' +
+              '<td>' + escapeHtml(sportRosterPrintText(player.isCaptain ? "captainRole" : "playerRole", language)) + '</td>' +
+            '</tr>'
+          ).join("")
+        : '<tr><td colspan="5">' + escapeHtml(sportRosterPrintText("noRoster", language)) + '</td></tr>';
 
-    return '<section class="ppl-print-team-section">' +
-      '<div class="ppl-print-team-heading"><div><span>' + escapeHtml(displaySport(sport)) +
-      ' · ' + escapeHtml((currentLanguage === "hi" ? "टीम" : "Team") + " " + (index + 1)) +
-      '</span><h2>' + escapeHtml(directoryText(team.team_name || "—")) + '</h2></div>' +
-      '<strong>' + visibleRoster.length + '</strong></div>' +
-      '<p class="ppl-print-team-meta"><b>' + escapeHtml(sportRosterPrintText("captain")) + ':</b> ' +
-      escapeHtml(directoryText(captainName || "—")) + ' &nbsp; | &nbsp; <b>' +
-      escapeHtml(sportRosterPrintText("village")) + ':</b> ' + escapeHtml(directoryText(team.village || "—")) +
-      '</p>' +
-      (girlsRosterPending ? '<p class="ppl-print-pending">' + escapeHtml(sportRosterPrintText("pending")) + '</p>' : '') +
-      '<table class="ppl-print-roster-table"><thead><tr>' +
-      '<th>' + (currentLanguage === "hi" ? "क्र." : "No.") + '</th>' +
-      '<th>' + escapeHtml(sportRosterPrintText("player")) + '</th>' +
-      '<th>' + escapeHtml(sportRosterPrintText("father")) + '</th>' +
-      '<th>' + escapeHtml(sportRosterPrintText("village")) + '</th>' +
-      '<th>' + escapeHtml(sportRosterPrintText("role")) + '</th>' +
-      '</tr></thead><tbody>' + rows + '</tbody></table></section>';
+      return '<section class="ppl-print-team-section">' +
+        '<div class="ppl-print-team-heading"><div><span>' +
+        escapeHtml(sportRosterDisplaySport(sport, language)) + ' · ' +
+        escapeHtml((language === "hi" ? "टीम" : "Team") + " " + (index + 1)) +
+        '</span><h2>' + escapeHtml(directoryPrintText(team.team_name || "—", language, translationRows)) + '</h2></div>' +
+        '<strong>' + visibleRoster.length + '</strong></div>' +
+        '<p class="ppl-print-team-meta"><b>' + escapeHtml(sportRosterPrintText("captain", language)) + ':</b> ' +
+        escapeHtml(directoryPrintText(captainName || "—", language, translationRows)) + ' &nbsp; | &nbsp; <b>' +
+        escapeHtml(sportRosterPrintText("village", language)) + ':</b> ' +
+        escapeHtml(directoryPrintText(team.village || "—", language, translationRows)) +
+        '</p>' +
+        (girlsRosterPending ? '<p class="ppl-print-pending">' + escapeHtml(sportRosterPrintText("pending", language)) + '</p>' : '') +
+        '<table class="ppl-print-roster-table"><thead><tr>' +
+        '<th>' + (language === "hi" ? "क्र." : "No.") + '</th>' +
+        '<th>' + escapeHtml(sportRosterPrintText("player", language)) + '</th>' +
+        '<th>' + escapeHtml(sportRosterPrintText("father", language)) + '</th>' +
+        '<th>' + escapeHtml(sportRosterPrintText("village", language)) + '</th>' +
+        '<th>' + escapeHtml(sportRosterPrintText("role", language)) + '</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table></section>';
+    }).join("");
+
+    return '<section class="ppl-print-sport-group"><h2>' +
+      escapeHtml(sportRosterDisplaySport(sport, language)) + ' · ' + sportTeams.length +
+      '</h2>' + teamSections + '</section>';
   }).join("");
 
-  const generatedAt = new Intl.DateTimeFormat(currentLanguage === "hi" ? "hi-IN" : "en-IN", {
+  const generatedAt = new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en-IN", {
     dateStyle:"medium", timeStyle:"short"
   }).format(new Date());
+  const scopeLabel = scope === "all"
+    ? sportRosterPrintText("allSports", language)
+    : sportRosterDisplaySport(scope, language);
+  const untranslatedNote = missingTranslationKeys.size
+    ? '<p class="ppl-print-translation-note">' +
+      escapeHtml(sportRosterPrintText("untranslated", language)) +
+      ' (' + missingTranslationKeys.size + ')</p>'
+    : "";
+
   $("#pplSportRosterPrintRoot")?.remove();
   const printRoot = document.createElement("div");
   printRoot.id = "pplSportRosterPrintRoot";
@@ -3935,19 +4021,22 @@ function printAdminSportRoster(sport) {
   printRoot.innerHTML =
     '<header class="ppl-print-report-head"><div class="ppl-print-brand">' +
     '<img src="assets/ppl-2026-logo.webp" alt="PPL 2026">' +
-    '<div><h1>' + escapeHtml(sportRosterPrintText("title")) + '</h1>' +
-    '<p><b>' + escapeHtml(sportRosterPrintText("sport")) + ':</b> ' + escapeHtml(displaySport(sport)) +
-    ' &nbsp; | &nbsp; <b>' + escapeHtml(sportRosterPrintText("generated")) + ':</b> ' + escapeHtml(generatedAt) +
-    '</p><p><b>' + escapeHtml(sportRosterPrintText("teamCount")) + ':</b> ' + teams.length +
-    ' &nbsp; | &nbsp; <b>' + escapeHtml(sportRosterPrintText("playerCount")) + ':</b> ' + totalPlayers + '</p></div></div>' +
-    '<p class="ppl-print-report-note">' + escapeHtml(sportRosterPrintText("pageNote")) + '</p></header>' +
-    '<main class="ppl-print-team-list">' + teamSections + '</main>';
+    '<div><h1>' + escapeHtml(sportRosterPrintText("title", language)) + '</h1>' +
+    '<p><b>' + escapeHtml(sportRosterPrintText("sport", language)) + ':</b> ' + escapeHtml(scopeLabel) +
+    ' &nbsp; | &nbsp; <b>' + escapeHtml(sportRosterPrintText("generated", language)) + ':</b> ' + escapeHtml(generatedAt) +
+    '</p><p><b>' + escapeHtml(sportRosterPrintText("teamCount", language)) + ':</b> ' + teams.length +
+    ' &nbsp; | &nbsp; <b>' + escapeHtml(sportRosterPrintText("playerCount", language)) + ':</b> ' + totalPlayers + '</p></div></div>' +
+    '<p class="ppl-print-report-note">' + escapeHtml(sportRosterPrintText("pageNote", language)) + '</p>' +
+    untranslatedNote + '</header>' +
+    '<main class="ppl-print-team-list">' + sportGroups + '</main>';
   document.body.append(printRoot);
   document.body.classList.add("printing-sport-roster");
   window.addEventListener("afterprint", () => {
     printRoot.remove();
     document.body.classList.remove("printing-sport-roster");
   }, {once:true});
+  showMessage("#adminSportRosterPdfFeedback",
+    language === "hi" ? "PDF तैयार है। Print dialog में Save as PDF चुनें।" : "PDF is ready. Choose Save as PDF in the print dialog.");
   window.print();
 }
 
@@ -7322,10 +7411,11 @@ $("#directoryTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-directory-view]");
   if (button) setDirectoryView(button.dataset.directoryView);
 });
-$("#admin").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-admin-print-sport]");
-  if (!button || !isAdmin) return;
-  printAdminSportRoster(button.dataset.adminPrintSport);
+$("#adminGenerateSportRosterPdf").addEventListener("click", () => {
+  if (!isAdmin) return;
+  const scope = $("#adminSportRosterScope")?.value || "all";
+  const language = $("#adminSportRosterLanguage")?.value || "en";
+  printAdminSportRoster(scope, language);
 });
 $("#fixtureSportTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-fixture-sport]");
