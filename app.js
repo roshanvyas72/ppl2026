@@ -3845,6 +3845,111 @@ function printParganaObjectionRegister() {
   window.print();
 }
 
+function sportRosterPrintText(key) {
+  const labels = {
+    title: ["पुष्करणा प्रीमियर लीग 2026 — टीम एवं खिलाड़ी सूची", "Pushkarna Premier League 2026 — Team & Player List"],
+    sport: ["खेल", "Sport"],
+    generated: ["तैयार करने का समय", "Generated"],
+    teamCount: ["कुल टीमें", "Total teams"],
+    playerCount: ["कुल खिलाड़ी (कप्तान सहित)", "Total players (including captains)"],
+    captain: ["कप्तान", "Captain"],
+    village: ["गाँव", "Village"],
+    player: ["खिलाड़ी", "Player"],
+    father: ["पिता का नाम", "Father's name"],
+    role: ["भूमिका", "Role"],
+    captainRole: ["कप्तान", "Captain"],
+    playerRole: ["खिलाड़ी", "Player"],
+    pending: ["खिलाड़ी सूची लंबित — अभी केवल कप्तान का विवरण उपलब्ध है।", "Player list pending — only the captain's details are currently available."],
+    noRoster: ["खिलाड़ी सूची उपलब्ध नहीं है।", "Player list is not available."],
+    pageNote: ["यह सूची पोर्टल में उपलब्ध पुष्ट टीमों के रिकॉर्ड पर आधारित है। मोबाइल नंबर शामिल नहीं हैं।", "This list is based on confirmed team records currently available on the portal. Mobile numbers are not included."]
+  };
+  const item = labels[key];
+  return item ? item[currentLanguage === "hi" ? 0 : 1] : key;
+}
+
+function printPublicSportRoster(sport) {
+  const allowedSports = ["Cricket", "Volleyball", "Shooting Ball", "Volleyball-Girls"];
+  if (!allowedSports.includes(sport)) return;
+  const teams = publicTeams.filter(team => team.sport === sport);
+  if (!teams.length) {
+    alert(t("noConfirmedTeams", {sport: displaySport(sport)}));
+    return;
+  }
+
+  let totalPlayers = 0;
+  const teamSections = teams.map((team, index) => {
+    const captainName = String(team.captain_name || "").trim();
+    const roster = publicPlayers
+      .filter(player => String(player.team_id) === String(team.id))
+      .map(player => ({
+        name: player.name,
+        father_name: player.father_name,
+        village: player.village,
+        isCaptain: false
+      }));
+    const visibleRoster = captainName
+      ? [{name:team.captain_name, father_name:team.captain_father_name, village:team.village, isCaptain:true}, ...roster]
+      : roster;
+    totalPlayers += visibleRoster.length;
+
+    const girlsRosterPending = sport === "Volleyball-Girls" && team.player_list_received === false;
+    const rows = visibleRoster.length
+      ? visibleRoster.map((player, playerIndex) =>
+          '<tr' + (player.isCaptain ? ' class="ppl-print-captain-row"' : '') + '>' +
+            '<td class="ppl-print-number">' + (playerIndex + 1) + '</td>' +
+            '<td><strong>' + escapeHtml(directoryText(player.name || "—")) + '</strong></td>' +
+            '<td>' + escapeHtml(directoryText(player.father_name || "—")) + '</td>' +
+            '<td>' + escapeHtml(directoryText(player.village || "—")) + '</td>' +
+            '<td>' + escapeHtml(sportRosterPrintText(player.isCaptain ? "captainRole" : "playerRole")) + '</td>' +
+          '</tr>'
+        ).join("")
+      : '<tr><td colspan="5">' + escapeHtml(sportRosterPrintText("noRoster")) + '</td></tr>';
+
+    return '<section class="ppl-print-team-section">' +
+      '<div class="ppl-print-team-heading"><div><span>' + escapeHtml(displaySport(sport)) +
+      ' · ' + escapeHtml((currentLanguage === "hi" ? "टीम" : "Team") + " " + (index + 1)) +
+      '</span><h2>' + escapeHtml(directoryText(team.team_name || "—")) + '</h2></div>' +
+      '<strong>' + visibleRoster.length + '</strong></div>' +
+      '<p class="ppl-print-team-meta"><b>' + escapeHtml(sportRosterPrintText("captain")) + ':</b> ' +
+      escapeHtml(directoryText(captainName || "—")) + ' &nbsp; | &nbsp; <b>' +
+      escapeHtml(sportRosterPrintText("village")) + ':</b> ' + escapeHtml(directoryText(team.village || "—")) +
+      '</p>' +
+      (girlsRosterPending ? '<p class="ppl-print-pending">' + escapeHtml(sportRosterPrintText("pending")) + '</p>' : '') +
+      '<table class="ppl-print-roster-table"><thead><tr>' +
+      '<th>' + (currentLanguage === "hi" ? "क्र." : "No.") + '</th>' +
+      '<th>' + escapeHtml(sportRosterPrintText("player")) + '</th>' +
+      '<th>' + escapeHtml(sportRosterPrintText("father")) + '</th>' +
+      '<th>' + escapeHtml(sportRosterPrintText("village")) + '</th>' +
+      '<th>' + escapeHtml(sportRosterPrintText("role")) + '</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></section>';
+  }).join("");
+
+  const generatedAt = new Intl.DateTimeFormat(currentLanguage === "hi" ? "hi-IN" : "en-IN", {
+    dateStyle:"medium", timeStyle:"short"
+  }).format(new Date());
+  $("#pplSportRosterPrintRoot")?.remove();
+  const printRoot = document.createElement("div");
+  printRoot.id = "pplSportRosterPrintRoot";
+  printRoot.className = "ppl-sport-roster-print-root";
+  printRoot.innerHTML =
+    '<header class="ppl-print-report-head"><div class="ppl-print-brand">' +
+    '<img src="assets/ppl-2026-logo.webp" alt="PPL 2026">' +
+    '<div><h1>' + escapeHtml(sportRosterPrintText("title")) + '</h1>' +
+    '<p><b>' + escapeHtml(sportRosterPrintText("sport")) + ':</b> ' + escapeHtml(displaySport(sport)) +
+    ' &nbsp; | &nbsp; <b>' + escapeHtml(sportRosterPrintText("generated")) + ':</b> ' + escapeHtml(generatedAt) +
+    '</p><p><b>' + escapeHtml(sportRosterPrintText("teamCount")) + ':</b> ' + teams.length +
+    ' &nbsp; | &nbsp; <b>' + escapeHtml(sportRosterPrintText("playerCount")) + ':</b> ' + totalPlayers + '</p></div></div>' +
+    '<p class="ppl-print-report-note">' + escapeHtml(sportRosterPrintText("pageNote")) + '</p></header>' +
+    '<main class="ppl-print-team-list">' + teamSections + '</main>';
+  document.body.append(printRoot);
+  document.body.classList.add("printing-sport-roster");
+  window.addEventListener("afterprint", () => {
+    printRoot.remove();
+    document.body.classList.remove("printing-sport-roster");
+  }, {once:true});
+  window.print();
+}
+
 
 function setAdminTab(tab) {
   const allowed = ["management", "captainUpdates", "entries", "translations", "duplicates", "parganaObjections", "whatsapp", "announcements"];
@@ -7215,6 +7320,10 @@ $("#home .stats").addEventListener("click", (event) => {
 $("#directoryTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-directory-view]");
   if (button) setDirectoryView(button.dataset.directoryView);
+});
+$("#sportRosterPrintButtons").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-print-sport]");
+  if (button) printPublicSportRoster(button.dataset.printSport);
 });
 $("#fixtureSportTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-fixture-sport]");
