@@ -3789,9 +3789,14 @@ function renderParganaObjectionRegister(data) {
     (shortlistRows.length ? shortlistSections : '<p>' + escapeHtml(parganaObjectionLabel("shortlistEmpty")) + '</p>') +
     '</div>';
   report.innerHTML = '<div class="pargana-objection-print">' + header + sections + '</div>' + shortlistPrint;
-  if (printButton) printButton.disabled = allCaseCount + unresolved.length === 0;
+  const hasCases = allCaseCount + unresolved.length > 0;
+  if (printButton) printButton.disabled = !hasCases;
   const shortlistButton = $("#adminParganaObjectionSelectedPrint");
   if (shortlistButton) shortlistButton.disabled = shortlistRows.length === 0;
+  const downloadButton = $("#adminParganaObjectionDownload");
+  if (downloadButton) downloadButton.disabled = !hasCases;
+  const downloadSelectedButton = $("#adminParganaObjectionSelectedDownload");
+  if (downloadSelectedButton) downloadSelectedButton.disabled = shortlistRows.length === 0;
   adminParganaObjectionRegister = {mismatches, unresolved, reviewCandidates, generatedAt:new Date().toISOString()};
   applyParganaObjectionFilter(adminParganaObjectionActiveFilter);
 }
@@ -4199,6 +4204,99 @@ function printParganaObjectionRegister() {
   },{once:true});
   window.print();
 }
+
+function parganaCsvCell(value) {
+  const text = String(value ?? "").replace(/\r\n?/g,"\n");
+  return '"' + text.replace(/"/g,'""') + '"';
+}
+
+function downloadParganaObjectionList(selectedOnly = false) {
+  if (!isAdmin || !adminParganaObjectionRegister?.reviewCandidates?.length) return;
+  const allRecords = adminParganaObjectionRegister.reviewCandidates;
+  const records = selectedOnly ? getParganaObjectionShortlist(allRecords) : allRecords;
+  if (!records.length) return;
+
+  const headers = [
+    "क्रमांक","खेल","भूमिका","खिलाड़ी / कप्तान का नाम","पिता का नाम","मोबाइल नंबर",
+    "टीम का नाम","टीम का गाँव","टीम का परगणा","खिलाड़ी का गाँव","खिलाड़ी का परगणा",
+    "मामले का प्रकार","कमेटी समीक्षा स्थिति","कमेटी हेतु आधार / टिप्पणी","कमेटी का निर्णय"
+  ];
+
+  const rows = records.map((record,index) => {
+    const review = getParganaReviewDecision(record);
+    const decision = review?.decision || (record._isSavedObjection ? "add_to_objection" : "");
+    const isUnresolved = record._kind === "unresolved";
+    const isAutomatic = !isUnresolved &&
+      (record.source === "automatic" || record._reviewCaseType === "pargana_mismatch");
+    const teamPargana = record.team_pargana ||
+      (record.team_match?.status === "mapped" ? record.team_match.pargana : null);
+    const playerPargana = record.player_pargana ||
+      (record.player_match?.status === "mapped" ? record.player_match.pargana : null);
+    const teamParganaLabel = teamPargana
+      ? formatParganaName(teamPargana)
+      : (record.team_match?.status === "ambiguous" ? parganaObjectionLabel("ambiguousMapping") : "—");
+    const playerParganaLabel = playerPargana
+      ? formatParganaName(playerPargana)
+      : (record.player_match?.status === "ambiguous" ? parganaObjectionLabel("ambiguousMapping") : "—");
+    const categoryLabels = {
+      pargana_mismatch:parganaObjectionLabel("catPargana"),
+      wrong_team_village:parganaObjectionLabel("catWrongTeam"),
+      other_rule:parganaObjectionLabel("catOtherRule"),
+      rule_change_fairness:parganaObjectionLabel("catFairness"),
+      other:parganaObjectionLabel("catOther")
+    };
+    const caseType = isUnresolved
+      ? parganaObjectionLabel("unresolved")
+      : isAutomatic ? parganaObjectionLabel("autoMismatch")
+      : categoryLabels[record.objection_type] || parganaObjectionLabel("catOther");
+    const decisionLabel = decision === "no_objection"
+      ? parganaObjectionLabel("noObjection")
+      : decision === "add_to_objection"
+        ? parganaObjectionLabel("addToObjection")
+        : parganaObjectionLabel("notReviewed");
+    const savedGround = review?.review_note || record.objection_reason || "";
+    const ground = savedGround || parganaReviewGroundHindi(
+      record,review,teamParganaLabel,playerParganaLabel
+    );
+    return [
+      index + 1,
+      parganaSportLabel(record.sport),
+      record.record_type === "captain" ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole"),
+      record.name || record.player_name || "—",
+      record.father_name || "—",
+      record.player_mobile || record.mobile || "—",
+      record.team_name || "—",
+      record.team_village || "—",
+      teamParganaLabel,
+      record.village || record.player_village || "—",
+      playerParganaLabel,
+      caseType,
+      decisionLabel,
+      ground,
+      record.committee_decision || "—"
+    ];
+  });
+
+  // UTF-8 BOM keeps Hindi text readable when opened in Excel on desktop or mobile.
+  const csv = "\uFEFF" + [headers,...rows]
+    .map(row => row.map(parganaCsvCell).join(","))
+    .join("\r\n");
+  const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  const dateStamp = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata"}).format(new Date());
+  link.href = url;
+  link.download = selectedOnly
+    ? "PPL-2026-committee-selected-pargana-cases-" + dateStamp + ".csv"
+    : "PPL-2026-pargana-review-register-" + dateStamp + ".csv";
+  link.style.position = "fixed";
+  link.style.left = "-9999px";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url),60000);
+}
+
 
 function sportRosterPrintText(key, language = "hi") {
   const labels = {
@@ -8064,6 +8162,8 @@ $("#adminDuplicateMeetingPrint").addEventListener("click",printAdminDuplicateMee
 $("#adminParganaObjectionBuild").addEventListener("click",buildParganaObjectionRegister);
 $("#adminParganaObjectionPrint").addEventListener("click",printParganaObjectionRegister);
 $("#adminParganaObjectionSelectedPrint").addEventListener("click",printParganaObjectionShortlist);
+$("#adminParganaObjectionDownload").addEventListener("click",() => downloadParganaObjectionList(false));
+$("#adminParganaObjectionSelectedDownload").addEventListener("click",() => downloadParganaObjectionList(true));
 $("#adminParganaObjectionForm").addEventListener("submit",saveManualParganaObjection);
 $("#adminParganaObjectionReport").addEventListener("click",(event) => {
   const filterButton = event.target.closest("[data-pargana-filter]");
