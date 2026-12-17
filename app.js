@@ -3991,7 +3991,15 @@ function printAdminSportRoster(scope, language) {
       // other team. Pair the remaining teams sequentially: 2+3, 4+5 ... 50+51.
       const isCricketFirstTeam = sport === "Cricket" && index === 0;
       const isCricketPairStart = sport === "Cricket" && index > 0 && (index - 1) % 2 === 0;
-      const pairStart = isCricketPairStart ? '<div class="ppl-print-cricket-pair">' : "";
+      const pairPlayerCount = isCricketPairStart
+        ? sportTeams.slice(index, index + 2).reduce((count, pairTeam) => {
+            const pairRosterCount = (playersByTeam.get(String(pairTeam.id)) || []).length;
+            return count + pairRosterCount + (String(pairTeam.captain_name || "").trim() ? 1 : 0);
+          }, 0)
+        : 0;
+      const pairStart = isCricketPairStart
+        ? '<div class="ppl-print-cricket-pair' + (pairPlayerCount >= 32 ? ' ppl-print-cricket-pair--dense' : '') + '">'
+        : "";
       const pairEnd = sport === "Cricket" && index > 0 &&
         ((index - 1) % 2 === 1 || index === sportTeams.length - 1) ? "</div>" : "";
       return pairStart + '<section class="ppl-print-team-section' +
