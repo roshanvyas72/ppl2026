@@ -2587,10 +2587,13 @@ footer{display:block;padding:24px 18px 22px}
   body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"]>.ppl-print-team-section .ppl-print-roster-table td{
     padding:3px 4px!important
   }
-  /* Cricket roster: keep teams in fixed pairs, with each pair on its own A4 page. */
+  /* Keep the pair wrapper breakable: an unbreakable first pair can be
+     pushed below the report header and leave page 1 without team details.
+     Individual team sections remain unbroken, and each pair still ends
+     with a page break below. */
   body.printing-sport-roster .ppl-print-cricket-pair{
     display:block!important;margin:0!important;padding:0!important;
-    break-inside:avoid-page!important;page-break-inside:avoid!important
+    break-inside:auto!important;page-break-inside:auto!important
   }
   body.printing-sport-roster .ppl-print-cricket-pair:not(:last-child){
     break-after:page!important;page-break-after:always!important
