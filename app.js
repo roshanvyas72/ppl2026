@@ -3699,15 +3699,29 @@ function renderParganaObjectionRegister(data) {
     '</section>';
   }).join("");
 
+  const getRowReview = row => getParganaReviewDecision(row);
+  const hasSavedDecision = row => Boolean(getRowReview(row));
   const noObjectionCount = reviewCandidates.filter(row =>
-    getParganaReviewDecision(row)?.decision === "no_objection"
+    getRowReview(row)?.decision === "no_objection"
   ).length;
   const shortlistRows = getParganaObjectionShortlist(reviewCandidates);
-  const reviewedCount = reviewCandidates.filter(row => getParganaReviewDecision(row)).length;
+  const reviewedCount = reviewCandidates.filter(hasSavedDecision).length;
+  // Source buckets contain only cases that have not yet received a decision.
+  // Once reviewed, a case leaves its source bucket and appears under its
+  // decision bucket (No Objection / Committee).
+  const mismatchCount = reviewCandidates.filter(row =>
+    row._reviewCaseType === "pargana_mismatch" && !hasSavedDecision(row)
+  ).length;
+  const recordedCount = reviewCandidates.filter(row =>
+    row._kind === "saved" && row.source !== "automatic" && !hasSavedDecision(row)
+  ).length;
+  const unresolvedCount = reviewCandidates.filter(row =>
+    row._kind === "unresolved" && !hasSavedDecision(row)
+  ).length;
   const summaryFilters = [
-    ["mismatch",autoRows.length + savedAutoCount,"totalAuto"],
-    ["recorded",savedManualCount,"totalManual"],
-    ["unresolved",unresolved.length,"totalUnresolved"],
+    ["mismatch",mismatchCount,"totalAuto"],
+    ["recorded",recordedCount,"totalManual"],
+    ["unresolved",unresolvedCount,"totalUnresolved"],
     ["reviewed",reviewedCount,"totalReviewed"],
     ["no_objection",noObjectionCount,"totalNoObjection"],
     ["committee",shortlistRows.length,"totalAddedToObjection"]
@@ -3793,9 +3807,11 @@ function applyParganaObjectionFilter(filter = "all") {
     if (adminParganaObjectionActiveFilter === "all") return true;
     const kind = card.dataset.parganaKind || "";
     const decision = card.dataset.parganaReview || "unreviewed";
-    if (adminParganaObjectionActiveFilter === "mismatch") return kind === "mismatch";
-    if (adminParganaObjectionActiveFilter === "recorded") return kind === "recorded";
-    if (adminParganaObjectionActiveFilter === "unresolved") return kind === "unresolved";
+    // A saved committee decision removes the case from every source bucket.
+    const stillAwaitingDecision = card.dataset.parganaReviewed !== "yes";
+    if (adminParganaObjectionActiveFilter === "mismatch") return kind === "mismatch" && stillAwaitingDecision;
+    if (adminParganaObjectionActiveFilter === "recorded") return kind === "recorded" && stillAwaitingDecision;
+    if (adminParganaObjectionActiveFilter === "unresolved") return kind === "unresolved" && stillAwaitingDecision;
     if (adminParganaObjectionActiveFilter === "reviewed") return card.dataset.parganaReviewed === "yes";
     if (adminParganaObjectionActiveFilter === "no_objection") return decision === "no_objection";
     if (adminParganaObjectionActiveFilter === "committee") return card.dataset.parganaCommittee === "yes";
