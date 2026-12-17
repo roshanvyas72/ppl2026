@@ -3859,9 +3859,6 @@ function sportRosterPrintText(key, language = "hi") {
     village: ["गाँव", "Village"],
     player: ["खिलाड़ी", "Player"],
     father: ["पिता का नाम", "Father's name"],
-    role: ["भूमिका", "Role"],
-    captainRole: ["कप्तान", "Captain"],
-    playerRole: ["खिलाड़ी", "Player"],
     pending: ["खिलाड़ी सूची लंबित — अभी केवल कप्तान का विवरण उपलब्ध है।", "Player list pending — only the captain's details are currently available."],
     noRoster: ["खिलाड़ी सूची उपलब्ध नहीं है।", "Player list is not available."],
     pageNote: ["इस सूची में सभी पुष्ट टीमों के रिकॉर्ड हैं। कप्तान का मोबाइल नंबर शामिल है; अन्य खिलाड़ियों के मोबाइल नंबर शामिल नहीं हैं।", "This list contains all confirmed team records. The captain's mobile number is included; other players' mobile numbers are not included."],
@@ -3960,30 +3957,27 @@ function printAdminSportRoster(scope, language) {
         village: player.village,
         isCaptain: false
       }));
-      const visibleRoster = captainName
-        ? [{name:team.captain_name, father_name:team.captain_father_name, village:team.village, isCaptain:true}, ...roster]
-        : roster;
-      totalPlayers += visibleRoster.length;
+      // Captain details are already shown above; the player table lists only other squad members.
+      totalPlayers += roster.length + (captainName ? 1 : 0);
 
       const girlsRosterPending = sport === "Volleyball-Girls" && team.player_list_received === false;
-      const rows = visibleRoster.length
-        ? visibleRoster.map((player, playerIndex) =>
-            '<tr' + (player.isCaptain ? ' class="ppl-print-captain-row"' : '') + '>' +
+      const rows = roster.length
+        ? roster.map((player, playerIndex) =>
+            '<tr>' +
               '<td class="ppl-print-number">' + (playerIndex + 1) + '</td>' +
               '<td><strong>' + escapeHtml(directoryPrintText(player.name || "—", language, translationRows)) + '</strong></td>' +
               '<td>' + escapeHtml(directoryPrintText(player.father_name || "—", language, translationRows)) + '</td>' +
               '<td>' + escapeHtml(directoryPrintText(player.village || "—", language, translationRows)) + '</td>' +
-              '<td>' + escapeHtml(sportRosterPrintText(player.isCaptain ? "captainRole" : "playerRole", language)) + '</td>' +
             '</tr>'
           ).join("")
-        : '<tr><td colspan="5">' + escapeHtml(sportRosterPrintText("noRoster", language)) + '</td></tr>';
+        : '<tr><td colspan="4">' + escapeHtml(sportRosterPrintText("noRoster", language)) + '</td></tr>';
 
       return '<section class="ppl-print-team-section">' +
         '<div class="ppl-print-team-heading"><div><span>' +
         escapeHtml(sportRosterDisplaySport(sport, language)) + ' · ' +
         escapeHtml((language === "hi" ? "टीम" : "Team") + " " + (index + 1)) +
         '</span><h2>' + escapeHtml(directoryPrintText(team.team_name || "—", language, translationRows)) + '</h2></div>' +
-        '<strong>' + visibleRoster.length + '</strong></div>' +
+        '<strong>' + (roster.length + (captainName ? 1 : 0)) + '</strong></div>' +
         '<div class="ppl-print-captain-details">' +
           '<div class="ppl-print-captain-detail ppl-print-captain-name"><span>' +
             escapeHtml(sportRosterPrintText("captain", language)) + '</span><strong>' +
@@ -4004,7 +3998,6 @@ function printAdminSportRoster(scope, language) {
         '<th>' + escapeHtml(sportRosterPrintText("player", language)) + '</th>' +
         '<th>' + escapeHtml(sportRosterPrintText("father", language)) + '</th>' +
         '<th>' + escapeHtml(sportRosterPrintText("village", language)) + '</th>' +
-        '<th>' + escapeHtml(sportRosterPrintText("role", language)) + '</th>' +
         '</tr></thead><tbody>' + rows + '</tbody></table></section>';
     }).join("");
 
