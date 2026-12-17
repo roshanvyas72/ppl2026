@@ -3976,7 +3976,19 @@ function printAdminSportRoster(scope, language) {
           ).join("")
         : '<tr><td colspan="' + (showPlayerMobile ? "5" : "4") + '">' + escapeHtml(sportRosterPrintText("noRoster", language)) + '</td></tr>';
 
-      const pairStart = sport === "Cricket" && index % 2 === 0 ? '<div class="ppl-print-cricket-pair">' : "";
+      const isCricketPairStart = sport === "Cricket" && index % 2 === 0;
+      const pairPlayerCount = isCricketPairStart
+        ? sportTeams.slice(index, index + 2).reduce((count, pairTeam) => {
+            const pairRosterCount = (playersByTeam.get(String(pairTeam.id)) || []).length;
+            return count + pairRosterCount + (String(pairTeam.captain_name || "").trim() ? 1 : 0);
+          }, 0)
+        : 0;
+      const pairClasses = [
+        "ppl-print-cricket-pair",
+        isCricketPairStart && index === 0 ? "ppl-print-cricket-pair--first" : "",
+        isCricketPairStart && pairPlayerCount >= 32 ? "ppl-print-cricket-pair--dense" : ""
+      ].filter(Boolean).join(" ");
+      const pairStart = isCricketPairStart ? '<div class="' + pairClasses + '">' : "";
       const pairEnd = sport === "Cricket" && (index % 2 === 1 || index === sportTeams.length - 1) ? "</div>" : "";
       return pairStart + '<section class="ppl-print-team-section">' +
         '<div class="ppl-print-team-heading"><div><span>' +
@@ -4030,7 +4042,7 @@ function printAdminSportRoster(scope, language) {
   $("#pplSportRosterPrintRoot")?.remove();
   const printRoot = document.createElement("div");
   printRoot.id = "pplSportRosterPrintRoot";
-  printRoot.className = "ppl-sport-roster-print-root";
+  printRoot.className = "ppl-sport-roster-print-root" + (scope === "Cricket" ? " ppl-print-cricket-report" : "");
   printRoot.innerHTML =
     '<header class="ppl-print-report-head"><div class="ppl-print-brand">' +
     '<img src="assets/ppl-2026-logo.webp" alt="PPL 2026">' +
