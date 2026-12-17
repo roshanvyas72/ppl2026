@@ -2599,7 +2599,7 @@ footer{display:block;padding:24px 18px 22px}
     break-after:page!important;page-break-after:always!important
   }
   body.printing-sport-roster .ppl-print-cricket-pair>.ppl-print-team-section{
-    margin:0 0 8px!important;padding:6px!important;
+    margin:0 0 12px!important;padding:7px!important;
     break-inside:avoid-page!important;page-break-inside:avoid!important
   }
   body.printing-sport-roster .ppl-print-cricket-pair>.ppl-print-team-section:last-child{
@@ -2618,11 +2618,11 @@ footer{display:block;padding:24px 18px 22px}
   /* Cricket has one additional player-mobile column; keep the five columns
      compact so the two-team page layout remains usable on A4. */
   body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table{
-    font-size:7pt!important
+    font-size:7.5pt!important
   }
   body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table th,
   body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table td{
-    padding:2px 3px!important
+    padding:3px 4px!important
   }
   body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table th:nth-child(1),
   body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table td:nth-child(1){width:5%!important;text-align:center!important}
