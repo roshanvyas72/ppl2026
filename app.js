@@ -3898,13 +3898,27 @@ function printAdminSportRoster(scope, language) {
   const selectedSports = scope === "all" ? allowedSports : allowedSports.filter(sport => sport === scope);
   if (!selectedSports.length || !["hi", "en"].includes(language)) return;
 
+  // Sort by the name exactly as it will be printed: English A–Z in English,
+  // and Hindi varnamala in Hindi. This uses saved Hindi/English translations
+  // instead of sorting the underlying source name for both PDF languages.
+  const translationRows = new Map(
+    adminTranslations.map(item => [normalizeDirectoryText(item.source_text), item])
+  );
+  const teamNameCollator = new Intl.Collator(
+    language === "hi" ? "hi-IN" : "en-IN",
+    { usage:"sort", sensitivity:"base", numeric:true }
+  );
+
   // The Admin export is the source of truth here: print every confirmed team
   // in the chosen sport scope, not just teams currently present in the public list.
   const teams = adminDirectoryTeams
     .filter(team => team.status === "Confirmed" && selectedSports.includes(team.sport))
     .sort((a, b) => {
       const sportOrder = selectedSports.indexOf(a.sport) - selectedSports.indexOf(b.sport);
-      return sportOrder || String(a.team_name || "").localeCompare(String(b.team_name || ""), language === "hi" ? "hi" : "en");
+      if (sportOrder) return sportOrder;
+      const aDisplayName = directoryPrintText(a.team_name || "", language, translationRows);
+      const bDisplayName = directoryPrintText(b.team_name || "", language, translationRows);
+      return teamNameCollator.compare(aDisplayName, bDisplayName);
     });
 
   if (!teams.length) {
@@ -3924,9 +3938,6 @@ function printAdminSportRoster(scope, language) {
     playersByTeam.get(teamId).push(player);
   });
 
-  const translationRows = new Map(
-    adminTranslations.map(item => [normalizeDirectoryText(item.source_text), item])
-  );
   const relevantValues = [];
   teams.forEach(team => relevantValues.push(
     team.team_name, team.captain_name, team.captain_father_name, team.village
