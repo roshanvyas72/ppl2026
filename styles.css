@@ -2546,6 +2546,13 @@ footer{display:block;padding:24px 18px 22px}
     border:1px solid #9ca3af!important;background:#e9edf2!important;color:#111!important;
     font-size:12pt!important;break-after:avoid!important;page-break-after:avoid!important
   }
+  /* Volleyball and Shooting Ball roster reports are paginated in pairs. */
+  body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"][data-start-new-page="true"]{
+    break-before:page!important;page-break-before:always!important
+  }
+  body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"]>.ppl-print-team-section:nth-of-type(2n+1):not(:first-of-type){
+    break-before:page!important;page-break-before:always!important
+  }
   body.printing-sport-roster .ppl-print-translation-note{
     margin:5px 0 0!important;font-size:7pt!important;color:#555!important
   }
