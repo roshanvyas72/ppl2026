@@ -3423,8 +3423,13 @@ function getParganaRosterRecordByKey(key) {
 }
 
 function parganaReviewRecordKey(record) {
-  return record.record_type + ":" + String(record.team_id || "") + ":" +
-    (record.record_type === "player" ? String(record.player_id || "") : "captain");
+  // Live rows use stable team/player UUIDs. Historical objection snapshots can
+  // outlive deleted roster rows, so use the saved objection id as a fallback.
+  const teamKey = String(record.team_id || "snapshot");
+  const personKey = record.record_type === "player"
+    ? String(record.player_id || ("snapshot-" + String(record.id || "unknown")))
+    : (record.team_id ? "captain" : ("snapshot-" + String(record.id || "captain")));
+  return record.record_type + ":" + teamKey + ":" + personKey;
 }
 
 function getParganaReviewDecision(record) {
