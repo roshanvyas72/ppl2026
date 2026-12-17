@@ -2527,30 +2527,28 @@ footer{display:block;padding:24px 18px 22px}
   }
   body.printing-sport-roster>#pplSportRosterPrintRoot *{visibility:visible!important;box-sizing:border-box!important}
   body.printing-sport-roster .ppl-print-report-head{
-    display:block!important;margin:0 0 12px!important;padding:0 0 9px!important;
+    display:block!important;margin:0 0 8px!important;padding:0 0 6px!important;
     border-bottom:2px solid #1e293b!important;break-after:avoid!important;page-break-after:avoid!important
   }
   body.printing-sport-roster .ppl-print-brand{
     display:flex!important;align-items:center!important;gap:12px!important
   }
-  body.printing-sport-roster .ppl-print-brand img{display:block!important;width:58px!important;height:58px!important;object-fit:contain!important}
-  body.printing-sport-roster .ppl-print-brand h1{margin:0 0 5px!important;font-size:16pt!important;line-height:1.25!important;color:#111!important}
-  body.printing-sport-roster .ppl-print-brand p{margin:2px 0!important;font-size:8.5pt!important;color:#333!important}
-  body.printing-sport-roster .ppl-print-report-note{margin:8px 0 0!important;font-size:7.5pt!important;color:#555!important}
+  body.printing-sport-roster .ppl-print-brand img{display:block!important;width:44px!important;height:44px!important;object-fit:contain!important}
+  body.printing-sport-roster .ppl-print-brand h1{margin:0 0 5px!important;font-size:14pt!important;line-height:1.2!important;color:#111!important}
+  body.printing-sport-roster .ppl-print-brand p{margin:1px 0!important;font-size:7.5pt!important;color:#333!important}
+  body.printing-sport-roster .ppl-print-report-note{margin:5px 0 0!important;font-size:7pt!important;color:#555!important}
   body.printing-sport-roster .ppl-print-team-list{display:block!important}
   body.printing-sport-roster .ppl-print-sport-group{
     display:block!important;margin:0 0 14px!important;break-inside:auto!important;page-break-inside:auto!important
   }
   body.printing-sport-roster .ppl-print-sport-group>h2{
-    display:block!important;margin:0 0 8px!important;padding:7px 9px!important;
+    display:block!important;margin:0 0 5px!important;padding:5px 8px!important;
     border:1px solid #9ca3af!important;background:#e9edf2!important;color:#111!important;
     font-size:12pt!important;break-after:avoid!important;page-break-after:avoid!important
   }
-  /* Volleyball and Shooting Ball roster reports are paginated in pairs. */
+  /* Keep each Volleyball/Shooting Ball section together, but let the next team
+     use the remaining page space instead of forcing a new page after every pair. */
   body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"][data-start-new-page="true"]{
-    break-before:page!important;page-break-before:always!important
-  }
-  body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"]>.ppl-print-team-section:nth-of-type(2n+1):not(:first-of-type){
     break-before:page!important;page-break-before:always!important
   }
   body.printing-sport-roster .ppl-print-translation-note{
@@ -2560,6 +2558,20 @@ footer{display:block;padding:24px 18px 22px}
     display:block!important;margin:0 0 12px!important;padding:8px!important;
     border:1px solid #b8c0ca!important;border-radius:5px!important;background:#fff!important;
     break-inside:avoid-page!important;page-break-inside:avoid!important
+  }
+  /* Compact two-team sport cards to make better use of A4 page height. */
+  body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"]>.ppl-print-team-section{
+    margin:0 0 7px!important;padding:6px!important
+  }
+  body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"]>.ppl-print-team-section .ppl-print-captain-details{
+    gap:4px 9px!important;margin:6px 0 5px!important;padding:6px 8px!important
+  }
+  body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"]>.ppl-print-team-section .ppl-print-roster-table{
+    margin:3px 0 0!important;font-size:7.5pt!important
+  }
+  body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"]>.ppl-print-team-section .ppl-print-roster-table th,
+  body.printing-sport-roster .ppl-print-sport-group[data-two-teams-per-page="true"]>.ppl-print-team-section .ppl-print-roster-table td{
+    padding:3px 4px!important
   }
   body.printing-sport-roster .ppl-print-team-heading{
     display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
