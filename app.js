@@ -4132,6 +4132,8 @@ function prefillParganaObjectionPlayer(key) {
   if (!record) return;
   const selectKey = record.record_type + ":" + record.team_id +
     (record.record_type === "player" ? ":" + record.player_id : "");
+  const searchField = $("#parganaObjectionPlayerSearch");
+  if (searchField) searchField.value = "";
   renderParganaObjectionPlayerOptions(selectKey);
   $("#parganaObjectionCategory").value = "wrong_team_village";
   $("#parganaObjectionReason")?.focus();
