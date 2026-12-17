@@ -2561,7 +2561,27 @@ footer{display:block;padding:24px 18px 22px}
   body.printing-sport-roster .ppl-print-team-heading span{display:block!important;font-size:7pt!important;font-weight:700!important;color:#475569!important}
   body.printing-sport-roster .ppl-print-team-heading h2{margin:2px 0 0!important;font-size:12pt!important;line-height:1.25!important;color:#111!important}
   body.printing-sport-roster .ppl-print-team-heading>strong{font-size:10pt!important;color:#111!important}
-  body.printing-sport-roster .ppl-print-team-meta{margin:5px 0!important;font-size:8pt!important;color:#333!important}
+  body.printing-sport-roster .ppl-print-captain-details{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:7px 12px!important;margin:9px 0 7px!important;padding:9px 10px!important;
+    border:1px solid #9ca9b8!important;border-radius:4px!important;background:#f2f5f8!important;
+    break-inside:avoid!important;page-break-inside:avoid!important
+  }
+  body.printing-sport-roster .ppl-print-captain-detail{
+    display:grid!important;grid-template-columns:1fr!important;gap:2px!important;min-width:0!important
+  }
+  body.printing-sport-roster .ppl-print-captain-detail>span{
+    display:block!important;font-size:8pt!important;line-height:1.2!important;font-weight:800!important;color:#435166!important
+  }
+  body.printing-sport-roster .ppl-print-captain-detail>strong{
+    display:block!important;font-size:10.5pt!important;line-height:1.35!important;font-weight:800!important;
+    color:#111!important;overflow-wrap:anywhere!important
+  }
+  body.printing-sport-roster .ppl-print-captain-name>strong,
+  body.printing-sport-roster .ppl-print-captain-phone>strong{font-size:11.5pt!important}
+  body.printing-sport-roster .ppl-print-captain-phone{
+    padding:4px 7px!important;border-left:3px solid #536b86!important;background:#e8eef5!important
+  }
   body.printing-sport-roster .ppl-print-pending{margin:5px 0!important;padding:4px 6px!important;border:1px solid #c7a96b!important;background:#fff8e8!important;font-size:7.5pt!important;color:#664b18!important}
   body.printing-sport-roster .ppl-print-roster-table{
     display:table!important;width:100%!important;margin:5px 0 0!important;border-collapse:collapse!important;
