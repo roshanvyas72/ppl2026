@@ -3351,10 +3351,10 @@ function getParganaRosterRecords() {
       record_type:"player",
       player_id:String(player.id),
       team_id:String(team.id),
-      name:player.name || "",
-      father_name:player.father_name || "",
-      village:player.village || "",
-      mobile:player.mobile || "",
+      name:player.name || player.player_name || "",
+      father_name:player.father_name || player.player_father_name || "",
+      village:player.village || player.player_village || "",
+      mobile:player.mobile || player.player_mobile || "",
       team_name:player.team_name || team.team_name || "",
       team_village:team.village || "",
       sport:player.sport || team.sport || "",
@@ -3593,7 +3593,7 @@ function renderParganaObjectionCase(record, kind) {
 
   return '<article class="pargana-objection-case ' +
       (isUnresolved ? "is-unresolved" : (isAuto || isSavedAuto) ? "is-automatic" : "is-manual") + '">' +
-    '<div class="pargana-objection-case-head"><div><strong>' + escapeHtml(record.name || "—") +
+    '<div class="pargana-objection-case-head"><div><strong>' + escapeHtml(record.name || record.player_name || "—") +
       '</strong><span class="pargana-objection-role">' + escapeHtml(role) + '</span></div>' +
       '<span class="pargana-objection-case-type">' + escapeHtml(heading) + '</span></div>' +
     '<div class="pargana-objection-facts">' +
@@ -3794,9 +3794,7 @@ async function saveManualParganaObjection(event) {
   const record = getParganaRosterRecordByKey(select?.value || "");
   if (!record || !reason?.value.trim()) {
     if (feedback) {
-      feedback.textContent = currentLanguage === "hi"
-        ? "खिलाड़ी और आपत्ति का कारण चुनें।"
-        : "Select a player and enter the objection reason.";
+      feedback.textContent = "सदस्य चुनें और मामले का विवरण हिंदी में लिखें।";
       feedback.classList.add("error");
     }
     return;
@@ -3832,7 +3830,7 @@ async function saveManualParganaObjection(event) {
     await buildParganaObjectionRegister();
   } catch(error) {
     if (feedback) {
-      feedback.textContent = (currentLanguage === "hi" ? "आपत्ति सेव नहीं हुई: " : "Could not save objection: ") + (error?.message || "");
+      feedback.textContent = "मामला सेव नहीं हुआ: " + (error?.message || "");
       feedback.classList.add("error");
     }
   } finally {
@@ -3885,7 +3883,7 @@ async function recordAutomaticParganaObjection(key) {
   } catch(error) {
     const message = $("#adminParganaObjectionMessage");
     if (message) {
-      message.textContent = (currentLanguage === "hi" ? "आपत्ति दर्ज नहीं हुई: " : "Could not record objection: ") + (error?.message || "");
+      message.textContent = "स्वचालित मामला दर्ज नहीं हुआ: " + (error?.message || "");
       message.classList.add("error");
     }
   }
@@ -3976,7 +3974,7 @@ async function saveParganaObjectionDecision(button) {
   } catch(error) {
     const message = $("#adminParganaObjectionMessage");
     if (message) {
-      message.textContent = (currentLanguage === "hi" ? "निर्णय सेव नहीं हुआ: " : "Could not save decision: ") + (error?.message || "");
+      message.textContent = "कमेटी का निर्णय सेव नहीं हुआ: " + (error?.message || "");
       message.classList.add("error");
     }
     setBusy(button,false);
