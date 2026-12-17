@@ -2485,3 +2485,81 @@ footer{display:block;padding:24px 18px 22px}
   body.printing-pargana-objection-register [data-prefill-pargana-player]{display:none!important}
   body.printing-pargana-objection-register .pargana-objection-unresolved>summary{margin-bottom:8px}
 }
+
+
+/* Per-sport printable roster reports */
+.sport-roster-print-toolbar{
+  display:grid;gap:9px;margin:12px 0 18px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff)
+}
+.sport-roster-print-label{font-size:13px;font-weight:900;color:var(--ink)}
+.sport-roster-print-actions{display:flex;flex-wrap:wrap;gap:8px}
+.sport-roster-print-actions button{min-height:36px}
+.sport-roster-print-toolbar>small{font-size:11px;line-height:1.5;color:var(--muted)}
+.ppl-sport-roster-print-root{display:none}
+@media(max-width:680px){
+  .sport-roster-print-actions{display:grid;grid-template-columns:1fr 1fr}
+  .sport-roster-print-actions button{width:100%;min-height:42px;padding:7px;font-size:11px}
+}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  body.printing-sport-roster{
+    display:block!important;margin:0!important;padding:0!important;min-height:0!important;
+    height:auto!important;overflow:visible!important;background:#fff!important
+  }
+  body.printing-sport-roster>*:not(#pplSportRosterPrintRoot){
+    display:none!important;visibility:hidden!important
+  }
+  body.printing-sport-roster>#pplSportRosterPrintRoot{
+    display:block!important;position:static!important;width:100%!important;max-width:none!important;
+    height:auto!important;min-height:0!important;margin:0!important;padding:0!important;
+    overflow:visible!important;background:#fff!important;color:#111!important;visibility:visible!important;
+    font-family:Arial,"Noto Sans Devanagari",sans-serif!important;font-size:9pt!important
+  }
+  body.printing-sport-roster>#pplSportRosterPrintRoot *{visibility:visible!important;box-sizing:border-box!important}
+  body.printing-sport-roster .ppl-print-report-head{
+    display:block!important;margin:0 0 12px!important;padding:0 0 9px!important;
+    border-bottom:2px solid #1e293b!important;break-after:avoid!important;page-break-after:avoid!important
+  }
+  body.printing-sport-roster .ppl-print-brand{
+    display:flex!important;align-items:center!important;gap:12px!important
+  }
+  body.printing-sport-roster .ppl-print-brand img{display:block!important;width:58px!important;height:58px!important;object-fit:contain!important}
+  body.printing-sport-roster .ppl-print-brand h1{margin:0 0 5px!important;font-size:16pt!important;line-height:1.25!important;color:#111!important}
+  body.printing-sport-roster .ppl-print-brand p{margin:2px 0!important;font-size:8.5pt!important;color:#333!important}
+  body.printing-sport-roster .ppl-print-report-note{margin:8px 0 0!important;font-size:7.5pt!important;color:#555!important}
+  body.printing-sport-roster .ppl-print-team-list{display:block!important}
+  body.printing-sport-roster .ppl-print-team-section{
+    display:block!important;margin:0 0 12px!important;padding:8px!important;
+    border:1px solid #b8c0ca!important;border-radius:5px!important;background:#fff!important;
+    break-inside:avoid-page!important;page-break-inside:avoid!important
+  }
+  body.printing-sport-roster .ppl-print-team-heading{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+    padding:0 0 5px!important;border-bottom:1px solid #d6dbe1!important
+  }
+  body.printing-sport-roster .ppl-print-team-heading span{display:block!important;font-size:7pt!important;font-weight:700!important;color:#475569!important}
+  body.printing-sport-roster .ppl-print-team-heading h2{margin:2px 0 0!important;font-size:12pt!important;line-height:1.25!important;color:#111!important}
+  body.printing-sport-roster .ppl-print-team-heading>strong{font-size:10pt!important;color:#111!important}
+  body.printing-sport-roster .ppl-print-team-meta{margin:5px 0!important;font-size:8pt!important;color:#333!important}
+  body.printing-sport-roster .ppl-print-pending{margin:5px 0!important;padding:4px 6px!important;border:1px solid #c7a96b!important;background:#fff8e8!important;font-size:7.5pt!important;color:#664b18!important}
+  body.printing-sport-roster .ppl-print-roster-table{
+    display:table!important;width:100%!important;margin:5px 0 0!important;border-collapse:collapse!important;
+    table-layout:fixed!important;font-size:8pt!important
+  }
+  body.printing-sport-roster .ppl-print-roster-table thead{display:table-header-group!important}
+  body.printing-sport-roster .ppl-print-roster-table tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  body.printing-sport-roster .ppl-print-roster-table th,
+  body.printing-sport-roster .ppl-print-roster-table td{
+    padding:4px 5px!important;border:1px solid #cbd2da!important;text-align:left!important;
+    vertical-align:top!important;overflow-wrap:anywhere!important;color:#111!important
+  }
+  body.printing-sport-roster .ppl-print-roster-table th{background:#edf1f5!important;font-weight:800!important}
+  body.printing-sport-roster .ppl-print-roster-table th:nth-child(1),
+  body.printing-sport-roster .ppl-print-roster-table td:nth-child(1){width:7%!important;text-align:center!important}
+  body.printing-sport-roster .ppl-print-roster-table th:nth-child(2){width:27%!important}
+  body.printing-sport-roster .ppl-print-roster-table th:nth-child(3){width:25%!important}
+  body.printing-sport-roster .ppl-print-roster-table th:nth-child(4){width:23%!important}
+  body.printing-sport-roster .ppl-print-roster-table th:nth-child(5){width:18%!important}
+  body.printing-sport-roster .ppl-print-captain-row{background:#f7f9fb!important}
+}
