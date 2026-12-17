@@ -3972,7 +3972,9 @@ function printAdminSportRoster(scope, language) {
           ).join("")
         : '<tr><td colspan="4">' + escapeHtml(sportRosterPrintText("noRoster", language)) + '</td></tr>';
 
-      return '<section class="ppl-print-team-section">' +
+      const pairStart = sport === "Cricket" && index % 2 === 0 ? '<div class="ppl-print-cricket-pair">' : "";
+      const pairEnd = sport === "Cricket" && (index % 2 === 1 || index === sportTeams.length - 1) ? "</div>" : "";
+      return pairStart + '<section class="ppl-print-team-section">' +
         '<div class="ppl-print-team-heading"><div><span>' +
         escapeHtml(sportRosterDisplaySport(sport, language)) + ' · ' +
         escapeHtml((language === "hi" ? "टीम" : "Team") + " " + (index + 1)) +
