@@ -2615,6 +2615,27 @@ footer{display:block;padding:24px 18px 22px}
   body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-roster-table td{
     padding:3px 4px!important
   }
+  /* Cricket has one additional player-mobile column; keep the five columns
+     compact so the two-team page layout remains usable on A4. */
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table{
+    font-size:7pt!important
+  }
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table th,
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table td{
+    padding:2px 3px!important
+  }
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table th:nth-child(1),
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table td:nth-child(1){width:5%!important;text-align:center!important}
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table th:nth-child(2),
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table td:nth-child(2){width:24%!important}
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table th:nth-child(3),
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table td:nth-child(3){width:24%!important}
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table th:nth-child(4),
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table td:nth-child(4){width:19%!important}
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table th:nth-child(5),
+  body.printing-sport-roster .ppl-print-cricket-pair .ppl-print-cricket-roster-table td:nth-child(5){
+    width:28%!important;white-space:nowrap!important
+  }
   body.printing-sport-roster .ppl-print-team-heading{
     display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
     padding:0 0 5px!important;border-bottom:1px solid #d6dbe1!important
