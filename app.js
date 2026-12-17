@@ -4002,10 +4002,8 @@ function printAdminSportRoster(scope, language) {
     }).join("");
 
     const twoTeamsPerPage = sport === "Volleyball" || sport === "Shooting Ball";
-    const startOnNewPage = twoTeamsPerPage && scope === "all";
     return '<section class="ppl-print-sport-group"' +
-      (twoTeamsPerPage ? ' data-two-teams-per-page="true"' : '') +
-      (startOnNewPage ? ' data-start-new-page="true"' : '') + '><h2>' +
+      (twoTeamsPerPage ? ' data-two-teams-per-page="true"' : '') + '><h2>' +
       escapeHtml(sportRosterDisplaySport(sport, language)) + ' · ' + sportTeams.length +
       '</h2>' + teamSections + '</section>';
   }).join("");
