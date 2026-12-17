@@ -2444,7 +2444,44 @@ footer{display:block;padding:24px 18px 22px}
 .pargana-objection-unresolved{display:grid;gap:8px;padding:10px;border:1px dashed #c7b8db;border-radius:9px;background:#fcfaff}
 .pargana-objection-unresolved>summary{cursor:pointer;color:#644b85;font-size:12px;font-weight:900}
 .pargana-objection-empty{margin:0;padding:10px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:11px}
-.ppl-pargana-print-root{display:none}
+.pargana-objection-review-actions{
+  display:grid;grid-template-columns:minmax(170px,1fr) auto;align-items:center;gap:10px;
+  padding:9px 10px;border:1px solid #d8e0e8;border-radius:8px;background:#f8fafc
+}
+.pargana-objection-review-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pargana-objection-review-heading strong{font-size:11px;color:var(--ink)}
+.pargana-objection-review-state{
+  display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;
+  background:#edf2f7;color:#475569;font-size:10px;font-weight:900
+}
+.pargana-objection-review-state.no_objection{background:#e8f4ec;color:#24623c}
+.pargana-objection-review-state.add_to_objection{background:#fff1d6;color:#81540a}
+.pargana-objection-review-buttons{display:flex;gap:7px;flex-wrap:wrap}
+.pargana-objection-review-buttons button{min-height:34px}
+.pargana-objection-review-buttons button.is-selected{box-shadow:inset 0 0 0 2px currentColor;font-weight:900}
+.pargana-objection-shortlist-print{display:none}
+.pargana-objection-shortlist-head{
+  display:grid;gap:6px;margin-bottom:12px;padding-bottom:9px;border-bottom:2px solid #1f2937
+}
+.pargana-objection-shortlist-head>div{font-size:9px;font-weight:900;letter-spacing:.12em;color:#9a762d}
+.pargana-objection-shortlist-head h1{margin:0;font-size:17pt;color:#111}
+.pargana-objection-shortlist-head p{margin:0;font-size:9pt;color:#444}
+.pargana-objection-shortlist-head small{font-size:8pt;color:#555}
+.pargana-objection-shortlist-sport{display:grid;gap:7px;margin-bottom:12px}
+.pargana-objection-shortlist-sport>header{
+  display:flex;justify-content:space-between;gap:8px;padding:7px 9px;
+  border:1px solid #9ca3af;background:#e9edf2;color:#111
+}
+.pargana-objection-shortlist-sport>header h2{margin:0;font-size:12pt}
+.pargana-objection-shortlist-card{
+  display:grid;gap:4px;padding:8px;border:1px solid #b8c0ca;border-radius:5px;
+  background:#fff;break-inside:avoid;page-break-inside:avoid;font-size:8.5pt;color:#111
+}
+.pargana-objection-shortlist-card>header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pargana-objection-shortlist-card>header strong{font-size:11pt}
+.pargana-objection-shortlist-card>header span{font-size:8pt;font-weight:800;color:#475569}
+.pargana-objection-shortlist-card>div{line-height:1.4;overflow-wrap:anywhere}
+.ppl-pargana-print-root,.ppl-pargana-shortlist-print-root{display:none}
 @media(max-width:680px){
   .admin-pargana-objection-toolbar{display:grid;grid-template-columns:1fr}
   .admin-pargana-objection-toolbar button{width:100%}
@@ -2493,9 +2530,45 @@ footer{display:block;padding:24px 18px 22px}
     break-inside:avoid!important;page-break-inside:avoid!important
   }
   body.printing-pargana-objection-register .pargana-objection-decision-tools,
+  body.printing-pargana-objection-register .pargana-objection-review-actions,
   body.printing-pargana-objection-register [data-record-pargana-auto],
   body.printing-pargana-objection-register [data-prefill-pargana-player]{display:none!important}
   body.printing-pargana-objection-register .pargana-objection-unresolved>summary{margin-bottom:8px}
+}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  body.printing-pargana-objection-shortlist{
+    display:block!important;margin:0!important;padding:0!important;min-height:0!important;
+    height:auto!important;overflow:visible!important;background:#fff!important
+  }
+  body.printing-pargana-objection-shortlist>*:not(#pplParganaShortlistPrintRoot){
+    display:none!important;visibility:hidden!important
+  }
+  body.printing-pargana-objection-shortlist>#pplParganaShortlistPrintRoot{
+    display:block!important;position:static!important;width:100%!important;max-width:none!important;
+    height:auto!important;min-height:0!important;margin:0!important;padding:0!important;
+    overflow:visible!important;background:#fff!important;color:#111!important;visibility:visible!important;
+    font-family:Arial,"Noto Sans Devanagari",sans-serif!important
+  }
+  body.printing-pargana-objection-shortlist>#pplParganaShortlistPrintRoot *{
+    visibility:visible!important;box-sizing:border-box!important
+  }
+  body.printing-pargana-objection-shortlist .pargana-objection-shortlist-print{
+    display:block!important;width:100%!important;margin:0!important;padding:0!important
+  }
+  body.printing-pargana-objection-shortlist .pargana-objection-shortlist-head{
+    margin:0 0 10px!important;padding:0 0 8px!important;border-bottom:2px solid #1f2937!important
+  }
+  body.printing-pargana-objection-shortlist .pargana-objection-shortlist-sport{
+    display:block!important;margin:0 0 12px!important;break-inside:auto!important;page-break-inside:auto!important
+  }
+  body.printing-pargana-objection-shortlist .pargana-objection-shortlist-sport>header{
+    display:flex!important;margin:0 0 6px!important;background:#e9edf2!important;color:#111!important
+  }
+  body.printing-pargana-objection-shortlist .pargana-objection-shortlist-card{
+    display:block!important;margin:0 0 8px!important;padding:8px!important;background:#fff!important;
+    break-inside:avoid!important;page-break-inside:avoid!important
+  }
 }
 
 
