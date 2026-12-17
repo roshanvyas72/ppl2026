@@ -2563,3 +2563,17 @@ footer{display:block;padding:24px 18px 22px}
   body.printing-sport-roster .ppl-print-roster-table th:nth-child(5){width:18%!important}
   body.printing-sport-roster .ppl-print-captain-row{background:#f7f9fb!important}
 }
+
+
+/* Explicit PDF actions inside public team/player directory views */
+.team-directory-pdf-action{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin:10px 0;padding:12px 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--surface,#fff)
+}
+.team-directory-pdf-action button{min-height:40px}
+.team-directory-pdf-action small{flex:1 1 260px;min-width:0;font-size:11px;line-height:1.5;color:var(--muted)}
+@media(max-width:680px){
+  .team-directory-pdf-action{display:grid;grid-template-columns:1fr}
+  .team-directory-pdf-action button{width:100%;min-height:44px}
+}
