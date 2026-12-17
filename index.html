@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="PPL-2026">
 <link rel="apple-touch-icon" href="/assets/ppl-2026-logo.webp">
 <title>PPL-2026 | पुष्करणा प्रीमियर लीग 2026</title>
-<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261217-admin-pdf-language-v2">
+<link rel="icon" type="image/webp" href="assets/ppl-2026-logo.webp"><link rel="stylesheet" href="styles.css?v=20261217-admin-pdf-captain-v3">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#home" data-view="home" aria-label="PPL 2026 home"><img class="brandmark-image" src="assets/ppl-2026-logo.webp" alt="PPL-2026 official logo" width="56" height="56" decoding="async"><span><strong>PPL-2026</strong><small>पुष्करणा प्रीमियर लीग 2026</small></span></a><nav id="nav" aria-label="Main navigation"><button type="button" data-view="home" class="navbtn active">Overview</button><button type="button" data-view="teams" class="navbtn">Teams</button><button type="button" data-view="fixtures" class="navbtn">Fixtures</button><button type="button" data-view="results" class="navbtn">Results</button><button type="button" id="cricheroesNavLink" class="navbtn cricheroes-nav-link" data-view="cricketLive" aria-label="Open CricHeroes cricket live centre">🏏 क्रिकेट लाइव</button><button type="button" data-view="register" class="navbtn navbtn-register">टीम पंजीकृत करें</button></nav><div class="topbar-actions"><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch to English">English</button><button type="button" id="organiserSessionButton" class="organiser-entry" aria-label="आयोजक लॉगिन">आयोजक लॉगिन</button></div></header>
@@ -275,7 +275,7 @@
     </label>
     <button type="button" id="adminGenerateSportRosterPdf" class="primary">📄 Print team & player list / PDF प्रिंट करें</button>
   </div>
-  <small>PDF खुलने के बाद Print dialog में Destination / Printer → Save as PDF चुनें और Save दबाएँ। रिपोर्ट में कप्तान सहित खिलाड़ी विवरण रहेगा; मोबाइल नंबर शामिल नहीं होंगे।</small>
+  <small>PDF में कप्तान का मोबाइल नंबर भी रहेगा; अन्य खिलाड़ियों के मोबाइल नंबर शामिल नहीं होंगे। PDF खुलने के बाद Print dialog में Destination / Printer → Save as PDF चुनें और Save दबाएँ।</small>
   <p id="adminSportRosterPdfFeedback" class="message" aria-live="polite"></p>
 </section>
 <section id="adminQueueSummary" class="admin-queue-summary" aria-labelledby="adminQueueTitle"><div class="admin-queue-summary-head"><div><h3 id="adminQueueTitle">रजिस्ट्रेशन की स्थिति और लंबित काम</h3><p id="adminQueueIntro" class="muted">किसी काउंट पर टैप करके संबंधित टीमों की सूची देखें।</p></div><span id="adminNeedsAttention" class="admin-needs-attention" aria-live="polite"></span></div><div id="adminQueueGrid" class="admin-queue-grid"></div></section>
@@ -638,5 +638,5 @@
   </section>
 </div>
 <div id="modal" class="modal" hidden><div class="modalbox"><button type="button" id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button type="button" id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261217-admin-pdf-language-v2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261217-admin-pdf-captain-v3"></script>
 </body></html>
