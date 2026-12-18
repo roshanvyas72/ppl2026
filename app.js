@@ -469,6 +469,7 @@ const LANGUAGE_TEXT = {
     adminDuplicateScanTranslationNote:"हिन्दी और English के नाम पहले से उपलब्ध रूपांतरणों के आधार पर भी मिलाए गए हैं। जहाँ रूपांतरण उपलब्ध नहीं है, वहाँ मूल नाम की तुलना की गई है।",
     adminDuplicateReasonNameFatherVillage:"समान नाम + पिता का नाम + गाँव", adminDuplicateReasonNameFather:"समान नाम + पिता का नाम",
     adminDuplicateReasonGivenNameFather:"समान पहला नाम + समान पिता का नाम (उपनाम अलग हो सकता है)",
+    adminDuplicateReasonGivenVillage:"समान पहला नाम + समान गाँव (पिता का नाम या उपनाम अलग हो सकता है; जाँच आवश्यक)",
     adminDuplicateReasonFatherVillageOnly:"समान पिता का नाम + समान गाँव (खिलाड़ी के नाम बिल्कुल अलग)",
     adminDuplicateReasonNameVillage:"समान नाम + गाँव", adminDuplicateReasonNameMobile:"समान नाम + मोबाइल", adminDuplicateReasonMobile:"समान मोबाइल नंबर",
     adminDuplicateReasonSimilarFatherVillage:"मिलता-जुलता नाम + समान पिता का नाम + गाँव", adminDuplicateReasonSimilarFather:"मिलता-जुलता नाम + समान पिता का नाम",
@@ -827,6 +828,7 @@ slotLabel:"स्लॉट",
     adminDuplicateScanTranslationNote:"Hindi and English names are also compared using available saved transliterations. Where a transliteration is unavailable, the original name is compared.",
     adminDuplicateReasonNameFatherVillage:"Same name + father’s name + village", adminDuplicateReasonNameFather:"Same name + father’s name",
     adminDuplicateReasonGivenNameFather:"Same first name + same father’s name (surname may differ)",
+    adminDuplicateReasonGivenVillage:"Same first name + same village (father’s name or surname may differ; review required)",
     adminDuplicateReasonFatherVillageOnly:"Same father’s name + same village (clearly different player names)",
     adminDuplicateReasonNameVillage:"Same name + village", adminDuplicateReasonNameMobile:"Same name + mobile", adminDuplicateReasonMobile:"Same mobile number",
     adminDuplicateReasonSimilarFatherVillage:"Similar name + same father’s name + village", adminDuplicateReasonSimilarFather:"Similar name + same father’s name",
@@ -5573,7 +5575,7 @@ function getAdminPlayerFinderRecords(options = {}) {
       role:"player",
       name:player.name || "",
       father_name:player.father_name || "",
-      village:player.village || "",
+      village:player.village || team.village || "",
       mobile:player.mobile || "",
       team_name:player.team_name || team.team_name || "",
       sport:player.sport || team.sport || "",
@@ -5824,6 +5826,7 @@ function compareAdminDuplicateRecords(left, right) {
   const sameFatherCore = playerIdentityVariantsMatch(left._fatherCoreVariants,right._fatherCoreVariants);
   const sameVillageIdentity = playerIdentityVariantsMatch(left._villageIdentityVariants,right._villageIdentityVariants);
   const sameGivenNameAndFather = sameGivenName && sameFatherCore;
+  const sameGivenNameAndVillage = sameGivenName && sameVillageIdentity;
   // Independent duplicate signals: same valid mobile; same/similar name + father;
   // or, at low priority, same father + village only when the player names are
   // clearly different. Similar or matching names are handled by the stronger
@@ -5847,6 +5850,13 @@ function compareAdminDuplicateRecords(left, right) {
   // strong identity match: same given name + same father-name core.
   if (sameGivenNameAndFather && !(sameName && sameFather)) {
     reasons.push("adminDuplicateReasonGivenNameFather");
+  }
+
+  // Catch likely cross-team repeats such as Pranjal in Lakadwas A and
+  // Pranjal in Lakadwas B even when surname or father details differ.
+  // This remains a review-only signal, not an automatic duplicate decision.
+  if (sameGivenNameAndVillage && !sameName && !sameGivenNameAndFather) {
+    reasons.push("adminDuplicateReasonGivenVillage");
   }
 
   if (sameFatherAndVillageOnly && namesClearlyDifferent) {
