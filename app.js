@@ -458,7 +458,7 @@ const LANGUAGE_TEXT = {
     adminPlayerFinderMatchExact:"नाम बिल्कुल मेल खाता है", adminPlayerFinderMatchContains:"नाम का हिस्सा मेल खाता है", adminPlayerFinderMatchSimilar:"वर्तनी मिलती-जुलती है",
     adminPlayerFinderHindi:"हिन्दी नाम", adminPlayerFinderEnglish:"English नाम", adminPlayerFinderSameSport:"इसी खेल में अन्य मिलान",
     adminPlayerFinderCaptain:"कप्तान", adminPlayerFinderPlayer:"खिलाड़ी", adminPlayerFinderFather:"पिता का नाम", adminPlayerFinderVillage:"गाँव", adminPlayerFinderMobile:"मोबाइल", adminPlayerFinderTeam:"टीम",
-    adminDuplicateScanTitle:"सभी मौजूदा खिलाड़ियों में डुप्लिकेट खोजें", adminDuplicateScanIntro:"Duplicate Players टैब खोलते ही सभी सक्रिय टीमों के खिलाड़ी और कप्तान एक ही खेल के भीतर जाँचे जाएँगे। पूरा नाम या उपनाम अलग होने पर भी पहला नाम + पिता का नाम (जी / श्री जैसे शब्द हटाकर) मिलाया जाएगा। यह केवल समीक्षा रिपोर्ट है; किसी रिकॉर्ड में बदलाव नहीं होगा।",
+    adminDuplicateScanTitle:"सभी मौजूदा खिलाड़ियों में डुप्लिकेट खोजें", adminDuplicateScanIntro:"Duplicate Players टैब खोलते ही सभी सक्रिय टीमों के खिलाड़ी और कप्तान एक ही खेल के भीतर जाँचे जाएँगे। मोबाइल नंबर अकेले, पहला नाम + पिता का नाम (उपनाम अलग होने पर भी), और पिता का नाम + गाँव के आधार पर भी संभावित जोड़े मिलेंगे। पिता + गाँव अकेले वाला मिलान कम प्राथमिकता पर केवल समीक्षा के लिए है, क्योंकि ऐसे सदस्य भाई-बहन भी हो सकते हैं। यह केवल समीक्षा रिपोर्ट है; किसी रिकॉर्ड में बदलाव नहीं होगा。",
     adminDuplicateScanSportLabel:"खेल चुनें", adminDuplicateScanAllSports:"सभी खेल", adminDuplicateScanButton:"सभी खिलाड़ियों की जाँच करें", adminDuplicateScanClear:"रिपोर्ट साफ़ करें",
     adminDuplicateScanReady:"मौजूदा एंट्री में संभावित डुप्लिकेट खोजने के लिए जाँच शुरू करें।", adminDuplicateScanRunning:"मौजूदा खिलाड़ी रिकॉर्ड की तुलना की जा रही है…",
     adminDuplicateScanNoRecords:"जाँच के लिए कोई सक्रिय खिलाड़ी या कप्तान रिकॉर्ड नहीं मिला।", adminDuplicateScanNoMatches:"चुने गए खेल में इन संयोजनों के आधार पर कोई संभावित डुप्लिकेट नहीं मिला।",
@@ -469,6 +469,7 @@ const LANGUAGE_TEXT = {
     adminDuplicateScanTranslationNote:"हिन्दी और English के नाम पहले से उपलब्ध रूपांतरणों के आधार पर भी मिलाए गए हैं। जहाँ रूपांतरण उपलब्ध नहीं है, वहाँ मूल नाम की तुलना की गई है।",
     adminDuplicateReasonNameFatherVillage:"समान नाम + पिता का नाम + गाँव", adminDuplicateReasonNameFather:"समान नाम + पिता का नाम",
     adminDuplicateReasonGivenNameFather:"समान पहला नाम + समान पिता का नाम (उपनाम अलग हो सकता है)",
+    adminDuplicateReasonFatherVillageOnly:"समान पिता का नाम + समान गाँव (नाम अलग हो सकता है)",
     adminDuplicateReasonNameVillage:"समान नाम + गाँव", adminDuplicateReasonNameMobile:"समान नाम + मोबाइल", adminDuplicateReasonMobile:"समान मोबाइल नंबर",
     adminDuplicateReasonSimilarFatherVillage:"मिलता-जुलता नाम + समान पिता का नाम + गाँव", adminDuplicateReasonSimilarFather:"मिलता-जुलता नाम + समान पिता का नाम",
     adminDuplicateReasonSimilarVillage:"मिलता-जुलता नाम + समान गाँव", adminDuplicatePreviouslyConfirmed:"पहले डुप्लीकेट के रूप में पुष्टि की गई",
@@ -815,7 +816,7 @@ slotLabel:"स्लॉट",
     adminPlayerFinderMatchExact:"Exact name match", adminPlayerFinderMatchContains:"Name contains search", adminPlayerFinderMatchSimilar:"Similar spelling",
     adminPlayerFinderHindi:"Hindi name", adminPlayerFinderEnglish:"English name", adminPlayerFinderSameSport:"Other matches in this sport",
     adminPlayerFinderCaptain:"Captain", adminPlayerFinderPlayer:"Player", adminPlayerFinderFather:"Father’s name", adminPlayerFinderVillage:"Village", adminPlayerFinderMobile:"Mobile", adminPlayerFinderTeam:"Team",
-    adminDuplicateScanTitle:"Scan all existing players for duplicates", adminDuplicateScanIntro:"Opening the Duplicate Players tab automatically compares players and captains in all active teams within the same sport using name, father’s name, village and mobile. This is a review report only; no records will be changed.",
+    adminDuplicateScanTitle:"Scan all existing players for duplicates", adminDuplicateScanIntro:"Opening the Duplicate Players tab compares players and captains within the same sport. It checks valid mobile numbers on their own, first name + father’s name even when surnames differ, and father’s name + village even when player names differ. Father + village alone is a lower-priority review signal because the pair may be siblings. This is a review report only; no records will be changed.",
     adminDuplicateScanSportLabel:"Choose sport", adminDuplicateScanAllSports:"All sports", adminDuplicateScanButton:"Scan all players", adminDuplicateScanClear:"Clear report",
     adminDuplicateScanReady:"Run the scan to find possible duplicates in existing entries.", adminDuplicateScanRunning:"Comparing existing player records…",
     adminDuplicateScanNoRecords:"No active player or captain records were found to scan.", adminDuplicateScanNoMatches:"No possible duplicates were found for the selected sport using these combinations.",
@@ -825,6 +826,8 @@ slotLabel:"स्लॉट",
     adminDuplicateReviewSaved:"Decision saved.", adminDuplicateReviewReopened:"Pair reopened for review.",
     adminDuplicateScanTranslationNote:"Hindi and English names are also compared using available saved transliterations. Where a transliteration is unavailable, the original name is compared.",
     adminDuplicateReasonNameFatherVillage:"Same name + father’s name + village", adminDuplicateReasonNameFather:"Same name + father’s name",
+    adminDuplicateReasonGivenNameFather:"Same first name + same father’s name (surname may differ)",
+    adminDuplicateReasonFatherVillageOnly:"Same father’s name + same village (names may differ)",
     adminDuplicateReasonNameVillage:"Same name + village", adminDuplicateReasonNameMobile:"Same name + mobile", adminDuplicateReasonMobile:"Same mobile number",
     adminDuplicateReasonSimilarFatherVillage:"Similar name + same father’s name + village", adminDuplicateReasonSimilarFather:"Similar name + same father’s name",
     adminDuplicateReasonSimilarVillage:"Similar name + same village", adminDuplicatePreviouslyConfirmed:"Previously confirmed as duplicate",
@@ -5777,11 +5780,22 @@ function getPlayerIdentityTokenVariants(value, translationIndex, firstOnly = fal
     "ji","jii","shri","sri","shree","late","smt","mr","mrs","ms",
     "जी","श्री","श्रीमान","श्रीमती","स्वर्गीय","लेट"
   ]);
+  // Common blank markers entered as text must not become identity evidence.
+  // "नील" occurs in this dataset as the equivalent of "nil" for missing values.
+  const placeholders = new Set([
+    "nil","nill","neel","na","n a","n/a","none","unknown",
+    "not available","not provided","-","0",
+    "नील","नहीं","उपलब्ध नहीं"
+  ]);
   return getPlayerFinderNameVariants(value,translationIndex)
-    .map(item => normalizePlayerFinderName(item).split(" ").filter(token =>
-      token && !honorifics.has(token)
-    ))
-    .map(tokens => firstOnly ? tokens.slice(0,1) : tokens)
+    .map(item => {
+      const allTokens = normalizePlayerFinderName(item).split(" ").filter(token =>
+        token && !honorifics.has(token)
+      );
+      const wholeValue = allTokens.join(" ");
+      if (!wholeValue || placeholders.has(wholeValue)) return [];
+      return firstOnly ? allTokens.slice(0,1) : allTokens;
+    })
     .map(tokens => tokens.join(" "))
     .filter(Boolean);
 }
@@ -5794,6 +5808,7 @@ function prepareAdminDuplicateRecord(record, translationIndex) {
     _givenNameVariants:getPlayerIdentityTokenVariants(record.name,translationIndex,true),
     _fatherCoreVariants:getPlayerIdentityTokenVariants(record.father_name,translationIndex,false),
     _villageVariants:getPlayerFinderNameVariants(record.village,translationIndex).map(normalizePlayerFinderName).filter(Boolean),
+    _villageIdentityVariants:getPlayerIdentityTokenVariants(record.village,translationIndex,false),
     _mobile:record.mobile && isValidPlayerMobile(record.mobile) ? canonicalMobile(record.mobile) : ""
   };
 }
@@ -5807,7 +5822,12 @@ function compareAdminDuplicateRecords(left, right) {
   const sameMobile = Boolean(left._mobile && right._mobile && left._mobile === right._mobile);
   const sameGivenName = playerIdentityVariantsMatch(left._givenNameVariants,right._givenNameVariants);
   const sameFatherCore = playerIdentityVariantsMatch(left._fatherCoreVariants,right._fatherCoreVariants);
+  const sameVillageIdentity = playerIdentityVariantsMatch(left._villageIdentityVariants,right._villageIdentityVariants);
   const sameGivenNameAndFather = sameGivenName && sameFatherCore;
+  // Independent duplicate signals: same valid mobile; or same father + village.
+  // Father + village alone is deliberately a lower-confidence review reason,
+  // because siblings can legitimately share both details.
+  const sameFatherAndVillageOnly = sameFatherCore && sameVillageIdentity;
   const nameSimilarity = sameName ? 1 : ((sameFather || sameFatherCore || sameVillage) ? playerIdentityVariantsSimilarity(left._nameVariants,right._nameVariants) : 0);
   const reasons = [];
 
@@ -5825,6 +5845,15 @@ function compareAdminDuplicateRecords(left, right) {
   // strong identity match: same given name + same father-name core.
   if (sameGivenNameAndFather && !(sameName && sameFather)) {
     reasons.push("adminDuplicateReasonGivenNameFather");
+  }
+
+  if (
+    sameFatherAndVillageOnly &&
+    !sameGivenNameAndFather &&
+    !(sameName && sameFather) &&
+    !(!sameName && nameSimilarity >= 0.87 && sameFather && sameVillage)
+  ) {
+    reasons.push("adminDuplicateReasonFatherVillageOnly");
   }
 
   if (!sameName && nameSimilarity >= 0.87 && sameFather && sameVillage) {
@@ -5849,6 +5878,7 @@ function compareAdminDuplicateRecords(left, right) {
   } else if (
     (sameName && sameFather) ||
     sameGivenNameAndFather ||
+    sameMobile ||
     (!sameName && nameSimilarity >= 0.87 && sameFather && sameVillage)
   ) {
     priority = 2;
