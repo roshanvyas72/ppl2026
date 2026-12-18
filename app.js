@@ -458,7 +458,7 @@ const LANGUAGE_TEXT = {
     adminPlayerFinderMatchExact:"नाम बिल्कुल मेल खाता है", adminPlayerFinderMatchContains:"नाम का हिस्सा मेल खाता है", adminPlayerFinderMatchSimilar:"वर्तनी मिलती-जुलती है",
     adminPlayerFinderHindi:"हिन्दी नाम", adminPlayerFinderEnglish:"English नाम", adminPlayerFinderSameSport:"इसी खेल में अन्य मिलान",
     adminPlayerFinderCaptain:"कप्तान", adminPlayerFinderPlayer:"खिलाड़ी", adminPlayerFinderFather:"पिता का नाम", adminPlayerFinderVillage:"गाँव", adminPlayerFinderMobile:"मोबाइल", adminPlayerFinderTeam:"टीम",
-    adminDuplicateScanTitle:"सभी मौजूदा खिलाड़ियों में डुप्लिकेट खोजें", adminDuplicateScanIntro:"Duplicate Players टैब खोलते ही सभी सक्रिय टीमों के खिलाड़ी और कप्तान एक ही खेल के भीतर नाम, पिता का नाम, गाँव और मोबाइल के आधार पर जाँचे जाएँगे। यह केवल समीक्षा रिपोर्ट है; किसी रिकॉर्ड में बदलाव नहीं होगा।",
+    adminDuplicateScanTitle:"सभी मौजूदा खिलाड़ियों में डुप्लिकेट खोजें", adminDuplicateScanIntro:"Duplicate Players टैब खोलते ही सभी सक्रिय टीमों के खिलाड़ी और कप्तान एक ही खेल के भीतर जाँचे जाएँगे। पूरा नाम या उपनाम अलग होने पर भी पहला नाम + पिता का नाम (जी / श्री जैसे शब्द हटाकर) मिलाया जाएगा। यह केवल समीक्षा रिपोर्ट है; किसी रिकॉर्ड में बदलाव नहीं होगा।",
     adminDuplicateScanSportLabel:"खेल चुनें", adminDuplicateScanAllSports:"सभी खेल", adminDuplicateScanButton:"सभी खिलाड़ियों की जाँच करें", adminDuplicateScanClear:"रिपोर्ट साफ़ करें",
     adminDuplicateScanReady:"मौजूदा एंट्री में संभावित डुप्लिकेट खोजने के लिए जाँच शुरू करें।", adminDuplicateScanRunning:"मौजूदा खिलाड़ी रिकॉर्ड की तुलना की जा रही है…",
     adminDuplicateScanNoRecords:"जाँच के लिए कोई सक्रिय खिलाड़ी या कप्तान रिकॉर्ड नहीं मिला।", adminDuplicateScanNoMatches:"चुने गए खेल में इन संयोजनों के आधार पर कोई संभावित डुप्लिकेट नहीं मिला।",
