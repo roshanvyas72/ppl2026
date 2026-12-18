@@ -3824,7 +3824,7 @@ function renderParganaObjectionRegister(data) {
   // Once reviewed, a case leaves its source bucket and appears under its
   // decision bucket (No Objection / Committee).
   const mismatchCount = reviewCandidates.filter(row =>
-    row._reviewCaseType === "pargana_mismatch" && !hasSavedDecision(row)
+    ["pargana_mismatch","village_team_mismatch"].includes(row._reviewCaseType) && !hasSavedDecision(row)
   ).length;
   const recordedCount = reviewCandidates.filter(row =>
     row._kind === "saved" && row.source !== "automatic" && !hasSavedDecision(row)
