@@ -4257,6 +4257,24 @@ async function saveParganaPlayerReviewDecision(button) {
       updated_at:new Date().toISOString()
     },{onConflict:"record_key"});
     if (error) throw error;
+
+    // Keep the visible objection status in sync with the committee's No Objection decision.
+    if (decision === "no_objection" && record.record_type === "player" && record.player_id) {
+      const {error:clearError} = await supabaseClient
+        .from("ppl_player_objections")
+        .update({
+          status:"Cleared",
+          committee_decision:reviewNote || "कमेटी द्वारा जाँच के बाद इस खिलाड़ी पर कोई आपत्ति नहीं।",
+          updated_by:currentSession?.user?.id || null,
+          updated_at:new Date().toISOString()
+        })
+        .eq("team_id",record.team_id)
+        .eq("player_id",record.player_id)
+        .eq("record_type","player")
+        .eq("sport",record.sport);
+      if (clearError) throw clearError;
+    }
+
     await buildParganaObjectionRegister();
     if (message) {
       message.textContent = parganaObjectionLabel("reviewSaved");
