@@ -468,6 +468,7 @@ const LANGUAGE_TEXT = {
     adminDuplicateReviewSaved:"निर्णय सुरक्षित कर दिया गया।", adminDuplicateReviewReopened:"जोड़ी फिर से समीक्षा के लिए खोल दी गई।",
     adminDuplicateScanTranslationNote:"हिन्दी और English के नाम पहले से उपलब्ध रूपांतरणों के आधार पर भी मिलाए गए हैं। जहाँ रूपांतरण उपलब्ध नहीं है, वहाँ मूल नाम की तुलना की गई है।",
     adminDuplicateReasonNameFatherVillage:"समान नाम + पिता का नाम + गाँव", adminDuplicateReasonNameFather:"समान नाम + पिता का नाम",
+    adminDuplicateReasonGivenNameFather:"समान पहला नाम + समान पिता का नाम (उपनाम अलग हो सकता है)",
     adminDuplicateReasonNameVillage:"समान नाम + गाँव", adminDuplicateReasonNameMobile:"समान नाम + मोबाइल", adminDuplicateReasonMobile:"समान मोबाइल नंबर",
     adminDuplicateReasonSimilarFatherVillage:"मिलता-जुलता नाम + समान पिता का नाम + गाँव", adminDuplicateReasonSimilarFather:"मिलता-जुलता नाम + समान पिता का नाम",
     adminDuplicateReasonSimilarVillage:"मिलता-जुलता नाम + समान गाँव", adminDuplicatePreviouslyConfirmed:"पहले डुप्लीकेट के रूप में पुष्टि की गई",
@@ -5771,11 +5772,27 @@ function playerIdentityVariantsSimilarity(leftVariants, rightVariants) {
   return best;
 }
 
+function getPlayerIdentityTokenVariants(value, translationIndex, firstOnly = false) {
+  const honorifics = new Set([
+    "ji","jii","shri","sri","shree","late","smt","mr","mrs","ms",
+    "जी","श्री","श्रीमान","श्रीमती","स्वर्गीय","लेट"
+  ]);
+  return getPlayerFinderNameVariants(value,translationIndex)
+    .map(item => normalizePlayerFinderName(item).split(" ").filter(token =>
+      token && !honorifics.has(token)
+    ))
+    .map(tokens => firstOnly ? tokens.slice(0,1) : tokens)
+    .map(tokens => tokens.join(" "))
+    .filter(Boolean);
+}
+
 function prepareAdminDuplicateRecord(record, translationIndex) {
   return {
     ...record,
     _nameVariants:getPlayerFinderNameVariants(record.name,translationIndex).map(normalizePlayerFinderName).filter(Boolean),
     _fatherVariants:getPlayerFinderNameVariants(record.father_name,translationIndex).map(normalizePlayerFinderName).filter(Boolean),
+    _givenNameVariants:getPlayerIdentityTokenVariants(record.name,translationIndex,true),
+    _fatherCoreVariants:getPlayerIdentityTokenVariants(record.father_name,translationIndex,false),
     _villageVariants:getPlayerFinderNameVariants(record.village,translationIndex).map(normalizePlayerFinderName).filter(Boolean),
     _mobile:record.mobile && isValidPlayerMobile(record.mobile) ? canonicalMobile(record.mobile) : ""
   };
@@ -5788,7 +5805,10 @@ function compareAdminDuplicateRecords(left, right) {
   const sameFather = playerIdentityVariantsMatch(left._fatherVariants,right._fatherVariants);
   const sameVillage = playerIdentityVariantsMatch(left._villageVariants,right._villageVariants);
   const sameMobile = Boolean(left._mobile && right._mobile && left._mobile === right._mobile);
-  const nameSimilarity = sameName ? 1 : ((sameFather || sameVillage) ? playerIdentityVariantsSimilarity(left._nameVariants,right._nameVariants) : 0);
+  const sameGivenName = playerIdentityVariantsMatch(left._givenNameVariants,right._givenNameVariants);
+  const sameFatherCore = playerIdentityVariantsMatch(left._fatherCoreVariants,right._fatherCoreVariants);
+  const sameGivenNameAndFather = sameGivenName && sameFatherCore;
+  const nameSimilarity = sameName ? 1 : ((sameFather || sameFatherCore || sameVillage) ? playerIdentityVariantsSimilarity(left._nameVariants,right._nameVariants) : 0);
   const reasons = [];
 
   if (sameMobile) reasons.push(sameName ? "adminDuplicateReasonNameMobile" : "adminDuplicateReasonMobile");
@@ -5799,6 +5819,12 @@ function compareAdminDuplicateRecords(left, right) {
     reasons.push("adminDuplicateReasonNameFather");
   } else if (sameName && sameVillage) {
     reasons.push("adminDuplicateReasonNameVillage");
+  }
+
+  // Surname differences and optional honorifics must not hide an otherwise
+  // strong identity match: same given name + same father-name core.
+  if (sameGivenNameAndFather && !(sameName && sameFather)) {
+    reasons.push("adminDuplicateReasonGivenNameFather");
   }
 
   if (!sameName && nameSimilarity >= 0.87 && sameFather && sameVillage) {
@@ -5813,10 +5839,18 @@ function compareAdminDuplicateRecords(left, right) {
 
   let priority = 1;
   let levelKey = "adminDuplicateLevelMedium";
-  if ((sameName && sameFather && sameVillage) || (sameName && sameMobile)) {
+  if (
+    (sameName && sameFather && sameVillage) ||
+    (sameGivenNameAndFather && sameVillage) ||
+    (sameName && sameMobile)
+  ) {
     priority = 3;
     levelKey = "adminDuplicateLevelVeryHigh";
-  } else if ((sameName && sameFather) || (!sameName && nameSimilarity >= 0.87 && sameFather && sameVillage)) {
+  } else if (
+    (sameName && sameFather) ||
+    sameGivenNameAndFather ||
+    (!sameName && nameSimilarity >= 0.87 && sameFather && sameVillage)
+  ) {
     priority = 2;
     levelKey = "adminDuplicateLevelHigh";
   }
