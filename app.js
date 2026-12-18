@@ -3673,6 +3673,8 @@ function renderParganaObjectionCase(record, kind) {
   const isAuto = kind === "automatic";
   const isSavedAuto = !isAuto && kind !== "unresolved" && record.source === "automatic";
   const isUnresolved = kind === "unresolved";
+  const savedReview = getParganaReviewDecision(record);
+  const reviewDecision = savedReview?.decision || "unreviewed";
   const statusLabels = {
     "Pending":parganaObjectionLabel("pending"),
     "Under Review":parganaObjectionLabel("underReview"),
@@ -3680,9 +3682,11 @@ function renderParganaObjectionCase(record, kind) {
     "Violation Confirmed":parganaObjectionLabel("confirmed"),
     "Exception Granted":parganaObjectionLabel("exception")
   };
-  const status = isUnresolved
-    ? parganaObjectionLabel("unresolved")
-    : isAuto ? parganaObjectionLabel("pending") : (statusLabels[record.status] || record.status);
+  const status = reviewDecision === "no_objection"
+    ? parganaObjectionLabel("cleared")
+    : isUnresolved
+      ? parganaObjectionLabel("unresolved")
+      : isAuto ? parganaObjectionLabel("pending") : (statusLabels[record.status] || record.status);
   const teamPargana = record.team_pargana ||
     (record.team_match?.status === "mapped" ? record.team_match.pargana : null);
   const playerPargana = record.player_pargana ||
@@ -3702,11 +3706,13 @@ function renderParganaObjectionCase(record, kind) {
     other:parganaObjectionLabel("catOther")
   };
   const category = categoryLabels[record.objection_type] || parganaObjectionLabel("catOther");
-  const heading = isUnresolved
-    ? parganaObjectionLabel("unresolved")
-    : (isAuto || isSavedAuto)
-      ? parganaObjectionLabel(record.objection_type === "wrong_team_village" ? "autoVillageRule" : "autoMismatch")
-      : parganaObjectionLabel("manual");
+  const heading = reviewDecision === "no_objection"
+    ? parganaObjectionLabel("cleared")
+    : isUnresolved
+      ? parganaObjectionLabel("unresolved")
+      : (isAuto || isSavedAuto)
+        ? parganaObjectionLabel(record.objection_type === "wrong_team_village" ? "autoVillageRule" : "autoMismatch")
+        : parganaObjectionLabel("manual");
   const role = record.record_type === "captain"
     ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole");
   const identity = record.record_type + ":" + record.team_id +
@@ -3764,8 +3770,6 @@ function renderParganaObjectionCase(record, kind) {
     reason = parganaReviewGroundHindi(record,getParganaReviewDecision(record),teamParganaLabel,playerParganaLabel);
   }
 
-  const savedReview = getParganaReviewDecision(record);
-  const reviewDecision = savedReview?.decision || "unreviewed";
   const committeeSelected = reviewDecision === "add_to_objection" ||
     (!savedReview && record._isSavedObjection);
   const filterKind = isUnresolved
