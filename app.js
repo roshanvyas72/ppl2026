@@ -3205,7 +3205,7 @@ function parganaObjectionLabel(key) {
   const labels = {
     tab: ["परगणा / खिलाड़ी आपत्ति", "Pargana & Player Objections"],
     title: ["PPL 2026 — परगणा एवं खिलाड़ी आपत्ति रजिस्टर", "PPL 2026 — Pargana & Player Objection Register"],
-    intro: ["यह आयोजक रजिस्टर उन सदस्यों के मामले दर्ज करने के लिए है जो नए गाँव / परगणा नियमों से प्रभावित हो सकते हैं। पुराने टीम प्रतिनिधित्व, भाणेज़ का मामा के गाँव में रहना, वास्तविक निवास तथा राशन कार्ड / आधार जैसे दस्तावेज़ों के आधार पर प्रत्येक मामला कमेटी के सामने रखा जा सकता है। यह रजिस्टर किसी को स्वतः अयोग्य घोषित नहीं करता।", "यह आयोजक रजिस्टर समिति-समीक्षा के लिए है।"],
+    intro: ["यह आयोजक रजिस्टर गाँव / परगणा नियमों से जुड़े मामलों की जाँच करता है। खिलाड़ी के अपने गाँव की जिस खेल में कन्फर्म टीम उपलब्ध है, उस खेल में खिलाड़ी का उसी गाँव की किसी भी टीम से खेलना अपेक्षित है। यह नियम क्रिकेट, वॉलीबॉल, बालिका वॉलीबॉल और शूटिंग बॉल में अलग-अलग जाँचा जाता है। पुराने टीम प्रतिनिधित्व, वास्तविक निवास और स्वीकृत अपवादों की कमेटी अलग से समीक्षा करेगी; कोई खिलाड़ी स्वतः अयोग्य घोषित नहीं होगा।", "यह आयोजक रजिस्टर समिति-समीक्षा के लिए है।"],
     build: ["रजिस्टर तैयार / रिफ्रेश करें", "Build / Refresh Register"],
     print: ["प्रिंट / PDF सेव करें", "Print / Save as PDF"],
     manualTitle: ["कमेटी के समक्ष विचारार्थ मामला दर्ज करें", "कमेटी के समक्ष विचारार्थ मामला दर्ज करें"],
@@ -3219,13 +3219,13 @@ function parganaObjectionLabel(key) {
     selectPlayer: ["खिलाड़ी चुनें", "Choose a player"],
     reasonPlaceholder: ["उदाहरण: यह खिलाड़ी वर्षों से लकड़वास 7 से खेलता आया है और अपने पैतृक गाँव अरनेड़ से कभी नहीं खेला। नए नियम से उसका पुराना प्रतिनिधित्व बदल रहा है। भाणेज़ के मामा के गाँव में रहने, वास्तविक निवास तथा राशन कार्ड / आधार दूसरे गाँव या परगणे में होने जैसी परिस्थितियाँ भी स्पष्ट लिखें।", "हिंदी में पूरा विवरण लिखें।"],
     ready: ["रजिस्टर तैयार करने के लिए ऊपर बटन दबाएँ।", "Select Build / Refresh Register to scan current team and player entries."],
-    loading: ["परगणा सूची और खिलाड़ी रिकॉर्ड की जाँच हो रही है…", "Loading the Pargana map and checking player records…"],
+    loading: ["परगणा सूची, सभी खेलों की गाँव-टीम पात्रता और खिलाड़ी रिकॉर्ड की जाँच हो रही है…", "Checking the Pargana map, village-team eligibility across sports and player records…"],
     loadFailed: ["रजिस्टर लोड नहीं हो सका: ", "Could not load the register: "],
     saved: ["आपत्ति दर्ज कर दी गई।", "Objection recorded."],
     statusSaved: ["कमेटी का निर्णय सेव हो गया।", "Committee decision saved."],
     addAuto: ["स्वचालित आपत्ति दर्ज करें", "Record Automatic Objection"],
     alreadySaved: ["आपत्ति पहले से दर्ज है", "Already recorded"],
-    noCases: ["इस समय कोई परगणा mismatch या दर्ज आपत्ति नहीं मिली।", "No Pargana mismatches or recorded objections were found."],
+    noCases: ["इस समय गाँव की टीम के नियम का कोई मामला, परगणा mismatch या दर्ज आपत्ति नहीं मिली।", "No village-team rule cases, Pargana mismatches or recorded objections were found."],
     autoMismatch: ["स्वचालित परगणा mismatch", "Automatic Pargana mismatch"],
     autoVillageRule: ["गाँव की टीम उपलब्ध होने पर दूसरी गाँव की टीम में पंजीकरण", "Player registered outside their village despite a home-village team being available"],
     manual: ["मैन्युअल आपत्ति", "Manual objection"],
@@ -3998,7 +3998,7 @@ async function buildParganaObjectionRegister() {
     renderParganaObjectionRegister(data);
     if (message) {
       message.textContent = parganaObjectionLabel("generated") + ". " +
-        data.mismatches.length + " " + parganaObjectionLabel("totalAuto") + ", " +
+        (data.mismatches.length + (data.villageTeamMismatches || []).length) + " " + parganaObjectionLabel("totalAuto") + ", " +
         adminParganaObjections.length + " " + parganaObjectionLabel("totalManual") + ", " +
         data.unresolved.length + " " + parganaObjectionLabel("totalUnresolved") + ".";
     }
@@ -4389,9 +4389,11 @@ function downloadParganaObjectionList(selectedOnly = false) {
       : decision === "add_to_objection"
         ? parganaObjectionLabel("addToObjection")
         : parganaObjectionLabel("notReviewed");
-    const savedGround = review?.review_note || record.objection_reason || "";
-    const ground = savedGround || parganaReviewGroundHindi(
-      record,review,teamParganaLabel,playerParganaLabel
+    const savedGround = review?.review_note || "";
+    const ground = savedGround || (
+      record.source === "automatic" || ["pargana_mismatch","village_team_mismatch"].includes(record._reviewCaseType)
+        ? parganaReviewGroundHindi(record,review,teamParganaLabel,playerParganaLabel)
+        : (record.objection_reason || parganaReviewGroundHindi(record,review,teamParganaLabel,playerParganaLabel))
     );
     return [
       index + 1,
