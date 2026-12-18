@@ -3330,30 +3330,81 @@ function parganaAutomaticReasonHindi(record, teamParganaLabel = "—", playerPar
     ") अलग परगणों में आते हैं। सदस्य की वास्तविक परिस्थिति और पुराने प्रतिनिधित्व की कमेटी द्वारा अलग से जाँच आवश्यक है।";
 }
 
-function parganaVillageNamesMatch(leftVillage, rightVillage) {
-  const leftKeys = new Set(
-    getParganaVillageVariants(leftVillage).map(normalizeParganaVillage).filter(Boolean)
-  );
-  const rightKeys = new Set(
-    getParganaVillageVariants(rightVillage).map(normalizeParganaVillage).filter(Boolean)
-  );
-  if ([...leftKeys].some(key => rightKeys.has(key))) return true;
-  // Match official Hindi village names and all saved English / spelling aliases.
-  return adminParganaVillageRows.some(row => {
-    const aliases = [row.village_name_hi, ...(Array.isArray(row.village_aliases) ? row.village_aliases : [])]
-      .map(normalizeParganaVillage).filter(Boolean);
-    return aliases.some(alias => leftKeys.has(alias)) &&
-      aliases.some(alias => rightKeys.has(alias));
+// Build the village/team lookup once per register refresh. The prior implementation
+// compared every player with every team and re-scanned every village alias each time,
+ // which could freeze the browser on larger multi-sport rosters.
+function buildParganaVillageEligibilityIndex() {
+  const aliasRowsByKey = new Map();
+  adminParganaVillageRows.forEach((row,rowIndex) => {
+    const rawAliases = [
+      row.village_name_hi,
+      ...(Array.isArray(row.village_aliases) ? row.village_aliases : [])
+    ].filter(Boolean);
+    const aliases = new Set(
+      rawAliases.flatMap(alias => getParganaVillageVariants(alias))
+        .map(normalizeParganaVillage).filter(Boolean)
+    );
+    aliases.forEach(alias => {
+      if (!aliasRowsByKey.has(alias)) aliasRowsByKey.set(alias,new Set());
+      aliasRowsByKey.get(alias).add(rowIndex);
+    });
   });
+
+  const identityCache = new Map();
+  const getIdentityKeys = village => {
+    const rawKey = normalizePlayerFinderName(village || "");
+    if (!rawKey) return new Set();
+    if (identityCache.has(rawKey)) return identityCache.get(rawKey);
+    const variants = getParganaVillageVariants(village);
+    const aliases = new Set(variants.map(normalizeParganaVillage).filter(Boolean));
+    const keys = new Set([...aliases].map(alias => "v:" + alias));
+    aliases.forEach(alias => {
+      (aliasRowsByKey.get(alias) || []).forEach(rowIndex => keys.add("r:" + rowIndex));
+    });
+    identityCache.set(rawKey,keys);
+    return keys;
+  };
+
+  const confirmedTeamsBySportAndVillage = new Map();
+  adminDirectoryTeams.forEach(team => {
+    if (team.status !== "Confirmed" || !team.sport) return;
+    getIdentityKeys(team.village).forEach(identityKey => {
+      const lookupKey = team.sport + "\\u001f" + identityKey;
+      if (!confirmedTeamsBySportAndVillage.has(lookupKey)) {
+        confirmedTeamsBySportAndVillage.set(lookupKey,new Map());
+      }
+      confirmedTeamsBySportAndVillage.get(lookupKey).set(String(team.id),team);
+    });
+  });
+
+  const getConfirmedTeams = (sport,village) => {
+    if (!sport || !String(village || "").trim()) return [];
+    const matches = new Map();
+    getIdentityKeys(village).forEach(identityKey => {
+      const teams = confirmedTeamsBySportAndVillage.get(sport + "\\u001f" + identityKey);
+      if (teams) teams.forEach((team,id) => matches.set(id,team));
+    });
+    return [...matches.values()];
+  };
+
+  const sameVillage = (leftVillage,rightVillage) => {
+    const leftKeys = getIdentityKeys(leftVillage);
+    const rightKeys = getIdentityKeys(rightVillage);
+    for (const key of leftKeys) if (rightKeys.has(key)) return true;
+    return false;
+  };
+
+  return {getConfirmedTeams,sameVillage};
 }
 
-function getConfirmedTeamsForParganaVillage(sport, village) {
-  if (!sport || !String(village || "").trim()) return [];
-  return adminDirectoryTeams.filter(team =>
-    team.status === "Confirmed" &&
-    team.sport === sport &&
-    parganaVillageNamesMatch(team.village,village)
-  );
+function parganaVillageNamesMatch(leftVillage,rightVillage,index = null) {
+  const eligibilityIndex = index || buildParganaVillageEligibilityIndex();
+  return eligibilityIndex.sameVillage(leftVillage,rightVillage);
+}
+
+function getConfirmedTeamsForParganaVillage(sport,village,index = null) {
+  const eligibilityIndex = index || buildParganaVillageEligibilityIndex();
+  return eligibilityIndex.getConfirmedTeams(sport,village);
 }
 
 function parganaVillageTeamAutomaticReasonHindi(record) {
@@ -3448,7 +3499,7 @@ function getParganaRosterRecords() {
   return records;
 }
 
-function getParganaAutoReviewCases() {
+function getParganaAutoReviewCases(villageEligibilityIndex = buildParganaVillageEligibilityIndex()) {
   const mismatches = [];
   const villageTeamMismatches = [];
   const unresolved = [];
@@ -3456,10 +3507,10 @@ function getParganaAutoReviewCases() {
   // reviewed within the same sport; a village team in another sport is irrelevant.
   const rosterRecords = getParganaRosterRecords();
   rosterRecords.filter(record => record.record_type === "player").forEach(record => {
-    const homeVillageTeams = getConfirmedTeamsForParganaVillage(record.sport,record.village);
+    const homeVillageTeams = villageEligibilityIndex.getConfirmedTeams(record.sport,record.village);
     // Any team whose own registered village matches the player's village is
     // acceptable (A/B/C teams included), even if that specific team is pending.
-    const alreadyWithHomeVillageTeam = parganaVillageNamesMatch(record.team_village,record.village);
+    const alreadyWithHomeVillageTeam = villageEligibilityIndex.sameVillage(record.team_village,record.village);
     if (homeVillageTeams.length && !alreadyWithHomeVillageTeam) {
       villageTeamMismatches.push({
         ...record,
@@ -3502,7 +3553,7 @@ function getParganaAutoReviewCases() {
       player_match:playerMatch
     });
   });
-  return {mismatches, villageTeamMismatches, unresolved};
+  return {mismatches, villageTeamMismatches, unresolved, villageEligibilityIndex};
 }
 
 function renderParganaObjectionPlayerOptions(selectedValue = "") {
@@ -3752,6 +3803,7 @@ function renderParganaObjectionRegister(data) {
   const printButton = $("#adminParganaObjectionPrint");
   if (!report) return;
   const {mismatches, unresolved} = data;
+  const villageEligibilityIndex = data.villageEligibilityIndex || buildParganaVillageEligibilityIndex();
   // Database objection snapshots use player_name / player_village; the
   // screen renderer uses name / village. Normalize both fields here.
   const savedRows = adminParganaObjections.map(row => ({
@@ -3761,7 +3813,7 @@ function renderParganaObjectionRegister(data) {
     team_match:findParganaForVillage(row.team_village),
     player_match:findParganaForVillage(row.player_village || row.village),
     home_village_teams:row.objection_type === "wrong_team_village"
-      ? getConfirmedTeamsForParganaVillage(row.sport,row.player_village || row.village)
+      ? villageEligibilityIndex.getConfirmedTeams(row.sport,row.player_village || row.village)
       : [],
     _isSavedObjection:true,
     _reviewCaseType:row.source === "automatic" && row.objection_type === "wrong_team_village"
