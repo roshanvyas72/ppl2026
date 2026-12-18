@@ -6447,6 +6447,12 @@ function buildDuplicateMeetingCases(scanMatches, registrationRows) {
   });
 
   (Array.isArray(registrationRows) ? registrationRows : []).forEach(row => {
+    // A registration-time alert can outlive the matched player because the
+    // duplicate_flags FK uses ON DELETE SET NULL. Never report a one-person
+    // record as a confirmed duplicate; a confirmed pair needs two live players.
+    if (row.resolution === "Confirmed Duplicate" &&
+        (!row.submitted_player_id || !row.matched_player_id)) return;
+
     const submitted = {
       id:"player:" + String(row.submitted_player_id || ""),
       role:"player",
