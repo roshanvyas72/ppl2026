@@ -3330,30 +3330,30 @@ function parganaAutomaticReasonHindi(record, teamParganaLabel = "—", playerPar
     ") अलग परगणों में आते हैं। सदस्य की वास्तविक परिस्थिति और पुराने प्रतिनिधित्व की कमेटी द्वारा अलग से जाँच आवश्यक है।";
 }
 
-function getConfirmedTeamsForParganaVillage(sport, village) {
-  if (!sport || !String(village || "").trim()) return [];
-  const villageKeys = new Set(
-    getParganaVillageVariants(village).map(normalizeParganaVillage).filter(Boolean)
+function parganaVillageNamesMatch(leftVillage, rightVillage) {
+  const leftKeys = new Set(
+    getParganaVillageVariants(leftVillage).map(normalizeParganaVillage).filter(Boolean)
   );
-  // Expand Hindi / English aliases from the official village-to-Pargana map.
-  adminParganaVillageRows.forEach(row => {
+  const rightKeys = new Set(
+    getParganaVillageVariants(rightVillage).map(normalizeParganaVillage).filter(Boolean)
+  );
+  if ([...leftKeys].some(key => rightKeys.has(key))) return true;
+  // Match official Hindi village names and all saved English / spelling aliases.
+  return adminParganaVillageRows.some(row => {
     const aliases = [row.village_name_hi, ...(Array.isArray(row.village_aliases) ? row.village_aliases : [])]
       .map(normalizeParganaVillage).filter(Boolean);
-    if (aliases.some(alias => villageKeys.has(alias))) aliases.forEach(alias => villageKeys.add(alias));
+    return aliases.some(alias => leftKeys.has(alias)) &&
+      aliases.some(alias => rightKeys.has(alias));
   });
-  if (!villageKeys.size) return [];
-  return adminDirectoryTeams.filter(team => {
-    if (team.status !== "Confirmed" || team.sport !== sport) return false;
-    const teamKeys = new Set(
-      getParganaVillageVariants(team.village).map(normalizeParganaVillage).filter(Boolean)
-    );
-    adminParganaVillageRows.forEach(row => {
-      const aliases = [row.village_name_hi, ...(Array.isArray(row.village_aliases) ? row.village_aliases : [])]
-        .map(normalizeParganaVillage).filter(Boolean);
-      if (aliases.some(alias => teamKeys.has(alias))) aliases.forEach(alias => teamKeys.add(alias));
-    });
-    return [...villageKeys].some(key => teamKeys.has(key));
-  });
+}
+
+function getConfirmedTeamsForParganaVillage(sport, village) {
+  if (!sport || !String(village || "").trim()) return [];
+  return adminDirectoryTeams.filter(team =>
+    team.status === "Confirmed" &&
+    team.sport === sport &&
+    parganaVillageNamesMatch(team.village,village)
+  );
 }
 
 function parganaVillageTeamAutomaticReasonHindi(record) {
@@ -3457,9 +3457,9 @@ function getParganaAutoReviewCases() {
   const rosterRecords = getParganaRosterRecords();
   rosterRecords.filter(record => record.record_type === "player").forEach(record => {
     const homeVillageTeams = getConfirmedTeamsForParganaVillage(record.sport,record.village);
-    const alreadyWithHomeVillageTeam = homeVillageTeams.some(team =>
-      String(team.id) === String(record.team_id)
-    );
+    // Any team whose own registered village matches the player's village is
+    // acceptable (A/B/C teams included), even if that specific team is pending.
+    const alreadyWithHomeVillageTeam = parganaVillageNamesMatch(record.team_village,record.village);
     if (homeVillageTeams.length && !alreadyWithHomeVillageTeam) {
       villageTeamMismatches.push({
         ...record,
