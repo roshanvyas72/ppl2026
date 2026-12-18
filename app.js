@@ -3804,9 +3804,25 @@ function renderParganaObjectionRegister(data) {
   if (!report) return;
   const {mismatches, unresolved} = data;
   const villageEligibilityIndex = data.villageEligibilityIndex || buildParganaVillageEligibilityIndex();
+  const allAutoRows = [...mismatches, ...(data.villageTeamMismatches || [])];
+  const getAutomaticObjectionKey = row =>
+    row.record_type + ":" + String(row.team_id || "") + ":" +
+    String(row.player_id || "") + ":" + String(row.objection_type || "");
+  const currentAutomaticKeys = new Set(allAutoRows.map(getAutomaticObjectionKey));
+
+  // Automatic objections are valid only while the same live player/team still
+  // violates the current rule. Old snapshots can outlive deleted players
+  // (player_id becomes NULL) or later village/team corrections.
+  // Manual committee cases remain historical records and are never filtered here.
+  const currentSavedObjections = adminParganaObjections.filter(row =>
+    row.source !== "automatic" ||
+    (row.record_type === "player" && Boolean(row.player_id) &&
+      currentAutomaticKeys.has(getAutomaticObjectionKey(row)))
+  );
+
   // Database objection snapshots use player_name / player_village; the
   // screen renderer uses name / village. Normalize both fields here.
-  const savedRows = adminParganaObjections.map(row => ({
+  const savedRows = currentSavedObjections.map(row => ({
     ...row,
     name:row.player_name || row.name || "",
     village:row.player_village || row.village || "",
@@ -3821,10 +3837,7 @@ function renderParganaObjectionRegister(data) {
       : (row.source === "automatic" || row.objection_type === "pargana_mismatch")
         ? "pargana_mismatch" : "manual_objection"
   }));
-  const savedAutoKeys = new Set(savedRows.filter(row => row.source === "automatic").map(row =>
-    row.record_type + ":" + String(row.team_id || "") + ":" + String(row.player_id || "") + ":" + String(row.objection_type || "")
-  ));
-  const allAutoRows = [...mismatches, ...(data.villageTeamMismatches || [])];
+  const savedAutoKeys = new Set(savedRows.filter(row => row.source === "automatic").map(getAutomaticObjectionKey));
   const autoRows = allAutoRows.filter(row => !savedAutoKeys.has(
     row.record_type + ":" + String(row.team_id || "") + ":" + String(row.player_id || "") + ":" + String(row.objection_type || "")
   ));
