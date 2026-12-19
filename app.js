@@ -2935,11 +2935,7 @@ async function loadDirectoryTranslations() {
     applyAdminTranslationOverrides();
     renderTeams();
     renderPublicFixturesResults();
-    if (isAdmin) {
-      renderAdminDirectory();
-      renderAdminCaptainUpdates();
-      renderWhatsAppEntryList();
-    }
+    if (isAdmin) rerenderAdminTranslatedSurfaces();
     return;
   }
   const requestId = ++directoryTranslationRequestId;
@@ -5482,8 +5478,9 @@ async function loadAdmin() {
   renderAdminEntryRegister();
   renderWhatsAppEntryList();
   renderWebsiteAnnouncementApproval();
-  // loadAdminTranslations waits for script conversion in the active UI language,
-  // so mixed-script names are never left in admin reports.
+  // Start directory transliteration in the background. Reports are re-rendered
+  // by the translation loader as soon as their missing names are ready.
+  void loadDirectoryTranslations();
   await loadAdminTranslations();
   renderAdminCaptainUpdates();
   return true;
@@ -5587,12 +5584,6 @@ async function loadAdminTranslations() {
     allRows.map(item => [normalizeDirectoryText(item.source_text),item]).filter(([key]) => Boolean(key))
   );
 
-  // Wait for missing Hindi <-> English script conversions for every registered
-  // team/player/father/village value before any admin report is rendered.
-  // Manual overrides remain highest priority in directoryTextForLanguage().
-  await loadDirectoryTranslations();
-  if (requestId !== adminTranslationsRequestId || !isAdmin) return false;
-
   applyAdminTranslationOverrides();
   renderAdminTranslations();
   renderTeams();
@@ -5606,6 +5597,27 @@ async function loadAdminTranslations() {
     renderAdminDuplicateMeetingRegister(adminDuplicateMeetingRegister.cases,adminDuplicateMeetingRegister.generatedAt);
   }
   return true;
+}
+
+function rerenderAdminTranslatedSurfaces() {
+  if (!isAdmin) return;
+  renderAdminDirectory();
+  renderAdminEntryRegister();
+  renderAdminCaptainUpdates();
+  renderWhatsAppEntryList();
+  renderAdminDuplicateQueue();
+  if (adminParganaObjectionRegister) {
+    renderParganaObjectionRegister(getParganaAutoReviewCases());
+  }
+  if (adminDuplicateScanMatches.length) {
+    renderAdminDuplicateScanResults(adminDuplicateScanMatches,adminDuplicateScanRecordCount);
+  }
+  if (adminDuplicateMeetingRegister) {
+    renderAdminDuplicateMeetingRegister(
+      adminDuplicateMeetingRegister.cases,
+      adminDuplicateMeetingRegister.generatedAt
+    );
+  }
 }
 
 function getAdminTranslationCategories() {
@@ -8316,6 +8328,26 @@ async function deleteAdminPlayer(playerId) {
 
 
 
+function renderAdminDuplicateQueue() {
+  const pending = Array.isArray(adminPendingDuplicateFlags) ? adminPendingDuplicateFlags : [];
+  renderAdminPendingReviewAlerts();
+  const list = $("#duplicateQueue");
+  if (!list) return;
+  list.innerHTML = pending.length ? pending.map((item) =>
+    '<article class="duplicate"><strong>' + escapeHtml(directoryText(item.submitted_name)) + ' — ' + escapeHtml(t("submittedIdentity")) + '</strong>' +
+    '<p>' + escapeHtml(directoryText(item.submitted_father_name)) + ' • ' + escapeHtml(directoryText(item.submitted_village)) +
+    ' • ' + escapeHtml(item.submitted_mobile || t("noMobileProvided")) + '</p>' +
+    '<p><strong>' + escapeHtml(t("possibleMatch")) + '</strong> ' + escapeHtml(directoryText(item.matched_name || t("unavailable"))) +
+    ' — ' + escapeHtml(directoryText(item.matched_father_name || "")) + ' • ' + escapeHtml(directoryText(item.matched_village || "")) +
+    ' • ' + escapeHtml(item.matched_mobile || t("noMobileOnRecord")) + '</p>' +
+    '<small>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(directoryText(item.matched_team_name || t("previousTeam"))) +
+    ' • ' + escapeHtml(displayDuplicateReason(item.reason)) + ' • ' + escapeHtml(t("teamLabel")) + ' ' + escapeHtml(directoryText(item.team_name)) + '</small><div class="queue-actions">' +
+    '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Cleared">' + escapeHtml(t("markDifferent")) + '</button> ' +
+    '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Confirmed Duplicate">' + escapeHtml(t("confirmDuplicate")) + '</button>' +
+    '</div></article>'
+  ).join("") : '<p>' + escapeHtml(t("noPendingDuplicates")) + '</p>';
+}
+
 async function loadDuplicateQueue() {
   if (!supabaseClient || !isAdmin) return;
   const translationsLoaded = await loadAdminTranslations();
@@ -8330,20 +8362,7 @@ async function loadDuplicateQueue() {
   }
   const pending = Array.isArray(data) ? data : [];
   adminPendingDuplicateFlags = pending;
-  renderAdminPendingReviewAlerts();
-  $("#duplicateQueue").innerHTML = pending.length ? pending.map((item) =>
-    '<article class="duplicate"><strong>' + escapeHtml(directoryText(item.submitted_name)) + ' — ' + escapeHtml(t("submittedIdentity")) + '</strong>' +
-    '<p>' + escapeHtml(directoryText(item.submitted_father_name)) + ' • ' + escapeHtml(directoryText(item.submitted_village)) +
-    ' • ' + escapeHtml(item.submitted_mobile || t("noMobileProvided")) + '</p>' +
-    '<p><strong>' + escapeHtml(t("possibleMatch")) + '</strong> ' + escapeHtml(directoryText(item.matched_name || t("unavailable"))) +
-    ' — ' + escapeHtml(directoryText(item.matched_father_name || "")) + ' • ' + escapeHtml(directoryText(item.matched_village || "")) +
-    ' • ' + escapeHtml(item.matched_mobile || t("noMobileOnRecord")) + '</p>' +
-    '<small>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(directoryText(item.matched_team_name || t("previousTeam"))) +
-    ' • ' + escapeHtml(displayDuplicateReason(item.reason)) + ' • ' + escapeHtml(t("teamLabel")) + ' ' + escapeHtml(directoryText(item.team_name)) + '</small><div class="queue-actions">' +
-    '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Cleared">' + escapeHtml(t("markDifferent")) + '</button> ' +
-    '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Confirmed Duplicate">' + escapeHtml(t("confirmDuplicate")) + '</button>' +
-    '</div></article>'
-  ).join("") : '<p>' + escapeHtml(t("noPendingDuplicates")) + '</p>';
+  renderAdminDuplicateQueue();
 }
 
 async function resolveDuplicateFlag(flagId, resolution) {
@@ -8727,11 +8746,11 @@ $("#duplicateQueue").addEventListener("click", (event) => {
   if (button && isAdmin) resolveDuplicateFlag(button.dataset.flag, button.dataset.resolution);
 });
 
-$("#languageToggle").addEventListener("click", async () => {
+$("#languageToggle").addEventListener("click", () => {
   applyLanguage(currentLanguage === "hi" ? "en" : "hi");
   if(isAdmin) {
-    // Reload against the newly selected language before refreshing admin views.
-    await loadAdminTranslations();
+    // Convert names for the newly selected language; reports refresh on completion.
+    void loadDirectoryTranslations();
     renderAdminDirectory();
     renderAdminEntryRegister();
     updateEntryCreateFeeHint();
