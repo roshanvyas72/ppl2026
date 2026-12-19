@@ -3228,6 +3228,11 @@ function parganaObjectionLabel(key) {
     noCases: ["इस समय गाँव की टीम के नियम का कोई मामला, परगणा mismatch या दर्ज आपत्ति नहीं मिली।", "No village-team rule cases, Pargana mismatches or recorded objections were found."],
     autoMismatch: ["स्वचालित परगणा mismatch", "Automatic Pargana mismatch"],
     autoVillageRule: ["गाँव की टीम उपलब्ध होने पर दूसरी गाँव की टीम में पंजीकरण", "Player registered outside their village despite a home-village team being available"],
+    teamMinimumNotMet: ["टीम में न्यूनतम सदस्य संख्या पूरी नहीं", "Team minimum roster strength not met"],
+    teamRole: ["टीम", "Team"],
+    currentStrength: ["वर्तमान सदस्य", "Current members"],
+    requiredStrength: ["न्यूनतम आवश्यक", "Minimum required"],
+    teamMinimumReason: ["इस टीम में कप्तान सहित कुल {actual} सदस्य हैं, जबकि इस खेल में कम से कम {required} सदस्य आवश्यक हैं। टीम न्यूनतम सदस्य संख्या पूरी नहीं कर रही है। यह टीम-स्तर की आपत्ति है, किसी खिलाड़ी पर व्यक्तिगत आरोप नहीं।", "This team currently has {actual} members including the captain; at least {required} are required for this sport. This is a team-level objection, not an allegation against an individual player."],
     manual: ["मैन्युअल आपत्ति", "Manual objection"],
     unresolved: ["गाँव का सत्यापन आवश्यक", "Village mapping needs verification"],
     needsMapping: ["टीम या खिलाड़ी के गाँव का मिलान आधिकारिक सूची से नहीं हो पाया। इसे अपने-आप गलत न मानें; कमेटी जाँच करे।", "The team or player's village could not be matched confidently to the supplied village list. Do not treat this as a violation without committee verification."],
@@ -3557,7 +3562,44 @@ function getParganaAutoReviewCases(villageEligibilityIndex = buildParganaVillage
       player_match:playerMatch
     });
   });
-  return {mismatches, villageTeamMismatches, unresolved, villageEligibilityIndex};
+  const playerCountsByTeam = new Map();
+  adminDirectoryPlayers.forEach(player => {
+    const teamId = String(player.team_id || "");
+    if (teamId) playerCountsByTeam.set(teamId,(playerCountsByTeam.get(teamId) || 0)+1);
+  });
+  const teamMinimumMismatches = [];
+  adminDirectoryTeams.filter(team => team.status === "Confirmed").forEach(team => {
+    const minimum = minimumPlayersForSport(team.sport);
+    if (!minimum) return;
+    // Girls Volleyball may be confirmed with its player list pending; apply its
+    // minimum only after the organiser records that the roster has arrived.
+    if (team.sport === "Volleyball-Girls" && team.player_list_received === false) return;
+    const currentMembers = (playerCountsByTeam.get(String(team.id)) || 0)+1;
+    if (currentMembers >= minimum) return;
+    teamMinimumMismatches.push({
+      id:"team-minimum:" + String(team.id),
+      record_type:"team",
+      player_id:null,
+      team_id:String(team.id),
+      name:team.team_name || "",
+      player_name:team.team_name || "",
+      father_name:"",
+      village:team.village || "",
+      player_village:team.village || "",
+      mobile:"",
+      team_name:team.team_name || "",
+      team_village:team.village || "",
+      sport:team.sport,
+      team_status:team.status,
+      current_member_count:currentMembers,
+      minimum_member_count:minimum,
+      objection_type:"team_minimum_not_met",
+      source:"automatic",
+      status:"Pending",
+      _reviewCaseType:"team_minimum_not_met"
+    });
+  });
+  return {mismatches, villageTeamMismatches, teamMinimumMismatches, unresolved, villageEligibilityIndex};
 }
 
 function renderParganaObjectionPlayerOptions(selectedValue = "") {
@@ -3618,8 +3660,11 @@ function parganaReviewRecordKey(record) {
   const teamKey = String(record.team_id || "snapshot");
   const personKey = record.record_type === "player"
     ? String(record.player_id || ("snapshot-" + String(record.id || "unknown")))
-    : (record.team_id ? "captain" : ("snapshot-" + String(record.id || "captain")));
-  const caseSuffix = record._reviewCaseType === "village_team_mismatch" ? ":village_team_mismatch" : "";
+    : record.record_type === "team"
+      ? "team"
+      : (record.team_id ? "captain" : ("snapshot-" + String(record.id || "captain")));
+  const caseSuffix = record._reviewCaseType === "village_team_mismatch" ? ":village_team_mismatch" :
+    record._reviewCaseType === "team_minimum_not_met" ? ":team_minimum_not_met" : "";
   return record.record_type + ":" + teamKey + ":" + personKey + caseSuffix;
 }
 
@@ -3709,21 +3754,30 @@ function renderParganaObjectionCase(record, kind) {
     rule_change_fairness:parganaObjectionLabel("catFairness"),
     other:parganaObjectionLabel("catOther")
   };
-  const category = categoryLabels[record.objection_type] || parganaObjectionLabel("catOther");
+  const category = record._reviewCaseType === "team_minimum_not_met"
+    ? parganaObjectionLabel("teamMinimumNotMet")
+    : categoryLabels[record.objection_type] || parganaObjectionLabel("catOther");
   const heading = reviewDecision === "no_objection"
     ? parganaObjectionLabel("cleared")
     : isUnresolved
       ? parganaObjectionLabel("unresolved")
       : (isAuto || isSavedAuto)
-        ? parganaObjectionLabel(record.objection_type === "wrong_team_village" ? "autoVillageRule" : "autoMismatch")
+        ? parganaObjectionLabel(record._reviewCaseType === "team_minimum_not_met"
+            ? "teamMinimumNotMet"
+            : record.objection_type === "wrong_team_village" ? "autoVillageRule" : "autoMismatch")
         : parganaObjectionLabel("manual");
-  const role = record.record_type === "captain"
-    ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole");
+  const role = record.record_type === "team"
+    ? parganaObjectionLabel("teamRole")
+    : record.record_type === "captain"
+      ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole");
   const identity = record.record_type + ":" + record.team_id +
     (record.record_type === "player" ? ":" + record.player_id : "");
 
   let action = "";
-  if (isAuto) {
+  if (isAuto && record._reviewCaseType === "team_minimum_not_met") {
+    action = '<span class="pargana-objection-saved-pill">' +
+      escapeHtml(parganaObjectionLabel("teamMinimumNotMet")) + '</span>';
+  } else if (isAuto) {
     const saved = adminParganaObjections.some(item =>
       item.source === "automatic" && item.record_type === record.record_type &&
       String(item.team_id || "") === String(record.team_id || "") &&
@@ -3762,7 +3816,11 @@ function renderParganaObjectionCase(record, kind) {
   }
 
   let reason = "";
-  if (isAuto || isSavedAuto) {
+  if (record._reviewCaseType === "team_minimum_not_met") {
+    reason = parganaObjectionLabel("teamMinimumReason")
+      .replace("{actual}",String(record.current_member_count))
+      .replace("{required}",String(record.minimum_member_count));
+  } else if (isAuto || isSavedAuto) {
     reason = record.objection_type === "wrong_team_village"
       ? parganaVillageTeamAutomaticReasonHindi(record)
       : parganaAutomaticReasonHindi(record,teamParganaLabel,playerParganaLabel);
@@ -3797,6 +3855,12 @@ function renderParganaObjectionCase(record, kind) {
       '<span><b>' + escapeHtml(parganaObjectionLabel("playerVillage")) + ':</b> ' + escapeHtml(record.village || "—") + '</span>' +
       '<span><b>' + escapeHtml(parganaObjectionLabel("teamPargana")) + ':</b> ' + escapeHtml(teamParganaLabel) + '</span>' +
       '<span><b>' + escapeHtml(parganaObjectionLabel("playerPargana")) + ':</b> ' + escapeHtml(playerParganaLabel) + '</span>' +
+      (record._reviewCaseType === "team_minimum_not_met"
+        ? '<span><b>' + escapeHtml(parganaObjectionLabel("currentStrength")) + ':</b> ' +
+          escapeHtml(String(record.current_member_count)) + '</span>' +
+          '<span><b>' + escapeHtml(parganaObjectionLabel("requiredStrength")) + ':</b> ' +
+          escapeHtml(String(record.minimum_member_count)) + '</span>'
+        : '') +
       (record.father_name ? '<span><b>पिता का नाम:</b> ' + escapeHtml(record.father_name) + '</span>' : '') +
       (!isAuto && !isUnresolved ? '<span><b>' + escapeHtml(parganaObjectionLabel("reasonLabel")) + ':</b> ' + escapeHtml(category) + '</span>' : '') +
     '</div>' +
@@ -3848,7 +3912,7 @@ function renderParganaObjectionRegister(data) {
   if (!report) return;
   const {mismatches, unresolved} = data;
   const villageEligibilityIndex = data.villageEligibilityIndex || buildParganaVillageEligibilityIndex();
-  const allAutoRows = [...mismatches, ...(data.villageTeamMismatches || [])];
+  const allAutoRows = [...mismatches, ...(data.villageTeamMismatches || []), ...(data.teamMinimumMismatches || [])];
   const getAutomaticObjectionKey = row =>
     row.record_type + ":" + String(row.team_id || "") + ":" +
     String(row.player_id || "") + ":" + String(row.objection_type || "");
@@ -3899,7 +3963,7 @@ function renderParganaObjectionRegister(data) {
       ...row,
       _kind:"automatic",
       _isSavedObjection:false,
-      _reviewCaseType:row.objection_type === "wrong_team_village" ? "village_team_mismatch" : "pargana_mismatch"
+      _reviewCaseType:row._reviewCaseType || (row.objection_type === "wrong_team_village" ? "village_team_mismatch" : "pargana_mismatch")
     }))
   ];
   const reviewCandidates = [
@@ -3985,16 +4049,25 @@ function renderParganaObjectionRegister(data) {
         const playerPargana = row.player_pargana || (row.player_match?.status === "mapped" ? row.player_match.pargana : null);
         const teamParganaLabel = teamPargana ? formatParganaName(teamPargana) : "—";
         const playerParganaLabel = playerPargana ? formatParganaName(playerPargana) : "—";
-        const role = row.record_type === "captain" ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole");
+        const role = row.record_type === "team"
+          ? parganaObjectionLabel("teamRole")
+          : row.record_type === "captain" ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole");
         const review = getParganaReviewDecision(row);
         const savedReview = getParganaReviewDecision(row);
-        const reason = parganaReviewGroundHindi(row,savedReview,teamParganaLabel,playerParganaLabel);
+        const reason = row._reviewCaseType === "team_minimum_not_met"
+          ? parganaObjectionLabel("teamMinimumReason")
+              .replace("{actual}",String(row.current_member_count))
+              .replace("{required}",String(row.minimum_member_count))
+          : parganaReviewGroundHindi(row,savedReview,teamParganaLabel,playerParganaLabel);
         return '<article class="pargana-objection-shortlist-card"><header><strong>' + (index+1) + '. ' +
           escapeHtml(row.name || row.player_name || "—") + '</strong><span>' + escapeHtml(role) + '</span></header>' +
           '<div><b>' + escapeHtml(parganaObjectionLabel("team")) + ':</b> ' + escapeHtml(row.team_name || "—") +
             ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("sport")) + ':</b> ' + escapeHtml(parganaSportLabel(row.sport)) + '</div>' +
           '<div><b>' + escapeHtml(parganaObjectionLabel("teamVillage")) + ':</b> ' + escapeHtml(row.team_village || "—") +
-            ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("playerVillage")) + ':</b> ' + escapeHtml(row.village || "—") + '</div>' +
+            (row._reviewCaseType === "team_minimum_not_met"
+              ? ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("currentStrength")) + ':</b> ' +
+                escapeHtml(String(row.current_member_count)) + ' / ' + escapeHtml(String(row.minimum_member_count))
+              : ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("playerVillage")) + ':</b> ' + escapeHtml(row.village || "—")) + '</div>' +
           '<div><b>पिता का नाम:</b> ' + escapeHtml(row.father_name || "—") +
             ' &nbsp; <b>मोबाइल नंबर:</b> ' + escapeHtml(row.player_mobile || row.mobile || "—") + '</div>' +
           '<div><b>' + escapeHtml(parganaObjectionLabel("teamPargana")) + ':</b> ' + escapeHtml(teamParganaLabel) +
@@ -4020,7 +4093,7 @@ function renderParganaObjectionRegister(data) {
   if (downloadButton) downloadButton.disabled = !hasCases;
   const downloadSelectedButton = $("#adminParganaObjectionSelectedDownload");
   if (downloadSelectedButton) downloadSelectedButton.disabled = shortlistRows.length === 0;
-  adminParganaObjectionRegister = {mismatches, unresolved, reviewCandidates, generatedAt:new Date().toISOString()};
+  adminParganaObjectionRegister = {mismatches, villageTeamMismatches:data.villageTeamMismatches || [], teamMinimumMismatches:data.teamMinimumMismatches || [], unresolved, reviewCandidates, generatedAt:new Date().toISOString()};
   applyParganaObjectionFilter(adminParganaObjectionActiveFilter);
 }
 
@@ -4478,9 +4551,9 @@ function downloadParganaObjectionList(selectedOnly = false) {
   if (!records.length) return;
 
   const headers = [
-    "क्रमांक","खेल","भूमिका","खिलाड़ी / कप्तान का नाम","पिता का नाम","मोबाइल नंबर",
+    "क्रमांक","खेल","भूमिका","खिलाड़ी / टीम का नाम","पिता का नाम","मोबाइल नंबर",
     "टीम का नाम","टीम का गाँव","टीम का परगणा","खिलाड़ी का गाँव","खिलाड़ी का परगणा",
-    "मामले का प्रकार","कमेटी समीक्षा स्थिति","कमेटी हेतु आधार / टिप्पणी","कमेटी का निर्णय"
+    "वर्तमान सदस्य","न्यूनतम आवश्यक","मामले का प्रकार","कमेटी समीक्षा स्थिति","कमेटी हेतु आधार / टिप्पणी","कमेटी का निर्णय"
   ];
 
   const rows = records.map((record,index) => {
@@ -4506,11 +4579,13 @@ function downloadParganaObjectionList(selectedOnly = false) {
       rule_change_fairness:parganaObjectionLabel("catFairness"),
       other:parganaObjectionLabel("catOther")
     };
-    const caseType = isUnresolved
-      ? parganaObjectionLabel("unresolved")
-      : isAutomatic
-        ? parganaObjectionLabel(record.objection_type === "wrong_team_village" ? "autoVillageRule" : "autoMismatch")
-        : categoryLabels[record.objection_type] || parganaObjectionLabel("catOther");
+    const caseType = record._reviewCaseType === "team_minimum_not_met"
+      ? parganaObjectionLabel("teamMinimumNotMet")
+      : isUnresolved
+        ? parganaObjectionLabel("unresolved")
+        : isAutomatic
+          ? parganaObjectionLabel(record.objection_type === "wrong_team_village" ? "autoVillageRule" : "autoMismatch")
+          : categoryLabels[record.objection_type] || parganaObjectionLabel("catOther");
     const decisionLabel = decision === "no_objection"
       ? parganaObjectionLabel("noObjection")
       : decision === "add_to_objection"
@@ -4518,14 +4593,19 @@ function downloadParganaObjectionList(selectedOnly = false) {
         : parganaObjectionLabel("notReviewed");
     const savedGround = review?.review_note || "";
     const ground = savedGround || (
-      record.source === "automatic" || ["pargana_mismatch","village_team_mismatch"].includes(record._reviewCaseType)
-        ? parganaReviewGroundHindi(record,review,teamParganaLabel,playerParganaLabel)
+      record._reviewCaseType === "team_minimum_not_met"
+        ? parganaObjectionLabel("teamMinimumReason")
+            .replace("{actual}",String(record.current_member_count))
+            .replace("{required}",String(record.minimum_member_count))
+        : record.source === "automatic" || ["pargana_mismatch","village_team_mismatch"].includes(record._reviewCaseType)
+          ? parganaReviewGroundHindi(record,review,teamParganaLabel,playerParganaLabel)
         : (record.objection_reason || parganaReviewGroundHindi(record,review,teamParganaLabel,playerParganaLabel))
     );
     return [
       index + 1,
       parganaSportLabel(record.sport),
-      record.record_type === "captain" ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole"),
+      record.record_type === "team" ? parganaObjectionLabel("teamRole")
+        : record.record_type === "captain" ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole"),
       record.name || record.player_name || "—",
       record.father_name || "—",
       record.player_mobile || record.mobile || "—",
@@ -4534,6 +4614,8 @@ function downloadParganaObjectionList(selectedOnly = false) {
       teamParganaLabel,
       record.village || record.player_village || "—",
       playerParganaLabel,
+      record.current_member_count ?? "—",
+      record.minimum_member_count ?? "—",
       caseType,
       decisionLabel,
       ground,
