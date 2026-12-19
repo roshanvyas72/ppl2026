@@ -2993,11 +2993,7 @@ async function loadDirectoryTranslations() {
     if (status) { status.hidden = true; status.textContent = ""; }
     renderTeams();
     renderPublicFixturesResults();
-    if (isAdmin) {
-      renderAdminDirectory();
-      renderAdminCaptainUpdates();
-      renderWhatsAppEntryList();
-    }
+    if (isAdmin) rerenderAdminTranslatedSurfaces();
     return;
   }
 
@@ -3059,11 +3055,7 @@ async function loadDirectoryTranslations() {
     }
     renderTeams();
     renderPublicFixturesResults();
-    if (isAdmin) {
-      renderAdminDirectory();
-      renderAdminCaptainUpdates();
-      renderWhatsAppEntryList();
-    }
+    if (isAdmin) rerenderAdminTranslatedSurfaces();
   } catch (error) {
     if (requestId !== directoryTranslationRequestId) return;
     applyAdminTranslationOverrides();
@@ -3071,11 +3063,7 @@ async function loadDirectoryTranslations() {
     if (status) { status.hidden = false; status.textContent = await getDirectoryTranslationFailureMessage(error); }
     renderTeams();
     renderPublicFixturesResults();
-    if (isAdmin) {
-      renderAdminDirectory();
-      renderAdminCaptainUpdates();
-      renderWhatsAppEntryList();
-    }
+    if (isAdmin) rerenderAdminTranslatedSurfaces();
   }
 }
 function setDirectoryView(view) {
