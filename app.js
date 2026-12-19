@@ -3291,6 +3291,10 @@ function getParganaVillageVariants(value) {
   const raw = String(value || "").trim();
   const variants = [raw];
   if (!raw) return variants;
+  // Team registrations may store village suffixes (Arnikheda A / Bedwas B).
+  // These are still teams of the base village for village and Pargana checks.
+  const villageTeamSuffix = raw.match(/^(.*?)\\s+[ABC123]$/i);
+  if (villageTeamSuffix?.[1]?.trim()) variants.push(villageTeamSuffix[1].trim());
   const translationRow = adminTranslations.find(item =>
     normalizePlayerFinderName(item.source_text) === normalizePlayerFinderName(raw)
   );
