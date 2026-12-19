@@ -2902,8 +2902,11 @@ function directoryTextForLanguage(value, language = currentLanguage, translation
   const manualCorrection = language === "hi"
     ? (row?.hindi_is_override ? row.hindi_text : "")
     : (row?.english_is_override ? row.english_text : "");
+  // Preserve the administrator-approved spelling exactly as saved.
+  if (String(manualCorrection || "").trim()) return String(manualCorrection).trim();
+
   const storedTranslation = language === "hi" ? row?.hindi_text : row?.english_text;
-  const translatedRaw = manualCorrection ||
+  const translatedRaw =
     directoryTextTranslations.get(language + "::" + key) ||
     storedTranslation ||
     raw;
