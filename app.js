@@ -5482,7 +5482,8 @@ async function loadAdmin() {
   renderAdminEntryRegister();
   renderWhatsAppEntryList();
   renderWebsiteAnnouncementApproval();
-  loadDirectoryTranslations();
+  // loadAdminTranslations waits for script conversion in the active UI language,
+  // so mixed-script names are never left in admin reports.
   await loadAdminTranslations();
   renderAdminCaptainUpdates();
   return true;
@@ -5585,6 +5586,13 @@ async function loadAdminTranslations() {
   adminTranslationBySource = new Map(
     allRows.map(item => [normalizeDirectoryText(item.source_text),item]).filter(([key]) => Boolean(key))
   );
+
+  // Wait for missing Hindi <-> English script conversions for every registered
+  // team/player/father/village value before any admin report is rendered.
+  // Manual overrides remain highest priority in directoryTextForLanguage().
+  await loadDirectoryTranslations();
+  if (requestId !== adminTranslationsRequestId || !isAdmin) return false;
+
   applyAdminTranslationOverrides();
   renderAdminTranslations();
   renderTeams();
@@ -8719,9 +8727,11 @@ $("#duplicateQueue").addEventListener("click", (event) => {
   if (button && isAdmin) resolveDuplicateFlag(button.dataset.flag, button.dataset.resolution);
 });
 
-$("#languageToggle").addEventListener("click", () => {
+$("#languageToggle").addEventListener("click", async () => {
   applyLanguage(currentLanguage === "hi" ? "en" : "hi");
   if(isAdmin) {
+    // Reload against the newly selected language before refreshing admin views.
+    await loadAdminTranslations();
     renderAdminDirectory();
     renderAdminEntryRegister();
     updateEntryCreateFeeHint();
