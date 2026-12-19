@@ -3253,6 +3253,10 @@ function parganaObjectionLabel(key) {
     reviewNoteRequired: ["कमेटी के समक्ष रखने से पहले सदस्य के मामले का पूरा विवरण हिंदी में लिखें (कम से कम 10 अक्षर)।", "मामले का विवरण लिखें।"],
     noObjection: ["इस सदस्य पर आपत्ति नहीं", "इस सदस्य पर आपत्ति नहीं"],
     addToObjection: ["कमेटी के समक्ष रखें", "कमेटी के समक्ष रखें"],
+    teamNoObjection: ["इस टीम पर आपत्ति नहीं", "इस टीम पर आपत्ति नहीं"],
+    teamAddToObjection: ["टीम को कमेटी के समक्ष रखें", "टीम को कमेटी के समक्ष रखें"],
+    teamReviewNoteLabel: ["टीम की स्थिति / न्यूनतम सदस्य संख्या पर कमेटी की टिप्पणी", "टीम की स्थिति / न्यूनतम सदस्य संख्या पर कमेटी की टिप्पणी"],
+    teamReviewNotePlaceholder: ["टीम में सदस्य संख्या कम होने का कारण या कमेटी की टिप्पणी लिखें।", "टीम के बारे में कमेटी की टिप्पणी लिखें।"],
     notReviewed: ["निर्णय बाकी", "निर्णय बाकी"],
     reviewSaved: ["समीक्षा निर्णय और विवरण सेव हो गया।", "समीक्षा निर्णय और विवरण सेव हो गया।"],
     reviewFailed: ["समीक्षा विवरण सेव नहीं हुआ: ", "समीक्षा विवरण सेव नहीं हुआ: "],
@@ -3562,10 +3566,12 @@ function getParganaAutoReviewCases(villageEligibilityIndex = buildParganaVillage
       player_match:playerMatch
     });
   });
-  const playerCountsByTeam = new Map();
+  const playerIdsByTeam = new Map();
   adminDirectoryPlayers.forEach(player => {
     const teamId = String(player.team_id || "");
-    if (teamId) playerCountsByTeam.set(teamId,(playerCountsByTeam.get(teamId) || 0)+1);
+    if (!teamId) return;
+    if (!playerIdsByTeam.has(teamId)) playerIdsByTeam.set(teamId,[]);
+    playerIdsByTeam.get(teamId).push(String(player.id || ""));
   });
   const teamMinimumMismatches = [];
   adminDirectoryTeams.filter(team => team.status === "Confirmed").forEach(team => {
@@ -3574,7 +3580,8 @@ function getParganaAutoReviewCases(villageEligibilityIndex = buildParganaVillage
     // Girls Volleyball may be confirmed with its player list pending; apply its
     // minimum only after the organiser records that the roster has arrived.
     if (team.sport === "Volleyball-Girls" && team.player_list_received === false) return;
-    const currentMembers = (playerCountsByTeam.get(String(team.id)) || 0)+1;
+    const rosterIds = (playerIdsByTeam.get(String(team.id)) || []).filter(Boolean).sort();
+    const currentMembers = rosterIds.length+1;
     if (currentMembers >= minimum) return;
     teamMinimumMismatches.push({
       id:"team-minimum:" + String(team.id),
@@ -3593,6 +3600,7 @@ function getParganaAutoReviewCases(villageEligibilityIndex = buildParganaVillage
       team_status:team.status,
       current_member_count:currentMembers,
       minimum_member_count:minimum,
+      roster_signature:rosterIds.join(","),
       objection_type:"team_minimum_not_met",
       source:"automatic",
       status:"Pending",
@@ -3661,7 +3669,7 @@ function parganaReviewRecordKey(record) {
   const personKey = record.record_type === "player"
     ? String(record.player_id || ("snapshot-" + String(record.id || "unknown")))
     : record.record_type === "team"
-      ? "team"
+      ? "team-" + String(record.roster_signature || record.current_member_count || "current")
       : (record.team_id ? "captain" : ("snapshot-" + String(record.id || "captain")));
   const caseSuffix = record._reviewCaseType === "village_team_mismatch" ? ":village_team_mismatch" :
     record._reviewCaseType === "team_minimum_not_met" ? ":team_minimum_not_met" : "";
@@ -3684,23 +3692,27 @@ function renderParganaReviewActions(record) {
       : parganaObjectionLabel("notReviewed");
   const noteValue = review?.review_note ||
     (record._isSavedObjection && record.source !== "automatic" ? record.objection_reason : "") || "";
+  const noObjectionLabel = record.record_type === "team" ? "teamNoObjection" : "noObjection";
+  const addToCommitteeLabel = record.record_type === "team" ? "teamAddToObjection" : "addToObjection";
+  const noteLabel = record.record_type === "team" ? "teamReviewNoteLabel" : "reviewNoteLabel";
+  const notePlaceholder = record.record_type === "team" ? "teamReviewNotePlaceholder" : "reviewNotePlaceholder";
   return '<div class="pargana-objection-review-actions">' +
     '<div class="pargana-objection-review-heading"><strong>' +
       escapeHtml(parganaObjectionLabel("reviewActionTitle")) + '</strong>' +
       '<span class="pargana-objection-review-state ' + (decision || "unreviewed") + '">' +
         escapeHtml(statusLabel) + '</span></div>' +
     '<label class="pargana-objection-review-note"><span>' +
-      escapeHtml(parganaObjectionLabel("reviewNoteLabel")) + '</span>' +
+      escapeHtml(parganaObjectionLabel(noteLabel)) + '</span>' +
       '<textarea rows="3" maxlength="2000" data-pargana-review-note="' + escapeHtml(key) +
-        '" placeholder="' + escapeHtml(parganaObjectionLabel("reviewNotePlaceholder")) + '">' +
+        '" placeholder="' + escapeHtml(parganaObjectionLabel(notePlaceholder)) + '">' +
         escapeHtml(noteValue) + '</textarea></label>' +
     '<div class="pargana-objection-review-buttons">' +
       '<button type="button" class="outline' + (decision === "no_objection" ? ' is-selected' : '') +
         '" data-pargana-review-key="' + escapeHtml(key) + '" data-pargana-review-decision="no_objection" aria-pressed="' + (decision === "no_objection" ? "true" : "false") + '">' +
-        escapeHtml(parganaObjectionLabel("noObjection")) + '</button>' +
+        escapeHtml(parganaObjectionLabel(noObjectionLabel)) + '</button>' +
       '<button type="button" class="primary' + (decision === "add_to_objection" ? ' is-selected' : '') +
         '" data-pargana-review-key="' + escapeHtml(key) + '" data-pargana-review-decision="add_to_objection" aria-pressed="' + (decision === "add_to_objection" ? "true" : "false") + '">' +
-        escapeHtml(parganaObjectionLabel("addToObjection")) + '</button>' +
+        escapeHtml(parganaObjectionLabel(addToCommitteeLabel)) + '</button>' +
     '</div></div>';
 }
 
@@ -4587,9 +4599,9 @@ function downloadParganaObjectionList(selectedOnly = false) {
           ? parganaObjectionLabel(record.objection_type === "wrong_team_village" ? "autoVillageRule" : "autoMismatch")
           : categoryLabels[record.objection_type] || parganaObjectionLabel("catOther");
     const decisionLabel = decision === "no_objection"
-      ? parganaObjectionLabel("noObjection")
+      ? parganaObjectionLabel(record.record_type === "team" ? "teamNoObjection" : "noObjection")
       : decision === "add_to_objection"
-        ? parganaObjectionLabel("addToObjection")
+        ? parganaObjectionLabel(record.record_type === "team" ? "teamAddToObjection" : "addToObjection")
         : parganaObjectionLabel("notReviewed");
     const savedGround = review?.review_note || "";
     const ground = savedGround || (
