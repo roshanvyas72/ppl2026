@@ -8265,6 +8265,9 @@ async function deleteAdminPlayer(playerId) {
   closeAdminEditor();
   await loadAdmin();
   await loadPublicData();
+  // Rebuild the objection register immediately so a team that falls below
+  // its sport minimum appears as a team-level case after this deletion.
+  await buildParganaObjectionRegister();
   alert(t("adminPlayerDeleteSuccess"));
 }
 
