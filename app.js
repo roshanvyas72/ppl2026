@@ -2884,12 +2884,13 @@ async function ensureDirectoryValuesInLanguage(values, language = currentLanguag
   if (!["hi","en"].includes(language)) throw new Error("Unsupported display language.");
   const unique = [...new Set((Array.isArray(values) ? values : [])
     .map(normalizeDirectoryText).filter(Boolean))];
-  const pending = [];
+  const missing = [];
 
   unique.forEach(sourceText => {
-    // Ask the translation service for same-script values too: older registration
-    // alerts may not be present in the Admin translation index, but can still
-    // have a saved manual override in the public override table.
+    // Values already written in the selected script need no conversion.
+    // Manual Admin corrections take precedence over saved transliteration cache.
+    if (!textNeedsScriptConversion(sourceText,language)) return;
+
     const key = normalizeDirectoryText(sourceText);
     const row = adminTranslationBySource.get(key);
     const override = language === "hi"
@@ -2904,41 +2905,17 @@ async function ensureDirectoryValuesInLanguage(values, language = currentLanguag
       directoryTextTranslations.set(language + "::" + key,selected);
       return;
     }
-    pending.push(key);
+    missing.push(key);
   });
 
-  for (let offset=0; offset<pending.length; offset+=40) {
-    const batch = pending.slice(offset,offset+40);
-    const requestKey = language + "::transliterate::" + batch.join("\\u0000");
-    let request = directoryTranslationInFlight.get(requestKey);
-    if (!request) {
-      request = supabaseClient.functions.invoke("ppl-transliterate", {
-        body:{texts:batch,target_language:language,conversion_mode:"transliterate"}
-      }).finally(() => directoryTranslationInFlight.delete(requestKey));
-      directoryTranslationInFlight.set(requestKey,request);
-    }
-    const {data,error} = await request;
-    if (error) {
-      const detail = await getDirectoryTranslationFailureMessage(error);
-      throw new Error(detail);
-    }
-    const translations = Array.isArray(data?.translations) ? data.translations : [];
-    translations.forEach(item => {
-      if (!item || typeof item.source_text !== "string" || typeof item.translated_text !== "string") return;
-      directoryTextTranslations.set(language + "::" + normalizeDirectoryText(item.source_text),item.translated_text);
-    });
-  }
-
-  const unresolved = pending.filter(sourceText => {
-    const translated = directoryTextTranslations.get(language + "::" + normalizeDirectoryText(sourceText));
-    return !translated || hasWrongDirectoryScript(translated,language);
-  });
-  if (unresolved.length) {
+  // Duplicate reports use only saved translations. Do not make report creation
+  // depend on Sarvam credits or silently fall back to a mixed-script source name.
+  if (missing.length) {
     const languageLabel = language === "hi" ? "Hindi" : "English";
     throw new Error(
-      "The report was not generated because " + unresolved.length + " name value(s) could not be displayed fully in " +
-      languageLabel + ". Please add/correct the " + languageLabel + " entries in Admin → Translations and retry. " +
-      "Examples: " + unresolved.slice(0,3).join(", ")
+      "The report was not generated because " + missing.length + " name value(s) do not yet have a saved " +
+      languageLabel + " transliteration. Please save them in Admin → Translations and retry. " +
+      "Examples: " + missing.slice(0,5).join(", ")
     );
   }
 }
