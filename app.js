@@ -2855,6 +2855,110 @@ function textNeedsScriptConversion(value, language = currentLanguage) {
   return language === "hi" ? hasLatin : hasDevanagari;
 }
 
+function hasWrongDirectoryScript(value, language) {
+  const text = String(value || "").trim();
+  if (!text) return false;
+  if (language === "en") return /[\\u0900-\\u097F]/u.test(text);
+  // Keep single uppercase roster suffixes (A/B/C) in Latin script.
+  return (text.match(/\\S+/g) || []).some(word =>
+    /[A-Za-z]/u.test(word) && !/^[A-Z]$/u.test(word)
+  );
+}
+
+function duplicateRecordDisplayValues(records) {
+  return (Array.isArray(records) ? records : []).flatMap(record => [
+    record?.name, record?.team_name, record?.captain_name, record?.father_name, record?.village
+  ]).filter(value => String(value || "").trim());
+}
+
+function duplicateMeetingDisplayValues(cases) {
+  const records = [];
+  (Array.isArray(cases) ? cases : []).forEach(item => {
+    records.push(...(item.records || []), ...(item.confirmedRecords || []));
+    (item.confirmedPairs || []).forEach(pair => records.push(...(pair.records || [])));
+  });
+  return duplicateRecordDisplayValues(records);
+}
+
+async function ensureDirectoryValuesInLanguage(values, language = currentLanguage) {
+  if (!["hi","en"].includes(language)) throw new Error("Unsupported display language.");
+  const unique = [...new Set((Array.isArray(values) ? values : [])
+    .map(normalizeDirectoryText).filter(Boolean))];
+  const pending = [];
+
+  unique.forEach(sourceText => {
+    if (!textNeedsScriptConversion(sourceText, language)) return;
+    const key = normalizeDirectoryText(sourceText);
+    const row = adminTranslationBySource.get(key);
+    const override = language === "hi"
+      ? (row?.hindi_is_override ? String(row.hindi_text || "").trim() : "")
+      : (row?.english_is_override ? String(row.english_text || "").trim() : "");
+    const stored = language === "hi" ? String(row?.hindi_text || "").trim() : String(row?.english_text || "").trim();
+    const cached = String(directoryTextTranslations.get(language + "::" + key) || "").trim();
+    const selected = override || (stored && !hasWrongDirectoryScript(stored,language) ? stored : "") ||
+      (cached && !hasWrongDirectoryScript(cached,language) ? cached : "");
+
+    if (selected && !hasWrongDirectoryScript(selected,language)) {
+      directoryTextTranslations.set(language + "::" + key,selected);
+      return;
+    }
+    pending.push(key);
+  });
+
+  for (let offset=0; offset<pending.length; offset+=40) {
+    const batch = pending.slice(offset,offset+40);
+    const requestKey = language + "::transliterate::" + batch.join("\\u0000");
+    let request = directoryTranslationInFlight.get(requestKey);
+    if (!request) {
+      request = supabaseClient.functions.invoke("ppl-transliterate", {
+        body:{texts:batch,target_language:language,conversion_mode:"transliterate"}
+      }).finally(() => directoryTranslationInFlight.delete(requestKey));
+      directoryTranslationInFlight.set(requestKey,request);
+    }
+    const {data,error} = await request;
+    if (error) {
+      const detail = await getDirectoryTranslationFailureMessage(error);
+      throw new Error(detail);
+    }
+    const translations = Array.isArray(data?.translations) ? data.translations : [];
+    translations.forEach(item => {
+      if (!item || typeof item.source_text !== "string" || typeof item.translated_text !== "string") return;
+      directoryTextTranslations.set(language + "::" + normalizeDirectoryText(item.source_text),item.translated_text);
+    });
+  }
+
+  const unresolved = pending.filter(sourceText => {
+    const translated = directoryTextTranslations.get(language + "::" + normalizeDirectoryText(sourceText));
+    return !translated || hasWrongDirectoryScript(translated,language);
+  });
+  if (unresolved.length) {
+    const languageLabel = language === "hi" ? "Hindi" : "English";
+    throw new Error(
+      "The report was not generated because " + unresolved.length + " name value(s) could not be displayed fully in " +
+      languageLabel + ". Please add/correct the " + languageLabel + " entries in Admin → Translations and retry. " +
+      "Examples: " + unresolved.slice(0,3).join(", ")
+    );
+  }
+}
+
+async function ensureDuplicateReportsInSelectedLanguage() {
+  if (!isAdmin) return;
+  const language = currentLanguage;
+  if (adminDuplicateScanMatches.length) {
+    const records = adminDuplicateScanMatches.flatMap(match => [match.left,match.right]).filter(Boolean);
+    await ensureDirectoryValuesInLanguage(duplicateRecordDisplayValues(records),language);
+    if (language === currentLanguage) {
+      renderAdminDuplicateScanResults(adminDuplicateScanMatches,adminDuplicateScanRecordCount);
+    }
+  }
+  if (adminDuplicateMeetingRegister?.cases) {
+    await ensureDirectoryValuesInLanguage(duplicateMeetingDisplayValues(adminDuplicateMeetingRegister.cases),language);
+    if (language === currentLanguage) {
+      renderAdminDuplicateMeetingRegister(adminDuplicateMeetingRegister.cases,adminDuplicateMeetingRegister.generatedAt);
+    }
+  }
+}
+
 async function getDirectoryTranslationFailureMessage(error) {
   let detail = String(error?.message || "");
   const response = error?.context;
@@ -6561,6 +6665,8 @@ async function scanAdminDuplicatePlayers(options = {}) {
       );
     }
 
+    const displayRecords = matches.flatMap(match => [match.left,match.right]).filter(Boolean);
+    await ensureDirectoryValuesInLanguage(duplicateRecordDisplayValues(displayRecords),currentLanguage);
     renderAdminDuplicateScanResults(matches,records.length);
     if (!matches.length) {
       $("#adminDuplicateScanMessage").textContent = t("adminDuplicateScanNoMatches") + " " + t("adminDuplicateScanTranslationNote");
@@ -6973,6 +7079,7 @@ async function buildAdminDuplicateMeetingRegister() {
     if (error) throw error;
     const registrationRows = Array.isArray(data) ? data : [];
     const cases = buildDuplicateMeetingCases(scanMatches,registrationRows);
+    await ensureDirectoryValuesInLanguage(duplicateMeetingDisplayValues(cases),currentLanguage);
     renderAdminDuplicateMeetingRegister(cases,new Date().toISOString());
     $("#adminDuplicateMeetingMessage").textContent = duplicateMeetingLabel("generatedMessage") +
       " " + registrationRows.length + " " + (currentLanguage === "hi" ? "रजिस्ट्रेशन अलर्ट शामिल" : "registration alerts included") + "." +
@@ -6985,26 +7092,42 @@ async function buildAdminDuplicateMeetingRegister() {
   }
 }
 
-function printAdminDuplicateMeetingRegister() {
+async function printAdminDuplicateMeetingRegister() {
   if (!isAdmin || !adminDuplicateMeetingRegister?.confirmedPairs?.length) return;
-  const source = $("#adminDuplicateMeetingReport .duplicate-meeting-confirmed-pdf");
-  if (!source) return;
+  const button = $("#adminDuplicateMeetingPrint");
+  const language = currentLanguage;
+  setBusy(button,true,language === "hi" ? "नामों का भाषा रूपांतरण हो रहा है…" : "Preparing names in selected language…");
+  try {
+    await ensureDirectoryValuesInLanguage(duplicateMeetingDisplayValues(adminDuplicateMeetingRegister.cases),language);
+    if (language !== currentLanguage) throw new Error("The selected language changed. Please print again.");
+    renderAdminDuplicateMeetingRegister(adminDuplicateMeetingRegister.cases,adminDuplicateMeetingRegister.generatedAt);
+    const source = $("#adminDuplicateMeetingReport .duplicate-meeting-confirmed-pdf");
+    if (!source) return;
 
-  // Print a standalone clone so the hidden portal shell and other report panels
-  // do not participate in browser pagination or generate trailing blank pages.
-  $("#pplDuplicatePrintRoot")?.remove();
-  const printRoot = document.createElement("div");
-  printRoot.id = "pplDuplicatePrintRoot";
-  printRoot.className = "ppl-duplicate-print-root";
-  printRoot.append(source.cloneNode(true));
-  document.body.append(printRoot);
+    // Print a standalone clone so the hidden portal shell and other report panels
+    // do not participate in browser pagination or generate trailing blank pages.
+    $("#pplDuplicatePrintRoot")?.remove();
+    const printRoot = document.createElement("div");
+    printRoot.id = "pplDuplicatePrintRoot";
+    printRoot.className = "ppl-duplicate-print-root";
+    printRoot.append(source.cloneNode(true));
+    document.body.append(printRoot);
 
-  document.body.classList.add("printing-duplicate-meeting-register");
-  window.addEventListener("afterprint",() => {
-    printRoot.remove();
-    document.body.classList.remove("printing-duplicate-meeting-register");
-  },{once:true});
-  window.print();
+    document.body.classList.add("printing-duplicate-meeting-register");
+    window.addEventListener("afterprint",() => {
+      printRoot.remove();
+      document.body.classList.remove("printing-duplicate-meeting-register");
+    },{once:true});
+    window.print();
+  } catch (error) {
+    const message = $("#adminDuplicateMeetingMessage");
+    if (message) {
+      message.textContent = error?.message || duplicateMeetingLabel("buildFailed");
+      message.classList.add("error");
+    }
+  } finally {
+    setBusy(button,false);
+  }
 }
 
 function clearAdminDuplicateScan() {
@@ -8737,8 +8860,15 @@ $("#duplicateQueue").addEventListener("click", (event) => {
 $("#languageToggle").addEventListener("click", () => {
   applyLanguage(currentLanguage === "hi" ? "en" : "hi");
   if(isAdmin) {
-    // Convert names for the newly selected language; reports refresh on completion.
+    // Convert directory names and visible duplicate-report names to the selected language.
     void loadDirectoryTranslations();
+    void ensureDuplicateReportsInSelectedLanguage().catch(error => {
+      const message = $("#adminDuplicateMeetingMessage");
+      if (message) {
+        message.textContent = error?.message || duplicateMeetingLabel("buildFailed");
+        message.classList.add("error");
+      }
+    });
     renderAdminDirectory();
     renderAdminEntryRegister();
     updateEntryCreateFeeHint();
