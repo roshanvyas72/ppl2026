@@ -3436,12 +3436,12 @@ function parganaVillageTeamAutomaticReasonHindi(record) {
   const homeTeams = Array.isArray(record.home_village_teams)
     ? record.home_village_teams
     : getConfirmedTeamsForParganaVillage(record.sport,record.village);
-  const homeTeamNames = homeTeams.map(team => team.team_name).filter(Boolean);
+  const homeTeamNames = homeTeams.map(team => directoryTextForLanguage(team.team_name,"hi")).filter(Boolean);
   const homeTeamText = homeTeamNames.length ? homeTeamNames.join(" / ") : "—";
-  return "खिलाड़ी का दर्ज गाँव " + (record.village || "—") + " है। " +
+  return "खिलाड़ी का दर्ज गाँव " + directoryTextForLanguage(record.village || "—","hi") + " है। " +
     parganaSportLabel(record.sport) + " में इस गाँव की अपनी टीम (" + homeTeamText +
     ") कन्फर्म होकर भाग ले रही है, लेकिन खिलाड़ी दूसरी गाँव की टीम " +
-    (record.team_name || "—") + " (" + (record.team_village || "—") +
+    directoryTextForLanguage(record.team_name || "—","hi") + " (" + directoryTextForLanguage(record.team_village || "—","hi") +
     ") में दर्ज है। नियम के अनुसार अपने गाँव की टीम उपलब्ध होने पर खिलाड़ी को उसी गाँव की किसी भी टीम से खेलना चाहिए। वास्तविक पात्रता और किसी स्वीकृत अपवाद की कमेटी जाँच करे।";
 }
 
@@ -3628,7 +3628,7 @@ function renderParganaObjectionPlayerOptions(selectedValue = "") {
   const searchField = $("#parganaObjectionPlayerSearch");
   const searchQuery = normalizePlayerFinderName(searchField?.value || "");
   const records = getParganaRosterRecords().sort((a,b) =>
-    String(a.name).localeCompare(String(b.name), "hi-IN")
+    directoryTextForLanguage(a.name,"hi").localeCompare(directoryTextForLanguage(b.name,"hi"), "hi-IN")
   );
   const filteredRecords = searchQuery
     ? records.filter(record => normalizePlayerFinderName([
@@ -3649,9 +3649,10 @@ function renderParganaObjectionPlayerOptions(selectedValue = "") {
     filteredRecords.map(record => {
       const key = record.record_type + ":" + record.team_id +
         (record.record_type === "player" ? ":" + record.player_id : "");
-      const label = record.name + " — " + record.team_name + " (" +
-        (record.village || "—") + ")" + (record.record_type === "captain"
-          ? " — " + parganaObjectionLabel("captainRole") : "");
+      const label = directoryTextForLanguage(record.name,"hi") + " — " +
+        directoryTextForLanguage(record.team_name,"hi") + " (" +
+        directoryTextForLanguage(record.village || "—","hi") + ")" +
+        (record.record_type === "captain" ? " — " + parganaObjectionLabel("captainRole") : "");
       return '<option value="' + escapeHtml(key) + '">' + escapeHtml(label) + '</option>';
     }).join("") +
     (!filteredRecords.length && searchQuery
@@ -3869,14 +3870,14 @@ function renderParganaObjectionCase(record, kind) {
       '" data-pargana-kind="' + filterKind + '" data-pargana-review="' + reviewDecision +
       '" data-pargana-reviewed="' + (savedReview ? "yes" : "no") +
       '" data-pargana-committee="' + (committeeSelected ? "yes" : "no") + '">' +
-    '<div class="pargana-objection-case-head"><div><strong>' + escapeHtml(record.name || record.player_name || "—") +
+    '<div class="pargana-objection-case-head"><div><strong>' + escapeHtml(directoryTextForLanguage(record.name || record.player_name || "—","hi")) +
       '</strong><span class="pargana-objection-role">' + escapeHtml(role) + '</span></div>' +
       '<span class="pargana-objection-case-type">' + escapeHtml(heading) + '</span></div>' +
     '<div class="pargana-objection-facts">' +
-      '<span><b>' + escapeHtml(parganaObjectionLabel("team")) + ':</b> ' + escapeHtml(record.team_name || "—") + '</span>' +
+      '<span><b>' + escapeHtml(parganaObjectionLabel("team")) + ':</b> ' + escapeHtml(directoryTextForLanguage(record.team_name || "—","hi")) + '</span>' +
       '<span><b>' + escapeHtml(parganaObjectionLabel("sport")) + ':</b> ' + escapeHtml(parganaSportLabel(record.sport)) + '</span>' +
-      '<span><b>' + escapeHtml(parganaObjectionLabel("teamVillage")) + ':</b> ' + escapeHtml(record.team_village || "—") + '</span>' +
-      '<span><b>' + escapeHtml(parganaObjectionLabel("playerVillage")) + ':</b> ' + escapeHtml(record.village || "—") + '</span>' +
+      '<span><b>' + escapeHtml(parganaObjectionLabel("teamVillage")) + ':</b> ' + escapeHtml(directoryTextForLanguage(record.team_village || "—","hi")) + '</span>' +
+      '<span><b>' + escapeHtml(parganaObjectionLabel("playerVillage")) + ':</b> ' + escapeHtml(directoryTextForLanguage(record.village || "—","hi")) + '</span>' +
       '<span><b>' + escapeHtml(parganaObjectionLabel("teamPargana")) + ':</b> ' + escapeHtml(teamParganaLabel) + '</span>' +
       '<span><b>' + escapeHtml(parganaObjectionLabel("playerPargana")) + ':</b> ' + escapeHtml(playerParganaLabel) + '</span>' +
       (record._reviewCaseType === "team_minimum_not_met"
@@ -3885,7 +3886,7 @@ function renderParganaObjectionCase(record, kind) {
           '<span><b>' + escapeHtml(parganaObjectionLabel("requiredStrength")) + ':</b> ' +
           escapeHtml(String(record.minimum_member_count)) + '</span>'
         : '') +
-      (record.father_name ? '<span><b>पिता का नाम:</b> ' + escapeHtml(record.father_name) + '</span>' : '') +
+      (record.father_name ? '<span><b>पिता का नाम:</b> ' + escapeHtml(directoryTextForLanguage(record.father_name,"hi")) + '</span>' : '') +
       (!isAuto && !isUnresolved ? '<span><b>' + escapeHtml(parganaObjectionLabel("reasonLabel")) + ':</b> ' + escapeHtml(category) + '</span>' : '') +
     '</div>' +
     '<p class="pargana-objection-reason"><b>' + escapeHtml(parganaObjectionLabel("reasonLabel")) + ':</b> ' + escapeHtml(reason) + '</p>' +
