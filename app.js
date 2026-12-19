@@ -4085,15 +4085,15 @@ function renderParganaObjectionRegister(data) {
               .replace("{required}",String(row.minimum_member_count))
           : parganaReviewGroundHindi(row,savedReview,teamParganaLabel,playerParganaLabel);
         return '<article class="pargana-objection-shortlist-card"><header><strong>' + (index+1) + '. ' +
-          escapeHtml(row.name || row.player_name || "—") + '</strong><span>' + escapeHtml(role) + '</span></header>' +
-          '<div><b>' + escapeHtml(parganaObjectionLabel("team")) + ':</b> ' + escapeHtml(row.team_name || "—") +
+          escapeHtml(directoryTextForLanguage(row.name || row.player_name || "—","hi")) + '</strong><span>' + escapeHtml(role) + '</span></header>' +
+          '<div><b>' + escapeHtml(parganaObjectionLabel("team")) + ':</b> ' + escapeHtml(directoryTextForLanguage(row.team_name || "—","hi")) +
             ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("sport")) + ':</b> ' + escapeHtml(parganaSportLabel(row.sport)) + '</div>' +
-          '<div><b>' + escapeHtml(parganaObjectionLabel("teamVillage")) + ':</b> ' + escapeHtml(row.team_village || "—") +
+          '<div><b>' + escapeHtml(parganaObjectionLabel("teamVillage")) + ':</b> ' + escapeHtml(directoryTextForLanguage(row.team_village || "—","hi")) +
             (row._reviewCaseType === "team_minimum_not_met"
               ? ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("currentStrength")) + ':</b> ' +
                 escapeHtml(String(row.current_member_count)) + ' / ' + escapeHtml(String(row.minimum_member_count))
-              : ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("playerVillage")) + ':</b> ' + escapeHtml(row.village || "—")) + '</div>' +
-          '<div><b>पिता का नाम:</b> ' + escapeHtml(row.father_name || "—") +
+              : ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("playerVillage")) + ':</b> ' + escapeHtml(directoryTextForLanguage(row.village || "—","hi"))) + '</div>' +
+          '<div><b>पिता का नाम:</b> ' + escapeHtml(directoryTextForLanguage(row.father_name || "—","hi")) +
             ' &nbsp; <b>मोबाइल नंबर:</b> ' + escapeHtml(row.player_mobile || row.mobile || "—") + '</div>' +
           '<div><b>' + escapeHtml(parganaObjectionLabel("teamPargana")) + ':</b> ' + escapeHtml(teamParganaLabel) +
             ' &nbsp; <b>' + escapeHtml(parganaObjectionLabel("playerPargana")) + ':</b> ' + escapeHtml(playerParganaLabel) + '</div>' +
@@ -4189,6 +4189,8 @@ async function buildParganaObjectionRegister() {
     message.classList.remove("error");
   }
   try {
+    const translationsLoaded = await loadAdminTranslations();
+    if (!translationsLoaded) throw new Error(t("adminTranslationsLoadFailed"));
     const [mapResult, objectionResult, reviewResult] = await Promise.all([
       supabaseClient.from("ppl_pargana_village_map").select("*").order("pargana_code").order("sort_order"),
       supabaseClient.from("ppl_player_objections").select("*").order("created_at",{ascending:false}),
@@ -4631,13 +4633,13 @@ function downloadParganaObjectionList(selectedOnly = false) {
       parganaSportLabel(record.sport),
       record.record_type === "team" ? parganaObjectionLabel("teamRole")
         : record.record_type === "captain" ? parganaObjectionLabel("captainRole") : parganaObjectionLabel("playerRole"),
-      record.name || record.player_name || "—",
-      record.father_name || "—",
+      directoryTextForLanguage(record.name || record.player_name || "—","hi"),
+      directoryTextForLanguage(record.father_name || "—","hi"),
       record.player_mobile || record.mobile || "—",
-      record.team_name || "—",
-      record.team_village || "—",
+      directoryTextForLanguage(record.team_name || "—","hi"),
+      directoryTextForLanguage(record.team_village || "—","hi"),
       teamParganaLabel,
-      record.village || record.player_village || "—",
+      directoryTextForLanguage(record.village || record.player_village || "—","hi"),
       playerParganaLabel,
       record.current_member_count ?? "—",
       record.minimum_member_count ?? "—",
@@ -6013,15 +6015,15 @@ function renderAdminPlayerFinderResults(matches, translationIndex) {
       : '';
     const roleLabel = record.role==="captain" ? t("adminPlayerFinderCaptain") : t("adminPlayerFinderPlayer");
     const detailParts = [];
-    if (record.father_name) detailParts.push('<span><strong>'+escapeHtml(t("adminPlayerFinderFather"))+':</strong> '+escapeHtml(record.father_name)+'</span>');
-    if (record.village) detailParts.push('<span><strong>'+escapeHtml(t("adminPlayerFinderVillage"))+':</strong> '+escapeHtml(record.village)+'</span>');
+    if (record.father_name) detailParts.push('<span><strong>'+escapeHtml(t("adminPlayerFinderFather"))+':</strong> '+escapeHtml(directoryText(record.father_name))+'</span>');
+    if (record.village) detailParts.push('<span><strong>'+escapeHtml(t("adminPlayerFinderVillage"))+':</strong> '+escapeHtml(directoryText(record.village))+'</span>');
     if (record.mobile) detailParts.push('<span><strong>'+escapeHtml(t("adminPlayerFinderMobile"))+':</strong> '+escapeHtml(record.mobile)+'</span>');
     return '<article class="admin-player-finder-card">' +
-      '<div class="admin-player-finder-card-main"><div class="admin-player-finder-card-title"><strong>'+escapeHtml(record.name)+'</strong>' +
+      '<div class="admin-player-finder-card-main"><div class="admin-player-finder-card-title"><strong>'+escapeHtml(directoryText(record.name))+'</strong>' +
       '<span class="entry-sport-tag">'+escapeHtml(displaySport(record.sport))+'</span>' +
       '<span class="admin-player-finder-role">'+escapeHtml(roleLabel)+'</span>'+sameSportFlag+'</div>' +
       '<small>'+escapeHtml(getPlayerFinderMatchLabel(score))+' • '+escapeHtml(displayStatus(record.status))+'</small>' +
-      '<p><strong>'+escapeHtml(t("adminPlayerFinderTeam"))+':</strong> '+escapeHtml(record.team_name)+'</p>' +
+      '<p><strong>'+escapeHtml(t("adminPlayerFinderTeam"))+':</strong> '+escapeHtml(directoryText(record.team_name))+'</p>' +
       '<div class="admin-player-finder-details">'+detailParts.join("")+'</div>' +
       (alternatives.length ? '<div class="admin-player-finder-alternatives">'+alternatives.join("")+'</div>' : '') +
       '</div></article>';
@@ -6328,15 +6330,15 @@ function renderAdminDuplicateScanResults(matches, recordCount) {
   const renderRecord = record => {
     const role = record.role === "captain" ? t("adminPlayerFinderCaptain") : t("adminPlayerFinderPlayer");
     const facts = [
-      [t("adminPlayerFinderTeam"),record.team_name],
-      [t("adminPlayerFinderFather"),record.father_name],
-      [t("adminPlayerFinderVillage"),record.village],
+      [t("adminPlayerFinderTeam"),directoryText(record.team_name)],
+      [t("adminPlayerFinderFather"),directoryText(record.father_name)],
+      [t("adminPlayerFinderVillage"),directoryText(record.village)],
       [t("adminPlayerFinderMobile"),record.mobile],
       [t("adminDuplicateStatusLabel"),displayStatus(record.status)]
     ].filter(item => String(item[1] || "").trim());
 
     return '<div class="admin-duplicate-player-card">' +
-      '<div class="admin-duplicate-player-name"><strong>' + escapeHtml(record.name || "—") + '</strong>' +
+      '<div class="admin-duplicate-player-name"><strong>' + escapeHtml(directoryText(record.name || "—")) + '</strong>' +
       '<span class="admin-player-finder-role">' + escapeHtml(role) + '</span></div>' +
       '<div class="admin-duplicate-player-facts">' + facts.map(item =>
         '<span><b>' + escapeHtml(item[0]) + ':</b> ' + escapeHtml(item[1]) + '</span>'
@@ -6454,7 +6456,8 @@ async function scanAdminDuplicatePlayers(options = {}) {
   adminDuplicateScanRecordCount = 0;
 
   try {
-    if (!adminTranslations.length) await loadAdminTranslations();
+    const translationsLoaded = await loadAdminTranslations();
+    if (!translationsLoaded) throw new Error(t("adminTranslationsLoadFailed"));
 
     const sportFilter = options.allSports ? "" : ($("#adminDuplicateScanSport")?.value || "");
     const records = getAdminPlayerFinderRecords().filter(record =>
@@ -6803,12 +6806,12 @@ function renderAdminDuplicateMeetingRegister(cases, generatedAt) {
 
   const renderPerson = record =>
     '<article class="duplicate-meeting-person">' +
-      '<strong>' + escapeHtml(record.name || "—") + '</strong>' +
+      '<strong>' + escapeHtml(directoryText(record.name || "—")) + '</strong>' +
       '<span class="duplicate-meeting-role">' + escapeHtml(record.role === "captain" ? duplicateMeetingLabel("captain") : duplicateMeetingLabel("player")) + '</span>' +
-      '<div><b>' + escapeHtml(duplicateMeetingLabel("team")) + ':</b> ' + escapeHtml(record.team_name || "—") +
-        (record.captain_name ? ' &nbsp; <b>' + escapeHtml(duplicateMeetingLabel("teamCaptain")) + ':</b> ' + escapeHtml(record.captain_name) : '') + '</div>' +
-      '<div><b>' + escapeHtml(duplicateMeetingLabel("father")) + ':</b> ' + escapeHtml(record.father_name || "—") +
-        ' &nbsp; <b>' + escapeHtml(duplicateMeetingLabel("village")) + ':</b> ' + escapeHtml(record.village || "—") + '</div>' +
+      '<div><b>' + escapeHtml(duplicateMeetingLabel("team")) + ':</b> ' + escapeHtml(directoryText(record.team_name || "—")) +
+        (record.captain_name ? ' &nbsp; <b>' + escapeHtml(duplicateMeetingLabel("teamCaptain")) + ':</b> ' + escapeHtml(directoryText(record.captain_name)) : '') + '</div>' +
+      '<div><b>' + escapeHtml(duplicateMeetingLabel("father")) + ':</b> ' + escapeHtml(directoryText(record.father_name || "—")) +
+        ' &nbsp; <b>' + escapeHtml(duplicateMeetingLabel("village")) + ':</b> ' + escapeHtml(directoryText(record.village || "—")) + '</div>' +
       '<div><b>' + escapeHtml(duplicateMeetingLabel("mobile")) + ':</b> ' + escapeHtml(record.mobile || "—") +
         ' &nbsp; <b>' + escapeHtml(duplicateMeetingLabel("teamStatus")) + ':</b> ' + escapeHtml(displayStatus(record.status || "")) + '</div>' +
     '</article>';
@@ -8304,6 +8307,11 @@ async function deleteAdminPlayer(playerId) {
 
 async function loadDuplicateQueue() {
   if (!supabaseClient || !isAdmin) return;
+  const translationsLoaded = await loadAdminTranslations();
+  if (!translationsLoaded) {
+    $("#duplicateQueue").textContent = t("adminTranslationsLoadFailed");
+    return;
+  }
   const { data, error } = await supabaseClient.rpc("ppl_admin_duplicate_flags", { p_team_id: null });
   if (error) {
     $("#duplicateQueue").textContent = error.message;
@@ -8313,14 +8321,14 @@ async function loadDuplicateQueue() {
   adminPendingDuplicateFlags = pending;
   renderAdminPendingReviewAlerts();
   $("#duplicateQueue").innerHTML = pending.length ? pending.map((item) =>
-    '<article class="duplicate"><strong>' + escapeHtml(item.submitted_name) + ' — ' + escapeHtml(t("submittedIdentity")) + '</strong>' +
-    '<p>' + escapeHtml(item.submitted_father_name) + ' • ' + escapeHtml(item.submitted_village) +
+    '<article class="duplicate"><strong>' + escapeHtml(directoryText(item.submitted_name)) + ' — ' + escapeHtml(t("submittedIdentity")) + '</strong>' +
+    '<p>' + escapeHtml(directoryText(item.submitted_father_name)) + ' • ' + escapeHtml(directoryText(item.submitted_village)) +
     ' • ' + escapeHtml(item.submitted_mobile || t("noMobileProvided")) + '</p>' +
-    '<p><strong>' + escapeHtml(t("possibleMatch")) + '</strong> ' + escapeHtml(item.matched_name || t("unavailable")) +
-    ' — ' + escapeHtml(item.matched_father_name || "") + ' • ' + escapeHtml(item.matched_village || "") +
+    '<p><strong>' + escapeHtml(t("possibleMatch")) + '</strong> ' + escapeHtml(directoryText(item.matched_name || t("unavailable"))) +
+    ' — ' + escapeHtml(directoryText(item.matched_father_name || "")) + ' • ' + escapeHtml(directoryText(item.matched_village || "")) +
     ' • ' + escapeHtml(item.matched_mobile || t("noMobileOnRecord")) + '</p>' +
-    '<small>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(item.matched_team_name || t("previousTeam")) +
-    ' • ' + escapeHtml(displayDuplicateReason(item.reason)) + ' • ' + escapeHtml(t("teamLabel")) + ' ' + escapeHtml(item.team_name) + '</small><div class="queue-actions">' +
+    '<small>' + escapeHtml(displaySport(item.sport)) + ' • ' + escapeHtml(directoryText(item.matched_team_name || t("previousTeam"))) +
+    ' • ' + escapeHtml(displayDuplicateReason(item.reason)) + ' • ' + escapeHtml(t("teamLabel")) + ' ' + escapeHtml(directoryText(item.team_name)) + '</small><div class="queue-actions">' +
     '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Cleared">' + escapeHtml(t("markDifferent")) + '</button> ' +
     '<button class="small outline" data-flag="' + escapeHtml(item.flag_id) + '" data-resolution="Confirmed Duplicate">' + escapeHtml(t("confirmDuplicate")) + '</button>' +
     '</div></article>'
