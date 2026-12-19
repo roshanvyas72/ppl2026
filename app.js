@@ -6668,7 +6668,11 @@ async function scanAdminDuplicatePlayers(options = {}) {
     }
 
     const displayRecords = matches.flatMap(match => [match.left,match.right]).filter(Boolean);
-    await ensureDirectoryValuesInLanguage(duplicateRecordDisplayValues(displayRecords),currentLanguage);
+    const displayLanguage = currentLanguage;
+    await ensureDirectoryValuesInLanguage(duplicateRecordDisplayValues(displayRecords),displayLanguage);
+    if (displayLanguage !== currentLanguage) {
+      throw new Error("The selected language changed while the scan was running. Please scan again.");
+    }
     renderAdminDuplicateScanResults(matches,records.length);
     if (!matches.length) {
       $("#adminDuplicateScanMessage").textContent = t("adminDuplicateScanNoMatches") + " " + t("adminDuplicateScanTranslationNote");
@@ -7081,7 +7085,11 @@ async function buildAdminDuplicateMeetingRegister() {
     if (error) throw error;
     const registrationRows = Array.isArray(data) ? data : [];
     const cases = buildDuplicateMeetingCases(scanMatches,registrationRows);
-    await ensureDirectoryValuesInLanguage(duplicateMeetingDisplayValues(cases),currentLanguage);
+    const displayLanguage = currentLanguage;
+    await ensureDirectoryValuesInLanguage(duplicateMeetingDisplayValues(cases),displayLanguage);
+    if (displayLanguage !== currentLanguage) {
+      throw new Error("The selected language changed while the register was being built. Please build it again.");
+    }
     renderAdminDuplicateMeetingRegister(cases,new Date().toISOString());
     $("#adminDuplicateMeetingMessage").textContent = duplicateMeetingLabel("generatedMessage") +
       " " + registrationRows.length + " " + (currentLanguage === "hi" ? "रजिस्ट्रेशन अलर्ट शामिल" : "registration alerts included") + "." +
