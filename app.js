@@ -3997,7 +3997,7 @@ function renderParganaObjectionRegister(data) {
   // Once reviewed, a case leaves its source bucket and appears under its
   // decision bucket (No Objection / Committee).
   const mismatchCount = reviewCandidates.filter(row =>
-    ["pargana_mismatch","village_team_mismatch"].includes(row._reviewCaseType) && !hasSavedDecision(row)
+    ["pargana_mismatch","village_team_mismatch","team_minimum_not_met"].includes(row._reviewCaseType) && !hasSavedDecision(row)
   ).length;
   const recordedCount = reviewCandidates.filter(row =>
     row._kind === "saved" && row.source !== "automatic" && !hasSavedDecision(row)
@@ -4180,7 +4180,7 @@ async function buildParganaObjectionRegister() {
     renderParganaObjectionRegister(data);
     if (message) {
       message.textContent = parganaObjectionLabel("generated") + ". " +
-        (data.mismatches.length + (data.villageTeamMismatches || []).length) + " " + parganaObjectionLabel("totalAuto") + ", " +
+        (data.mismatches.length + (data.villageTeamMismatches || []).length + (data.teamMinimumMismatches || []).length) + " " + parganaObjectionLabel("totalAuto") + ", " +
         adminParganaObjections.length + " " + parganaObjectionLabel("totalManual") + ", " +
         data.unresolved.length + " " + parganaObjectionLabel("totalUnresolved") + ".";
     }
