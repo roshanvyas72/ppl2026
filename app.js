@@ -3802,6 +3802,42 @@ function renderParganaObjectionCase(record, kind) {
   '</article>';
 }
 
+function dedupeParganaObjectionRows(rows) {
+  const grouped = new Map();
+  const sourcePriority = row => row.source === "manual" ? 2 : row.source === "automatic" ? 1 : 0;
+  rows.forEach(row => {
+    // A manual and automatic objection can refer to the same live player,
+    // team, sport and rule. Keep one case card but retain every original reason.
+    const identity = row.player_id
+      ? [row.record_type,row.team_id,row.player_id,row.sport,row.objection_type].join(":")
+      : [row.record_type,row.team_id,row.id || "snapshot",row.sport,row.objection_type].join(":");
+    const existing = grouped.get(identity);
+    if (!existing) {
+      grouped.set(identity,{
+        ...row,
+        _mergedObjectionReasons:[row.objection_reason].filter(Boolean),
+        _mergedObjectionSources:[row.source].filter(Boolean)
+      });
+      return;
+    }
+    const reasons = [...new Set([
+      ...(existing._mergedObjectionReasons || []),
+      row.objection_reason
+    ].filter(Boolean))];
+    const sources = [...new Set([
+      ...(existing._mergedObjectionSources || []),
+      row.source
+    ].filter(Boolean))];
+    const primary = sourcePriority(row) > sourcePriority(existing) ? row : existing;
+    grouped.set(identity,{
+      ...primary,
+      _mergedObjectionReasons:reasons,
+      _mergedObjectionSources:sources
+    });
+  });
+  return [...grouped.values()];
+}
+
 function renderParganaObjectionRegister(data) {
   const report = $("#adminParganaObjectionReport");
   const printButton = $("#adminParganaObjectionPrint");
@@ -3826,7 +3862,7 @@ function renderParganaObjectionRegister(data) {
 
   // Database objection snapshots use player_name / player_village; the
   // screen renderer uses name / village. Normalize both fields here.
-  const savedRows = currentSavedObjections.map(row => ({
+  const savedRows = dedupeParganaObjectionRows(currentSavedObjections.map(row => ({
     ...row,
     name:row.player_name || row.name || "",
     village:row.player_village || row.village || "",
@@ -3840,11 +3876,11 @@ function renderParganaObjectionRegister(data) {
       ? "village_team_mismatch"
       : (row.source === "automatic" || row.objection_type === "pargana_mismatch")
         ? "pargana_mismatch" : "manual_objection"
-  }));
-  const savedAutoKeys = new Set(savedRows.filter(row => row.source === "automatic").map(getAutomaticObjectionKey));
-  const autoRows = allAutoRows.filter(row => !savedAutoKeys.has(
-    row.record_type + ":" + String(row.team_id || "") + ":" + String(row.player_id || "") + ":" + String(row.objection_type || "")
-  ));
+  })));
+  // Suppress a freshly detected automatic case when an existing manual objection
+  // already represents that same player/team/sport/rule.
+  const savedCaseKeys = new Set(savedRows.map(getAutomaticObjectionKey));
+  const autoRows = allAutoRows.filter(row => !savedCaseKeys.has(getAutomaticObjectionKey(row)));
   const savedAutoCount = savedRows.filter(row => row.source === "automatic").length;
   const savedManualCount = savedRows.length - savedAutoCount;
   const allCaseCount = autoRows.length + savedRows.length;
