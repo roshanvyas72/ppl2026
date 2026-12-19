@@ -63,6 +63,7 @@ let adminParganaObjectionActiveFilter = "all";
 let directoryTextTranslations = new Map();
 let scheduleTextTranslations = new Map();
 let adminTranslations = [];
+let adminTranslationBySource = new Map();
 let activeAdminTab = "management";
 let adminSessionRestorePromise = null;
 let registrationCutoffTimer = null;
@@ -2893,14 +2894,25 @@ function preserveStandaloneLatinLetters(source, translated) {
   }).join(" ");
 }
 
-function directoryText(value) {
+function directoryTextForLanguage(value, language = currentLanguage, translationRows = null) {
   const raw = String(value ?? "");
   const key = normalizeDirectoryText(raw);
-  const translatedRaw = directoryTextTranslations.get(currentLanguage + "::" + key) || raw;
-  const translated = currentLanguage === "hi"
-    ? preserveStandaloneLatinLetters(key, translatedRaw)
-    : translatedRaw;
-  return currentLanguage === "en" ? properCaseName(translated) : translated;
+  if (!key) return raw;
+  const row = translationRows?.get(key) || adminTranslationBySource.get(key);
+  const manualCorrection = language === "hi"
+    ? (row?.hindi_is_override ? row.hindi_text : "")
+    : (row?.english_is_override ? row.english_text : "");
+  const storedTranslation = language === "hi" ? row?.hindi_text : row?.english_text;
+  const translatedRaw = manualCorrection ||
+    directoryTextTranslations.get(language + "::" + key) ||
+    storedTranslation ||
+    raw;
+  if (language === "hi") return preserveStandaloneLatinLetters(key,translatedRaw);
+  return language === "en" ? properCaseName(translatedRaw) : translatedRaw;
+}
+
+function directoryText(value) {
+  return directoryTextForLanguage(value,currentLanguage);
 }
 
 function scheduleText(value) {
@@ -4694,13 +4706,7 @@ function sportRosterDisplaySport(sport, language) {
 function directoryPrintText(value, language, translationRows) {
   const raw = String(value ?? "");
   if (!raw) return "—";
-  const key = normalizeDirectoryText(raw);
-  const row = translationRows.get(key);
-  const cached = directoryTextTranslations.get(language + "::" + key);
-  const stored = language === "hi" ? row?.hindi_text : row?.english_text;
-  const translatedRaw = String(stored || cached || raw);
-  if (language === "hi") return preserveStandaloneLatinLetters(key, translatedRaw);
-  return properCaseName(translatedRaw);
+  return directoryTextForLanguage(raw,language,translationRows);
 }
 
 function printAdminSportRoster(scope, language) {
@@ -5570,11 +5576,21 @@ async function loadAdminTranslations() {
 
   if (requestId !== adminTranslationsRequestId || !isAdmin) return false;
   adminTranslations = allRows;
+  adminTranslationBySource = new Map(
+    allRows.map(item => [normalizeDirectoryText(item.source_text),item]).filter(([key]) => Boolean(key))
+  );
   applyAdminTranslationOverrides();
   renderAdminTranslations();
   renderTeams();
   renderAdminDirectory();
+  renderAdminEntryRegister();
+  renderAdminCaptainUpdates();
   renderWhatsAppEntryList();
+  if (adminParganaObjectionRegister) renderParganaObjectionRegister(getParganaAutoReviewCases());
+  if (adminDuplicateScanMatches.length) renderAdminDuplicateScanResults(adminDuplicateScanMatches,adminDuplicateScanRecordCount);
+  if (adminDuplicateMeetingRegister) {
+    renderAdminDuplicateMeetingRegister(adminDuplicateMeetingRegister.cases,adminDuplicateMeetingRegister.generatedAt);
+  }
   return true;
 }
 
