@@ -2887,7 +2887,9 @@ async function ensureDirectoryValuesInLanguage(values, language = currentLanguag
   const pending = [];
 
   unique.forEach(sourceText => {
-    if (!textNeedsScriptConversion(sourceText, language)) return;
+    // Ask the translation service for same-script values too: older registration
+    // alerts may not be present in the Admin translation index, but can still
+    // have a saved manual override in the public override table.
     const key = normalizeDirectoryText(sourceText);
     const row = adminTranslationBySource.get(key);
     const override = language === "hi"
