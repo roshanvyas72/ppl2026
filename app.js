@@ -7484,14 +7484,14 @@ function renderAdminEntryRegister() {
       );
       const linkedTeam = entry.linked_team_id
         ? '<div class="entry-roster-linked">' + escapeHtml(t("entryLinkedTeam",{
-            team:entry.linked_team_name || "—",
+            team:directoryText(entry.linked_team_name || "—"),
             status:entry.linked_team_status ? displayStatus(entry.linked_team_status) : "—"
           })) + '</div>'
         : pendingTeamsToLink.length
           ? '<div class="entry-link-row"><select data-entry-team-select="' + escapeHtml(entry.id) + '">' +
             '<option value="">' + escapeHtml(t("entrySelectTeamToLink")) + '</option>' +
             pendingTeamsToLink.map(team=>
-              '<option value="' + escapeHtml(team.id) + '">' + escapeHtml(team.team_name + (team.village ? " • "+team.village : "")) + '</option>'
+              '<option value="' + escapeHtml(team.id) + '">' + escapeHtml(directoryText(team.team_name) + (team.village ? " • "+directoryText(team.village) : "")) + '</option>'
             ).join("") +
             '</select><button type="button" class="small outline" data-link-entry-team="' + escapeHtml(entry.id) + '">' +
             escapeHtml(t("entryLinkTeam")) + '</button></div>'
@@ -7518,8 +7518,8 @@ function renderAdminEntryRegister() {
         : '';
       return '<article class="entry-register-card">' +
         '<div class="entry-register-card-main"><div class="entry-register-card-title"><strong>' +
-          escapeHtml(entry.team_name) + '</strong><span class="entry-sport-tag">' + escapeHtml(displaySport(entry.sport)) + '</span><span class="entry-source-tag">' + escapeHtml(sourceLabel) + '</span></div>' +
-          '<p>' + escapeHtml(entry.village || "—") + (entry.contact_name ? ' • '+escapeHtml(entry.contact_name) : '') +
+          escapeHtml(directoryText(entry.team_name)) + '</strong><span class="entry-sport-tag">' + escapeHtml(displaySport(entry.sport)) + '</span><span class="entry-source-tag">' + escapeHtml(sourceLabel) + '</span></div>' +
+          '<p>' + escapeHtml(directoryText(entry.village || "—")) + (entry.contact_name ? ' • '+escapeHtml(directoryText(entry.contact_name)) : '') +
           (entry.contact_phone ? ' • '+escapeHtml(entry.contact_phone) : '') + '</p>' +
           '<div class="entry-status-line"><span class="verification-state ' + statusClass + '">' +
           escapeHtml(entryStatusLabel(entry.payment_status)) + '</span><span class="entry-roster-state">' + escapeHtml(rosterText) + '</span></div>' +
@@ -7547,7 +7547,7 @@ function renderAdminEntryRegister() {
     const payableEntries = activeEntries.filter(entry=>Number(entry.balance_due)>0 && Number(entry.entry_fee)>0);
     paymentSelect.innerHTML = '<option value="">' + escapeHtml(t(payableEntries.length ? "entrySelectPlaceholder" : "entryEmpty")) + '</option>' +
       payableEntries.map(entry => '<option value="' + escapeHtml(entry.id) + '">' +
-        escapeHtml(entry.team_name + " • " + displaySport(entry.sport) + " • " + t("entryBalanceLabel") + " " + formatEntryCurrency(entry.balance_due)) +
+        escapeHtml(directoryText(entry.team_name) + " • " + displaySport(entry.sport) + " • " + t("entryBalanceLabel") + " " + formatEntryCurrency(entry.balance_due)) +
         '</option>').join("");
     if (payableEntries.some(entry=>String(entry.id)===String(selected))) paymentSelect.value=selected;
   }
@@ -7584,7 +7584,7 @@ function renderAdminEntryRegister() {
               '<option value="">' + escapeHtml(t("entryUnassignedSelectTeam")) + '</option>' +
               targets.map(entry =>
                 '<option value="' + escapeHtml(entry.id) + '">' +
-                escapeHtml((entry.linked_team_name || entry.team_name) + (entry.village ? " • " + entry.village : "") +
+                escapeHtml(directoryText(entry.linked_team_name || entry.team_name) + (entry.village ? " • " + directoryText(entry.village) : "") +
                   " • " + t("entryBalanceLabel") + " " + formatEntryCurrency(entry.balance_due)) +
                 '</option>'
               ).join("") +
@@ -7594,7 +7594,7 @@ function renderAdminEntryRegister() {
           const modeText = payment.payment_mode +
             (payment.transaction_reference ? '<small>' + escapeHtml(payment.transaction_reference) + '</small>' : '');
           return '<tr><td>' + escapeHtml(formatVerificationTimestamp(payment.received_at)) + '</td>' +
-            '<td>' + escapeHtml(payment.team_name || "—") + '</td>' +
+            '<td>' + escapeHtml(directoryText(payment.team_name || "—")) + '</td>' +
             '<td>' + escapeHtml(displaySport(payment.sport)) + '</td>' +
             '<td>' + formatEntryCurrency(payment.amount) + '</td>' +
             '<td>' + escapeHtml(payment.collector) + '</td><td>' + modeText + '</td>' +
@@ -7632,7 +7632,7 @@ function renderAdminEntryRegister() {
           ? '<div class="entry-risk-convert-control"><select data-convert-risk-owner="' + escapeHtml(payment.id) + '" aria-label="' + escapeHtml(t("entryRiskOwnerPlaceholder")) + '"><option value="">' + escapeHtml(t("entryRiskOwnerPlaceholder")) + '</option><option value="Roshan Vyas">Roshan Vyas</option><option value="Sanjay Pushkarna">Sanjay Pushkarna</option></select><button type="button" class="small outline" data-convert-entry-risk="' + escapeHtml(payment.id) + '">' + escapeHtml(t("entryRiskConvert")) + '</button></div>'
           : '';
         return '<tr class="' + (reversed?'entry-payment-reversed':'') + '"><td>' + escapeHtml(dateText) + '</td>' +
-          '<td>' + escapeHtml(payment.team_name || "—") + '</td><td>' + escapeHtml(displaySport(payment.sport)) + '</td>' +
+          '<td>' + escapeHtml(directoryText(payment.team_name || "—")) + '</td><td>' + escapeHtml(displaySport(payment.sport)) + '</td>' +
           '<td>' + formatEntryCurrency(payment.amount) + '</td><td>' + escapeHtml(payment.collector) + '</td>' +
           '<td>' + modeText + '</td><td>' + escapeHtml(t(reversed?"entryPaymentReversed":"entryPaymentReceived")) +
           (reversed && payment.reversal_reason ? '<small>'+escapeHtml(payment.reversal_reason)+'</small>' : '') + '</td><td>' +
@@ -7652,7 +7652,7 @@ function renderAdminEntryRegister() {
           const settled = risk.status === "settled";
           return '<tr class="' + (settled ? 'entry-risk-settled' : 'entry-risk-open') + '">' +
             '<td>' + escapeHtml(formatVerificationTimestamp(risk.created_at)) + '</td>' +
-            '<td>' + escapeHtml(risk.team_name || "—") + (risk.source_payment_id ? '<small>' + escapeHtml(t("entryRiskSourceReceipt")) + '</small>' : '') + '</td>' +
+            '<td>' + escapeHtml(directoryText(risk.team_name || "—")) + (risk.source_payment_id ? '<small>' + escapeHtml(t("entryRiskSourceReceipt")) + '</small>' : '') + '</td>' +
             '<td>' + escapeHtml(displaySport(risk.sport)) + '</td>' +
             '<td>' + formatEntryCurrency(risk.amount) + '</td>' +
             '<td>' + escapeHtml(risk.responsible_organiser) + '</td>' +
@@ -8026,7 +8026,7 @@ function openAdminPlayerEditor(playerId) {
   const editor = $("#adminEditor");
   editor.hidden = false;
   editor.innerHTML = '<h3>' + escapeHtml(t("adminEditorPlayerTitle")) + '</h3><p class="muted smalltext">' +
-    escapeHtml(player.team_name) + ' • ' + escapeHtml(displaySport(player.sport)) + '</p><p class="muted smalltext">' +
+    escapeHtml(directoryText(player.team_name)) + ' • ' + escapeHtml(displaySport(player.sport)) + '</p><p class="muted smalltext">' +
     escapeHtml(t("adminOriginalTextNote")) + '</p><form id="adminPlayerEditForm">' +
     renderAdminEditorField(t("adminPlayerName"),"adminEditPlayerName",player.name,100) +
     renderAdminEditorField(t("adminFatherName"),"adminEditPlayerFather",player.father_name,100) +
