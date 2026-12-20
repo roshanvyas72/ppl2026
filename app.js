@@ -2607,6 +2607,18 @@ function bracketMatchDisplayTitle(item) {
     : (currentLanguage === "hi" ? "मैच" : "Match");
 }
 
+function bracketMatchHeadingHtml(item) {
+  const title=bracketMatchDisplayTitle(item);
+  if(!title) return "";
+  const hideRoundSubtitle=item.group_name==="Knockout" ||
+    /group semi-final/i.test(String(item.round_name || "")) ||
+    /^final$/i.test(String(item.round_name || ""));
+  return '<div class="bracket-match-head"><strong>' + escapeHtml(title) + '</strong>' +
+    (hideRoundSubtitle ? "" :
+      '<span>' + escapeHtml(displayScheduleRound(item.round_name || t("match"))) + '</span>') +
+    '</div>';
+}
+
 function bracketWinnerDisplayText(source, fallbackKey = "") {
   if (source && ["A","B"].includes(source.group_name) &&
       /group semi-final/i.test(String(source.round_name || ""))) {
@@ -2743,10 +2755,7 @@ function renderSportBracket(sport) {
     const winnerB = winner && winner === String(item.team_b || "").trim();
     return '<article class="bracket-match-card" data-match-key="' + escapeHtml(item.match_key || "") +
       '" data-next-match-key="' + escapeHtml(item.next_match_key || "") +
-      '" data-next-slot="' + escapeHtml(item.next_slot || "") + '"><div class="bracket-match-head"><strong>' +
-      escapeHtml(bracketMatchDisplayTitle(item)) +
-      '</strong>' + (item.group_name === "Knockout" || /group semi-final/i.test(String(item.round_name || "")) || /^final$/i.test(String(item.round_name || "")) ? "" :
-        '<span>' + escapeHtml(displayScheduleRound(item.round_name || t("match"))) + '</span>') + '</div>' +
+      '" data-next-slot="' + escapeHtml(item.next_slot || "") + '">' + bracketMatchHeadingHtml(item) +
       '<div class="bracket-team-slot' + (winnerA ? ' is-winner' : '') + '"><span>' + escapeHtml(teamA) +
       '</span><b>' + escapeHtml(scoreA) + '</b></div>' +
       '<div class="bracket-team-slot' + (winnerB ? ' is-winner' : '') + '"><span>' + escapeHtml(teamB) +
