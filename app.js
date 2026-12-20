@@ -5314,7 +5314,7 @@ function waitForBracketLayoutFrames(count = 4) {
   });
 }
 
-async function captureAdminBracketPage(sport,language,generatedAt,html2canvas,jsPDF,existingPdf) {
+async function captureAdminBracketPage(sport,language,html2canvas,jsPDF,existingPdf) {
   const root = document.createElement("div");
   root.id = "pplTournamentBracketPdfCaptureRoot";
   root.className = "ppl-tournament-bracket-print-root ppl-bracket-print-layout";
@@ -5323,8 +5323,8 @@ async function captureAdminBracketPage(sport,language,generatedAt,html2canvas,js
   root.innerHTML =
     '<header class="ppl-bracket-print-head"><div><h1>' +
       escapeHtml(language === "hi" ? "PPL 2026 · नॉकआउट ब्रैकेट" : "PPL 2026 · Tournament Bracket") +
-      '</h1><p>' + escapeHtml(sportLabel) + ' · ' +
-      escapeHtml((language === "hi" ? "तैयार किया गया" : "Generated") + " " + generatedAt) +
+      '</h1><p>' + escapeHtml(sportLabel) +
+      ' · Tournament Date: 1–3 January 2027 · Aayojak: Mehro ka Guda' +
       '</p></div></header><main class="ppl-bracket-print-pages">' +
       renderSportBracket(sport) + '</main>';
   document.body.append(root);
@@ -5425,13 +5425,9 @@ async function printAdminTournamentBrackets(scope,language) {
       language==="hi"?"A4 PDF तैयार किया जा रहा है…":"Generating A4 PDF…");
     const {html2canvas,jsPDF}=await getPplBracketPdfTools();
     currentLanguage=language;
-    const generatedAt=new Intl.DateTimeFormat(language==="hi"?"hi-IN":"en-IN",{
-      dateStyle:"medium",timeStyle:"short"
-    }).format(new Date());
-
     let pdf=null;
     for (const sport of selected) {
-      pdf=await captureAdminBracketPage(sport,language,generatedAt,html2canvas,jsPDF,pdf);
+      pdf=await captureAdminBracketPage(sport,language,html2canvas,jsPDF,pdf);
     }
 
     const fileName=scope==="all"
