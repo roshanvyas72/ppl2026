@@ -2727,29 +2727,12 @@ function renderSportBracket(sport) {
   const renderMatchCard = (item) => {
     const result = resultByKey.get(item.match_key);
     const winner = String(result?.winner_team || "").trim();
-    const target = item.next_match_key ? fixtureByKey.get(item.next_match_key) : null;
-    const targetLabel = target
-      ? (target.group_name === "Final" || target.round_name === "Final"
-        ? t("finalStage")
-        : (bracketMatchDisplayTitle(target) || displayScheduleRound(target.round_name || t("match"))))
-      : "";
-    const targetSlot = target && item.next_slot ? t("slotLabel") + " " + item.next_slot : "";
-    const nextMatchText = targetLabel
-      ? '<div class="bracket-next-match">' + escapeHtml(t("winnerAdvancesTo")) +
-        ' <strong>' + escapeHtml(targetLabel + (targetSlot ? " · " + targetSlot : "")) + '</strong></div>'
-      : "";
-    // In a knockout tree, the progression is shown by connected bracket lines.
-    // Keep the textual destination only on the split Group A/B layout.
-    const progressionNote = item.group_name === "Knockout" ? "" : nextMatchText;
-
     if (item.is_bye) {
       const advancing = displayBracketParticipant(item.team_a || item.team_b, fixtureByKey);
       return '<article class="bracket-match-card bye" data-match-key="' + escapeHtml(item.match_key || "") +
         '" data-next-match-key="' + escapeHtml(item.next_match_key || "") +
-        '" data-next-slot="' + escapeHtml(item.next_slot || "") + '"><div class="bracket-match-head"><strong>' +
-        escapeHtml(bracketMatchDisplayTitle(item)) +
-        '</strong><span>' + escapeHtml(t("byeAdvance")) + '</span></div><div class="bracket-team-slot bye-team"><span>' +
-        escapeHtml(advancing) + '</span><b>BYE</b></div>' + progressionNote + '</article>';
+        '" data-next-slot="' + escapeHtml(item.next_slot || "") + '"><div class="bracket-team-slot bye-team"><span>' +
+        escapeHtml(advancing) + '</span><b>BYE</b></div></article>';
     }
 
     const teamA = displayBracketParticipant(item.team_a, fixtureByKey);
@@ -2766,7 +2749,7 @@ function renderSportBracket(sport) {
       '<div class="bracket-team-slot' + (winnerB ? ' is-winner' : '') + '"><span>' + escapeHtml(teamB) +
       '</span><b>' + escapeHtml(scoreB) + '</b></div>' +
       (winner ? '<div class="bracket-winner">' + escapeHtml(t("winnerLabel")) + ': ' + escapeHtml(directoryText(winner)) + '</div>' : '') +
-      progressionNote + '</article>';
+      '</article>';
   };
 
   const renderGroupSide = (groupName, sideClass) => {
