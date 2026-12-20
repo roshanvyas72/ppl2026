@@ -440,12 +440,18 @@ function applyPplChanges() {
       body:String(row[3]||"").trim(),published:row[4]===true||String(row[4]).toUpperCase()==="TRUE"});
   });
 
+  const bracketNotes=[];
+  if(skippedBracketSports.includes("Shooting Ball")) {
+    bracketNotes.push("Shooting Ball bracket left unchanged: assign Sequence 1–16 to all 16 teams. No BYEs or Group A/B are required.");
+  }
+  if(skippedBracketSports.includes("Volleyball-Girls")) {
+    bracketNotes.push("Girls’ Volleyball bracket left unchanged. It will be prepared when at least 4 teams have been selected for the later tie.");
+  }
+  const bracketNote=bracketNotes.length ? "\\n\\n"+bracketNotes.join("\\n") : "";
+
   const allChanges=teamChanges.length+playerChanges.length+fixtureChanges.length+resultChanges.length+announcementChanges.length;
   if(!allChanges){
-    const girlsNote=skippedBracketSports.includes("Volleyball-Girls")
-      ? "\nGirls’ Volleyball bracket left unchanged. It will be prepared when at least 4 teams have been selected."
-      : "";
-    ui.alert("No changes marked. Use UPDATE/DELETE for teams and players, or ADD/UPDATE/DELETE for fixtures, results and announcements."+girlsNote);
+    ui.alert("No changes marked. Use UPDATE/DELETE for teams and players, or ADD/UPDATE/DELETE for fixtures, results and announcements."+bracketNote);
     return;
   }
   const deletes=[...teamChanges,...playerChanges,...fixtureChanges,...resultChanges,...announcementChanges].filter(x=>x.action==="DELETE").length;
@@ -460,12 +466,9 @@ function applyPplChanges() {
     p_result_changes:resultChanges,p_announcement_changes:announcementChanges
   });
   refreshPplData();
-  const girlsNote=skippedBracketSports.includes("Volleyball-Girls")
-    ? "\nGirls’ Volleyball bracket: left unchanged for now; it will be prepared when at least 4 teams have been selected."
-    : "";
   ui.alert("Changes applied to the live portal.\nTeams: "+Number(result.teams_changed||0)+
     "\nPlayers: "+Number(result.players_changed||0)+"\nFixtures: "+Number(result.fixtures_changed||0)+
-    "\nResults: "+Number(result.results_changed||0)+"\nAnnouncements: "+Number(result.announcements_changed||0)+girlsNote);
+    "\nResults: "+Number(result.results_changed||0)+"\nAnnouncements: "+Number(result.announcements_changed||0)+bracketNote);
 }
 
 function setupPplSheetsIfMissing_() {
