@@ -2895,3 +2895,18 @@ footer{display:block;padding:24px 18px 22px}
 @media(max-width:760px){
   .tournament-bracket-single-knockout .bracket-stages{gap:18px}
 }
+
+
+/* Make the final stage easy to identify in a direct knockout bracket. */
+.tournament-bracket-single-knockout .bracket-stage-final .bracket-stage-matches{
+  justify-content:center;
+}
+.tournament-bracket-single-knockout .bracket-stage-final .bracket-match-card{
+  border-color:#d7b96d;
+  background:#fffdf7;
+  box-shadow:0 4px 14px rgba(130,94,20,.10);
+}
+.tournament-bracket-single-knockout .bracket-stage-final .bracket-match-head strong{
+  color:#8b631a;
+  font-size:12px;
+}
