@@ -2785,7 +2785,8 @@ function renderSportBracket(sport) {
       rounds.get(key).items.push(item);
     });
     const columns = [...rounds.values()].map(round =>
-      '<section class="bracket-stage-column"><h4>' + escapeHtml(displayScheduleRound(round.name)) +
+      '<section class="bracket-stage-column' + (/^group final$/i.test(String(round.name || "")) ? ' bracket-stage-final' : '') +
+      '" data-round-name="' + escapeHtml(round.name || "") + '"><h4>' + escapeHtml(displayScheduleRound(round.name)) +
       '</h4><div class="bracket-stage-matches">' + round.items.map(renderMatchCard).join("") +
       '</div></section>'
     ).join("");
