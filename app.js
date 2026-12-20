@@ -2742,19 +2742,49 @@ function renderSportBracket(sport) {
       '</h3><div class="bracket-stages">' + columns + '</div></section></div>';
   };
 
+  const renderShootingBallSingleKnockout = () => {
+    // Shooting Ball has 16 teams and uses one direct knockout tree. Older
+    // placeholder rows were tagged A/B; merge them into the same round columns.
+    const items = bracketFixtures.slice()
+      .sort((a,b) => (Number(a.round_order || 0) - Number(b.round_order || 0)) ||
+        (Number(a.match_number || 0) - Number(b.match_number || 0)) ||
+        String(a.group_name || "").localeCompare(String(b.group_name || "")));
+    if (!items.length) return '<p class="muted">' + escapeHtml(t("bracketPending")) + '</p>';
+
+    const rounds = new Map();
+    items.forEach(item => {
+      const key = String(item.round_order ?? item.round_name ?? "0");
+      const displayRound = /^Group Semi-final$/i.test(String(item.round_name || ""))
+        ? "Semi-final"
+        : (item.round_name || t("match"));
+      if (!rounds.has(key)) rounds.set(key,{name:displayRound,items:[]});
+      rounds.get(key).items.push(item);
+    });
+    const columns = [...rounds.values()].map(round =>
+      '<section class="bracket-stage-column"><h4>' + escapeHtml(displayScheduleRound(round.name)) +
+      '</h4><div class="bracket-stage-matches">' + round.items.map(renderMatchCard).join("") +
+      '</div></section>'
+    ).join("");
+    return '<div class="tournament-bracket tournament-bracket-single-knockout">' +
+      '<section class="bracket-side bracket-side-knockout"><h3>' + escapeHtml(t("singleKnockoutTitle")) +
+      '</h3><div class="bracket-stages">' + columns + '</div></section></div>';
+  };
+
   const finalFixture = bracketFixtures.find(item => item.group_name === "Final");
   const finalCard = finalFixture
     ? renderMatchCard(finalFixture)
     : '<p class="muted">' + escapeHtml(t("upcomingMatch")) + '</p>';
-  const bracketBody = sport === "Volleyball-Girls"
-    ? renderSingleKnockout()
-    : bracketFixtures.length
-      ? '<div class="tournament-bracket">' +
-          renderGroupSide("A","bracket-side-a") +
-          '<section class="bracket-final-column"><h3>' + escapeHtml(t("finalStage")) + '</h3>' + finalCard + '</section>' +
-          renderGroupSide("B","bracket-side-b") +
-        '</div>'
-      : '<p class="muted">' + escapeHtml(t("bracketPending")) + '</p>';
+  const bracketBody = sport === "Shooting Ball"
+    ? renderShootingBallSingleKnockout()
+    : sport === "Volleyball-Girls"
+      ? renderSingleKnockout()
+      : bracketFixtures.length
+        ? '<div class="tournament-bracket">' +
+            renderGroupSide("A","bracket-side-a") +
+            '<section class="bracket-final-column"><h3>' + escapeHtml(t("finalStage")) + '</h3>' + finalCard + '</section>' +
+            renderGroupSide("B","bracket-side-b") +
+          '</div>'
+        : '<p class="muted">' + escapeHtml(t("bracketPending")) + '</p>';
 
   return '<section class="sport-bracket-section"><h2>' + escapeHtml(t("bracketTitle")) +
     ' · ' + escapeHtml(displaySport(sport)) + '</h2>' + bracketBody + '</section>';
