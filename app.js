@@ -2590,16 +2590,41 @@ function displayBracketGroup(group) {
   return currentLanguage === "hi" ? "अन्य मैच" : "Other matches";
 }
 
+function bracketMatchDisplayTitle(item) {
+  if (!item) return "";
+  const round = String(item.round_name || "").trim().toLowerCase();
+  const number = Number(item.match_number || 0);
+  if (round === "final") return "";
+  if (round.includes("quarter")) return number ? "QF" + number : "QF";
+  if (round.includes("semi")) {
+    if (round.includes("group")) {
+      return currentLanguage === "hi" ? "फाइनलिस्ट" : "Finalist";
+    }
+    return number ? "SF" + number : "SF";
+  }
+  return number
+    ? (currentLanguage === "hi" ? "मैच " + number : "Match " + number)
+    : (currentLanguage === "hi" ? "मैच" : "Match");
+}
+
+function bracketWinnerDisplayText(source, fallbackKey = "") {
+  if (source && ["A","B"].includes(source.group_name) &&
+      /group semi-final/i.test(String(source.round_name || ""))) {
+    return displayBracketGroup(source.group_name) +
+      (currentLanguage === "hi" ? " फाइनलिस्ट" : " Finalist");
+  }
+  const title = bracketMatchDisplayTitle(source) ||
+    (fallbackKey.match(/M(\d+)/i)?.[1] ? "Match " + Number(fallbackKey.match(/M(\d+)/i)[1]) : "");
+  if (!title) return currentLanguage === "hi" ? "विजेता" : "Winner";
+  return currentLanguage === "hi" ? title + " का विजेता" : "Winner of " + title;
+}
+
 function displayBracketParticipant(value, fixtureByKey = new Map()) {
   const raw = String(value || "").trim();
   if (/^Winner of /i.test(raw)) {
     const key = raw.replace(/^Winner of /i, "");
     const source = fixtureByKey.get(key);
-    if (source && ["A","B"].includes(source.group_name) && Number(source.round_order) >= 90) {
-      return displayBracketGroup(source.group_name) + (currentLanguage === "hi" ? " का विजेता" : " winner");
-    }
-    const matchNo = key.match(/M(\d+)/i)?.[1];
-    return currentLanguage === "hi" ? "मैच " + (matchNo || "") + " का विजेता" : "Winner of Match " + (matchNo || "");
+    return bracketWinnerDisplayText(source,key);
   }
   return directoryText(raw || t("toBeAnnounced"));
 }
@@ -2631,14 +2656,40 @@ function updateSportTabSelection(containerId, dataAttribute, selectedSport) {
   });
 }
 
+function getSportTeamCount(sport) {
+  const sourceTeams = isAdmin && Array.isArray(adminDirectoryTeams) && adminDirectoryTeams.length
+    ? adminDirectoryTeams.filter(team => team.status === "Confirmed")
+    : publicTeams;
+  return sourceTeams.filter(team => team.sport === sport).length;
+}
+
+function getExactSportMatchInfo(sport) {
+  const teams = getSportTeamCount(sport);
+  if (sport === "Volleyball-Girls") {
+    return currentLanguage === "hi"
+      ? "4 टीमों का नॉकआउट · 3 मैच (अभी " + teams + " पुष्ट)"
+      : "4-team knockout · 3 matches (" + teams + " currently confirmed)";
+  }
+  const matches = Math.max(0,teams-1);
+  return currentLanguage === "hi"
+    ? matches + " मैच (" + teams + " टीमें)"
+    : matches + " matches (" + teams + " teams)";
+}
+
+function getExpectedBracketMatchCount(sport) {
+  if (sport === "Volleyball-Girls") return 3;
+  return Math.max(0,getSportTeamCount(sport)-1);
+}
+
 function renderFixtureSportInfo(sport) {
   const details = {
-    Cricket: {grounds:t("cricketGroundsInfo"),matches:t("cricketMatchesInfo")},
-    Volleyball: {grounds:t("volleyballGroundsInfo"),matches:t("volleyballMatchesInfo")},
-    "Shooting Ball": {grounds:t("shootingGroundsInfo"),matches:t("shootingMatchesInfo")},
-    "Volleyball-Girls": {grounds:t("volleyballGroundsInfo"),matches:t("volleyballGirlsMatchesInfo")}
+    Cricket: {grounds:t("cricketGroundsInfo")},
+    Volleyball: {grounds:t("volleyballGroundsInfo")},
+    "Shooting Ball": {grounds:t("shootingGroundsInfo")},
+    "Volleyball-Girls": {grounds:t("volleyballGroundsInfo")}
   };
   const info = details[sport] || details.Cricket;
+  info.matches = getExactSportMatchInfo(sport);
   const groundNames = String(info.grounds || "").split("|").map(name => name.trim()).filter(Boolean);
   const groundMarkup = groundNames.length > 1
     ? '<div class="sport-detail-ground-list">' + groundNames.map(name => '<span>' + escapeHtml(name) + '</span>').join("") + '</div>'
@@ -2679,7 +2730,7 @@ function renderSportBracket(sport) {
       return '<article class="bracket-match-card bye" data-match-key="' + escapeHtml(item.match_key || "") +
         '" data-next-match-key="' + escapeHtml(item.next_match_key || "") +
         '" data-next-slot="' + escapeHtml(item.next_slot || "") + '"><div class="bracket-match-head"><strong>' +
-        escapeHtml((currentLanguage === "hi" ? "मैच " : "Match ") + item.match_number) +
+        escapeHtml(bracketMatchDisplayTitle(item)) +
         '</strong><span>' + escapeHtml(t("byeAdvance")) + '</span></div><div class="bracket-team-slot bye-team"><span>' +
         escapeHtml(advancing) + '</span><b>BYE</b></div>' + progressionNote + '</article>';
     }
@@ -2693,8 +2744,8 @@ function renderSportBracket(sport) {
     return '<article class="bracket-match-card" data-match-key="' + escapeHtml(item.match_key || "") +
       '" data-next-match-key="' + escapeHtml(item.next_match_key || "") +
       '" data-next-slot="' + escapeHtml(item.next_slot || "") + '"><div class="bracket-match-head"><strong>' +
-      escapeHtml((currentLanguage === "hi" ? "मैच " : "Match ") + item.match_number) +
-      '</strong>' + (item.group_name === "Knockout" ? "" :
+      escapeHtml(bracketMatchDisplayTitle(item)) +
+      '</strong>' + (item.group_name === "Knockout" || /group semi-final/i.test(String(item.round_name || "")) || /^final$/i.test(String(item.round_name || "")) ? "" :
         '<span>' + escapeHtml(displayScheduleRound(item.round_name || t("match"))) + '</span>') + '</div>' +
       '<div class="bracket-team-slot' + (winnerA ? ' is-winner' : '') + '"><span>' + escapeHtml(teamA) +
       '</span><b>' + escapeHtml(scoreA) + '</b></div>' +
@@ -2800,108 +2851,131 @@ function renderSportBracket(sport) {
     ' · ' + escapeHtml(displaySport(sport)) + '</h2>' + bracketBody + '</section>';
 }
 
-function drawSingleKnockoutProgressionLines() {
-  const stages = document.querySelector("#fixtureBracket .tournament-bracket-single-knockout .bracket-stages");
-  if (!stages) return;
+function drawBracketProgressionLines(root = document) {
+  const brackets = root?.querySelectorAll
+    ? Array.from(root.querySelectorAll(".tournament-bracket"))
+    : [];
+  brackets.forEach(bracket => {
+    const cards = Array.from(bracket.querySelectorAll(".bracket-match-card[data-match-key]"));
+    if (!cards.length) return;
 
-  const cards = Array.from(stages.querySelectorAll(".bracket-match-card[data-match-key]"));
-  if (!cards.length) return;
+    const draw = () => {
+      if (!bracket.isConnected) return;
+      bracket.querySelector(".bracket-progression-layer")?.remove();
 
-  const draw = () => {
-    if (!stages.isConnected) {
-      stages.__pplBracketObserver?.disconnect();
-      return;
-    }
+      const bracketRect = bracket.getBoundingClientRect();
+      const width = Math.max(bracket.scrollWidth,bracket.clientWidth);
+      const height = Math.max(bracket.scrollHeight,bracket.clientHeight);
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns,"svg");
+      svg.setAttribute("class","bracket-progression-layer");
+      svg.setAttribute("viewBox","0 0 " + width + " " + height);
+      svg.setAttribute("width",String(width));
+      svg.setAttribute("height",String(height));
+      svg.setAttribute("aria-hidden","true");
 
-    stages.querySelector(".bracket-progression-layer")?.remove();
-    const stageRect = stages.getBoundingClientRect();
-    const width = Math.max(stages.scrollWidth, stages.clientWidth);
-    const height = Math.max(stages.scrollHeight, stages.clientHeight);
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns,"svg");
-    svg.setAttribute("class","bracket-progression-layer");
-    svg.setAttribute("viewBox","0 0 " + width + " " + height);
-    svg.setAttribute("width",String(width));
-    svg.setAttribute("height",String(height));
-    svg.setAttribute("aria-hidden","true");
-
-    const cardByKey = new Map(cards.map(card => [card.dataset.matchKey,card]));
-    const incoming = new Map();
-    cards.forEach(card => {
-      const targetKey = String(card.dataset.nextMatchKey || "").trim();
-      if (!targetKey || !cardByKey.has(targetKey)) return;
-      if (!incoming.has(targetKey)) incoming.set(targetKey,[]);
-      incoming.get(targetKey).push(card);
-    });
-
-    const xPosition = (rect,edge) => edge === "right"
-      ? rect.right - stageRect.left + stages.scrollLeft
-      : rect.left - stageRect.left + stages.scrollLeft;
-    const yPosition = rect => rect.top + rect.height / 2 - stageRect.top + stages.scrollTop;
-    const addPath = d => {
-      const path = document.createElementNS(ns,"path");
-      path.setAttribute("d",d);
-      svg.appendChild(path);
-    };
-
-    incoming.forEach((sources,targetKey) => {
-      const target = cardByKey.get(targetKey);
-      if (!target || !sources.length) return;
-      sources.sort((a,b) => {
-        const aSlot = String(a.dataset.nextSlot || "");
-        const bSlot = String(b.dataset.nextSlot || "");
-        return aSlot.localeCompare(bSlot);
+      const cardByKey = new Map(cards.map(card => [card.dataset.matchKey,card]));
+      const incoming = new Map();
+      cards.forEach(card => {
+        const targetKey = String(card.dataset.nextMatchKey || "").trim();
+        if (!targetKey || !cardByKey.has(targetKey)) return;
+        if (!incoming.has(targetKey)) incoming.set(targetKey,[]);
+        incoming.get(targetKey).push(card);
       });
 
-      const targetRect = target.getBoundingClientRect();
-      const targetX = xPosition(targetRect,"left");
-      const targetY = yPosition(targetRect);
-      const sourceRects = sources.map(card => card.getBoundingClientRect());
-      const sourceRows = sourceRects.map(rect => ({
-        x:xPosition(rect,"right"),
-        y:yPosition(rect)
-      }));
-      const maxSourceX = Math.max(...sourceRows.map(item => item.x));
-      const junctionX = maxSourceX + Math.max(8,(targetX-maxSourceX)/2);
-
-      sourceRows.forEach(source => addPath(
-        "M " + source.x + " " + source.y + " H " + junctionX
-      ));
-
-      if (sourceRows.length > 1) {
-        const ys = sourceRows.map(item => item.y).sort((a,b) => a-b);
-        const firstY = ys[0], lastY = ys[ys.length-1];
-        const mergeY = (firstY+lastY)/2;
-        addPath("M " + junctionX + " " + firstY + " V " + lastY);
-        if (Math.abs(targetY-mergeY) > 1) {
-          addPath("M " + junctionX + " " + mergeY + " V " + targetY);
+      const elementOffset = (element,edge) => {
+        const rect = element.getBoundingClientRect();
+        let x = (edge === "right" ? rect.right : rect.left) - bracketRect.left + bracket.scrollLeft;
+        let y = rect.top + rect.height/2 - bracketRect.top + bracket.scrollTop;
+        let parent = element.parentElement;
+        while (parent && parent !== bracket) {
+          x += parent.scrollLeft || 0;
+          y += parent.scrollTop || 0;
+          parent = parent.parentElement;
         }
-        addPath("M " + junctionX + " " + targetY + " H " + targetX);
-      } else {
-        const sourceY = sourceRows[0].y;
-        if (Math.abs(targetY-sourceY) > 1) {
-          const midY = (sourceY+targetY)/2;
-          addPath("M " + junctionX + " " + sourceY + " V " + midY + " H " + targetX + " V " + targetY);
+        return {x,y};
+      };
+      const slotY = (target,slot) => {
+        const slots = target.querySelectorAll(".bracket-team-slot");
+        const index = String(slot || "").toUpperCase() === "B" ? 1 : 0;
+        const selected = slots[index] || slots[0];
+        if (!selected) return elementOffset(target,"left").y;
+        return elementOffset(selected,"left").y;
+      };
+      const addPath = d => {
+        const path = document.createElementNS(ns,"path");
+        path.setAttribute("d",d);
+        svg.appendChild(path);
+      };
+      const routeOneSource = (source,target,slot) => {
+        const sourceRect = source.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        const direction = (targetRect.left + targetRect.width/2) >= (sourceRect.left + sourceRect.width/2) ? 1 : -1;
+        const from = elementOffset(source,direction > 0 ? "right" : "left");
+        const to = elementOffset(target,direction > 0 ? "left" : "right");
+        const targetY = slotY(target,slot);
+        const midX = from.x + (to.x-from.x)/2;
+        addPath("M " + from.x + " " + from.y + " H " + midX + " V " + targetY + " H " + to.x);
+      };
+
+      incoming.forEach((sources,targetKey) => {
+        const target = cardByKey.get(targetKey);
+        if (!target || !sources.length) return;
+        sources.sort((a,b) => String(a.dataset.nextSlot || "").localeCompare(String(b.dataset.nextSlot || "")));
+        const targetRect = target.getBoundingClientRect();
+        const targetCenterX = targetRect.left + targetRect.width/2;
+        const directions = sources.map(source => {
+          const rect=source.getBoundingClientRect();
+          return targetCenterX >= rect.left+rect.width/2 ? 1 : -1;
+        });
+        const sameSide = sources.length > 1 && directions.every(direction => direction === directions[0]);
+
+        if (!sameSide) {
+          // Group A and Group B may approach a central final from opposite sides.
+          // Route each finalist separately into its assigned A/B slot.
+          sources.forEach(source => routeOneSource(source,target,source.dataset.nextSlot));
+          return;
+        }
+
+        const direction=directions[0];
+        const sourcePoints=sources.map(source => ({
+          element:source,
+          point:elementOffset(source,direction>0?"right":"left")
+        })).sort((a,b)=>a.point.y-b.point.y);
+        const targetEdge=elementOffset(target,direction>0?"left":"right");
+        const nearestEdge=direction>0
+          ? Math.max(...sourcePoints.map(item=>item.point.x))
+          : Math.min(...sourcePoints.map(item=>item.point.x));
+        const junctionX=nearestEdge+(targetEdge.x-nearestEdge)/2;
+        sourcePoints.forEach(item => addPath("M "+item.point.x+" "+item.point.y+" H "+junctionX));
+
+        if(sourcePoints.length>1) {
+          const firstY=sourcePoints[0].point.y;
+          const lastY=sourcePoints[sourcePoints.length-1].point.y;
+          const joinY=(firstY+lastY)/2;
+          addPath("M "+junctionX+" "+firstY+" V "+lastY);
+          const targetY=elementOffset(target,"left").y;
+          if(Math.abs(joinY-targetY)>1) addPath("M "+junctionX+" "+joinY+" V "+targetY);
+          addPath("M "+junctionX+" "+targetY+" H "+targetEdge.x);
         } else {
-          addPath("M " + junctionX + " " + sourceY + " H " + targetX);
+          const targetY=slotY(target,sources[0].dataset.nextSlot);
+          addPath("M "+junctionX+" "+sourcePoints[0].point.y+" V "+targetY+" H "+targetEdge.x);
         }
-      }
-    });
+      });
 
-    // Keep paths behind match cards but above the bracket background.
-    stages.prepend(svg);
-  };
+      bracket.prepend(svg);
+    };
 
-  const scheduleDraw = () => window.requestAnimationFrame(() => window.requestAnimationFrame(draw));
-  scheduleDraw();
-
-  if (typeof ResizeObserver === "function") {
-    stages.__pplBracketObserver?.disconnect();
-    const observer = new ResizeObserver(scheduleDraw);
-    observer.observe(stages);
-    cards.forEach(card => observer.observe(card));
-    stages.__pplBracketObserver = observer;
-  }
+    const scheduleDraw = () => window.requestAnimationFrame(() => window.requestAnimationFrame(draw));
+    scheduleDraw();
+    if (typeof ResizeObserver === "function") {
+      bracket.__pplBracketObserver?.disconnect();
+      const observer=new ResizeObserver(scheduleDraw);
+      observer.observe(bracket);
+      cards.forEach(card=>observer.observe(card));
+      bracket.__pplBracketObserver=observer;
+    }
+  });
 }
 
 function renderPublicFixturesResults() {
@@ -2956,7 +3030,7 @@ function renderPublicFixturesResults() {
   ).join("") : '<p class="muted">' + escapeHtml(t("schedulePending")) + '</p>';
 
   $("#fixtureBracket").innerHTML = renderSportBracket(activeFixtureSport);
-  drawSingleKnockoutProgressionLines();
+  drawBracketProgressionLines($("#fixtureBracket"));
 
   const resultFixtures = new Map(publicFixtures
     .filter(item => item.sport === activeResultSport && item.match_key)
@@ -5113,6 +5187,133 @@ function printAdminSportRoster(scope, language) {
   window.print();
 }
 
+
+function getBracketPrintReadiness(sport) {
+  const items=publicFixtures.filter(item=>item.sport===sport && item.group_name);
+  if (sport==="Volleyball-Girls") {
+    const confirmed=getSportTeamCount(sport);
+    if (confirmed<4) return {
+      ready:false,
+      message:currentLanguage==="hi"
+        ? "बालिका वॉलीबॉल का ड्रॉ बाद में होगा; 4 टीमें पुष्ट होने पर 3 मैच का नॉकआउट तैयार होगा।"
+        : "Girls’ Volleyball is deferred. Its 3-match knockout will be ready when 4 teams are confirmed."
+    };
+    const expected=3;
+    return items.length>=expected
+      ? {ready:true,items,expected}
+      : {ready:false,message:"Girls’ Volleyball: "+items.length+"/"+expected+" fixtures saved."};
+  }
+
+  const expectedMatches=getExpectedBracketMatchCount(sport);
+  if (sport==="Shooting Ball") {
+    const roundCounts={
+      "Round of 16":items.filter(item=>item.round_name==="Round of 16").length,
+      "Quarter-final":items.filter(item=>item.round_name==="Quarter-final").length,
+      "Semi-final":items.filter(item=>item.round_name==="Semi-final").length,
+      "Final":items.filter(item=>item.round_name==="Final").length
+    };
+    const complete=roundCounts["Round of 16"]===8 &&
+      roundCounts["Quarter-final"]===4 &&
+      roundCounts["Semi-final"]===2 &&
+      roundCounts.Final===1;
+    return complete
+      ? {ready:true,items,expected:expectedMatches}
+      : {ready:false,message:"Shooting Ball: bracket incomplete ("+
+        roundCounts["Round of 16"]+"/8 R16, "+roundCounts["Quarter-final"]+"/4 QF, "+
+        roundCounts["Semi-final"]+"/2 SF, "+roundCounts.Final+"/1 Final)."};
+  }
+
+  const missing=[];
+  ["A","B"].forEach(group=>{
+    const groupItems=items.filter(item=>item.group_name===group);
+    const literalTeams=new Set();
+    groupItems.forEach(item=>{
+      [item.team_a,item.team_b].forEach(value=>{
+        const name=String(value||"").trim();
+        if(name && !/^Winner of /i.test(name)) literalTeams.add(name);
+      });
+    });
+    const count=literalTeams.size;
+    const expectedNodes=count>=2 ? (2**Math.ceil(Math.log2(count)))-1 : 0;
+    const hasGroupFinalist=groupItems.some(item=>/group semi-final/i.test(String(item.round_name||"")));
+    if(!count || groupItems.length<expectedNodes || !hasGroupFinalist) {
+      missing.push(group+" ("+groupItems.length+"/"+(expectedNodes||"team draw")+" fixtures)");
+    }
+  });
+  const hasFinal=items.some(item=>item.group_name==="Final" && String(item.round_name||"").toLowerCase()==="final");
+  if(!hasFinal) missing.push(currentLanguage==="hi"?"अंतिम मैच":"overall Final");
+  const complete=missing.length===0;
+  return complete
+    ? {ready:true,items,expected:expectedMatches}
+    : {ready:false,message:displaySport(sport)+": "+(currentLanguage==="hi"?"पूरा ब्रैकेट तैयार नहीं है — ":"bracket not complete — ")+missing.join(", ")+
+      (currentLanguage==="hi"?"। स्प्रेडशीट में ग्रुप/सीक्वेंस सेट करके Apply changes to portal करें।":"; assign Groups/Sequences in the spreadsheet and Apply changes to portal.")};
+}
+
+function printAdminTournamentBrackets(scope,language) {
+  if (!isAdmin || !["hi","en"].includes(language)) return;
+  const allSports=["Cricket","Volleyball","Shooting Ball","Volleyball-Girls"];
+  const requested=scope==="all"?allSports:allSports.filter(sport=>sport===scope);
+  if(!requested.length) return;
+
+  const readiness=new Map(requested.map(sport=>[sport,getBracketPrintReadiness(sport)]));
+  const girlsPending=scope==="all" && !readiness.get("Volleyball-Girls")?.ready;
+  const notReady=requested.filter(sport=>
+    sport!=="Volleyball-Girls" && !readiness.get(sport)?.ready
+  );
+  if(notReady.length) {
+    const lines=notReady.map(sport=>readiness.get(sport).message);
+    const intro=language==="hi"
+      ? "पूरा ब्रैकेट प्रिंट नहीं किया गया, क्योंकि ये खेल अभी पूरी तरह सेट नहीं हैं:"
+      : "The complete bracket PDF was not generated because these sports are not fully configured:";
+    showMessage("#adminBracketPrintFeedback",intro+" "+lines.join(" "),true);
+    return;
+  }
+
+  const selected=requested.filter(sport=>readiness.get(sport)?.ready);
+  if(!selected.length) {
+    showMessage("#adminBracketPrintFeedback",
+      language==="hi"?"अभी प्रिंट करने योग्य कोई पूरा ब्रैकेट नहीं है।":"No complete bracket is ready to print.",true);
+    return;
+  }
+
+  const previousLanguage=currentLanguage;
+  currentLanguage=language;
+  const generatedAt=new Intl.DateTimeFormat(language==="hi"?"hi-IN":"en-IN",{
+    dateStyle:"medium",timeStyle:"short"
+  }).format(new Date());
+  const sections=selected.map(sport=>renderSportBracket(sport)).join("");
+  const deferredNote=girlsPending
+    ? '<p class="ppl-bracket-print-note">'+escapeHtml(language==="hi"
+        ?"बालिका वॉलीबॉल ब्रैकेट बाद की टाई के लिए स्थगित है।"
+        :"Girls’ Volleyball bracket is deferred for the later tie.")+'</p>'
+    : "";
+
+  $("#pplTournamentBracketPrintRoot")?.remove();
+  const root=document.createElement("div");
+  root.id="pplTournamentBracketPrintRoot";
+  root.className="ppl-tournament-bracket-print-root";
+  const scopeLabel=scope==="all"
+    ? (language==="hi"?"सभी तैयार खेल":"All ready sports")
+    : displaySport(scope);
+  root.innerHTML=
+    '<header class="ppl-bracket-print-head"><div><h1>'+
+      escapeHtml(language==="hi"?"PPL 2026 · नॉकआउट ब्रैकेट":"PPL 2026 · Tournament Brackets")+
+      '</h1><p>'+escapeHtml(scopeLabel)+' · '+escapeHtml(generatedAt)+'</p></div></header>'+
+    deferredNote+
+    '<main class="ppl-bracket-print-pages">'+sections+'</main>';
+  document.body.append(root);
+  drawBracketProgressionLines(root);
+  currentLanguage=previousLanguage;
+  document.body.classList.add("printing-admin-brackets");
+  showMessage("#adminBracketPrintFeedback",
+    language==="hi"?"ब्रैकेट प्रिंट के लिए तैयार है। Print dialog में Save as PDF चुनें।":
+      "Brackets are ready. Choose Save as PDF in the print dialog.");
+  window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>window.print()));
+  window.addEventListener("afterprint",()=>{
+    root.remove();
+    document.body.classList.remove("printing-admin-brackets");
+  },{once:true});
+}
 
 function setAdminTab(tab) {
   const allowed = ["management", "captainUpdates", "entries", "translations", "duplicates", "parganaObjections", "whatsapp", "announcements"];
@@ -8745,6 +8946,24 @@ $("#adminGenerateSportRosterPdf").addEventListener("click", async () => {
     printAdminSportRoster(scope, language);
   } finally {
     setBusy(button, false);
+  }
+});
+$("#adminPrintTournamentBrackets").addEventListener("click", async () => {
+  if (!isAdmin) return;
+  const button=$("#adminPrintTournamentBrackets");
+  setBusy(button,true,currentLanguage==="hi"?"ब्रैकेट जाँचे जा रहे हैं…":"Checking bracket setup…");
+  try {
+    const loaded=await loadAdminTranslations();
+    if(!loaded) {
+      showMessage("#adminBracketPrintFeedback",
+        currentLanguage==="hi"?"मैन्युअल अनुवाद लोड नहीं हो सके।":"Saved manual translations could not be loaded.",true);
+      return;
+    }
+    const scope=$("#adminBracketPrintScope")?.value||"all";
+    const language=$("#adminBracketPrintLanguage")?.value||"hi";
+    printAdminTournamentBrackets(scope,language);
+  } finally {
+    setBusy(button,false);
   }
 });
 $("#fixtureSportTabs").addEventListener("click", (event) => {
