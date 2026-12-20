@@ -2725,8 +2725,9 @@ function renderSportBracket(sport) {
     const winner = String(result?.winner_team || "").trim();
     const target = item.next_match_key ? fixtureByKey.get(item.next_match_key) : null;
     const targetLabel = target
-      ? (target.group_name === "Final" || target.round_name === "Final" ? t("finalStage") :
-        displayScheduleRound(target.round_name || t("match")) + (target.match_number ? " · Match " + target.match_number : ""))
+      ? (target.group_name === "Final" || target.round_name === "Final"
+        ? t("finalStage")
+        : (bracketMatchDisplayTitle(target) || displayScheduleRound(target.round_name || t("match"))))
       : "";
     const targetSlot = target && item.next_slot ? t("slotLabel") + " " + item.next_slot : "";
     const nextMatchText = targetLabel
@@ -3027,10 +3028,11 @@ function renderPublicFixturesResults() {
         const groupLabel = item.group_name && !(activeFixtureSport === "Volleyball-Girls" && item.group_name === "Knockout")
           ? displayBracketGroup(item.group_name) : "";
         const round = displayScheduleRound(item.round_name || t("match"));
-        const matchNo = item.match_number ? " · " + (currentLanguage === "hi" ? "मैच " : "Match ") + item.match_number : "";
+        const matchCode = bracketMatchDisplayTitle(item);
+        const roundLabel = matchCode ? round + " · " + matchCode : round;
         return '<article class="schedule-match-card"><div class="schedule-match-meta"><strong>' +
           escapeHtml(displaySport(item.sport)) + (groupLabel ? " · " + escapeHtml(groupLabel) : "") +
-          '</strong><span>' + escapeHtml(round + matchNo) + '</span></div><p>' +
+          '</strong><span>' + escapeHtml(roundLabel) + '</span></div><p>' +
           escapeHtml(displayBracketParticipant(item.team_a)) + ' <b>' + escapeHtml(t("vs")) + '</b> ' +
           escapeHtml(displayBracketParticipant(item.team_b)) + '</p>' +
           (time ? '<small>' + escapeHtml(time) + '</small>' : '') + '</article>';
@@ -3058,7 +3060,7 @@ function renderPublicFixturesResults() {
         const winner = String(item.winner_team || "").trim();
         const matchTitle = fixture
           ? displayScheduleRound(fixture.round_name || t("match")) +
-            (fixture.match_number ? " · " + (currentLanguage === "hi" ? "मैच " : "Match ") + fixture.match_number : "")
+            (bracketMatchDisplayTitle(fixture) ? " · " + bracketMatchDisplayTitle(fixture) : "")
           : t("match");
         const resultText = item.result_text ? scheduleText(item.result_text) : "";
         return '<article class="schedule-match-card result-match-card"><div class="schedule-match-meta"><strong>' +
