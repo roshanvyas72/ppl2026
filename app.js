@@ -2988,6 +2988,53 @@ function drawBracketProgressionLines(root = document) {
   });
 }
 
+function printPublicFixtureBracket() {
+  const sport = activeFixtureSport;
+  const bracketFixtures = publicFixtures.filter(item => item.sport === sport && item.group_name);
+  const language = currentLanguage === "en" ? "en" : "hi";
+  if (!bracketFixtures.length) {
+    showMessage("#fixtureBracketPdfFeedback",
+      language === "hi"
+        ? "इस खेल का ब्रैकेट अभी पोर्टल पर प्रकाशित नहीं हुआ है।"
+        : "The bracket for this sport has not been published yet.",
+      true
+    );
+    return;
+  }
+
+  const generatedAt = new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(new Date());
+
+  $("#pplTournamentBracketPrintRoot")?.remove();
+  const root = document.createElement("div");
+  root.id = "pplTournamentBracketPrintRoot";
+  root.className = "ppl-tournament-bracket-print-root";
+  root.innerHTML =
+    '<header class="ppl-bracket-print-head"><div><h1>' +
+      escapeHtml(language === "hi" ? "PPL 2026 · टूर्नामेंट ब्रैकेट" : "PPL 2026 · Tournament Bracket") +
+      '</h1><p>' + escapeHtml(displaySport(sport)) + ' · ' +
+      escapeHtml((language === "hi" ? "तैयार किया गया" : "Generated") + " " + generatedAt) +
+      '</p></div></header><main class="ppl-bracket-print-pages">' +
+      renderSportBracket(sport) + '</main>';
+
+  document.body.append(root);
+  drawBracketProgressionLines(root);
+  document.body.classList.add("printing-admin-brackets");
+  showMessage("#fixtureBracketPdfFeedback",
+    language === "hi"
+      ? "प्रिंट विंडो खुल रही है। PDF सेव करने के लिए Save as PDF चुनें।"
+      : "Print window opening. Choose Save as PDF to save the bracket."
+  );
+
+  window.addEventListener("afterprint", () => {
+    root.remove();
+    document.body.classList.remove("printing-admin-brackets");
+  }, {once:true});
+  window.requestAnimationFrame(() => window.requestAnimationFrame(() => window.print()));
+}
+
 function renderPublicFixturesResults() {
   updateSportTabSelection("fixtureSportTabs","data-fixture-sport",activeFixtureSport);
   updateSportTabSelection("resultSportTabs","data-result-sport",activeResultSport);
@@ -8983,6 +9030,9 @@ $("#adminPrintTournamentBrackets").addEventListener("click", async () => {
   } finally {
     setBusy(button,false);
   }
+});
+$("#downloadFixtureBracketPdf").addEventListener("click", () => {
+  printPublicFixtureBracket();
 });
 $("#fixtureSportTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-fixture-sport]");
