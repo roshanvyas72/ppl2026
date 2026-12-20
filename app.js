@@ -2628,12 +2628,12 @@ function bracketMatchHeadingHtml(item) {
 function bracketWinnerDisplayText(source, fallbackKey = "") {
   if (source && ["A","B","C","D"].includes(source.group_name) &&
       (/group final/i.test(String(source.round_name || "")) ||
-       (source.sport === "Cricket" && /^quarterfinal$/i.test(String(source.round_name || ""))))) {
+       (["Cricket","Volleyball"].includes(source.sport) && /^quarterfinal$/i.test(String(source.round_name || ""))))) {
     return displayBracketGroup(source.group_name) +
       (currentLanguage === "hi" ? " विजेता" : " Winner");
   }
   const title = bracketMatchDisplayTitle(source) ||
-    (fallbackKey.match(/M(\d+)/i)?.[1] ? "Match " + Number(fallbackKey.match(/M(\d+)/i)[1]) : "");
+    (fallbackKey.match(/M(\\d+)/i)?.[1] ? "Match " + Number(fallbackKey.match(/M(\\d+)/i)[1]) : "");
   if (!title) return currentLanguage === "hi" ? "विजेता" : "Winner";
   return currentLanguage === "hi" ? title + " का विजेता" : "Winner of " + title;
 }
@@ -2643,6 +2643,11 @@ function displayBracketParticipant(value, fixtureByKey = new Map()) {
   if (/^Winner of /i.test(raw)) {
     const key = raw.replace(/^Winner of /i, "");
     const source = fixtureByKey.get(key);
+    // A BYE is an automatic advance: show its team in the next-round slot.
+    if (source?.is_bye) {
+      const byeTeam = String(source.team_a || source.team_b || "").trim();
+      if (byeTeam) return directoryText(byeTeam);
+    }
     return bracketWinnerDisplayText(source,key);
   }
   return directoryText(raw || t("toBeAnnounced"));
@@ -2772,7 +2777,7 @@ function renderSportBracket(sport) {
     });
     const columns = [...rounds.values()].map(round => {
       const isGroupTerminal = /^group final$/i.test(String(round.name || "")) ||
-        (sport === "Cricket" && /^quarterfinal$/i.test(String(round.name || "")));
+        (["Cricket","Volleyball"].includes(sport) && /^quarterfinal$/i.test(String(round.name || "")));
       return '<section class="bracket-stage-column' + (isGroupTerminal ? ' bracket-stage-final' : '') +
         '" data-round-name="' + escapeHtml(round.name || "") + '"><h4>' + escapeHtml(displayScheduleRound(round.name)) +
         '</h4><div class="bracket-stage-matches">' + round.items.map(renderMatchCard).join("") +
@@ -2966,108 +2971,7 @@ function drawBracketProgressionLines(root = document) {
 
       bracket.querySelectorAll(".bracket-group-grid .bracket-stages").forEach(drawGroupTrack);
 
-      // The group champions feed the cross-group semi-finals, and those
-      // semi-final winners feed the overall final. These links span separate
-      // round tracks, so draw them on the outer bracket and recalculate while
-      // an individual group track is scrolled.
-      const allCards = Array.from(bracket.querySelectorAll(".bracket-match-card[data-match-key]"));
-      const cardByKey = new Map(allCards.map(card => [card.dataset.matchKey,card]));
-      const crossIncoming = new Map();
-      allCards.forEach(card => {
-        const targetKey = String(card.dataset.nextMatchKey || "").trim();
-        const target = cardByKey.get(targetKey);
-        if (!target || card.closest(".bracket-stages") === target.closest(".bracket-stages")) return;
-        if (!crossIncoming.has(targetKey)) crossIncoming.set(targetKey,[]);
-        crossIncoming.get(targetKey).push(card);
-      });
-
-      const drawCrossGroupLinks = () => {
-        if (!bracket.isConnected) return;
-        bracket.querySelector(":scope > .bracket-progression-layer-cross")?.remove();
-        if (!crossIncoming.size) return;
-
-        const bracketRect = bracket.getBoundingClientRect();
-        const width = Math.max(bracket.scrollWidth,bracket.clientWidth);
-        const height = Math.max(bracket.scrollHeight,bracket.clientHeight);
-        const ns = "http://www.w3.org/2000/svg";
-        const svg = document.createElementNS(ns,"svg");
-        svg.setAttribute("class","bracket-progression-layer bracket-progression-layer-cross");
-        svg.setAttribute("viewBox","0 0 " + width + " " + height);
-        svg.setAttribute("width",String(width));
-        svg.setAttribute("height",String(height));
-        svg.setAttribute("aria-hidden","true");
-
-        const elementOffset = (element,edge) => {
-          const rect = element.getBoundingClientRect();
-          return {
-            x:(edge === "right" ? rect.right : rect.left) - bracketRect.left + bracket.scrollLeft,
-            y:rect.top + rect.height/2 - bracketRect.top + bracket.scrollTop
-          };
-        };
-        const slotY = (target,slot) => {
-          const slots = target.querySelectorAll(".bracket-team-slot");
-          const index = String(slot || "").toUpperCase() === "B" ? 1 : 0;
-          const selected = slots[index] || slots[0];
-          return selected ? elementOffset(selected,"left").y : elementOffset(target,"left").y;
-        };
-        const addPath = d => {
-          const path = document.createElementNS(ns,"path");
-          path.setAttribute("d",d);
-          svg.appendChild(path);
-        };
-        crossIncoming.forEach((sources,targetKey) => {
-          const target = cardByKey.get(targetKey);
-          if (!target || !sources.length) return;
-          sources.sort((a,b) => String(a.dataset.nextSlot || "").localeCompare(String(b.dataset.nextSlot || "")));
-          const targetRect = target.getBoundingClientRect();
-          const targetCenterX = targetRect.left + targetRect.width/2;
-          const directions = sources.map(source => {
-            const rect = source.getBoundingClientRect();
-            return targetCenterX >= rect.left+rect.width/2 ? 1 : -1;
-          });
-          if (sources.length > 1 && directions.every(direction => direction === directions[0])) {
-            const direction = directions[0];
-            const points = sources.map(source => ({
-              point:elementOffset(source,direction>0?"right":"left")
-            })).sort((a,b) => a.point.y-b.point.y);
-            const targetEdge = elementOffset(target,direction>0?"left":"right");
-            const nearestEdge = direction>0
-              ? Math.max(...points.map(item=>item.point.x))
-              : Math.min(...points.map(item=>item.point.x));
-            const junctionX = nearestEdge+(targetEdge.x-nearestEdge)/2;
-            points.forEach(item => addPath("M "+item.point.x+" "+item.point.y+" H "+junctionX));
-            const firstY = points[0].point.y;
-            const lastY = points[points.length-1].point.y;
-            const joinY = (firstY+lastY)/2;
-            addPath("M "+junctionX+" "+firstY+" V "+lastY);
-            const targetY = elementOffset(target,"left").y;
-            if (Math.abs(joinY-targetY)>1) addPath("M "+junctionX+" "+joinY+" V "+targetY);
-            addPath("M "+junctionX+" "+targetY+" H "+targetEdge.x);
-          } else {
-            sources.forEach(source => {
-              const sourceRect = source.getBoundingClientRect();
-              const direction = (targetRect.left+targetRect.width/2) >= (sourceRect.left+sourceRect.width/2) ? 1 : -1;
-              const from = elementOffset(source,direction>0?"right":"left");
-              const to = elementOffset(target,direction>0?"left":"right");
-              const midX = from.x+(to.x-from.x)/2;
-              addPath("M "+from.x+" "+from.y+" H "+midX+" V "+slotY(target,source.dataset.nextSlot)+" H "+to.x);
-            });
-          }
-        });
-        bracket.prepend(svg);
-      };
-
-      const scheduleCrossDraw = () => window.requestAnimationFrame(() => window.requestAnimationFrame(drawCrossGroupLinks));
-      scheduleCrossDraw();
-      bracket.addEventListener("scroll",scheduleCrossDraw,true);
-      if (typeof ResizeObserver === "function") {
-        bracket.__pplCrossBracketObserver?.disconnect();
-        const observer = new ResizeObserver(scheduleCrossDraw);
-        observer.observe(bracket);
-        allCards.forEach(card=>observer.observe(card));
-        bracket.querySelectorAll(".bracket-group-grid .bracket-stages").forEach(track=>observer.observe(track));
-        bracket.__pplCrossBracketObserver = observer;
-      }
+      // Do not draw group-to-playoff connectors; keep each group tree independent.
       return;
     }
 
@@ -5456,7 +5360,7 @@ function getBracketPrintReadiness(sport) {
       missing.push(currentLanguage==="hi"
         ? "ग्रुप "+group+" में कम से कम दो टीमों का क्रम लागू करें"
         : "Group "+group+" needs at least two sequenced teams");
-    } else if (sport === "Cricket") {
+    } else if (sport === "Cricket" || sport === "Volleyball") {
       const roundCounts = {
         league1:groupItems.filter(item=>item.round_name==="League Round 1").length,
         league2:groupItems.filter(item=>item.round_name==="League Round 2").length,
