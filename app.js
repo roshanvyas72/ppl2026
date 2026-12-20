@@ -2694,7 +2694,8 @@ function renderSportBracket(sport) {
       '" data-next-match-key="' + escapeHtml(item.next_match_key || "") +
       '" data-next-slot="' + escapeHtml(item.next_slot || "") + '"><div class="bracket-match-head"><strong>' +
       escapeHtml((currentLanguage === "hi" ? "मैच " : "Match ") + item.match_number) +
-      '</strong><span>' + escapeHtml(displayScheduleRound(item.round_name || t("match"))) + '</span></div>' +
+      '</strong>' + (item.group_name === "Knockout" ? "" :
+        '<span>' + escapeHtml(displayScheduleRound(item.round_name || t("match"))) + '</span>') + '</div>' +
       '<div class="bracket-team-slot' + (winnerA ? ' is-winner' : '') + '"><span>' + escapeHtml(teamA) +
       '</span><b>' + escapeHtml(scoreA) + '</b></div>' +
       '<div class="bracket-team-slot' + (winnerB ? ' is-winner' : '') + '"><span>' + escapeHtml(teamB) +
@@ -2740,7 +2741,8 @@ function renderSportBracket(sport) {
       rounds.get(key).items.push(item);
     });
     const columns = [...rounds.values()].map(round =>
-      '<section class="bracket-stage-column"><h4>' + escapeHtml(displayScheduleRound(round.name)) +
+      '<section class="bracket-stage-column' + (/^final$/i.test(String(round.name || "")) ? ' bracket-stage-final' : '') +
+      '" data-round-name="' + escapeHtml(round.name || "") + '"><h4>' + escapeHtml(displayScheduleRound(round.name)) +
       '</h4><div class="bracket-stage-matches">' + round.items.map(renderMatchCard).join("") +
       '</div></section>'
     ).join("");
@@ -2768,7 +2770,8 @@ function renderSportBracket(sport) {
       rounds.get(key).items.push(item);
     });
     const columns = [...rounds.values()].map(round =>
-      '<section class="bracket-stage-column"><h4>' + escapeHtml(displayScheduleRound(round.name)) +
+      '<section class="bracket-stage-column' + (/^final$/i.test(String(round.name || "")) ? ' bracket-stage-final' : '') +
+      '" data-round-name="' + escapeHtml(round.name || "") + '"><h4>' + escapeHtml(displayScheduleRound(round.name)) +
       '</h4><div class="bracket-stage-matches">' + round.items.map(renderMatchCard).join("") +
       '</div></section>'
     ).join("");
