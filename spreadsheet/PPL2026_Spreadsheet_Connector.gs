@@ -62,6 +62,9 @@ const PPL_TOURNAMENT_SETUP_HEADERS = [
 const PPL_KNOCKOUT_TOURNAMENT_SETUP_HEADERS = [
   "Sequence (manual)","Team ID (do not edit)","Team Name","Village","BYE (manual: type BYE)"
 ];
+const PPL_SHOOTING_KNOCKOUT_SETUP_HEADERS = [
+  "Sequence (manual)","Team ID (do not edit)","Team Name","Village"
+];
 
 function pplIsSingleKnockoutSport_(sport) {
   return sport === "Shooting Ball" || sport === "Volleyball-Girls";
@@ -72,7 +75,8 @@ function pplKnockoutMaxTeams_(sport) {
 }
 
 function pplTournamentSetupHeaders_(sport) {
-  return pplIsSingleKnockoutSport_(sport)
+  if(sport==="Shooting Ball") return PPL_SHOOTING_KNOCKOUT_SETUP_HEADERS;
+  return sport==="Volleyball-Girls"
     ? PPL_KNOCKOUT_TOURNAMENT_SETUP_HEADERS
     : PPL_TOURNAMENT_SETUP_HEADERS;
 }
@@ -180,10 +184,15 @@ function setupPplManagementSheets() {
       );
       sh.getRange("B2:B1000").setNumberFormat("@");
       if (isSingleKnockout) {
-        sh.getRange("E2:E1000").setDataValidation(
-          SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],false).setAllowInvalid(true).build()
-        );
-        sh.getRange("A2:E1000").setBackground("#ffffff");
+        if(spec.sport==="Shooting Ball") {
+          sh.getRange("A2:D1000").setBackground("#ffffff");
+          sh.getRange("E2:G1000").clearContent().clearDataValidations();
+        } else {
+          sh.getRange("E2:E1000").setDataValidation(
+            SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],false).setAllowInvalid(true).build()
+          );
+          sh.getRange("A2:E1000").setBackground("#ffffff");
+        }
       } else {
         sh.getRange("E2:E1000").setDataValidation(
           SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(true).build()
@@ -804,12 +813,13 @@ function pplEnsureTournamentSetupSheets_() {
     if(sport==="Volleyball-Girls") pplMigrateGirlsTournamentSetupSheet_(sh);
     if(sport==="Shooting Ball") pplMigrateShootingBallTournamentSetupSheet_(sh);
     const isSingleKnockout=pplIsSingleKnockoutSport_(sport);
+    const isShootingBall=sport==="Shooting Ball";
     const maxSequence=pplKnockoutMaxTeams_(sport);
 
     sh.setFrozenRows(1);
     sh.getRange(1,1,1,headers.length)
       .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
-    (isSingleKnockout ? [130,260,280,180,170] : [130,260,280,180,130,130,170])
+    (isShootingBall ? [130,260,280,180] : isSingleKnockout ? [130,260,280,180,170] : [130,260,280,180,130,130,170])
       .forEach((width,index)=>sh.setColumnWidth(index+1,width));
     sh.getRange("A2:A1000").setNumberFormat("0");
     sh.getRange("A2:A1000").setDataValidation(
@@ -817,7 +827,10 @@ function pplEnsureTournamentSetupSheets_() {
     );
     sh.getRange("B2:B1000").setNumberFormat("@");
 
-    if(isSingleKnockout) {
+    if(isShootingBall) {
+      sh.getRange("A2:D1000").setBackground("#ffffff");
+      sh.getRange("E2:G1000").clearContent().clearDataValidations();
+    } else if(isSingleKnockout) {
       sh.getRange("E2:E1000").setDataValidation(
         SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],false).setAllowInvalid(true).build()
       );
@@ -838,37 +851,31 @@ function pplEnsureTournamentSetupSheets_() {
     pplUpdateTournamentSetupDerived_(sport);
   });
   pplMoveSheetAfter_(PPL_TOURNAMENT_SETUP_SHEETS["Volleyball-Girls"], PPL_TOURNAMENT_SETUP_SHEETS["Shooting Ball"]);
-}
-
-function pplMigrateSingleKnockoutTournamentSetupSheet_(sh,sport) {
-  const headers=PPL_KNOCKOUT_TOURNAMENT_SETUP_HEADERS;
+}function pplMigrateSingleKnockoutTournamentSetupSheet_(sh,sport) {
+  const headers=sport==="Shooting Ball"
+    ? PPL_SHOOTING_KNOCKOUT_SETUP_HEADERS
+    : PPL_KNOCKOUT_TOURNAMENT_SETUP_HEADERS;
   const lastRow=sh.getLastRow();
-  const lastColumn=Math.max(5,sh.getLastColumn());
+  const lastColumn=Math.max(headers.length,sh.getLastColumn());
   const oldHeaders=sh.getRange(1,1,1,lastColumn).getValues()[0].map(value=>String(value||"").trim());
   const byeIndex=oldHeaders.findIndex(value=>/^BYE/i.test(value));
   const isAlreadyKnockout=oldHeaders.length>=headers.length &&
     headers.every((header,index)=>oldHeaders[index]===header);
 
   if(isAlreadyKnockout) {
-    if(sport==="Shooting Ball" && lastRow>1) {
-      // Sixteen teams form a complete bracket, so no BYE selections apply.
-      sh.getRange(2,5,lastRow-1,1).clearContent();
-    }
+    if(sport==="Shooting Ball") sh.getRange("E2:G1000").clearContent().clearDataValidations();
     return;
   }
 
   const oldRows=lastRow>1 ? sh.getRange(2,1,lastRow-1,lastColumn).getValues() : [];
-  const rows=oldRows.map(row=>[
-    row[0]||"",
-    row[1]||"",
-    row[2]||"",
-    row[3]||"",
-    sport==="Shooting Ball" ? "" : (row[byeIndex>=0?byeIndex:6]||"")
-  ]);
+  const rows=oldRows.map(row=>sport==="Shooting Ball"
+    ? [row[0]||"",row[1]||"",row[2]||"",row[3]||""]
+    : [row[0]||"",row[1]||"",row[2]||"",row[3]||"",row[byeIndex>=0?byeIndex:6]||""]
+  );
   sh.clearContents();
   sh.getRange(1,1,1,headers.length).setValues([headers]);
   if(rows.length) sh.getRange(2,1,rows.length,headers.length).setValues(rows);
-  sh.getRange("F2:G1000").clearContent().clearDataValidations();
+  sh.getRange("E2:G1000").clearContent().clearDataValidations();
 }
 
 function pplMigrateGirlsTournamentSetupSheet_(sh) {
@@ -890,6 +897,7 @@ function pplRefreshTournamentSetup_(teams) {
     if(sport==="Shooting Ball") pplMigrateShootingBallTournamentSetupSheet_(sh);
 
     const isSingleKnockout=pplIsSingleKnockoutSport_(sport);
+    const isShootingBall=sport==="Shooting Ball";
     const maxSequence=pplKnockoutMaxTeams_(sport);
     const headers=pplTournamentSetupHeaders_(sport);
     const existing=new Map();
@@ -899,12 +907,12 @@ function pplRefreshTournamentSetup_(teams) {
         if(!id) return;
         const rawSequence=row[0];
         const sequence=rawSequence!=="" && rawSequence!==null ? Number(rawSequence) : "";
-        const byeIndex=isSingleKnockout?4:6;
-        const rawBye=String(row[byeIndex]||"").trim().toUpperCase();
+        const byeIndex=isShootingBall?-1:(isSingleKnockout?4:6);
+        const rawBye=byeIndex<0?"":String(row[byeIndex]||"").trim().toUpperCase();
         existing.set(id,{
           group:isSingleKnockout?"":String(row[4]||"").trim(),
           sequence:Number.isInteger(sequence)&&sequence>0?sequence:"",
-          bye:(rawBye==="BYE" || row[byeIndex]===true) ? "BYE" : ""
+          bye:(rawBye==="BYE" || (byeIndex>=0 && row[byeIndex]===true)) ? "BYE" : ""
         });
       });
     }
@@ -914,9 +922,8 @@ function pplRefreshTournamentSetup_(teams) {
       const old=existing.get(String(team.id));
       const sequence=old ? old.sequence : "";
       const bye=old ? old.bye : "";
-      if(isSingleKnockout) {
-        return [sequence,String(team.id),String(team.team_name||""),String(team.village||""),sport==="Shooting Ball"?"":bye];
-      }
+      if(isShootingBall) return [sequence,String(team.id),String(team.team_name||""),String(team.village||"")];
+      if(isSingleKnockout) return [sequence,String(team.id),String(team.team_name||""),String(team.village||""),bye];
       const group=old && ["A","B"].includes(old.group) ? old.group : "";
       return [sequence,String(team.id),String(team.team_name||""),String(team.village||""),group,"",bye];
     });
@@ -928,7 +935,7 @@ function pplRefreshTournamentSetup_(teams) {
     sh.getRange(1,1,1,headers.length)
       .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
     sh.setRowHeight(1,36);
-    (isSingleKnockout ? [130,260,280,180,170] : [130,260,280,180,130,130,170])
+    (isShootingBall ? [130,260,280,180] : isSingleKnockout ? [130,260,280,180,170] : [130,260,280,180,130,130,170])
       .forEach((width,index)=>sh.setColumnWidth(index+1,width));
     sh.getRange("A2:A1000").setNumberFormat("0");
     sh.getRange("A2:A1000").setDataValidation(
@@ -936,7 +943,10 @@ function pplRefreshTournamentSetup_(teams) {
     );
     sh.getRange("B2:B1000").setNumberFormat("@");
 
-    if(isSingleKnockout) {
+    if(isShootingBall) {
+      sh.getRange("A2:D1000").setBackground("#ffffff");
+      sh.getRange("E2:G1000").clearContent().clearDataValidations();
+    } else if(isSingleKnockout) {
       sh.getRange("E2:E1000").setDataValidation(
         SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],false).setAllowInvalid(true).build()
       );
@@ -956,10 +966,7 @@ function pplRefreshTournamentSetup_(teams) {
     }
     pplUpdateTournamentSetupDerived_(sport);
   });
-}
-
-
-function pplUpdateTournamentSetupDerived_(sport) {
+}function pplUpdateTournamentSetupDerived_(sport) {
   const sh=SpreadsheetApp.getActive().getSheetByName(pplSetupSheetName_(sport));
   if(!sh) return;
   if(pplIsSingleKnockoutSport_(sport)) {
@@ -986,14 +993,15 @@ function pplTournamentEntries_(sport) {
     if(sport==="Shooting Ball") pplMigrateShootingBallTournamentSetupSheet_(sh);
     const maxTeams=pplKnockoutMaxTeams_(sport);
     const entries=[];
-    sh.getRange(2,1,sh.getLastRow()-1,PPL_KNOCKOUT_TOURNAMENT_SETUP_HEADERS.length).getValues().forEach((row,index)=>{
+    const setupHeaders=pplTournamentSetupHeaders_(sport);
+    sh.getRange(2,1,sh.getLastRow()-1,setupHeaders.length).getValues().forEach((row,index)=>{
       const id=String(row[1]||"").trim();
       const name=String(row[2]||"").trim();
       const village=String(row[3]||"").trim();
       const rawSequence=row[0];
       const hasSequence=rawSequence!=="" && rawSequence!==null;
       const sequence=hasSequence?Number(rawSequence):NaN;
-      const rawBye=row[4];
+      const rawBye=sport==="Shooting Ball"?"":row[4];
       const isBye=rawBye===true || String(rawBye||"").trim().toUpperCase()==="BYE";
       if(!id) {
         if(hasSequence || isBye) throw new Error("Tournament Setup ("+sport+"), row "+(index+2)+": Team ID is missing.");
@@ -1256,7 +1264,7 @@ function pplCountReadyKnockoutTeams_(sport) {
   if(sport==="Volleyball-Girls") pplMigrateGirlsTournamentSetupSheet_(sh);
   if(sport==="Shooting Ball") pplMigrateShootingBallTournamentSetupSheet_(sh);
   const maxTeams=pplKnockoutMaxTeams_(sport);
-  return sh.getRange(2,1,sh.getLastRow()-1,PPL_KNOCKOUT_TOURNAMENT_SETUP_HEADERS.length)
+  return sh.getRange(2,1,sh.getLastRow()-1,pplTournamentSetupHeaders_(sport).length)
     .getValues()
     .filter(row=>{
       const id=String(row[1]||"").trim();
