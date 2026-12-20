@@ -3013,13 +3013,13 @@ footer{display:block;padding:24px 18px 22px}
 .ppl-tournament-bracket-print-root.ppl-bracket-print-layout .tournament-bracket-single-knockout{
   display:block;grid-template-columns:minmax(0,1fr)
 }
-/* A4-landscape capture: four group trees share one compact row; playoffs sit below. */
+/* A4-landscape capture: groups are stacked one per row; playoffs sit below. */
 .ppl-tournament-bracket-print-root.ppl-bracket-print-layout .tournament-bracket-four-groups{
   display:flex;flex-direction:column;align-items:stretch;gap:2mm;
   width:100%;max-width:none;padding:0;margin:0;overflow:visible
 }
 .ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5mm;min-width:0
+  display:grid;grid-template-columns:minmax(0,1fr);gap:2mm;min-width:0
 }
 .ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-side{
   min-width:0;padding:.5mm;border:0;background:#fff
@@ -3290,4 +3290,36 @@ footer{display:block;padding:24px 18px 22px}
 }
 .ppl-tournament-bracket-print-root .tournament-bracket .bracket-stage-column{
   flex:1 1 0!important;min-width:0!important
+}
+
+
+/* Keep both Cricket and Volleyball groups stacked in every bracket view.
+   Each group round track owns its connector overlay, so the links scroll with
+   the matches and remain visible behind the match cards. */
+.tournament-bracket-four-groups .bracket-group-grid .bracket-stages{
+  position:relative!important;
+  isolation:isolate;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+}
+.tournament-bracket-four-groups .bracket-group-grid .bracket-side,
+.tournament-bracket-four-groups .bracket-final-column{
+  z-index:auto!important;
+}
+.tournament-bracket-four-groups .bracket-group-grid .bracket-stage-column,
+.tournament-bracket-four-groups .bracket-knockout-stage .bracket-stage-column{
+  z-index:auto!important;
+}
+.tournament-bracket-four-groups .bracket-match-card{
+  position:relative;
+  z-index:3!important;
+}
+.tournament-bracket-four-groups>.bracket-progression-layer-cross{
+  z-index:2!important;
+}
+.tournament-bracket-four-groups .bracket-group-grid .bracket-stages>.bracket-progression-layer{
+  z-index:0!important;
+}
+body.printing-admin-brackets .tournament-bracket-four-groups>.bracket-progression-layer-cross{
+  z-index:2!important;
 }
