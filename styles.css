@@ -610,6 +610,35 @@ footer{display:block;padding:24px 18px 22px}
 .bracket-final-column .bracket-match-head{justify-content:center}
 .bracket-final-column .bracket-match-head strong{font-size:12px;color:#8b631a}
 .bracket-final-column .bracket-match-head span{display:none}
+
+/* Cricket and Volleyball: four independently seeded groups with two semi-finals and a final. */
+.tournament-bracket-four-groups{
+  display:flex;flex-direction:column;align-items:stretch;gap:14px;
+  overflow:visible;padding:12px
+}
+.bracket-group-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0
+}
+.bracket-group-grid .bracket-side{min-width:0;padding:10px}
+.bracket-group-grid .bracket-stages{overflow-x:auto;overflow-y:visible;gap:8px}
+.bracket-playoff-row{
+  display:grid;grid-template-columns:minmax(0,2fr) minmax(170px,1fr);
+  align-items:center;gap:12px;min-width:0
+}
+.bracket-playoff-semis{min-width:0}
+.bracket-knockout-stage{display:block;min-width:0}
+.bracket-knockout-stage .bracket-side-knockout{
+  width:100%;padding:10px;border:1px solid var(--line);background:#f8fafc
+}
+.bracket-knockout-stage .bracket-stages{overflow:visible;justify-content:stretch}
+.bracket-knockout-stage .bracket-stage-column{flex:1 1 0;min-width:0}
+@media(max-width:760px){
+  .tournament-bracket-four-groups{gap:10px;padding:9px}
+  .bracket-group-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+  .bracket-group-grid .bracket-stages{gap:9px}
+  .bracket-playoff-row{grid-template-columns:minmax(0,1fr);gap:9px}
+  .bracket-knockout-stage .bracket-side-knockout{padding:8px}
+}
 @media(max-width:760px){
   .tournament-bracket{grid-template-columns:minmax(0,1fr);gap:12px;padding:9px;overflow:visible}
   .bracket-side{padding:10px}
@@ -2958,6 +2987,84 @@ footer{display:block;padding:24px 18px 22px}
 }
 .ppl-tournament-bracket-print-root.ppl-bracket-print-layout .tournament-bracket-single-knockout{
   display:block;grid-template-columns:minmax(0,1fr)
+}
+/* A4-landscape capture: four group trees share one compact row; playoffs sit below. */
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .tournament-bracket-four-groups{
+  display:flex;flex-direction:column;align-items:stretch;gap:2mm;
+  width:100%;max-width:none;padding:0;margin:0;overflow:visible
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5mm;min-width:0
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-side{
+  min-width:0;padding:.5mm;border:0;background:#fff
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-side>h3{
+  margin:0 0 1mm;font-size:7pt;color:#111
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-stages{
+  display:flex;gap:.5mm;min-width:0;width:100%;overflow:visible;padding:0
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-stage-column{
+  display:flex;flex:1 1 0;min-width:0;gap:.4mm
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-stage-column>h4{
+  min-height:5mm;padding:.5mm .2mm;font-size:4.5pt;line-height:1.05
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-stage-matches{
+  gap:.4mm;justify-content:space-around
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-match-card{
+  padding:.45mm;border:.35pt solid #6b7280;border-radius:.5mm
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-match-head{
+  margin:0 0 .3mm;gap:.2mm
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-match-head strong{
+  font-size:4.5pt;line-height:1
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-team-slot{
+  min-height:3mm;padding:.4mm .2mm;gap:.2mm;font-size:4.2pt;line-height:1.05
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-team-slot b{
+  min-width:0;font-size:4pt
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-playoff-row{
+  display:grid;grid-template-columns:minmax(0,2fr) minmax(25mm,.8fr);
+  align-items:center;gap:2mm
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-knockout-stage{
+  display:block;min-width:0
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-knockout-stage .bracket-side-knockout{
+  width:100%;padding:.5mm;border:0;background:#fff
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-knockout-stage .bracket-side-knockout>h3{
+  margin:0 0 1mm;font-size:7pt;color:#111
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-knockout-stage .bracket-stages{
+  display:flex;gap:1mm;min-width:0;width:100%;overflow:visible;padding:0
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-knockout-stage .bracket-stage-column{
+  display:flex;flex:1 1 0;min-width:0;gap:.5mm
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-knockout-stage .bracket-stage-column>h4{
+  min-height:6mm;padding:.6mm .3mm;font-size:5pt
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-knockout-stage .bracket-match-card{
+  padding:.7mm;border:.45pt solid #6b7280
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-knockout-stage .bracket-match-head strong{
+  font-size:5pt
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-knockout-stage .bracket-team-slot{
+  min-height:3.5mm;padding:.5mm .3mm;font-size:4.8pt
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-final-column{
+  min-width:0;padding:1mm
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-final-column>h3{
+  margin:0 0 .8mm;font-size:7pt
 }
 .ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-side{
   min-width:0;padding:1.5mm;border:0;border-radius:0;background:#fff
