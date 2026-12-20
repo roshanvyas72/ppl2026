@@ -2940,7 +2940,7 @@ footer{display:block;padding:24px 18px 22px}
   left:-20000px;
   top:0;
   display:block;
-  width:1500px;
+  width:1060px;
   visibility:hidden;
   color:#111;
   background:#fff;
@@ -3033,7 +3033,7 @@ footer{display:block;padding:24px 18px 22px}
   .admin-bracket-pdf-options{grid-template-columns:minmax(0,1fr)}
   .admin-bracket-pdf-options button{width:100%}
 }
-@page pplAdminBracketPage{size:A3 landscape;margin:7mm}
+@page pplAdminBracketPage{size:A4 landscape;margin:5mm}
 @media print{
   body.printing-admin-brackets{page:pplAdminBracketPage;
     display:block!important;margin:0!important;padding:0!important;
@@ -3045,7 +3045,7 @@ footer{display:block;padding:24px 18px 22px}
   body.printing-admin-brackets>#pplTournamentBracketPrintRoot{
     position:static!important;left:auto!important;top:auto!important;
     display:block!important;visibility:visible!important;
-    width:1500px!important;max-width:1500px!important;height:auto!important;
+    width:1060px!important;max-width:1060px!important;height:auto!important;
     margin:0 auto!important;padding:0!important;overflow:visible!important;
     color:#111!important;background:#fff!important
   }
