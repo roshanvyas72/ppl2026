@@ -5258,7 +5258,8 @@ function printAdminTournamentBrackets(scope,language) {
   const readiness=new Map(requested.map(sport=>[sport,getBracketPrintReadiness(sport)]));
   const girlsPending=scope==="all" && !readiness.get("Volleyball-Girls")?.ready;
   const notReady=requested.filter(sport=>
-    sport!=="Volleyball-Girls" && !readiness.get(sport)?.ready
+    !readiness.get(sport)?.ready &&
+    !(scope==="all" && sport==="Volleyball-Girls")
   );
   if(notReady.length) {
     const lines=notReady.map(sport=>readiness.get(sport).message);
