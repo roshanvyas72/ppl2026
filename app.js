@@ -2890,6 +2890,38 @@ function drawBracketProgressionLines(root = document) {
           if (!track.isConnected) return;
           track.querySelector(":scope > .bracket-progression-layer")?.remove();
 
+          // Vertically centre every receiving-round match between the
+          // previous-round matches that feed it. Work from left to right so
+          // each newly centred round becomes the measured source for the
+          // following round (classic tournament-bracket alignment).
+          cards.forEach(card => card.style.removeProperty("transform"));
+          const stageColumns = Array.from(track.querySelectorAll(".bracket-stage-column"));
+          stageColumns.forEach((stageColumn,index) => {
+            if (index === 0) return;
+            const previousCards = Array.from(
+              stageColumns[index-1].querySelectorAll(".bracket-match-card[data-match-key]")
+            );
+            const receivingCards = Array.from(
+              stageColumn.querySelectorAll(".bracket-match-card[data-match-key]")
+            );
+            receivingCards.forEach(target => {
+              const targetKey = String(target.dataset.matchKey || "").trim();
+              const feeders = previousCards.filter(source =>
+                String(source.dataset.nextMatchKey || "").trim() === targetKey
+              );
+              if (!feeders.length) return;
+              const feederCentres = feeders.map(source => {
+                const rect = source.getBoundingClientRect();
+                return rect.top + rect.height/2;
+              });
+              const desiredCentre = feederCentres.reduce((sum,value)=>sum+value,0)/feederCentres.length;
+              const targetRect = target.getBoundingClientRect();
+              const currentCentre = targetRect.top + targetRect.height/2;
+              const offset = desiredCentre-currentCentre;
+              target.style.transform = "translateY(" + offset + "px)";
+            });
+          });
+
           const width = Math.max(track.scrollWidth,track.clientWidth);
           const height = Math.max(track.scrollHeight,track.clientHeight);
           const trackRect = track.getBoundingClientRect();
