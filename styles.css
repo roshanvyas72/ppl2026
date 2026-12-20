@@ -3323,3 +3323,29 @@ footer{display:block;padding:24px 18px 22px}
 body.printing-admin-brackets .tournament-bracket-four-groups>.bracket-progression-layer-cross{
   z-index:2!important;
 }
+
+
+/* Ensure every opening-round fixture remains visible in the group bracket.
+   Eight Match 1–8 cards must contribute their natural height; do not size the
+   match stack as 100% of an auto-height column or clip its last card. */
+.tournament-bracket-four-groups .bracket-group-grid .bracket-stages{
+  align-items:flex-start!important;
+  overflow-y:visible!important;
+}
+.tournament-bracket-four-groups .bracket-group-grid .bracket-stage-column{
+  align-self:flex-start!important;
+  height:auto!important;
+}
+.tournament-bracket-four-groups .bracket-group-grid .bracket-stage-matches{
+  flex:0 0 auto!important;
+  min-height:0!important;
+  height:auto!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  overflow:visible!important;
+}
+.ppl-tournament-bracket-print-root .bracket-group-grid .bracket-stage-matches{
+  flex:0 0 auto!important;
+  min-height:0!important;
+  height:auto!important;
+}
