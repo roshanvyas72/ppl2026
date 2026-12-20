@@ -1161,9 +1161,9 @@ function pplBuildTournamentGroupFixtures_(sport,group,teams) {
   const count=ordered.length;
   if(count<2) throw new Error("Tournament Setup ("+sport+"), Group "+group+": at least two teams are required.");
 
-  const isCricket=sport==="Cricket";
+  const isGroupLeagueFormat=sport==="Cricket" || sport==="Volleyball";
   if(count===2) {
-    const final=add(90,1,isCricket?"Quarterfinal":"Group Final",ordered[0].name,ordered[1].name,false);
+    const final=add(90,1,isGroupLeagueFormat?"Quarterfinal":"Group Final",ordered[0].name,ordered[1].name,false);
     return {fixtures,groupSemiKey:final.match_key,byeTeamIds:[]};
   }
 
@@ -1171,7 +1171,7 @@ function pplBuildTournamentGroupFixtures_(sport,group,teams) {
   const bracketSize=16;
   const byPosition=new Map(ordered.map(team=>[team.sequence,team]));
   const byeTeamIds=[];
-  const openingRoundName=isCricket
+  const openingRoundName=isGroupLeagueFormat
     ? "League Round 1"
     : bracketSize===16
       ? "Round of 16"
@@ -1205,20 +1205,25 @@ function pplBuildTournamentGroupFixtures_(sport,group,teams) {
       if(!right) throw new Error("Tournament Setup ("+sport+"), Group "+group+": bracket has an incomplete feeder match.");
       const matchNoNext=next.length+1;
       const roundName=isGroupFinal
-        ? (isCricket ? "Quarterfinal" : "Group Final")
+        ? (isGroupLeagueFormat ? "Quarterfinal" : "Group Final")
         : current.length===8
-          ? (isCricket ? "League Round 2" : "Quarter-final")
+          ? (isGroupLeagueFormat ? "League Round 2" : "Quarter-final")
           : current.length===4
-            ? (isCricket ? "Pre-quarterfinal" : "Semi-final")
+            ? (isGroupLeagueFormat ? "Pre-quarterfinal" : "Semi-final")
             : current.length===16
               ? "Round of 16"
               : "Round "+nextRound;
       const roundOrder=isGroupFinal?90:nextRound;
-      const nextMatch=add(roundOrder,matchNoNext,roundName,
-        "Winner of "+left.match_key,
-        "Winner of "+right.match_key,false);
       const sourceLeft=fixtures.find(item=>item.match_key===left.match_key);
       const sourceRight=fixtures.find(item=>item.match_key===right.match_key);
+      // BYE winner is already known; place that team directly in its next-round slot.
+      const nextTeamA=sourceLeft && sourceLeft.is_bye
+        ? (sourceLeft.team_a || sourceLeft.team_b || "")
+        : "Winner of "+left.match_key;
+      const nextTeamB=sourceRight && sourceRight.is_bye
+        ? (sourceRight.team_a || sourceRight.team_b || "")
+        : "Winner of "+right.match_key;
+      const nextMatch=add(roundOrder,matchNoNext,roundName,nextTeamA,nextTeamB,false);
       if(sourceLeft) { sourceLeft.next_match_key=nextMatch.match_key; sourceLeft.next_slot="A"; }
       if(sourceRight) { sourceRight.next_match_key=nextMatch.match_key; sourceRight.next_slot="B"; }
       next.push({match_key:nextMatch.match_key});
