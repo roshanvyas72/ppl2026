@@ -198,9 +198,7 @@ function setupPplManagementSheets() {
         sh.getRange("E2:E1000").setDataValidation(
           SpreadsheetApp.newDataValidation().requireValueInList(["A","B","C","D"],true).setAllowInvalid(true).build()
         );
-        sh.getRange("G2:G1000").setDataValidation(
-          SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],false).setAllowInvalid(true).build()
-        );
+        sh.getRange("G1:G1000").clearContent().clearDataValidations();
         sh.getRange("A2:A1000").setBackground("#ffffff");
         sh.getRange("E2:E1000").setBackground("#ffffff");
         sh.getRange("F2:F1000").setBackground("#f1f5f9");
@@ -846,7 +844,6 @@ function pplEnsureTournamentSetupSheets_() {
       sh.getRange("A2:A1000").setBackground("#ffffff");
       sh.getRange("E2:E1000").setBackground("#ffffff");
       sh.getRange("F2:F1000").setBackground("#f1f5f9");
-      sh.getRange("G1:G1000").clearContent().clearDataValidations();
     }
     pplUpdateTournamentSetupDerived_(sport);
   });
@@ -938,9 +935,12 @@ function pplRefreshTournamentSetup_(teams) {
         if(!id) return;
         const rawSequence=row[0];
         const sequence=rawSequence!=="" && rawSequence!==null ? Number(rawSequence) : "";
+        const byeIndex=isShootingBall?-1:(isSingleKnockout?4:-1);
+        const rawBye=byeIndex<0?"":String(row[byeIndex]||"").trim().toUpperCase();
         existing.set(id,{
           group:isSingleKnockout?"":String(row[4]||"").trim(),
-          sequence:Number.isInteger(sequence)&&sequence>0?sequence:""
+          sequence:Number.isInteger(sequence)&&sequence>0?sequence:"",
+          bye:(rawBye==="BYE" || (byeIndex>=0 && row[byeIndex]===true)) ? "BYE" : ""
         });
       });
     }
