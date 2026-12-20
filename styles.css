@@ -649,6 +649,19 @@ footer{display:block;padding:24px 18px 22px}
 .sport-detail-card{min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
 .sport-detail-card span{display:block;margin-bottom:6px;color:var(--muted);font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.06em}
 .sport-detail-card strong{display:block;color:var(--navy);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.fixture-bracket-download-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin:14px 0 8px;padding:13px 15px;border:1px solid var(--line);
+  border-radius:12px;background:var(--surface,#fff)
+}
+.fixture-bracket-download-copy{display:grid;gap:4px;min-width:0}
+.fixture-bracket-download-copy strong{color:var(--navy);font-size:14px}
+.fixture-bracket-download-copy small{color:var(--muted);font-size:11px;line-height:1.45}
+.fixture-bracket-download-row button{flex:0 0 auto;min-height:42px}
+@media(max-width:600px){
+  .fixture-bracket-download-row{display:grid;grid-template-columns:1fr}
+  .fixture-bracket-download-row button{width:100%;white-space:normal}
+}
 .fixture-bracket-panel{margin:0 0 18px;padding:16px}
 .fixture-bracket-panel .sport-bracket-section{margin:0;padding:0;border:0}
 .bracket-routing-note{margin:-5px 0 14px;color:var(--muted);font-size:12px;line-height:1.55}
