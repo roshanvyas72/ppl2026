@@ -5309,7 +5309,7 @@ function printAdminTournamentBrackets(scope,language) {
   $("#pplTournamentBracketPrintRoot")?.remove();
   const root=document.createElement("div");
   root.id="pplTournamentBracketPrintRoot";
-  root.className="ppl-tournament-bracket-print-root";
+  root.className="ppl-tournament-bracket-print-root ppl-bracket-print-layout";
   const scopeLabel=scope==="all"
     ? (language==="hi"?"सभी तैयार खेल":"All ready sports")
     : displaySport(scope);
