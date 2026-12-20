@@ -2935,6 +2935,7 @@ footer{display:block;padding:24px 18px 22px}
 .ppl-bracket-print-head p{margin:4px 0 0;color:#4b5563;font-size:11px}
 .ppl-bracket-print-note{margin:0;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;color:#374151;font-size:10px}
 .ppl-tournament-bracket-print-root{
+  page:pplAdminBracketPage;
   position:absolute;
   left:-20000px;
   top:0;
@@ -2944,6 +2945,69 @@ footer{display:block;padding:24px 18px 22px}
   color:#111;
   background:#fff;
 }
+/* Match the final print geometry before connector SVG coordinates are measured. */
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .sport-bracket-section{
+  width:100%;margin:0;padding:0
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .sport-bracket-section>h2{
+  margin:0 0 3mm;padding:0 0 2mm;font-size:13pt;color:#111;border-bottom:1pt solid #666
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .tournament-bracket{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(30mm,42mm) minmax(0,1fr);
+  align-items:center;gap:3mm;width:100%;max-width:none;overflow:visible;
+  padding:2mm;margin:0;border:0;border-radius:0;background:#fff;box-shadow:none
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .tournament-bracket-single-knockout{
+  display:block;grid-template-columns:minmax(0,1fr)
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-side{
+  min-width:0;padding:1.5mm;border:0;border-radius:0;background:#fff
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-stages{
+  display:flex;align-items:stretch;gap:3mm;min-width:0;width:100%;
+  overflow:visible;padding:0
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-stage-column{
+  display:flex;flex:1 1 0;min-width:0;gap:1.5mm
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-stage-column>h4{
+  min-height:7mm;padding:1.2mm .5mm;border-radius:2mm;background:#e5e7eb;
+  color:#111;font-size:6.5pt;line-height:1.1
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-stage-matches{
+  display:flex;flex:1 1 auto;flex-direction:column;justify-content:space-around;
+  gap:1mm;min-height:0
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-match-card{
+  min-width:0;padding:1mm;margin:0;border:.6pt solid #6b7280;border-radius:1.2mm;
+  background:#fff;box-shadow:none;break-inside:avoid;page-break-inside:avoid
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-match-head{
+  gap:1mm;margin:0 0 .5mm
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-match-head strong{font-size:6.5pt;color:#111}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-match-head span{font-size:5.5pt;color:#4b5563}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-team-slot{
+  gap:1mm;min-height:4mm;padding:1mm .5mm;border-top:.4pt solid #e5e7eb;
+  color:#111;background:#fff;font-size:6pt;line-height:1.15
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-team-slot b{
+  font-size:5.5pt;color:#111
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-next-match,
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-winner{display:none}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-final-column{
+  min-width:0;padding:2mm;border:1pt solid #9ca3af;border-radius:2mm;
+  background:#fff;box-shadow:none
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-final-column>h3{text-align:center}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-side-knockout{
+  width:100%;padding:0
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .tournament-bracket-single-knockout .bracket-stage-column{
+  flex:1 1 0
+}
+
 .ppl-tournament-bracket-print-root .sport-bracket-section{margin:0;padding:0;border:0}
 .ppl-tournament-bracket-print-root .sport-bracket-section>h2{
   margin:0 0 7px;padding:0 0 5px;border-bottom:1px solid #9ca3af;
