@@ -667,7 +667,7 @@ slotLabel:"स्लॉट",
     noResults:"अभी कोई परिणाम प्रकाशित नहीं हुआ है।", match:"मैच", toBeAnnounced:"जल्द घोषित किया जाएगा",
     dateToBeAnnounced:"तारीख जल्द घोषित होगी", groundToBeAnnounced:"ग्राउंड जल्द घोषित होगा",
     schedulePending:"मैचों की तारीख और ग्राउंड तय होते ही समय-सारणी यहाँ दिखाई जाएगी।",
-    groupA:"ग्रुप A", groupB:"ग्रुप B", groupC:"ग्रुप C", groupD:"ग्रुप D", knockoutStage:"नॉकआउट", singleKnockoutTitle:"सीधा नॉकआउट", finalStage:"फाइनल",
+    groupA:"ग्रुप A", groupB:"ग्रुप B", groupC:"ग्रुप C", groupD:"ग्रुप D", playoffSemiFinals:"सेमीफाइनल", knockoutStage:"नॉकआउट", singleKnockoutTitle:"सीधा नॉकआउट", finalStage:"फाइनल",
     byeAdvance:"बाई — अगले राउंड में आयोजक टीम दर्ज करेंगे", winnerLabel:"विजेता", upcomingMatch:"आगामी मैच",
     winnerAdvancesTo:"अगले मैच में आयोजक टीम दर्ज करेंगे:", groupWinner:"ग्रुप का विजेता",
     captain:"कप्तान", confirmed:"पुष्ट", players:"कुल सदस्य (कप्तान सहित)", fatherLabel:"पिता", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
@@ -1026,7 +1026,7 @@ slotLabel:"Slot",
     noResults:"No published results yet.", match:"Match", toBeAnnounced:"To be announced",
     dateToBeAnnounced:"Date to be announced", groundToBeAnnounced:"Ground to be announced",
     schedulePending:"The schedule will appear here as soon as match dates and grounds are assigned.",
-    groupA:"Group A", groupB:"Group B", groupC:"Group C", groupD:"Group D", knockoutStage:"Knockout", singleKnockoutTitle:"Single Knockout", finalStage:"Final",
+    groupA:"Group A", groupB:"Group B", groupC:"Group C", groupD:"Group D", playoffSemiFinals:"Semi-finals", knockoutStage:"Knockout", singleKnockoutTitle:"Single Knockout", finalStage:"Final",
     byeAdvance:"BYE — organiser enters the team in the next round", winnerLabel:"Winner", upcomingMatch:"Upcoming match",
     winnerAdvancesTo:"Organiser will enter the team in:", groupWinner:"Group winner",
     captain:"Captain", confirmed:"Confirmed", players:"Total members (captain included)", fatherLabel:"Father", playerListPending:"Player list not added yet.",
@@ -2863,7 +2863,9 @@ function renderSportBracket(sport) {
             '</div>' +
             '<div class="bracket-playoff-row">' +
               '<div class="bracket-playoff-semis">' +
-                renderSingleKnockout().replace('class="tournament-bracket tournament-bracket-single-knockout"','class="bracket-knockout-stage"') +
+                renderSingleKnockout()
+                  .replace('class="tournament-bracket tournament-bracket-single-knockout"','class="bracket-knockout-stage"')
+                  .replace(escapeHtml(t("singleKnockoutTitle")),escapeHtml(t("playoffSemiFinals"))) +
               '</div>' +
               '<section class="bracket-final-column"><h3>' + escapeHtml(t("finalStage")) + '</h3>' + finalCard + '</section>' +
             '</div>' +
