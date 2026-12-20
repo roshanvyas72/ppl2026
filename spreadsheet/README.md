@@ -25,13 +25,13 @@ Shooting Ball uses one direct 16-team knockout bracket, not Group A/B. In `Tourn
 
 ## Cricket and regular Volleyball four-group brackets
 
-Cricket and regular Volleyball both use Groups A, B, C and D, with manual team assignments and manual bracket slots. Refresh from portal lists every confirmed team in the sport's Tournament Setup tab. Organisers assign each selected team to one group and give it a unique bracket slot from 1–16. Slot numbers need not be consecutive: an unused position is a BYE. For example, a team in slot 1 and another in slot 3 means slots 2 and 4 are BYEs. All four groups use the same fixed 16-position structure. Every first-round pair must contain at least one team, and a team cannot be assigned to multiple groups.
+Cricket and regular Volleyball use the same group progression in Groups A, B, C and D: **League Round 1** (8 fixtures), **League Round 2** (4 fixtures), **Pre-quarterfinal** (2 fixtures) and **Quarterfinal** (1 fixture) per group. Group winners proceed to the cross-group semi-finals (A vs B and C vs D) and the overall Final. The bracket display keeps the four groups stacked vertically and draws progression connectors only within each group; it does not draw group-to-semi-final connector lines.
 
-**Cricket group progression:** each group has four columns in this order: **League Round 1** (8 fixtures), **League Round 2** (4 fixtures), **Pre-quarterfinal** (2 fixtures), and **Quarterfinal** (1 fixture). The Quarterfinal winner represents that group and advances to the cross-group knockout: Group A winner vs Group B winner in Semi-final 1, Group C winner vs Group D winner in Semi-final 2, followed by the overall Final.
+Refresh from portal lists every confirmed team in the sport's Tournament Setup tab. Organisers assign each selected team to one group and give it a unique bracket slot from 1–16. Slot numbers need not be consecutive: an unused position is a BYE. For example, a team in slot 1 and another in slot 3 means slots 2 and 4 are BYEs. All four groups use the same fixed 16-position structure. Every first-round pair must contain at least one team, and a team cannot be assigned to multiple groups.
 
-**Regular Volleyball group progression remains separate:** **Round of 16** (8 fixtures), **Quarter-final** (4 fixtures), **Semi-final** (2 fixtures), and **Group Final** (1 fixture). Its group winners feed the same cross-group semi-finals and overall Final.
+A team that receives a BYE is inserted directly into its assigned slot in the next round. Its next-round position shows the actual team name, not a "Winner of Match" placeholder. Winners of played matches remain as winner placeholders until organisers enter the team/result. BYE advances are also carried forward by the spreadsheet connector when brackets are generated again.
 
-Group assignments, bracket slots and BYE positions remain organiser-controlled. Winners are entered manually in Fixtures and are not automatically advanced. The four-group format does not alter the Shooting Ball or Girls’ Volleyball knockout formats.
+Group assignments, bracket slots and BYE positions remain organiser-controlled. Winners are entered manually in Fixtures and are not automatically advanced after played matches. The four-group format does not alter the Shooting Ball or Girls’ Volleyball knockout formats.
 
 ## Girls’ Volleyball category
 
