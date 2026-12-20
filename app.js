@@ -2570,8 +2570,9 @@ function displayScheduleRound(value) {
   const raw = String(value || t("match"));
   if (currentLanguage !== "hi") return raw;
   const known = {
-    "Semi-final":"सेमीफाइनल","Final":"फाइनल","Quarter-final":"क्वार्टर फाइनल",
-    "Round of 16":"राउंड ऑफ 16","Round of 32":"राउंड ऑफ 32","Group Semi-final":"ग्रुप सेमीफाइनल","Group Final":"ग्रुप फाइनल"
+    "Semi-final":"सेमीफाइनल","Final":"फाइनल","Quarter-final":"क्वार्टर फाइनल","Quarterfinal":"क्वार्टर फाइनल",
+    "Round of 16":"राउंड ऑफ 16","Round of 32":"राउंड ऑफ 32","Group Semi-final":"ग्रुप सेमीफाइनल","Group Final":"ग्रुप फाइनल",
+    "League Round 1":"लीग राउंड 1","League Round 2":"लीग राउंड 2","Pre-quarterfinal":"प्री-क्वार्टर फाइनल"
   };
   if (known[raw]) return known[raw];
   const groupRound = raw.match(/^Group Round (\d+)$/i);
@@ -2598,6 +2599,7 @@ function bracketMatchDisplayTitle(item) {
   const number = Number(item.match_number || 0);
   if (round === "final") return "";
   if (round === "group final") return "GF";
+  if (round.includes("pre-quarter")) return number ? "PQF" + number : "PQF";
   if (round.includes("quarter")) return number ? "QF" + number : "QF";
   if (round.includes("semi")) {
     if (round.includes("group")) {
@@ -2625,7 +2627,8 @@ function bracketMatchHeadingHtml(item) {
 
 function bracketWinnerDisplayText(source, fallbackKey = "") {
   if (source && ["A","B","C","D"].includes(source.group_name) &&
-      /group final/i.test(String(source.round_name || ""))) {
+      (/group final/i.test(String(source.round_name || "")) ||
+       (source.sport === "Cricket" && /^quarterfinal$/i.test(String(source.round_name || ""))))) {
     return displayBracketGroup(source.group_name) +
       (currentLanguage === "hi" ? " विजेता" : " Winner");
   }
@@ -2767,12 +2770,14 @@ function renderSportBracket(sport) {
       if (!rounds.has(key)) rounds.set(key,{name:item.round_name || t("match"),items:[]});
       rounds.get(key).items.push(item);
     });
-    const columns = [...rounds.values()].map(round =>
-      '<section class="bracket-stage-column' + (/^group final$/i.test(String(round.name || "")) ? ' bracket-stage-final' : '') +
-      '" data-round-name="' + escapeHtml(round.name || "") + '"><h4>' + escapeHtml(displayScheduleRound(round.name)) +
-      '</h4><div class="bracket-stage-matches">' + round.items.map(renderMatchCard).join("") +
-      '</div></section>'
-    ).join("");
+    const columns = [...rounds.values()].map(round => {
+      const isGroupTerminal = /^group final$/i.test(String(round.name || "")) ||
+        (sport === "Cricket" && /^quarterfinal$/i.test(String(round.name || "")));
+      return '<section class="bracket-stage-column' + (isGroupTerminal ? ' bracket-stage-final' : '') +
+        '" data-round-name="' + escapeHtml(round.name || "") + '"><h4>' + escapeHtml(displayScheduleRound(round.name)) +
+        '</h4><div class="bracket-stage-matches">' + round.items.map(renderMatchCard).join("") +
+        '</div></section>';
+    }).join("");
     return '<section class="bracket-side ' + sideClass + '"><h3>' +
       escapeHtml(displayBracketGroup(groupName)) + '</h3><div class="bracket-stages">' +
       columns + '</div></section>';
@@ -5253,6 +5258,22 @@ function getBracketPrintReadiness(sport) {
       missing.push(currentLanguage==="hi"
         ? "ग्रुप "+group+" में कम से कम दो टीमों का क्रम लागू करें"
         : "Group "+group+" needs at least two sequenced teams");
+    } else if (sport === "Cricket") {
+      const roundCounts = {
+        league1:groupItems.filter(item=>item.round_name==="League Round 1").length,
+        league2:groupItems.filter(item=>item.round_name==="League Round 2").length,
+        preQuarter:groupItems.filter(item=>item.round_name==="Pre-quarterfinal").length,
+        quarter:groupItems.filter(item=>item.round_name==="Quarterfinal").length
+      };
+      const completeCricketGroup = count===2
+        ? groupItems.length===1 && roundCounts.quarter===1
+        : groupItems.length===15 && roundCounts.league1===8 &&
+          roundCounts.league2===4 && roundCounts.preQuarter===2 && roundCounts.quarter===1;
+      if (!completeCricketGroup) {
+        missing.push(currentLanguage==="hi"
+          ? "ग्रुप "+group+" (लीग राउंड 1 "+roundCounts.league1+"/8, लीग राउंड 2 "+roundCounts.league2+"/4, प्री-क्वार्टरफाइनल "+roundCounts.preQuarter+"/2, क्वार्टरफाइनल "+roundCounts.quarter+"/1)"
+          : "Group "+group+" (League Round 1 "+roundCounts.league1+"/8, League Round 2 "+roundCounts.league2+"/4, Pre-quarterfinal "+roundCounts.preQuarter+"/2, Quarterfinal "+roundCounts.quarter+"/1)");
+      }
     } else if(groupItems.length<expectedNodes || !hasGroupFinal) {
       missing.push(currentLanguage==="hi"
         ? "ग्रुप "+group+" ("+groupItems.length+"/"+expectedNodes+" मैच स्लॉट)"
