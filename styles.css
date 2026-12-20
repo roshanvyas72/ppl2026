@@ -620,7 +620,27 @@ footer{display:block;padding:24px 18px 22px}
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0
 }
 .bracket-group-grid .bracket-side{min-width:0;padding:10px}
-.bracket-group-grid .bracket-stages{overflow-x:auto;overflow-y:visible;gap:8px}
+.bracket-group-grid .bracket-stages{
+  position:relative;isolation:isolate;align-items:stretch;flex-direction:row;
+  gap:20px;overflow-x:auto;overflow-y:hidden
+}
+.bracket-group-grid .bracket-stage-column,
+.bracket-knockout-stage .bracket-stage-column{position:relative;z-index:1}
+.bracket-group-grid .bracket-stage-matches,
+.bracket-knockout-stage .bracket-stage-matches{position:relative;justify-content:space-around}
+.bracket-group-grid .bracket-stage-column:not(:last-child) .bracket-match-card:after,
+.bracket-knockout-stage .bracket-stage-column:not(:last-child) .bracket-match-card:after{display:none!important}
+.bracket-group-grid .bracket-match-card,
+.bracket-knockout-stage .bracket-match-card{z-index:1}
+.bracket-group-grid .bracket-stage-final .bracket-stage-matches{justify-content:center}
+.bracket-group-grid .bracket-stage-final .bracket-match-card{
+  border-color:#d7b96d;background:#fffdf7;box-shadow:0 4px 14px rgba(130,94,20,.10)
+}
+.bracket-group-grid .bracket-stage-final .bracket-match-head strong{color:#8b631a;font-size:12px}
+.bracket-knockout-stage .bracket-stages{
+  position:relative;isolation:isolate;align-items:stretch;gap:20px;
+  overflow-x:auto;overflow-y:hidden
+}
 .bracket-playoff-row{
   display:grid;grid-template-columns:minmax(0,2fr) minmax(170px,1fr);
   align-items:center;gap:12px;min-width:0
@@ -635,9 +655,10 @@ footer{display:block;padding:24px 18px 22px}
 @media(max-width:760px){
   .tournament-bracket-four-groups{gap:10px;padding:9px}
   .bracket-group-grid{grid-template-columns:minmax(0,1fr);gap:9px}
-  .bracket-group-grid .bracket-stages{gap:9px}
+  .bracket-group-grid .bracket-stages{gap:18px}
   .bracket-playoff-row{grid-template-columns:minmax(0,1fr);gap:9px}
   .bracket-knockout-stage .bracket-side-knockout{padding:8px}
+  .bracket-knockout-stage .bracket-stages{gap:18px}
 }
 @media(max-width:760px){
   .tournament-bracket{grid-template-columns:minmax(0,1fr);gap:12px;padding:9px;overflow:visible}
@@ -3016,6 +3037,12 @@ footer{display:block;padding:24px 18px 22px}
 }
 .ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-match-card{
   padding:.45mm;border:.35pt solid #6b7280;border-radius:.5mm
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-stage-final .bracket-match-card{
+  border-color:#9f813e;background:#fffdf7
+}
+.ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-stage-final .bracket-match-head strong{
+  color:#705018
 }
 .ppl-tournament-bracket-print-root.ppl-bracket-print-layout .bracket-group-grid .bracket-match-head{
   margin:0 0 .3mm;gap:.2mm
