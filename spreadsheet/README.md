@@ -19,6 +19,10 @@ Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Su
 - Tournament Setup (Cricket / Volleyball / Shooting Ball / Volleyball Girls)
 - Dashboard / Instructions
 
+## Shooting Ball bracket
+
+Shooting Ball uses one direct 16-team knockout bracket, not Group A/B. In `Tournament Setup (Shootingball)`, assign Sequence 1–16 to all 16 confirmed teams; no BYE positions are required. The connector automatically migrates an existing A/B setup tab to the single-knockout columns, preserving team IDs, names, villages and Sequence values while clearing obsolete Group/Group Slot/BYE fields. Applying the bracket creates or updates 8 Round-of-16 matches, 4 quarter-finals, 2 semi-finals and 1 final.
+
 ## Girls’ Volleyball category
 
 Girls’ Volleyball is stored separately as `Volleyball-Girls` and appears last after Shooting Ball. It has its own Teams and Players tabs, independent dashboard counts, and a separate Tournament Setup tab with no Group A/B columns. It uses one direct knockout bracket for 4–8 teams: 4 teams play semi-finals and a final; 5–8 teams use quarter-finals, semi-finals and a final with manually assigned BYE positions as needed. Sequence controls the opening-round positions. The minimum team size is 6 including the captain. Entry is free, so organiser confirmation requires captain verification but not payment verification. It uses the same Volleyball grounds (Ground A and Ground B - Mehro Ka Guda).
