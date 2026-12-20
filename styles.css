@@ -615,7 +615,7 @@ footer{display:block;padding:24px 18px 22px}
   overflow:visible;padding:12px
 }
 .bracket-group-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0;align-items:start
+  display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;align-items:start
 }
 .bracket-group-grid .bracket-side{min-width:0;padding:10px}
 .bracket-group-grid .bracket-stages{
