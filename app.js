@@ -2873,6 +2873,103 @@ function drawBracketProgressionLines(root = document) {
     ? Array.from(root.querySelectorAll(".tournament-bracket"))
     : [];
   brackets.forEach(bracket => {
+    // Cricket and Volleyball have four independent group trees. Draw each
+    // tree's connectors inside its own horizontally scrollable round track,
+    // so the SVG scrolls with the cards and never gets clipped by other groups.
+    if (bracket.classList.contains("tournament-bracket-four-groups")) {
+      const drawGroupTrack = track => {
+        const cards = Array.from(track.querySelectorAll(".bracket-match-card[data-match-key]"));
+        if (!cards.length) return;
+
+        const draw = () => {
+          if (!track.isConnected) return;
+          track.querySelector(":scope > .bracket-progression-layer")?.remove();
+
+          const width = Math.max(track.scrollWidth,track.clientWidth);
+          const height = Math.max(track.scrollHeight,track.clientHeight);
+          const trackRect = track.getBoundingClientRect();
+          const ns = "http://www.w3.org/2000/svg";
+          const svg = document.createElementNS(ns,"svg");
+          svg.setAttribute("class","bracket-progression-layer");
+          svg.setAttribute("viewBox","0 0 " + width + " " + height);
+          svg.setAttribute("width",String(width));
+          svg.setAttribute("height",String(height));
+          svg.setAttribute("aria-hidden","true");
+
+          const cardByKey = new Map(cards.map(card => [card.dataset.matchKey,card]));
+          const incoming = new Map();
+          cards.forEach(card => {
+            const targetKey = String(card.dataset.nextMatchKey || "").trim();
+            if (!targetKey || !cardByKey.has(targetKey)) return;
+            if (!incoming.has(targetKey)) incoming.set(targetKey,[]);
+            incoming.get(targetKey).push(card);
+          });
+
+          const elementOffset = (element,edge) => {
+            const rect = element.getBoundingClientRect();
+            return {
+              x:(edge === "right" ? rect.right : rect.left) - trackRect.left + track.scrollLeft,
+              y:rect.top + rect.height/2 - trackRect.top + track.scrollTop
+            };
+          };
+          const slotY = (target,slot) => {
+            const slots = target.querySelectorAll(".bracket-team-slot");
+            const index = String(slot || "").toUpperCase() === "B" ? 1 : 0;
+            const selected = slots[index] || slots[0];
+            return selected ? elementOffset(selected,"left").y : elementOffset(target,"left").y;
+          };
+          const addPath = d => {
+            const path = document.createElementNS(ns,"path");
+            path.setAttribute("d",d);
+            svg.appendChild(path);
+          };
+
+          incoming.forEach((sources,targetKey) => {
+            const target = cardByKey.get(targetKey);
+            if (!target || !sources.length) return;
+            sources.sort((a,b) => String(a.dataset.nextSlot || "").localeCompare(String(b.dataset.nextSlot || "")));
+            const sourcePoints = sources.map(source => ({
+              point:elementOffset(source,"right")
+            })).sort((a,b) => a.point.y-b.point.y);
+            const targetEdge = elementOffset(target,"left");
+            const nearestEdge = Math.max(...sourcePoints.map(item => item.point.x));
+            const junctionX = nearestEdge + (targetEdge.x-nearestEdge)/2;
+
+            sourcePoints.forEach(item => addPath("M " + item.point.x + " " + item.point.y + " H " + junctionX));
+            if (sourcePoints.length > 1) {
+              const firstY = sourcePoints[0].point.y;
+              const lastY = sourcePoints[sourcePoints.length-1].point.y;
+              const joinY = (firstY+lastY)/2;
+              addPath("M " + junctionX + " " + firstY + " V " + lastY);
+              const targetY = elementOffset(target,"left").y;
+              if (Math.abs(joinY-targetY)>1) addPath("M " + junctionX + " " + joinY + " V " + targetY);
+              addPath("M " + junctionX + " " + targetY + " H " + targetEdge.x);
+            } else {
+              const targetY = slotY(target,sources[0].dataset.nextSlot);
+              addPath("M " + junctionX + " " + sourcePoints[0].point.y + " V " + targetY + " H " + targetEdge.x);
+            }
+          });
+
+          track.prepend(svg);
+        };
+
+        const scheduleDraw = () => window.requestAnimationFrame(() => window.requestAnimationFrame(draw));
+        scheduleDraw();
+        if (typeof ResizeObserver === "function") {
+          track.__pplBracketObserver?.disconnect();
+          const observer = new ResizeObserver(scheduleDraw);
+          observer.observe(track);
+          cards.forEach(card => observer.observe(card));
+          track.__pplBracketObserver = observer;
+        }
+      };
+
+      bracket.querySelectorAll(".bracket-group-grid .bracket-stages").forEach(drawGroupTrack);
+      return;
+    }
+
+    // Direct knockout brackets (Shooting Ball and Girls' Volleyball) keep one
+    // overlay spanning their complete sequence of round columns.
     const cards = Array.from(bracket.querySelectorAll(".bracket-match-card[data-match-key]"));
     if (!cards.length) return;
 
@@ -2948,8 +3045,6 @@ function drawBracketProgressionLines(root = document) {
         const sameSide = sources.length > 1 && directions.every(direction => direction === directions[0]);
 
         if (!sameSide) {
-          // Group A and Group B may approach a central final from opposite sides.
-          // Route each finalist separately into its assigned A/B slot.
           sources.forEach(source => routeOneSource(source,target,source.dataset.nextSlot));
           return;
         }
