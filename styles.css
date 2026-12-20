@@ -597,8 +597,6 @@ footer{display:block;padding:24px 18px 22px}
 .bracket-team-slot b{flex:0 0 auto;min-width:18px;color:var(--muted);font-size:11px;text-align:right}
 .bracket-team-slot.is-winner{background:#edf8f1;color:#17633e}
 .bracket-team-slot.is-winner b{color:#17633e}
-.bracket-next-match{margin-top:8px;padding-top:7px;border-top:1px dashed #dce4ed;color:var(--muted);font-size:9px;line-height:1.45}
-.bracket-next-match strong{display:block;margin-top:2px;color:#315b86;font-size:10px}
 .bracket-winner{display:block;margin-top:7px;padding:6px 7px;border-radius:7px;background:#edf8f1;color:#17633e;font-size:10px;font-weight:900;overflow-wrap:anywhere}
 .bracket-match-card.bye{border-style:dashed;background:#fffaf0}
 .bracket-match-card.bye .bracket-match-head span{color:#93621c}
@@ -617,13 +615,16 @@ footer{display:block;padding:24px 18px 22px}
   overflow:visible;padding:12px
 }
 .bracket-group-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0;align-items:start
 }
 .bracket-group-grid .bracket-side{min-width:0;padding:10px}
 .bracket-group-grid .bracket-stages{
   position:relative;isolation:isolate;align-items:stretch;flex-direction:row;
-  gap:20px;overflow-x:auto;overflow-y:hidden
+  gap:20px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity
 }
+.bracket-group-grid .bracket-stage-column{scroll-snap-align:start}
+.bracket-group-grid .bracket-stage-column>h4{min-height:38px}
+.bracket-group-grid .bracket-stage-matches{min-height:100%;justify-content:space-around}
 .bracket-group-grid .bracket-stage-column,
 .bracket-knockout-stage .bracket-stage-column{position:relative;z-index:1}
 .bracket-group-grid .bracket-stage-matches,
@@ -636,7 +637,9 @@ footer{display:block;padding:24px 18px 22px}
 .bracket-group-grid .bracket-stage-final .bracket-match-card{
   border-color:#d7b96d;background:#fffdf7;box-shadow:0 4px 14px rgba(130,94,20,.10)
 }
+.bracket-group-grid .bracket-stage-final .bracket-match-head{justify-content:center}
 .bracket-group-grid .bracket-stage-final .bracket-match-head strong{color:#8b631a;font-size:12px}
+.bracket-group-grid .bracket-stage-final .bracket-match-head span{display:none}
 .bracket-knockout-stage .bracket-stages{
   position:relative;isolation:isolate;align-items:stretch;gap:20px;
   overflow-x:auto;overflow-y:hidden
@@ -656,6 +659,7 @@ footer{display:block;padding:24px 18px 22px}
   .tournament-bracket-four-groups{gap:10px;padding:9px}
   .bracket-group-grid{grid-template-columns:minmax(0,1fr);gap:9px}
   .bracket-group-grid .bracket-stages{gap:18px}
+  .bracket-group-grid .bracket-stage-column{flex-basis:158px;min-width:158px}
   .bracket-playoff-row{grid-template-columns:minmax(0,1fr);gap:9px}
   .bracket-knockout-stage .bracket-side-knockout{padding:8px}
   .bracket-knockout-stage .bracket-stages{gap:18px}
