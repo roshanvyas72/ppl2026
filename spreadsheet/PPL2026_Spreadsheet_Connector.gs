@@ -1101,11 +1101,9 @@ function pplTournamentEntries_(sport) {
     if(count<2) {
       throw new Error("Tournament Setup ("+sport+"), Group "+group+": select at least two teams before applying the four-group bracket.");
     }
-    // Preserve the organiser's intended bracket geometry. A group with 8 teams
-    // placed in slots 1,3,5...15 is a 16-slot draw with first-round BYEs,
-    // not an 8-slot draw.
-    const highestAssignedSlot=entries.reduce((highest,team)=>Math.max(highest,team.sequence),0);
-    const bracketSize=2**Math.ceil(Math.log2(highestAssignedSlot));
+    // All four groups use a fixed 16-position draw, even when a group has only 8 teams.
+    // This keeps the organiser-assigned slot numbers 1–16 intact; unused positions are BYEs.
+    const bracketSize=16;
     const slots=new Map();
     entries.forEach(team=>{
       if(team.sequence>bracketSize) {
@@ -1168,7 +1166,8 @@ function pplBuildTournamentGroupFixtures_(sport,group,teams) {
     return {fixtures,groupSemiKey:final.match_key,byeTeamIds:[]};
   }
 
-  const bracketSize=2**Math.ceil(Math.log2(count));
+  // All four groups use the same fixed 16-position opening bracket.
+  const bracketSize=16;
   const byPosition=new Map(ordered.map(team=>[team.sequence,team]));
   const byeTeamIds=[];
   const openingRoundName=bracketSize===16
