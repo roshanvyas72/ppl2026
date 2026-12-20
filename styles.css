@@ -2969,9 +2969,9 @@ footer{display:block;padding:24px 18px 22px}
   .admin-bracket-pdf-options{grid-template-columns:minmax(0,1fr)}
   .admin-bracket-pdf-options button{width:100%}
 }
+@page pplAdminBracketPage{size:A3 landscape;margin:7mm}
 @media print{
-  @page{size:A3 landscape;margin:7mm}
-  body.printing-admin-brackets{
+  body.printing-admin-brackets{page:pplAdminBracketPage;
     display:block!important;margin:0!important;padding:0!important;
     min-height:0!important;height:auto!important;overflow:visible!important;background:#fff!important
   }
