@@ -25,6 +25,8 @@ Girls’ Volleyball is stored separately as `Volleyball-Girls` and appears last 
 
 When using an existing workbook, replace the entire Apps Script `Code.gs` with the latest `PPL2026_Spreadsheet_Connector.gs`, Save, then use **PPL Admin → Refresh from portal**. The connector adds missing sport and tournament-setup tabs, plus the read-only `Entry Register` and `Entry Payments` tabs, without rebuilding or clearing the existing workbook.
 
+Girls' Volleyball bracket generation is deferred until at least four teams have been selected with their Sequence values. While fewer than four are selected, **PPL Admin → Apply changes to portal** skips that bracket and preserves any existing Girls' Volleyball fixture rows, allowing the other sports' brackets to be applied. When the fourth team is ready, complete the four-team sequence in the Girls' Tournament Setup tab and run Apply changes again.
+
 ## Connect and sync
 
 1. Open Extensions → Apps Script in the Google Sheet.
