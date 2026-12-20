@@ -23,11 +23,15 @@ Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Su
 
 Shooting Ball uses one direct 16-team knockout bracket, not Group A/B. In `Tournament Setup (Shootingball)`, assign Sequence 1–16 to all 16 confirmed teams; no BYE positions are required. The connector automatically migrates an existing A/B setup tab to the single-knockout columns, preserving team IDs, names, villages and Sequence values while clearing obsolete Group/Group Slot/BYE fields. Applying the bracket creates or updates 8 Round-of-16 matches, 4 quarter-finals, 2 semi-finals and 1 final.
 
-## Cricket and Volleyball four-group brackets
+## Cricket and regular Volleyball four-group brackets
 
-Cricket and regular Volleyball use four groups: A, B, C and D. Refresh from portal lists every confirmed team in its sport's Tournament Setup tab. Organisers manually assign selected teams to a group and give each team its actual bracket slot number within that group. Slot numbers need not be consecutive: an unused slot is automatically a BYE position. For example, a team in slot 1 and another in slot 3 means slots 2 and 4 are BYEs. All four groups use the same fixed 16-slot bracket, even when a group has only 8 teams. Keep the actual assigned slot numbers from 1 to 16; any unused position is treated as a BYE. Every team must have a unique slot, and no first-round pair may have both slots empty. Each group requires at least two teams; a team cannot be assigned to multiple groups. The connector validates the slot positions and generates a BYE fixture wherever a team is paired against an unused slot.
+Cricket and regular Volleyball both use Groups A, B, C and D, with manual team assignments and manual bracket slots. Refresh from portal lists every confirmed team in the sport's Tournament Setup tab. Organisers assign each selected team to one group and give it a unique bracket slot from 1–16. Slot numbers need not be consecutive: an unused position is a BYE. For example, a team in slot 1 and another in slot 3 means slots 2 and 4 are BYEs. All four groups use the same fixed 16-position structure. Every first-round pair must contain at least one team, and a team cannot be assigned to multiple groups.
 
-The winners of Groups A and B meet in Semi-final 1. The winners of Groups C and D meet in Semi-final 2. The two semi-final winners meet in the Final. Group assignments and opening-round BYE positions remain organiser-controlled; winners are entered manually in Fixtures and are not automatically advanced. The four-group change does not alter the Shooting Ball or Girls’ Volleyball knockout formats.
+**Cricket group progression:** each group has four columns in this order: **League Round 1** (8 fixtures), **League Round 2** (4 fixtures), **Pre-quarterfinal** (2 fixtures), and **Quarterfinal** (1 fixture). The Quarterfinal winner represents that group and advances to the cross-group knockout: Group A winner vs Group B winner in Semi-final 1, Group C winner vs Group D winner in Semi-final 2, followed by the overall Final.
+
+**Regular Volleyball group progression remains separate:** **Round of 16** (8 fixtures), **Quarter-final** (4 fixtures), **Semi-final** (2 fixtures), and **Group Final** (1 fixture). Its group winners feed the same cross-group semi-finals and overall Final.
+
+Group assignments, bracket slots and BYE positions remain organiser-controlled. Winners are entered manually in Fixtures and are not automatically advanced. The four-group format does not alter the Shooting Ball or Girls’ Volleyball knockout formats.
 
 ## Girls’ Volleyball category
 
