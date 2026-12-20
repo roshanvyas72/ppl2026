@@ -2794,11 +2794,11 @@ function renderSportBracket(sport) {
       columns + '</div></section>';
   };
 
-  const renderSingleKnockout = () => {
+  const renderSingleKnockout = (pendingText = t("girlsBracketPending")) => {
     const items = bracketFixtures.filter(item => item.group_name === "Knockout")
       .sort((a,b) => (Number(a.round_order || 0) - Number(b.round_order || 0)) ||
         (Number(a.match_number || 0) - Number(b.match_number || 0)));
-    if (!items.length) return '<p class="muted">' + escapeHtml(t("girlsBracketPending")) + '</p>';
+    if (!items.length) return '<p class="muted">' + escapeHtml(pendingText) + '</p>';
     const rounds = new Map();
     items.forEach(item => {
       const key = String(item.round_order ?? item.round_name ?? "0");
@@ -2845,7 +2845,10 @@ function renderSportBracket(sport) {
       '</h3><div class="bracket-stages">' + columns + '</div></section></div>';
   };
 
-  const finalFixture = bracketFixtures.find(item => item.group_name === "Final");
+  const publishedPlayoffSemiCount = bracketFixtures.filter(item => item.group_name === "Knockout" && /^semi-final$/i.test(String(item.round_name || ""))).length;
+  const finalFixture = publishedPlayoffSemiCount === 2
+    ? bracketFixtures.find(item => item.group_name === "Final")
+    : null;
   const finalCard = finalFixture
     ? renderMatchCard(finalFixture)
     : '<p class="muted">' + escapeHtml(t("upcomingMatch")) + '</p>';
@@ -2863,7 +2866,7 @@ function renderSportBracket(sport) {
             '</div>' +
             '<div class="bracket-playoff-row">' +
               '<div class="bracket-playoff-semis">' +
-                renderSingleKnockout()
+                renderSingleKnockout(t("upcomingMatch"))
                   .replace('class="tournament-bracket tournament-bracket-single-knockout"','class="bracket-knockout-stage"')
                   .replace(escapeHtml(t("singleKnockoutTitle")),escapeHtml(t("playoffSemiFinals"))) +
               '</div>' +
