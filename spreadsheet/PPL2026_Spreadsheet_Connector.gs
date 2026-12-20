@@ -1152,7 +1152,15 @@ function pplBuildTournamentGroupFixtures_(sport,group,teams) {
       const matchNoNext=next.length+1;
       const left=current[index],right=current[index+1];
       const roundOrder=isGroupSemi?90:nextRound;
-      const roundName=isGroupSemi?"Group Semi-final":"Round "+nextRound;
+      const roundName=isGroupSemi
+        ? "Group Semi-final"
+        : current.length===16
+          ? "Round of 16"
+          : current.length===8
+            ? "Quarter-final"
+            : current.length===4
+              ? "Semi-final"
+              : "Round "+nextRound;
       const nextMatch=add(roundOrder,matchNoNext,roundName,
         "Winner of "+left.match_key,
         "Winner of "+right.match_key,false);
