@@ -278,6 +278,32 @@
   <small>PDF में कप्तान का मोबाइल नंबर भी रहेगा; अन्य खिलाड़ियों के मोबाइल नंबर शामिल नहीं होंगे। PDF खुलने के बाद Print dialog में Destination / Printer → Save as PDF चुनें और Save दबाएँ।</small>
   <p id="adminSportRosterPdfFeedback" class="message" aria-live="polite"></p>
 </section>
+<section class="admin-bracket-pdf panel" aria-labelledby="adminBracketPrintTitle">
+  <div class="admin-bracket-pdf-heading">
+    <h3 id="adminBracketPrintTitle">Tournament Brackets PDF / टूर्नामेंट ब्रैकेट PDF</h3>
+    <p class="muted smalltext">केवल आयोजक के लिए। सभी तैयार खेलों का पूरा नॉकआउट ब्रैकेट या कोई एक खेल प्रिंट करें। अधूरा ब्रैकेट प्रिंट नहीं होगा।</p>
+  </div>
+  <div class="admin-bracket-pdf-options">
+    <label for="adminBracketPrintScope"><span>खेल / Sport</span>
+      <select id="adminBracketPrintScope">
+        <option value="all">सभी खेल / All games</option>
+        <option value="Cricket">क्रिकेट / Cricket</option>
+        <option value="Volleyball">वॉलीबॉल / Boys Volleyball</option>
+        <option value="Shooting Ball">शूटिंग बॉल / Shooting Ball</option>
+        <option value="Volleyball-Girls">बालिका वॉलीबॉल / Girls Volleyball</option>
+      </select>
+    </label>
+    <label for="adminBracketPrintLanguage"><span>प्रिंट की भाषा / Print language</span>
+      <select id="adminBracketPrintLanguage">
+        <option value="hi">हिंदी / Hindi</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+    <button type="button" id="adminPrintTournamentBrackets" class="primary">🖨️ Print complete bracket / पूरा ब्रैकेट प्रिंट करें</button>
+  </div>
+  <small>A3 Landscape recommended. Print dialog में Destination / Printer → Save as PDF चुनें।</small>
+  <p id="adminBracketPrintFeedback" class="message" aria-live="polite"></p>
+</section>
 <section id="adminQueueSummary" class="admin-queue-summary" aria-labelledby="adminQueueTitle"><div class="admin-queue-summary-head"><div><h3 id="adminQueueTitle">रजिस्ट्रेशन की स्थिति और लंबित काम</h3><p id="adminQueueIntro" class="muted">किसी काउंट पर टैप करके संबंधित टीमों की सूची देखें।</p></div><span id="adminNeedsAttention" class="admin-needs-attention" aria-live="polite"></span></div><div id="adminQueueGrid" class="admin-queue-grid"></div></section>
 <section class="admin-girls-roster-entry panel" aria-labelledby="adminGirlsPendingTeamTitle">
   <div class="admin-girls-roster-entry-head"><h3 id="adminGirlsPendingTeamTitle">बालिका वॉलीबॉल टीम को कन्फर्म करें</h3>
