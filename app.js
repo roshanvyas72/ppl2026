@@ -5247,8 +5247,14 @@ function getBracketPrintReadiness(sport) {
     const count=literalTeams.size;
     const expectedNodes=count>=2 ? (2**Math.ceil(Math.log2(count)))-1 : 0;
     const hasGroupFinalist=groupItems.some(item=>/group semi-final/i.test(String(item.round_name||"")));
-    if(!count || groupItems.length<expectedNodes || !hasGroupFinalist) {
-      missing.push(group+" ("+groupItems.length+"/"+(expectedNodes||"team draw")+" fixtures)");
+    if(!count) {
+      missing.push(currentLanguage==="hi"
+        ? "ग्रुप "+group+" में टीमों का क्रम लागू नहीं है"
+        : "Group "+group+" has no team sequence applied");
+    } else if(groupItems.length<expectedNodes || !hasGroupFinalist) {
+      missing.push(currentLanguage==="hi"
+        ? "ग्रुप "+group+" ("+groupItems.length+"/"+expectedNodes+" मैच स्लॉट)"
+        : "Group "+group+" ("+groupItems.length+"/"+expectedNodes+" fixture slots)");
     }
   });
   const hasFinal=items.some(item=>item.group_name==="Final" && String(item.round_name||"").toLowerCase()==="final");
