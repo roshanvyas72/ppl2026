@@ -57,7 +57,7 @@ const PPL_TOURNAMENT_SETUP_SHEETS = {
   "Volleyball-Girls": "Tournament Setup (Volleyball Girls)"
 };
 const PPL_TOURNAMENT_SETUP_HEADERS = [
-  "Sequence (manual)","Team ID (do not edit)","Team Name","Village","Group (A/B/C/D)","Group Slot (auto)","BYE (manual: type BYE)"
+  "Bracket Slot (manual; gaps = BYE)","Team ID (do not edit)","Team Name","Village","Group (A/B/C/D)","Group Slot (auto)"
 ];
 const PPL_KNOCKOUT_TOURNAMENT_SETUP_HEADERS = [
   "Sequence (manual)","Team ID (do not edit)","Team Name","Village","BYE (manual: type BYE)"
@@ -177,11 +177,11 @@ function setupPplManagementSheets() {
       sh.setFrozenRows(1);
       sh.getRange(1,1,1,spec.headers.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
       sh.setRowHeight(1,36);
-      (isShootingBall ? [130,260,280,180] : isSingleKnockout ? [130,260,280,180,170] : [90,260,280,180,130,110,90])
+      (isShootingBall ? [130,260,280,180] : isSingleKnockout ? [130,260,280,180,170] : [90,260,280,180,130,110])
         .forEach((w,i)=>sh.setColumnWidth(i+1,w));
       sh.getRange("A2:A1000").setNumberFormat("0");
       sh.getRange("A2:A1000").setDataValidation(
-        SpreadsheetApp.newDataValidation().requireNumberBetween(1,isSingleKnockout?maxSequence:128).setAllowInvalid(false).build()
+        SpreadsheetApp.newDataValidation().requireNumberBetween(1,isSingleKnockout?maxSequence:16).setAllowInvalid(false).build()
       );
       sh.getRange("B2:B1000").setNumberFormat("@");
       if (isSingleKnockout) {
@@ -204,7 +204,7 @@ function setupPplManagementSheets() {
         sh.getRange("A2:A1000").setBackground("#ffffff");
         sh.getRange("E2:E1000").setBackground("#ffffff");
         sh.getRange("F2:F1000").setBackground("#f1f5f9");
-        sh.getRange("G2:G1000").setBackground("#ffffff");
+        sh.getRange("G1:G1000").clearContent().clearDataValidations();
       }
     } else if (spec.name === "Instructions") {
       const rows = [
@@ -230,8 +230,8 @@ function setupPplManagementSheets() {
         ["18. Security Key is the captain's 10-digit mobile number. It is shown in the Security Key / Mobile column; no separate random key is issued."],
         ["19. If the captain mobile number is changed in the portal or spreadsheet, the new number becomes the Security Key."],
         ["20. There are four competition setup tabs: Tournament Setup (Cricket), Tournament Setup (Volleyball), Tournament Setup (Shootingball) and Tournament Setup (Volleyball Girls). The Girls’ Volleyball tab has no Groups A/B/C/D column; it is a direct knockout draw for up to 8 teams."],
-        ["21. For Cricket and regular Volleyball, assign each selected team to Group A, B, C or D. Enter Sequence 1, 2, 3… separately within each group. Group Slot displays A1, A2… D1, D2… from your entries. The setup tab automatically lists all confirmed teams; assign only the teams selected for the tournament draw. Shooting Ball remains a single 16-team knockout and does not use groups."],
-        ["22. For Cricket and regular Volleyball, manually type BYE for each team receiving a bye; the required number is calculated separately for each of Groups A, B, C and D. The connector validates each group but never chooses the BYE teams or positions for you. Shooting Ball has exactly 16 teams and requires no BYE."],
+        ["21. For Cricket and regular Volleyball, assign each selected team to Group A, B, C or D. Enter its actual bracket slot number separately within that group. Slot numbers need not be consecutive: any unused slot is automatically a BYE. For example, Badwai in slot 1 and Biloda A in slot 3 means slots 2 and 4 are BYEs. Group Slot displays A1, A3… D1, D3… from your entries. Each group uses the next power-of-two bracket size, up to 16 slots for the current team counts. The setup tab automatically lists all confirmed teams; assign only the teams selected for the tournament draw. Shooting Ball remains a single 16-team knockout and does not use groups."],
+        ["22. Do not type BYE against a team in Cricket or regular Volleyball. Leave the corresponding bracket slot number unused instead. Assign each selected team one unique slot from 1 to the group bracket size; no first-round pair may have both slots empty. The connector validates these positions and builds a BYE fixture for each team paired against an unused slot. Organisers still enter qualified teams manually in later rounds. Shooting Ball has exactly 16 teams and requires no BYE."],
         ["23. Volleyball-Girls bracket setup is optional until the Girls’ tie. While fewer than 4 teams are selected, leave Sequence and BYE blank; Apply changes to portal will skip the Girls’ bracket and preserve its existing fixture rows while applying the other sports. When ready, select 4 to 8 teams and enter a single Sequence from 1 to 8 for each selected team. Do not enter Groups. For N selected teams, manually mark exactly the next-power-of-two bracket size minus N teams as BYE (5 teams need 3 BYEs; 6 need 2; 7 need 1; 8 need none)."],
         ["24. After at least 4 Girls’ Volleyball teams are selected and their Sequence/BYE positions are complete, choose PPL Admin → Apply changes to portal to generate one knockout bracket: semi-finals and final for 4 teams, or quarter-finals, semi-finals and final for 5–8 teams. The Girls’ Volleyball Fixture Group is Knockout, not Group A/B."],
         ["25. Cricket and regular Volleyball use four independent knockout group brackets (A, B, C and D). The Group A winner plays the Group B winner in Semi-final 1; the Group C winner plays the Group D winner in Semi-final 2; the two semi-final winners meet in the Final. Shooting Ball remains one direct 16-team knockout. Girls’ Volleyball remains one direct knockout bracket with no groups."],
@@ -811,6 +811,7 @@ function pplEnsureTournamentSetupSheets_() {
     const headers=pplTournamentSetupHeaders_(sport);
     if(sh.getLastRow()===0) sh.getRange(1,1,1,headers.length).setValues([headers]);
 
+    if(sport==="Cricket" || sport==="Volleyball") pplMigrateGroupTournamentSetupSheet_(sh);
     if(sport==="Volleyball-Girls") pplMigrateGirlsTournamentSetupSheet_(sh);
     if(sport==="Shooting Ball") pplMigrateShootingBallTournamentSetupSheet_(sh);
     const isSingleKnockout=pplIsSingleKnockoutSport_(sport);
@@ -820,11 +821,11 @@ function pplEnsureTournamentSetupSheets_() {
     sh.setFrozenRows(1);
     sh.getRange(1,1,1,headers.length)
       .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
-    (isShootingBall ? [130,260,280,180] : isSingleKnockout ? [130,260,280,180,170] : [130,260,280,180,130,130,170])
+    (isShootingBall ? [130,260,280,180] : isSingleKnockout ? [130,260,280,180,170] : [130,260,280,180,130,130])
       .forEach((width,index)=>sh.setColumnWidth(index+1,width));
     sh.getRange("A2:A1000").setNumberFormat("0");
     sh.getRange("A2:A1000").setDataValidation(
-      SpreadsheetApp.newDataValidation().requireNumberBetween(1,isSingleKnockout?maxSequence:128).setAllowInvalid(false).build()
+      SpreadsheetApp.newDataValidation().requireNumberBetween(1,isSingleKnockout?maxSequence:16).setAllowInvalid(false).build()
     );
     sh.getRange("B2:B1000").setNumberFormat("@");
 
@@ -841,18 +842,46 @@ function pplEnsureTournamentSetupSheets_() {
       sh.getRange("E2:E1000").setDataValidation(
         SpreadsheetApp.newDataValidation().requireValueInList(["A","B","C","D"],true).setAllowInvalid(true).build()
       );
-      sh.getRange("G2:G1000").setDataValidation(
-        SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],false).setAllowInvalid(true).build()
-      );
+      sh.getRange("G1:G1000").clearContent().clearDataValidations();
       sh.getRange("A2:A1000").setBackground("#ffffff");
       sh.getRange("E2:E1000").setBackground("#ffffff");
       sh.getRange("F2:F1000").setBackground("#f1f5f9");
-      sh.getRange("G2:G1000").setBackground("#ffffff");
+      sh.getRange("G1:G1000").clearContent().clearDataValidations();
     }
     pplUpdateTournamentSetupDerived_(sport);
   });
   pplMoveSheetAfter_(PPL_TOURNAMENT_SETUP_SHEETS["Volleyball-Girls"], PPL_TOURNAMENT_SETUP_SHEETS["Shooting Ball"]);
-}function pplMigrateSingleKnockoutTournamentSetupSheet_(sh,sport) {
+}function pplMigrateGroupTournamentSetupSheet_(sh) {
+  const headers=PPL_TOURNAMENT_SETUP_HEADERS;
+  const lastColumn=Math.max(headers.length,sh.getLastColumn());
+  const oldHeaders=sh.getRange(1,1,1,lastColumn).getValues()[0].map(value=>String(value||"").trim());
+  const isCurrent=headers.every((header,index)=>oldHeaders[index]===header);
+  if(isCurrent) {
+    if(lastColumn>headers.length) {
+      sh.getRange(1,headers.length+1,sh.getMaxRows(),lastColumn-headers.length)
+        .clearContent().clearDataValidations();
+    }
+    return;
+  }
+
+  const sequenceIndex=0, idIndex=1, nameIndex=2, villageIndex=3, groupIndex=4;
+  const oldRows=sh.getLastRow()>1
+    ? sh.getRange(2,1,sh.getLastRow()-1,lastColumn).getValues()
+    : [];
+  const rows=oldRows.map(row=>[
+    row[sequenceIndex]||"",row[idIndex]||"",row[nameIndex]||"",row[villageIndex]||"",
+    row[groupIndex]||"",""
+  ]);
+  sh.clearContents();
+  sh.getRange(1,1,1,headers.length).setValues([headers]);
+  if(rows.length) sh.getRange(2,1,rows.length,headers.length).setValues(rows);
+  if(sh.getMaxColumns()>headers.length) {
+    sh.getRange(1,headers.length+1,sh.getMaxRows(),sh.getMaxColumns()-headers.length)
+      .clearContent().clearDataValidations();
+  }
+}
+
+function pplMigrateSingleKnockoutTournamentSetupSheet_(sh,sport) {
   const headers=sport==="Shooting Ball"
     ? PPL_SHOOTING_KNOCKOUT_SETUP_HEADERS
     : PPL_KNOCKOUT_TOURNAMENT_SETUP_HEADERS;
@@ -894,6 +923,7 @@ function pplRefreshTournamentSetup_(teams) {
   PPL_SPORTS.forEach(sport=>{
     const sheetName=pplSetupSheetName_(sport);
     const sh=ss.getSheetByName(sheetName)||ss.insertSheet(sheetName);
+    if(sport==="Cricket" || sport==="Volleyball") pplMigrateGroupTournamentSetupSheet_(sh);
     if(sport==="Volleyball-Girls") pplMigrateGirlsTournamentSetupSheet_(sh);
     if(sport==="Shooting Ball") pplMigrateShootingBallTournamentSetupSheet_(sh);
 
@@ -908,12 +938,9 @@ function pplRefreshTournamentSetup_(teams) {
         if(!id) return;
         const rawSequence=row[0];
         const sequence=rawSequence!=="" && rawSequence!==null ? Number(rawSequence) : "";
-        const byeIndex=isShootingBall?-1:(isSingleKnockout?4:6);
-        const rawBye=byeIndex<0?"":String(row[byeIndex]||"").trim().toUpperCase();
         existing.set(id,{
           group:isSingleKnockout?"":String(row[4]||"").trim(),
-          sequence:Number.isInteger(sequence)&&sequence>0?sequence:"",
-          bye:(rawBye==="BYE" || (byeIndex>=0 && row[byeIndex]===true)) ? "BYE" : ""
+          sequence:Number.isInteger(sequence)&&sequence>0?sequence:""
         });
       });
     }
@@ -926,7 +953,7 @@ function pplRefreshTournamentSetup_(teams) {
       if(isShootingBall) return [sequence,String(team.id),String(team.team_name||""),String(team.village||"")];
       if(isSingleKnockout) return [sequence,String(team.id),String(team.team_name||""),String(team.village||""),bye];
       const group=old && ["A","B","C","D"].includes(old.group) ? old.group : "";
-      return [sequence,String(team.id),String(team.team_name||""),String(team.village||""),group,"",bye];
+      return [sequence,String(team.id),String(team.team_name||""),String(team.village||""),group,""];
     });
 
     sh.clearContents();
@@ -936,11 +963,11 @@ function pplRefreshTournamentSetup_(teams) {
     sh.getRange(1,1,1,headers.length)
       .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
     sh.setRowHeight(1,36);
-    (isShootingBall ? [130,260,280,180] : isSingleKnockout ? [130,260,280,180,170] : [130,260,280,180,130,130,170])
+    (isShootingBall ? [130,260,280,180] : isSingleKnockout ? [130,260,280,180,170] : [130,260,280,180,130,130])
       .forEach((width,index)=>sh.setColumnWidth(index+1,width));
     sh.getRange("A2:A1000").setNumberFormat("0");
     sh.getRange("A2:A1000").setDataValidation(
-      SpreadsheetApp.newDataValidation().requireNumberBetween(1,isSingleKnockout?maxSequence:128).setAllowInvalid(false).build()
+      SpreadsheetApp.newDataValidation().requireNumberBetween(1,isSingleKnockout?maxSequence:16).setAllowInvalid(false).build()
     );
     sh.getRange("B2:B1000").setNumberFormat("@");
 
@@ -957,13 +984,11 @@ function pplRefreshTournamentSetup_(teams) {
       sh.getRange("E2:E1000").setDataValidation(
         SpreadsheetApp.newDataValidation().requireValueInList(["A","B","C","D"],true).setAllowInvalid(true).build()
       );
-      sh.getRange("G2:G1000").setDataValidation(
-        SpreadsheetApp.newDataValidation().requireValueInList(["BYE"],false).setAllowInvalid(true).build()
-      );
+      sh.getRange("G1:G1000").clearContent().clearDataValidations();
       sh.getRange("A2:A1000").setBackground("#ffffff");
       sh.getRange("E2:E1000").setBackground("#ffffff");
       sh.getRange("F2:F1000").setBackground("#f1f5f9");
-      sh.getRange("G2:G1000").setBackground("#ffffff");
+      sh.getRange("G1:G1000").clearContent().clearDataValidations();
     }
     pplUpdateTournamentSetupDerived_(sport);
   });
@@ -988,6 +1013,7 @@ function pplTournamentCode_(sport) {
 function pplTournamentEntries_(sport) {
   const sh=SpreadsheetApp.getActive().getSheetByName(pplSetupSheetName_(sport));
   if(!sh || sh.getLastRow()<2) return pplIsSingleKnockoutSport_(sport)?{teams:[]}:{A:[],B:[],C:[],D:[]};
+  if(sport==="Cricket" || sport==="Volleyball") pplMigrateGroupTournamentSetupSheet_(sh);
 
   if(pplIsSingleKnockoutSport_(sport)) {
     if(sport==="Volleyball-Girls") pplMigrateGirlsTournamentSetupSheet_(sh);
@@ -1052,45 +1078,51 @@ function pplTournamentEntries_(sport) {
     const rawSequence=row[0];
     const hasSequence=rawSequence!=="" && rawSequence!==null;
     const sequence=hasSequence?Number(rawSequence):NaN;
-    const rawBye=row[6];
-    const isBye=rawBye===true || String(rawBye||"").trim().toUpperCase()==="BYE";
     if(!id) return;
     if(!group) {
-      if(hasSequence || isBye) {
-        throw new Error("Tournament Setup ("+sport+"), row "+(index+2)+": assign Group A/B/C/D before entering Sequence or BYE.");
+      if(hasSequence) {
+        throw new Error("Tournament Setup ("+sport+"), row "+(index+2)+": assign Group A/B/C/D before entering a bracket slot.");
       }
       return;
     }
     if(!["A","B","C","D"].includes(group)) {
       throw new Error("Tournament Setup ("+sport+"), row "+(index+2)+": Group must be A, B, C or D.");
     }
-    if(!Number.isInteger(sequence) || sequence<1) {
-      throw new Error("Tournament Setup ("+sport+"), row "+(index+2)+": enter a positive whole-number Sequence for Group "+group+".");
+    if(!Number.isInteger(sequence) || sequence<1 || sequence>16) {
+      throw new Error("Tournament Setup ("+sport+"), row "+(index+2)+": enter a whole-number bracket slot from 1 to 16 for Group "+group+". Leave unused slot numbers blank for BYE positions.");
     }
     if(!name) throw new Error("Tournament Setup ("+sport+"), row "+(index+2)+": the team name is missing.");
-    groups[group].push({id,name,village,sequence,isBye});
+    groups[group].push({id,name,village,sequence});
   });
 
   ["A","B","C","D"].forEach(group=>{
     const entries=groups[group].slice().sort((a,b)=>a.sequence-b.sequence);
-    entries.forEach((team,index)=>{
-      const requiredSequence=index+1;
-      if(team.sequence!==requiredSequence) {
-        throw new Error("Tournament Setup ("+sport+"), Group "+group+": Sequence must be consecutive from 1. Enter "+requiredSequence+" for "+team.name+".");
-      }
-    });
     const count=entries.length;
     if(count<2) {
       throw new Error("Tournament Setup ("+sport+"), Group "+group+": select at least two teams before applying the four-group bracket.");
     }
     const bracketSize=2**Math.ceil(Math.log2(count));
-    const requiredByes=count<=1?0:bracketSize-count;
-    const markedByes=entries.filter(team=>team.isBye).length;
-    if(markedByes!==requiredByes) {
-      throw new Error("Tournament Setup ("+sport+"), Group "+group+": "+count+" teams require exactly "+requiredByes+" manually marked BYE position(s); currently "+markedByes+" marked.");
+    const slots=new Map();
+    entries.forEach(team=>{
+      if(team.sequence>bracketSize) {
+        throw new Error("Tournament Setup ("+sport+"), Group "+group+": "+count+" teams require a "+bracketSize+"-slot bracket. Use slot numbers 1–"+bracketSize+"; unused slots are BYEs.");
+      }
+      const existing=slots.get(team.sequence);
+      if(existing) {
+        throw new Error("Tournament Setup ("+sport+"), Group "+group+": bracket slot "+team.sequence+" is assigned to both "+existing.name+" and "+team.name+". Each slot can contain only one team.");
+      }
+      slots.set(team.sequence,team);
+    });
+    for(let slot=1;slot<=bracketSize;slot+=2) {
+      if(!slots.has(slot) && !slots.has(slot+1)) {
+        throw new Error("Tournament Setup ("+sport+"), Group "+group+": slots "+slot+" and "+(slot+1)+" are both empty. Every first-round match must include at least one team; move a team into one of these slots.");
+      }
     }
     groups[group]=entries;
   });
+
+
+
 
   const assignedTeamGroups=new Map();
   ["A","B","C","D"].forEach(group=>{
@@ -1124,57 +1156,58 @@ function pplBuildTournamentGroupFixtures_(sport,group,teams) {
   };
 
   const ordered=teams.slice().sort((a,b)=>a.sequence-b.sequence);
-  if(ordered.length<2) {
-    const onlyTeam=ordered.length===1?ordered[0].name:"";
-    const semi=add(90,1,"Group Final",onlyTeam,"",false);
-    return {fixtures,groupSemiKey:semi.match_key,byeTeamIds:[]};
-  }
-  if(ordered.length===2) {
-    const semi=add(90,1,"Group Final",ordered[0].name,ordered[1].name,false);
-    return {fixtures,groupSemiKey:semi.match_key,byeTeamIds:[]};
+  const count=ordered.length;
+  if(count<2) throw new Error("Tournament Setup ("+sport+"), Group "+group+": at least two teams are required.");
+
+  if(count===2) {
+    const final=add(90,1,"Group Final",ordered[0].name,ordered[1].name,false);
+    return {fixtures,groupSemiKey:final.match_key,byeTeamIds:[]};
   }
 
-  // Organisers choose the BYE recipients themselves in the setup tab.
-  // Sequence determines their positions and the pairing/order of the remaining teams.
-  const byeTeams=ordered.filter(team=>team.isBye);
-  const playingTeams=ordered.filter(team=>!team.isBye);
-  const firstRoundSlots=[];
-  byeTeams.forEach(team=>{
-    firstRoundSlots.push({order:team.sequence,teamA:team.name,teamB:"",isBye:true});
-  });
-  for(let index=0;index<playingTeams.length;index+=2) {
-    const left=playingTeams[index],right=playingTeams[index+1];
-    firstRoundSlots.push({
-      order:Math.min(left.sequence,right.sequence),
-      teamA:left.name,teamB:right.name,isBye:false
-    });
-  }
-  firstRoundSlots.sort((a,b)=>a.order-b.order);
+  const bracketSize=2**Math.ceil(Math.log2(count));
+  const byPosition=new Map(ordered.map(team=>[team.sequence,team]));
+  const byeTeamIds=[];
+  const openingRoundName=bracketSize===16
+    ? "Round of 16"
+    : bracketSize===8
+      ? "Quarter-final"
+      : "Semi-final";
+
   let current=[];
-  firstRoundSlots.forEach((slot,index)=>{
-    const match=add(1,index+1,"Round 1",slot.teamA,slot.teamB,slot.isBye);
-    current.push({match_key:match.match_key});
-  });
+  let matchNo=1;
+  for(let position=1;position<=bracketSize;position+=2) {
+    const left=byPosition.get(position)||null;
+    const right=byPosition.get(position+1)||null;
+    if(!left && !right) {
+      throw new Error("Tournament Setup ("+sport+"), Group "+group+": slots "+position+" and "+(position+1)+" are both empty. Reassign the team positions.");
+    }
+    const isBye=!left || !right;
+    if(isBye && left) byeTeamIds.push(left.id);
+    if(isBye && right) byeTeamIds.push(right.id);
+    const fixture=add(1,matchNo++,openingRoundName,left?left.name:"",right?right.name:"",isBye);
+    current.push({match_key:fixture.match_key});
+  }
 
   let round=1;
   let groupSemiKey="";
   while(current.length>1) {
-    const isGroupSemi=current.length===2;
+    const isGroupFinal=current.length===2;
     const nextRound=round+1;
     const next=[];
     for(let index=0;index<current.length;index+=2) {
-      const matchNoNext=next.length+1;
       const left=current[index],right=current[index+1];
-      const roundOrder=isGroupSemi?90:nextRound;
-      const roundName=isGroupSemi
+      if(!right) throw new Error("Tournament Setup ("+sport+"), Group "+group+": bracket has an incomplete feeder match.");
+      const matchNoNext=next.length+1;
+      const roundName=isGroupFinal
         ? "Group Final"
-        : current.length===16
-          ? "Round of 16"
-          : current.length===8
-            ? "Quarter-final"
-            : current.length===4
-              ? "Semi-final"
+        : current.length===8
+          ? "Quarter-final"
+          : current.length===4
+            ? "Semi-final"
+            : current.length===16
+              ? "Round of 16"
               : "Round "+nextRound;
+      const roundOrder=isGroupFinal?90:nextRound;
       const nextMatch=add(roundOrder,matchNoNext,roundName,
         "Winner of "+left.match_key,
         "Winner of "+right.match_key,false);
@@ -1186,10 +1219,11 @@ function pplBuildTournamentGroupFixtures_(sport,group,teams) {
     }
     current=next;
     round=nextRound;
-    if(isGroupSemi) groupSemiKey=current[0].match_key;
+    if(isGroupFinal) groupSemiKey=current[0].match_key;
   }
-  return {fixtures,groupSemiKey,byeTeamIds:byeTeams.map(team=>team.id)};
+  return {fixtures,groupSemiKey,byeTeamIds};
 }
+
 
 
 function pplBuildTournamentKnockoutFixtures_(sport,teams) {
