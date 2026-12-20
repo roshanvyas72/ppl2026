@@ -1080,13 +1080,27 @@ function pplTournamentEntries_(sport) {
       }
     });
     const count=entries.length;
-    const bracketSize=count<=1?1:2**Math.ceil(Math.log2(count));
+    if(count<2) {
+      throw new Error("Tournament Setup ("+sport+"), Group "+group+": select at least two teams before applying the four-group bracket.");
+    }
+    const bracketSize=2**Math.ceil(Math.log2(count));
     const requiredByes=count<=1?0:bracketSize-count;
     const markedByes=entries.filter(team=>team.isBye).length;
     if(markedByes!==requiredByes) {
       throw new Error("Tournament Setup ("+sport+"), Group "+group+": "+count+" teams require exactly "+requiredByes+" manually marked BYE position(s); currently "+markedByes+" marked.");
     }
     groups[group]=entries;
+  });
+
+  const assignedTeamGroups=new Map();
+  ["A","B","C","D"].forEach(group=>{
+    groups[group].forEach(team=>{
+      const previous=assignedTeamGroups.get(team.id);
+      if(previous) {
+        throw new Error("Tournament Setup ("+sport+"): "+team.name+" is assigned to both Group "+previous+" and Group "+group+". A team can belong to only one group.");
+      }
+      assignedTeamGroups.set(team.id,group);
+    });
   });
   return groups;
 }
