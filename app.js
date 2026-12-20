@@ -5266,14 +5266,139 @@ function getBracketPrintReadiness(sport) {
       (currentLanguage==="hi"?"। स्प्रेडशीट में ग्रुप/सीक्वेंस सेट करके Apply changes to portal करें।":"; assign Groups/Sequences in the spreadsheet and Apply changes to portal.")};
 }
 
-function printAdminTournamentBrackets(scope,language) {
+function loadPplPdfLibrary(id,url,isReady) {
+  if (isReady()) return Promise.resolve();
+  const selector = 'script[data-ppl-pdf-library="' + id + '"]';
+  let script = document.querySelector(selector);
+  return new Promise((resolve,reject) => {
+    const handleLoad = () => isReady()
+      ? resolve()
+      : reject(new Error("The " + id + " PDF library did not initialise."));
+    const handleError = () => reject(new Error("Could not load the " + id + " PDF library."));
+    if (script) {
+      script.addEventListener("load",handleLoad,{once:true});
+      script.addEventListener("error",handleError,{once:true});
+      return;
+    }
+    script = document.createElement("script");
+    script.src = url;
+    script.async = true;
+    script.dataset.pplPdfLibrary = id;
+    script.onload = handleLoad;
+    script.onerror = handleError;
+    document.head.append(script);
+  });
+}
+
+async function getPplBracketPdfTools() {
+  await loadPplPdfLibrary(
+    "html2canvas",
+    "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+    () => typeof window.html2canvas === "function"
+  );
+  await loadPplPdfLibrary(
+    "jspdf",
+    "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
+    () => typeof window.jspdf?.jsPDF === "function"
+  );
+  return {html2canvas:window.html2canvas,jsPDF:window.jspdf.jsPDF};
+}
+
+function waitForBracketLayoutFrames(count = 4) {
+  return new Promise(resolve => {
+    const next = remaining => {
+      if (remaining <= 0) { resolve(); return; }
+      window.requestAnimationFrame(() => next(remaining - 1));
+    };
+    next(count);
+  });
+}
+
+async function captureAdminBracketPage(sport,language,generatedAt,html2canvas,jsPDF,existingPdf) {
+  const root = document.createElement("div");
+  root.id = "pplTournamentBracketPdfCaptureRoot";
+  root.className = "ppl-tournament-bracket-print-root ppl-bracket-print-layout";
+  root.style.width = "1060px";
+  const sportLabel = displaySport(sport);
+  root.innerHTML =
+    '<header class="ppl-bracket-print-head"><div><h1>' +
+      escapeHtml(language === "hi" ? "PPL 2026 · नॉकआउट ब्रैकेट" : "PPL 2026 · Tournament Bracket") +
+      '</h1><p>' + escapeHtml(sportLabel) + ' · ' +
+      escapeHtml((language === "hi" ? "तैयार किया गया" : "Generated") + " " + generatedAt) +
+      '</p></div></header><main class="ppl-bracket-print-pages">' +
+      renderSportBracket(sport) + '</main>';
+  document.body.append(root);
+
+  try {
+    drawBracketProgressionLines(root);
+    await waitForBracketLayoutFrames(5);
+
+    const canvas = await html2canvas(root,{
+      scale:2,
+      backgroundColor:"#ffffff",
+      useCORS:true,
+      logging:false,
+      width:1060,
+      windowWidth:1060,
+      scrollX:0,
+      scrollY:0,
+      onclone: clonedDocument => {
+        const clonedRoot = clonedDocument.getElementById("pplTournamentBracketPdfCaptureRoot");
+        if (!clonedRoot) return;
+        Object.assign(clonedRoot.style,{
+          position:"static",
+          left:"0",
+          top:"0",
+          display:"block",
+          visibility:"visible",
+          width:"1060px",
+          maxWidth:"none",
+          height:"auto",
+          margin:"0",
+          padding:"0",
+          overflow:"visible"
+        });
+        clonedRoot.querySelectorAll("*").forEach(element => {
+          element.style.visibility = "visible";
+        });
+        clonedDocument.body.style.background = "#ffffff";
+        clonedDocument.body.style.margin = "0";
+      }
+    });
+
+    if (!canvas.width || !canvas.height) throw new Error("The bracket image was empty.");
+    const pdf = existingPdf || new jsPDF({
+      orientation:"landscape",
+      unit:"mm",
+      format:"a4",
+      compress:true
+    });
+    if (existingPdf) pdf.addPage("a4","landscape");
+
+    const pageWidth = 297;
+    const pageHeight = 210;
+    const margin = 5;
+    const availableWidth = pageWidth - margin * 2;
+    const availableHeight = pageHeight - margin * 2;
+    const scale = Math.min(availableWidth / canvas.width,availableHeight / canvas.height);
+    const imageWidth = canvas.width * scale;
+    const imageHeight = canvas.height * scale;
+    const x = (pageWidth - imageWidth) / 2;
+    const y = (pageHeight - imageHeight) / 2;
+    pdf.addImage(canvas.toDataURL("image/png"),"PNG",x,y,imageWidth,imageHeight,undefined,"FAST");
+    return pdf;
+  } finally {
+    root.remove();
+  }
+}
+
+async function printAdminTournamentBrackets(scope,language) {
   if (!isAdmin || !["hi","en"].includes(language)) return;
   const allSports=["Cricket","Volleyball","Shooting Ball","Volleyball-Girls"];
   const requested=scope==="all"?allSports:allSports.filter(sport=>sport===scope);
   if(!requested.length) return;
 
   const readiness=new Map(requested.map(sport=>[sport,getBracketPrintReadiness(sport)]));
-  const girlsPending=scope==="all" && !readiness.get("Volleyball-Girls")?.ready;
   const notReady=requested.filter(sport=>
     !readiness.get(sport)?.ready &&
     !(scope==="all" && sport==="Volleyball-Girls")
@@ -5281,8 +5406,8 @@ function printAdminTournamentBrackets(scope,language) {
   if(notReady.length) {
     const lines=notReady.map(sport=>readiness.get(sport).message);
     const intro=language==="hi"
-      ? "पूरा ब्रैकेट प्रिंट नहीं किया गया, क्योंकि ये खेल अभी पूरी तरह सेट नहीं हैं:"
-      : "The complete bracket PDF was not generated because these sports are not fully configured:";
+      ? "पूरा ब्रैकेट PDF नहीं बनाया गया, क्योंकि ये खेल अभी पूरी तरह सेट नहीं हैं:"
+      : "The bracket PDF was not generated because these sports are not fully configured:";
     showMessage("#adminBracketPrintFeedback",intro+" "+lines.join(" "),true);
     return;
   }
@@ -5290,57 +5415,45 @@ function printAdminTournamentBrackets(scope,language) {
   const selected=requested.filter(sport=>readiness.get(sport)?.ready);
   if(!selected.length) {
     showMessage("#adminBracketPrintFeedback",
-      language==="hi"?"अभी प्रिंट करने योग्य कोई पूरा ब्रैकेट नहीं है।":"No complete bracket is ready to print.",true);
+      language==="hi"?"अभी PDF बनाने के लिए कोई पूरा ब्रैकेट तैयार नहीं है.":"No complete bracket is ready to export yet.",true);
     return;
   }
 
   const previousLanguage=currentLanguage;
-  currentLanguage=language;
-  const generatedAt=new Intl.DateTimeFormat(language==="hi"?"hi-IN":"en-IN",{
-    dateStyle:"medium",timeStyle:"short"
-  }).format(new Date());
-  const sections=selected.map(sport=>renderSportBracket(sport)).join("");
-  const deferredNote=girlsPending
-    ? '<p class="ppl-bracket-print-note">'+escapeHtml(language==="hi"
-        ?"बालिका वॉलीबॉल ब्रैकेट बाद की टाई के लिए स्थगित है।"
-        :"Girls’ Volleyball bracket is deferred for the later tie.")+'</p>'
-    : "";
+  try {
+    showMessage("#adminBracketPrintFeedback",
+      language==="hi"?"A4 PDF तैयार किया जा रहा है…":"Generating A4 PDF…");
+    const {html2canvas,jsPDF}=await getPplBracketPdfTools();
+    currentLanguage=language;
+    const generatedAt=new Intl.DateTimeFormat(language==="hi"?"hi-IN":"en-IN",{
+      dateStyle:"medium",timeStyle:"short"
+    }).format(new Date());
 
-  $("#pplTournamentBracketPrintRoot")?.remove();
-  const root=document.createElement("div");
-  root.id="pplTournamentBracketPrintRoot";
-  root.className="ppl-tournament-bracket-print-root ppl-bracket-print-layout";
-  const scopeLabel=scope==="all"
-    ? (language==="hi"?"सभी तैयार खेल":"All ready sports")
-    : displaySport(scope);
-  root.innerHTML=
-    '<header class="ppl-bracket-print-head"><div><h1>'+
-      escapeHtml(language==="hi"?"PPL 2026 · नॉकआउट ब्रैकेट":"PPL 2026 · Tournament Brackets")+
-      '</h1><p>'+escapeHtml(scopeLabel)+' · '+escapeHtml(generatedAt)+'</p></div></header>'+
-    deferredNote+
-    '<main class="ppl-bracket-print-pages">'+sections+'</main>';
-  document.body.append(root);
-  drawBracketProgressionLines(root);
-  currentLanguage=previousLanguage;
+    let pdf=null;
+    for (const sport of selected) {
+      pdf=await captureAdminBracketPage(sport,language,generatedAt,html2canvas,jsPDF,pdf);
+    }
 
-  // Use a standard, temporary @page rule for broad browser/PDF-printer support.
-  // It exists only for this bracket print and is removed afterwards.
-  document.getElementById("pplAdminBracketPagePrintStyle")?.remove();
-  const pageStyle=document.createElement("style");
-  pageStyle.id="pplAdminBracketPagePrintStyle";
-  pageStyle.textContent="@page { size: A4 landscape; margin: 5mm; }";
-  document.head.append(pageStyle);
-
-  document.body.classList.add("printing-admin-brackets");
-  showMessage("#adminBracketPrintFeedback",
-    language==="hi"?"ब्रैकेट प्रिंट के लिए तैयार है। Print dialog में Save as PDF चुनें।":
-      "Brackets are ready. Choose Save as PDF in the print dialog.");
-  window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>window.print()));
-  window.addEventListener("afterprint",()=>{
-    root.remove();
-    pageStyle.remove();
-    document.body.classList.remove("printing-admin-brackets");
-  },{once:true});
+    const fileName=scope==="all"
+      ? "PPL-2026-All-Tournament-Brackets-A4.pdf"
+      : "PPL-2026-"+String(scope).replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")+"-Bracket-A4.pdf";
+    pdf.save(fileName);
+    showMessage("#adminBracketPrintFeedback",
+      language==="hi"
+        ? "A4 Landscape PDF डाउनलोड हो गया है।"
+        : "A4 Landscape PDF downloaded successfully.");
+  } catch(error) {
+    console.error("PPL bracket PDF generation failed:",error);
+    showMessage("#adminBracketPrintFeedback",
+      (language==="hi"
+        ? "PDF नहीं बन सका। कृपया इंटरनेट कनेक्शन जाँचकर फिर प्रयास करें: "
+        : "Could not generate the PDF. Check the internet connection and try again: ") +
+      String(error?.message || error),
+      true
+    );
+  } finally {
+    currentLanguage=previousLanguage;
+  }
 }
 
 function setAdminTab(tab) {
@@ -8989,7 +9102,7 @@ $("#adminPrintTournamentBrackets").addEventListener("click", async () => {
     }
     const scope=$("#adminBracketPrintScope")?.value||"all";
     const language=$("#adminBracketPrintLanguage")?.value||"hi";
-    printAdminTournamentBrackets(scope,language);
+    await printAdminTournamentBrackets(scope,language);
   } finally {
     setBusy(button,false);
   }
