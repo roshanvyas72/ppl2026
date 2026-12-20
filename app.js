@@ -667,7 +667,7 @@ slotLabel:"स्लॉट",
     noResults:"अभी कोई परिणाम प्रकाशित नहीं हुआ है।", match:"मैच", toBeAnnounced:"जल्द घोषित किया जाएगा",
     dateToBeAnnounced:"तारीख जल्द घोषित होगी", groundToBeAnnounced:"ग्राउंड जल्द घोषित होगा",
     schedulePending:"मैचों की तारीख और ग्राउंड तय होते ही समय-सारणी यहाँ दिखाई जाएगी।",
-    groupA:"ग्रुप A", groupB:"ग्रुप B", knockoutStage:"नॉकआउट", singleKnockoutTitle:"सीधा नॉकआउट", finalStage:"फाइनल",
+    groupA:"ग्रुप A", groupB:"ग्रुप B", groupC:"ग्रुप C", groupD:"ग्रुप D", knockoutStage:"नॉकआउट", singleKnockoutTitle:"सीधा नॉकआउट", finalStage:"फाइनल",
     byeAdvance:"बाई — अगले राउंड में आयोजक टीम दर्ज करेंगे", winnerLabel:"विजेता", upcomingMatch:"आगामी मैच",
     winnerAdvancesTo:"अगले मैच में आयोजक टीम दर्ज करेंगे:", groupWinner:"ग्रुप का विजेता",
     captain:"कप्तान", confirmed:"पुष्ट", players:"कुल सदस्य (कप्तान सहित)", fatherLabel:"पिता", playerListPending:"खिलाड़ियों की सूची अभी उपलब्ध नहीं है।",
@@ -1026,7 +1026,7 @@ slotLabel:"Slot",
     noResults:"No published results yet.", match:"Match", toBeAnnounced:"To be announced",
     dateToBeAnnounced:"Date to be announced", groundToBeAnnounced:"Ground to be announced",
     schedulePending:"The schedule will appear here as soon as match dates and grounds are assigned.",
-    groupA:"Group A", groupB:"Group B", knockoutStage:"Knockout", singleKnockoutTitle:"Single Knockout", finalStage:"Final",
+    groupA:"Group A", groupB:"Group B", groupC:"Group C", groupD:"Group D", knockoutStage:"Knockout", singleKnockoutTitle:"Single Knockout", finalStage:"Final",
     byeAdvance:"BYE — organiser enters the team in the next round", winnerLabel:"Winner", upcomingMatch:"Upcoming match",
     winnerAdvancesTo:"Organiser will enter the team in:", groupWinner:"Group winner",
     captain:"Captain", confirmed:"Confirmed", players:"Total members (captain included)", fatherLabel:"Father", playerListPending:"Player list not added yet.",
@@ -2571,7 +2571,7 @@ function displayScheduleRound(value) {
   if (currentLanguage !== "hi") return raw;
   const known = {
     "Semi-final":"सेमीफाइनल","Final":"फाइनल","Quarter-final":"क्वार्टर फाइनल",
-    "Round of 16":"राउंड ऑफ 16","Round of 32":"राउंड ऑफ 32","Group Semi-final":"ग्रुप सेमीफाइनल"
+    "Round of 16":"राउंड ऑफ 16","Round of 32":"राउंड ऑफ 32","Group Semi-final":"ग्रुप सेमीफाइनल","Group Final":"ग्रुप फाइनल"
   };
   if (known[raw]) return known[raw];
   const groupRound = raw.match(/^Group Round (\d+)$/i);
@@ -2585,6 +2585,8 @@ function displayScheduleRound(value) {
 function displayBracketGroup(group) {
   if (group === "A") return t("groupA");
   if (group === "B") return t("groupB");
+  if (group === "C") return t("groupC");
+  if (group === "D") return t("groupD");
   if (group === "Knockout") return t("knockoutStage");
   if (group === "Final") return t("finalStage");
   return currentLanguage === "hi" ? "अन्य मैच" : "Other matches";
@@ -2595,6 +2597,7 @@ function bracketMatchDisplayTitle(item) {
   const round = String(item.round_name || "").trim().toLowerCase();
   const number = Number(item.match_number || 0);
   if (round === "final") return "";
+  if (round === "group final") return "GF";
   if (round.includes("quarter")) return number ? "QF" + number : "QF";
   if (round.includes("semi")) {
     if (round.includes("group")) {
@@ -2612,6 +2615,7 @@ function bracketMatchHeadingHtml(item) {
   if(!title) return "";
   const hideRoundSubtitle=item.group_name==="Knockout" ||
     /group semi-final/i.test(String(item.round_name || "")) ||
+    /group final/i.test(String(item.round_name || "")) ||
     /^final$/i.test(String(item.round_name || ""));
   return '<div class="bracket-match-head"><strong>' + escapeHtml(title) + '</strong>' +
     (hideRoundSubtitle ? "" :
@@ -2620,10 +2624,10 @@ function bracketMatchHeadingHtml(item) {
 }
 
 function bracketWinnerDisplayText(source, fallbackKey = "") {
-  if (source && ["A","B"].includes(source.group_name) &&
-      /group semi-final/i.test(String(source.round_name || ""))) {
+  if (source && ["A","B","C","D"].includes(source.group_name) &&
+      /group final/i.test(String(source.round_name || ""))) {
     return displayBracketGroup(source.group_name) +
-      (currentLanguage === "hi" ? " फाइनलिस्ट" : " Finalist");
+      (currentLanguage === "hi" ? " विजेता" : " Winner");
   }
   const title = bracketMatchDisplayTitle(source) ||
     (fallbackKey.match(/M(\d+)/i)?.[1] ? "Match " + Number(fallbackKey.match(/M(\d+)/i)[1]) : "");
@@ -2850,10 +2854,19 @@ function renderSportBracket(sport) {
     : sport === "Volleyball-Girls"
       ? renderSingleKnockout()
       : bracketFixtures.length
-        ? '<div class="tournament-bracket">' +
-            renderGroupSide("A","bracket-side-a") +
-            '<section class="bracket-final-column"><h3>' + escapeHtml(t("finalStage")) + '</h3>' + finalCard + '</section>' +
-            renderGroupSide("B","bracket-side-b") +
+        ? '<div class="tournament-bracket tournament-bracket-four-groups">' +
+            '<div class="bracket-group-grid">' +
+              renderGroupSide("A","bracket-side-a") +
+              renderGroupSide("B","bracket-side-b") +
+              renderGroupSide("C","bracket-side-c") +
+              renderGroupSide("D","bracket-side-d") +
+            '</div>' +
+            '<div class="bracket-playoff-row">' +
+              '<div class="bracket-playoff-semis">' +
+                renderSingleKnockout().replace('class="tournament-bracket tournament-bracket-single-knockout"','class="bracket-knockout-stage"') +
+              '</div>' +
+              '<section class="bracket-final-column"><h3>' + escapeHtml(t("finalStage")) + '</h3>' + finalCard + '</section>' +
+            '</div>' +
           '</div>'
         : '<p class="muted">' + escapeHtml(t("bracketPending")) + '</p>';
 
@@ -5235,7 +5248,7 @@ function getBracketPrintReadiness(sport) {
   }
 
   const missing=[];
-  ["A","B"].forEach(group=>{
+  ["A","B","C","D"].forEach(group=>{
     const groupItems=items.filter(item=>item.group_name===group);
     const literalTeams=new Set();
     groupItems.forEach(item=>{
@@ -5246,17 +5259,19 @@ function getBracketPrintReadiness(sport) {
     });
     const count=literalTeams.size;
     const expectedNodes=count>=2 ? (2**Math.ceil(Math.log2(count)))-1 : 0;
-    const hasGroupFinalist=groupItems.some(item=>/group semi-final/i.test(String(item.round_name||"")));
-    if(!count) {
+    const hasGroupFinal=groupItems.some(item=>/^group final$/i.test(String(item.round_name||"")));
+    if(count<2) {
       missing.push(currentLanguage==="hi"
-        ? "ग्रुप "+group+" में टीमों का क्रम लागू नहीं है"
-        : "Group "+group+" has no team sequence applied");
-    } else if(groupItems.length<expectedNodes || !hasGroupFinalist) {
+        ? "ग्रुप "+group+" में कम से कम दो टीमों का क्रम लागू करें"
+        : "Group "+group+" needs at least two sequenced teams");
+    } else if(groupItems.length<expectedNodes || !hasGroupFinal) {
       missing.push(currentLanguage==="hi"
         ? "ग्रुप "+group+" ("+groupItems.length+"/"+expectedNodes+" मैच स्लॉट)"
         : "Group "+group+" ("+groupItems.length+"/"+expectedNodes+" fixture slots)");
     }
   });
+  const semiFinalCount=items.filter(item=>item.group_name==="Knockout" && /^semi-final$/i.test(String(item.round_name||""))).length;
+  if(semiFinalCount!==2) missing.push(currentLanguage==="hi"?"दो सेमीफाइनल":"two semi-finals");
   const hasFinal=items.some(item=>item.group_name==="Final" && String(item.round_name||"").toLowerCase()==="final");
   if(!hasFinal) missing.push(currentLanguage==="hi"?"अंतिम मैच":"overall Final");
   const complete=missing.length===0;
