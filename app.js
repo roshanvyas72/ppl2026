@@ -2932,27 +2932,17 @@ function drawBracketProgressionLines(root = document) {
           incoming.forEach((sources,targetKey) => {
             const target = cardByKey.get(targetKey);
             if (!target || !sources.length) return;
-            sources.sort((a,b) => String(a.dataset.nextSlot || "").localeCompare(String(b.dataset.nextSlot || "")));
-            const sourcePoints = sources.map(source => ({
-              point:elementOffset(source,"right")
-            })).sort((a,b) => a.point.y-b.point.y);
-            const targetEdge = elementOffset(target,"left");
-            const nearestEdge = Math.max(...sourcePoints.map(item => item.point.x));
-            const junctionX = nearestEdge + (targetEdge.x-nearestEdge)/2;
-
-            sourcePoints.forEach(item => addPath("M " + item.point.x + " " + item.point.y + " H " + junctionX));
-            if (sourcePoints.length > 1) {
-              const firstY = sourcePoints[0].point.y;
-              const lastY = sourcePoints[sourcePoints.length-1].point.y;
-              const joinY = (firstY+lastY)/2;
-              addPath("M " + junctionX + " " + firstY + " V " + lastY);
-              const targetY = elementOffset(target,"left").y;
-              if (Math.abs(joinY-targetY)>1) addPath("M " + junctionX + " " + joinY + " V " + targetY);
-              addPath("M " + junctionX + " " + targetY + " H " + targetEdge.x);
-            } else {
-              const targetY = slotY(target,sources[0].dataset.nextSlot);
-              addPath("M " + junctionX + " " + sourcePoints[0].point.y + " V " + targetY + " H " + targetEdge.x);
-            }
+            // Each source match owns exactly one destination slot. Draw
+            // separate paths to that A/B row rather than merging both feeders
+            // into the centre of the next-round card.
+            sources.forEach(source => {
+              const from = elementOffset(source,"right");
+              const to = elementOffset(target,"left");
+              const targetY = slotY(target,source.dataset.nextSlot);
+              const midX = from.x + (to.x-from.x)/2;
+              addPath("M " + from.x + " " + from.y +
+                " H " + midX + " V " + targetY + " H " + to.x);
+            });
           });
 
           track.prepend(svg);
@@ -5441,19 +5431,56 @@ function waitForBracketLayoutFrames(count = 4) {
   });
 }
 
-async function captureAdminBracketPage(sport,language,html2canvas,jsPDF,existingPdf) {
+async function captureAdminBracketPage(sport,language,html2canvas,jsPDF,existingPdf,sectionMode="all") {
   const root = document.createElement("div");
   root.id = "pplTournamentBracketPdfCaptureRoot";
   root.className = "ppl-tournament-bracket-print-root ppl-bracket-print-layout";
   root.style.width = "1060px";
+
   const sportLabel = displaySport(sport);
+  let bracketMarkup = renderSportBracket(sport);
+  let pageLabel = sportLabel;
+
+  if (["Cricket","Volleyball"].includes(sport) && sectionMode !== "all") {
+    const parsed = document.createElement("div");
+    parsed.innerHTML = bracketMarkup;
+    const fullBracket = parsed.querySelector(".tournament-bracket-four-groups");
+    if (!fullBracket) throw new Error(sport + " group bracket is unavailable.");
+
+    if (sectionMode.startsWith("group:")) {
+      const groupName = sectionMode.slice(6);
+      const groupClass = "bracket-side-" + groupName.toLowerCase();
+      const group = fullBracket.querySelector(".bracket-group-grid > ." + groupClass);
+      if (!group) throw new Error(sport + " Group " + groupName + " is unavailable.");
+      pageLabel = sportLabel + " · " + displayBracketGroup(groupName);
+      bracketMarkup =
+        '<section class="sport-bracket-section"><h2>' +
+        escapeHtml(language === "hi" ? "नॉकआउट ब्रैकेट" : "Tournament Bracket") +
+        ' · ' + escapeHtml(pageLabel) + '</h2>' +
+        '<div class="tournament-bracket tournament-bracket-four-groups">' +
+          '<div class="bracket-group-grid">' + group.outerHTML + '</div>' +
+        '</div></section>';
+    } else if (sectionMode === "playoffs") {
+      const playoffs = fullBracket.querySelector(".bracket-playoff-row");
+      if (!playoffs) throw new Error(sport + " playoff fixtures are unavailable.");
+      pageLabel = sportLabel + (language === "hi" ? " · क्रॉस-ग्रुप प्लेऑफ" : " · Cross-group Playoffs");
+      bracketMarkup =
+        '<section class="sport-bracket-section"><h2>' +
+        escapeHtml(language === "hi" ? "सेमीफाइनल और फाइनल" : "Semi-finals and Final") +
+        ' · ' + escapeHtml(pageLabel) + '</h2>' +
+        '<div class="tournament-bracket tournament-bracket-four-groups">' +
+          playoffs.outerHTML +
+        '</div></section>';
+    }
+  }
+
   root.innerHTML =
     '<header class="ppl-bracket-print-head"><div><h1>' +
       escapeHtml(language === "hi" ? "PPL 2026 · नॉकआउट ब्रैकेट" : "PPL 2026 · Tournament Bracket") +
-      '</h1><p>' + escapeHtml(sportLabel) +
+      '</h1><p>' + escapeHtml(pageLabel) +
       ' · Tournament Date: 1–3 January 2027 · Aayojak: Mehro ka Guda' +
       '</p></div></header><main class="ppl-bracket-print-pages">' +
-      renderSportBracket(sport) + '</main>';
+      bracketMarkup + '</main>';
   document.body.append(root);
 
   try {
@@ -5554,7 +5581,18 @@ async function printAdminTournamentBrackets(scope,language) {
     currentLanguage=language;
     let pdf=null;
     for (const sport of selected) {
-      pdf=await captureAdminBracketPage(sport,language,html2canvas,jsPDF,pdf);
+      if (["Cricket","Volleyball"].includes(sport)) {
+        for (const groupName of ["A","B","C","D"]) {
+          pdf=await captureAdminBracketPage(
+            sport,language,html2canvas,jsPDF,pdf,"group:"+groupName
+          );
+        }
+        pdf=await captureAdminBracketPage(
+          sport,language,html2canvas,jsPDF,pdf,"playoffs"
+        );
+      } else {
+        pdf=await captureAdminBracketPage(sport,language,html2canvas,jsPDF,pdf);
+      }
     }
 
     const fileName=scope==="all"
