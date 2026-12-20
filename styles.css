@@ -3078,3 +3078,14 @@ footer{display:block;padding:24px 18px 22px}
     flex:1 1 0!important
   }
 }
+
+/* Keep the connector overlay anchored to the visible bracket on screen. */
+.tournament-bracket{position:relative;isolation:isolate}
+.tournament-bracket .bracket-stages{overflow:visible}
+.tournament-bracket-single-knockout{overflow-x:auto;overflow-y:hidden}
+.ppl-tournament-bracket-print-root .tournament-bracket .bracket-stages{
+  overflow:visible!important;min-width:0!important
+}
+.ppl-tournament-bracket-print-root .tournament-bracket .bracket-stage-column{
+  flex:1 1 0!important;min-width:0!important
+}
