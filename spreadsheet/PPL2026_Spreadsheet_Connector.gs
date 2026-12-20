@@ -1101,7 +1101,11 @@ function pplTournamentEntries_(sport) {
     if(count<2) {
       throw new Error("Tournament Setup ("+sport+"), Group "+group+": select at least two teams before applying the four-group bracket.");
     }
-    const bracketSize=2**Math.ceil(Math.log2(count));
+    // Preserve the organiser's intended bracket geometry. A group with 8 teams
+    // placed in slots 1,3,5...15 is a 16-slot draw with first-round BYEs,
+    // not an 8-slot draw.
+    const highestAssignedSlot=entries.reduce((highest,team)=>Math.max(highest,team.sequence),0);
+    const bracketSize=2**Math.ceil(Math.log2(highestAssignedSlot));
     const slots=new Map();
     entries.forEach(team=>{
       if(team.sequence>bracketSize) {
