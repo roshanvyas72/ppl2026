@@ -23,6 +23,12 @@ Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Su
 
 Shooting Ball uses one direct 16-team knockout bracket, not Group A/B. In `Tournament Setup (Shootingball)`, assign Sequence 1–16 to all 16 confirmed teams; no BYE positions are required. The connector automatically migrates an existing A/B setup tab to the single-knockout columns, preserving team IDs, names, villages and Sequence values while clearing obsolete Group/Group Slot/BYE fields. Applying the bracket creates or updates 8 Round-of-16 matches, 4 quarter-finals, 2 semi-finals and 1 final.
 
+## Cricket and Volleyball four-group brackets
+
+Cricket and regular Volleyball use four groups: A, B, C and D. Refresh from portal lists every confirmed team in its sport's Tournament Setup tab. Organisers must manually assign selected teams to a group, enter consecutive Sequence numbers separately within each group, and mark any BYE positions. Each group requires at least two teams; a team cannot be assigned to multiple groups. The connector validates group sequences and BYE counts before applying changes.
+
+The winners of Groups A and B meet in Semi-final 1. The winners of Groups C and D meet in Semi-final 2. The two semi-final winners meet in the Final. Group assignments and opening-round BYE positions remain organiser-controlled; winners are entered manually in Fixtures and are not automatically advanced. The four-group change does not alter the Shooting Ball or Girls’ Volleyball knockout formats.
+
 ## Girls’ Volleyball category
 
 Girls’ Volleyball is stored separately as `Volleyball-Girls` and appears last after Shooting Ball. It has its own Teams and Players tabs, independent dashboard counts, and a separate Tournament Setup tab with no Group A/B columns. It uses one direct knockout bracket for 4–8 teams: 4 teams play semi-finals and a final; 5–8 teams use quarter-finals, semi-finals and a final with manually assigned BYE positions as needed. Sequence controls the opening-round positions. The minimum team size is 6 including the captain. Entry is free, so organiser confirmation requires captain verification but not payment verification. It uses the same Volleyball grounds (Ground A and Ground B - Mehro Ka Guda).
