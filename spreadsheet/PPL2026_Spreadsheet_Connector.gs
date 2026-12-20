@@ -171,12 +171,13 @@ function setupPplManagementSheets() {
       sh.getRange("I2:I1000").setWrap(true);
     } else if (spec.name.startsWith("Tournament Setup (")) {
       const isSingleKnockout = pplIsSingleKnockoutSport_(spec.sport);
+      const isShootingBall = spec.sport === "Shooting Ball";
       const maxSequence = pplKnockoutMaxTeams_(spec.sport);
       sh.getRange(1,1,1,spec.headers.length).setValues([spec.headers]);
       sh.setFrozenRows(1);
       sh.getRange(1,1,1,spec.headers.length).setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
       sh.setRowHeight(1,36);
-      (isSingleKnockout ? [130,260,280,180,170] : [90,260,280,180,130,110,90])
+      (isShootingBall ? [130,260,280,180] : isSingleKnockout ? [130,260,280,180,170] : [90,260,280,180,130,110,90])
         .forEach((w,i)=>sh.setColumnWidth(i+1,w));
       sh.getRange("A2:A1000").setNumberFormat("0");
       sh.getRange("A2:A1000").setDataValidation(
