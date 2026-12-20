@@ -361,7 +361,7 @@ function refreshPplData() {
 function applyPplChanges() {
   const ui=SpreadsheetApp.getUi();
   setupPplSheetsIfMissing_();
-  pplSyncTournamentBracketsToFixtures_();
+  const skippedBracketSports=pplSyncTournamentBracketsToFixtures_();
   const teamChanges=[], playerChanges=[], fixtureChanges=[], resultChanges=[], announcementChanges=[];
   const deletingTeamIds=new Set();
 
@@ -432,7 +432,13 @@ function applyPplChanges() {
   });
 
   const allChanges=teamChanges.length+playerChanges.length+fixtureChanges.length+resultChanges.length+announcementChanges.length;
-  if(!allChanges){ui.alert("No changes marked. Use UPDATE/DELETE for teams and players, or ADD/UPDATE/DELETE for fixtures, results and announcements.");return;}
+  if(!allChanges){
+    const girlsNote=skippedBracketSports.includes("Volleyball-Girls")
+      ? "\nGirls’ Volleyball bracket left unchanged. It will be prepared when at least 4 teams have been selected."
+      : "";
+    ui.alert("No changes marked. Use UPDATE/DELETE for teams and players, or ADD/UPDATE/DELETE for fixtures, results and announcements."+girlsNote);
+    return;
+  }
   const deletes=[...teamChanges,...playerChanges,...fixtureChanges,...resultChanges,...announcementChanges].filter(x=>x.action==="DELETE").length;
   const answer=ui.alert("Apply spreadsheet changes?",
     "Marked rows: "+allChanges+"\nDeletions: "+deletes+
@@ -445,9 +451,12 @@ function applyPplChanges() {
     p_result_changes:resultChanges,p_announcement_changes:announcementChanges
   });
   refreshPplData();
+  const girlsNote=skippedBracketSports.includes("Volleyball-Girls")
+    ? "\nGirls’ Volleyball bracket: left unchanged for now; it will be prepared when at least 4 teams have been selected."
+    : "";
   ui.alert("Changes applied to the live portal.\nTeams: "+Number(result.teams_changed||0)+
     "\nPlayers: "+Number(result.players_changed||0)+"\nFixtures: "+Number(result.fixtures_changed||0)+
-    "\nResults: "+Number(result.results_changed||0)+"\nAnnouncements: "+Number(result.announcements_changed||0));
+    "\nResults: "+Number(result.results_changed||0)+"\nAnnouncements: "+Number(result.announcements_changed||0)+girlsNote);
 }
 
 function setupPplSheetsIfMissing_() {
@@ -1190,6 +1199,22 @@ function pplIsGeneratedBracketKey_(sport,key) {
   return String(key||"").startsWith("BR-"+pplTournamentCode_(sport)+"-");
 }
 
+function pplCountReadyGirlsBracketTeams_() {
+  const sh=SpreadsheetApp.getActive().getSheetByName(pplSetupSheetName_("Volleyball-Girls"));
+  if(!sh || sh.getLastRow()<2) return 0;
+  pplMigrateGirlsTournamentSetupSheet_(sh);
+  return sh.getRange(2,1,sh.getLastRow()-1,PPL_KNOCKOUT_TOURNAMENT_SETUP_HEADERS.length)
+    .getValues()
+    .filter(row=>{
+      const id=String(row[1]||"").trim();
+      const name=String(row[2]||"").trim();
+      const rawSequence=row[0];
+      if(!id || !name || rawSequence==="" || rawSequence===null) return false;
+      const sequence=Number(rawSequence);
+      return Number.isInteger(sequence) && sequence>=1 && sequence<=8;
+    }).length;
+}
+
 function pplSyncTournamentBracketsToFixtures_() {
   const ss=SpreadsheetApp.getActive();
   const fixtureSheet=ss.getSheetByName("Fixtures");
@@ -1198,9 +1223,16 @@ function pplSyncTournamentBracketsToFixtures_() {
 
   const desired=[];
   const semiKeys={};
+  const skippedBracketSports=new Set();
   PPL_SPORTS.forEach(sport=>{
     pplUpdateTournamentSetupDerived_(sport);
     if(sport==="Volleyball-Girls") {
+      // Defer this sport until at least four teams are selected for the later tie.
+      const readyTeams=pplCountReadyGirlsBracketTeams_();
+      if(readyTeams<4) {
+        skippedBracketSports.add(sport);
+        return;
+      }
       const entries=pplTournamentEntries_(sport);
       desired.push(...pplBuildTournamentKnockoutFixtures_(sport,entries.teams));
       return;
@@ -1231,7 +1263,11 @@ function pplSyncTournamentBracketsToFixtures_() {
   const existingByKey=new Map();
   existingRows.forEach((row,index)=>{
     const key=String(row[2]||"").trim();
-    if(key.startsWith("BR-")) existingByKey.set(key,{row,rowNumber:index+2});
+    const rowSport=String(row[3]||"").trim();
+    // Do not reconcile or delete generated fixture rows for a deferred sport.
+    if(key.startsWith("BR-") && !skippedBracketSports.has(rowSport)) {
+      existingByKey.set(key,{row,rowNumber:index+2});
+    }
   });
   const resultsByKey=new Set();
   if(resultSheet && resultSheet.getLastRow()>1) {
@@ -1320,6 +1356,7 @@ function pplSyncTournamentBracketsToFixtures_() {
     fixtureSheet.getRange(start,12,appendRows.length,1).setNumberFormat("hh:mm");
     pplApplyFixtureGroundValidations_(fixtureSheet,start,appendRows.length);
   }
+  return [...skippedBracketSports];
 }
 
 
