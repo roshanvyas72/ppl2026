@@ -2850,3 +2850,48 @@ footer{display:block;padding:24px 18px 22px}
 @media(max-width:600px){
   .admin-pargana-player-search-field input{min-height:48px;font-size:16px}
 }
+
+/* Proper winner-to-next-round connectors for direct knockout brackets. */
+.tournament-bracket-single-knockout .bracket-stages{
+  position:relative;
+  isolation:isolate;
+  align-items:stretch;
+  gap:20px;
+  overflow-x:auto;
+  overflow-y:hidden;
+}
+.tournament-bracket-single-knockout .bracket-stage-column{
+  position:relative;
+  z-index:1;
+}
+.tournament-bracket-single-knockout .bracket-stage-matches{
+  position:relative;
+  justify-content:space-around;
+}
+.tournament-bracket-single-knockout .bracket-stage-column:not(:last-child) .bracket-match-card:after{
+  display:none!important;
+}
+.bracket-progression-layer{
+  position:absolute;
+  top:0;
+  left:0;
+  display:block;
+  max-width:none;
+  overflow:visible;
+  z-index:0;
+  pointer-events:none;
+}
+.bracket-progression-layer path{
+  fill:none;
+  stroke:#6f8094;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+.tournament-bracket-single-knockout .bracket-match-card{
+  z-index:1;
+}
+@media(max-width:760px){
+  .tournament-bracket-single-knockout .bracket-stages{gap:18px}
+}
