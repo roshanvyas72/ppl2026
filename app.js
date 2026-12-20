@@ -2670,13 +2670,18 @@ function renderSportBracket(sport) {
       ? '<div class="bracket-next-match">' + escapeHtml(t("winnerAdvancesTo")) +
         ' <strong>' + escapeHtml(targetLabel + (targetSlot ? " · " + targetSlot : "")) + '</strong></div>'
       : "";
+    // In a knockout tree, the progression is shown by connected bracket lines.
+    // Keep the textual destination only on the split Group A/B layout.
+    const progressionNote = item.group_name === "Knockout" ? "" : nextMatchText;
 
     if (item.is_bye) {
       const advancing = displayBracketParticipant(item.team_a || item.team_b, fixtureByKey);
-      return '<article class="bracket-match-card bye"><div class="bracket-match-head"><strong>' +
+      return '<article class="bracket-match-card bye" data-match-key="' + escapeHtml(item.match_key || "") +
+        '" data-next-match-key="' + escapeHtml(item.next_match_key || "") +
+        '" data-next-slot="' + escapeHtml(item.next_slot || "") + '"><div class="bracket-match-head"><strong>' +
         escapeHtml((currentLanguage === "hi" ? "मैच " : "Match ") + item.match_number) +
         '</strong><span>' + escapeHtml(t("byeAdvance")) + '</span></div><div class="bracket-team-slot bye-team"><span>' +
-        escapeHtml(advancing) + '</span><b>BYE</b></div>' + nextMatchText + '</article>';
+        escapeHtml(advancing) + '</span><b>BYE</b></div>' + progressionNote + '</article>';
     }
 
     const teamA = displayBracketParticipant(item.team_a, fixtureByKey);
@@ -2685,7 +2690,9 @@ function renderSportBracket(sport) {
     const scoreB = String(result?.score_b || "");
     const winnerA = winner && winner === String(item.team_a || "").trim();
     const winnerB = winner && winner === String(item.team_b || "").trim();
-    return '<article class="bracket-match-card"><div class="bracket-match-head"><strong>' +
+    return '<article class="bracket-match-card" data-match-key="' + escapeHtml(item.match_key || "") +
+      '" data-next-match-key="' + escapeHtml(item.next_match_key || "") +
+      '" data-next-slot="' + escapeHtml(item.next_slot || "") + '"><div class="bracket-match-head"><strong>' +
       escapeHtml((currentLanguage === "hi" ? "मैच " : "Match ") + item.match_number) +
       '</strong><span>' + escapeHtml(displayScheduleRound(item.round_name || t("match"))) + '</span></div>' +
       '<div class="bracket-team-slot' + (winnerA ? ' is-winner' : '') + '"><span>' + escapeHtml(teamA) +
@@ -2693,7 +2700,7 @@ function renderSportBracket(sport) {
       '<div class="bracket-team-slot' + (winnerB ? ' is-winner' : '') + '"><span>' + escapeHtml(teamB) +
       '</span><b>' + escapeHtml(scoreB) + '</b></div>' +
       (winner ? '<div class="bracket-winner">' + escapeHtml(t("winnerLabel")) + ': ' + escapeHtml(directoryText(winner)) + '</div>' : '') +
-      nextMatchText + '</article>';
+      progressionNote + '</article>';
   };
 
   const renderGroupSide = (groupName, sideClass) => {
@@ -2790,6 +2797,110 @@ function renderSportBracket(sport) {
     ' · ' + escapeHtml(displaySport(sport)) + '</h2>' + bracketBody + '</section>';
 }
 
+function drawSingleKnockoutProgressionLines() {
+  const stages = document.querySelector("#fixtureBracket .tournament-bracket-single-knockout .bracket-stages");
+  if (!stages) return;
+
+  const cards = Array.from(stages.querySelectorAll(".bracket-match-card[data-match-key]"));
+  if (!cards.length) return;
+
+  const draw = () => {
+    if (!stages.isConnected) {
+      stages.__pplBracketObserver?.disconnect();
+      return;
+    }
+
+    stages.querySelector(".bracket-progression-layer")?.remove();
+    const stageRect = stages.getBoundingClientRect();
+    const width = Math.max(stages.scrollWidth, stages.clientWidth);
+    const height = Math.max(stages.scrollHeight, stages.clientHeight);
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns,"svg");
+    svg.setAttribute("class","bracket-progression-layer");
+    svg.setAttribute("viewBox","0 0 " + width + " " + height);
+    svg.setAttribute("width",String(width));
+    svg.setAttribute("height",String(height));
+    svg.setAttribute("aria-hidden","true");
+
+    const cardByKey = new Map(cards.map(card => [card.dataset.matchKey,card]));
+    const incoming = new Map();
+    cards.forEach(card => {
+      const targetKey = String(card.dataset.nextMatchKey || "").trim();
+      if (!targetKey || !cardByKey.has(targetKey)) return;
+      if (!incoming.has(targetKey)) incoming.set(targetKey,[]);
+      incoming.get(targetKey).push(card);
+    });
+
+    const xPosition = (rect,edge) => edge === "right"
+      ? rect.right - stageRect.left + stages.scrollLeft
+      : rect.left - stageRect.left + stages.scrollLeft;
+    const yPosition = rect => rect.top + rect.height / 2 - stageRect.top + stages.scrollTop;
+    const addPath = d => {
+      const path = document.createElementNS(ns,"path");
+      path.setAttribute("d",d);
+      svg.appendChild(path);
+    };
+
+    incoming.forEach((sources,targetKey) => {
+      const target = cardByKey.get(targetKey);
+      if (!target || !sources.length) return;
+      sources.sort((a,b) => {
+        const aSlot = String(a.dataset.nextSlot || "");
+        const bSlot = String(b.dataset.nextSlot || "");
+        return aSlot.localeCompare(bSlot);
+      });
+
+      const targetRect = target.getBoundingClientRect();
+      const targetX = xPosition(targetRect,"left");
+      const targetY = yPosition(targetRect);
+      const sourceRects = sources.map(card => card.getBoundingClientRect());
+      const sourceRows = sourceRects.map(rect => ({
+        x:xPosition(rect,"right"),
+        y:yPosition(rect)
+      }));
+      const maxSourceX = Math.max(...sourceRows.map(item => item.x));
+      const junctionX = maxSourceX + Math.max(8,(targetX-maxSourceX)/2);
+
+      sourceRows.forEach(source => addPath(
+        "M " + source.x + " " + source.y + " H " + junctionX
+      ));
+
+      if (sourceRows.length > 1) {
+        const ys = sourceRows.map(item => item.y).sort((a,b) => a-b);
+        const firstY = ys[0], lastY = ys[ys.length-1];
+        const mergeY = (firstY+lastY)/2;
+        addPath("M " + junctionX + " " + firstY + " V " + lastY);
+        if (Math.abs(targetY-mergeY) > 1) {
+          addPath("M " + junctionX + " " + mergeY + " V " + targetY);
+        }
+        addPath("M " + junctionX + " " + targetY + " H " + targetX);
+      } else {
+        const sourceY = sourceRows[0].y;
+        if (Math.abs(targetY-sourceY) > 1) {
+          const midY = (sourceY+targetY)/2;
+          addPath("M " + junctionX + " " + sourceY + " V " + midY + " H " + targetX + " V " + targetY);
+        } else {
+          addPath("M " + junctionX + " " + sourceY + " H " + targetX);
+        }
+      }
+    });
+
+    // Keep paths behind match cards but above the bracket background.
+    stages.prepend(svg);
+  };
+
+  const scheduleDraw = () => window.requestAnimationFrame(() => window.requestAnimationFrame(draw));
+  scheduleDraw();
+
+  if (typeof ResizeObserver === "function") {
+    stages.__pplBracketObserver?.disconnect();
+    const observer = new ResizeObserver(scheduleDraw);
+    observer.observe(stages);
+    cards.forEach(card => observer.observe(card));
+    stages.__pplBracketObserver = observer;
+  }
+}
+
 function renderPublicFixturesResults() {
   updateSportTabSelection("fixtureSportTabs","data-fixture-sport",activeFixtureSport);
   updateSportTabSelection("resultSportTabs","data-result-sport",activeResultSport);
@@ -2842,6 +2953,7 @@ function renderPublicFixturesResults() {
   ).join("") : '<p class="muted">' + escapeHtml(t("schedulePending")) + '</p>';
 
   $("#fixtureBracket").innerHTML = renderSportBracket(activeFixtureSport);
+  drawSingleKnockoutProgressionLines();
 
   const resultFixtures = new Map(publicFixtures
     .filter(item => item.sport === activeResultSport && item.match_key)
