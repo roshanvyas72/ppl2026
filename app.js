@@ -5322,6 +5322,15 @@ function printAdminTournamentBrackets(scope,language) {
   document.body.append(root);
   drawBracketProgressionLines(root);
   currentLanguage=previousLanguage;
+
+  // Use a standard, temporary @page rule for broad browser/PDF-printer support.
+  // It exists only for this bracket print and is removed afterwards.
+  document.getElementById("pplAdminBracketPagePrintStyle")?.remove();
+  const pageStyle=document.createElement("style");
+  pageStyle.id="pplAdminBracketPagePrintStyle";
+  pageStyle.textContent="@page { size: A4 landscape; margin: 5mm; }";
+  document.head.append(pageStyle);
+
   document.body.classList.add("printing-admin-brackets");
   showMessage("#adminBracketPrintFeedback",
     language==="hi"?"ब्रैकेट प्रिंट के लिए तैयार है। Print dialog में Save as PDF चुनें।":
@@ -5329,6 +5338,7 @@ function printAdminTournamentBrackets(scope,language) {
   window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>window.print()));
   window.addEventListener("afterprint",()=>{
     root.remove();
+    pageStyle.remove();
     document.body.classList.remove("printing-admin-brackets");
   },{once:true});
 }
