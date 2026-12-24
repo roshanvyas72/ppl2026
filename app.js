@@ -3153,9 +3153,9 @@ function renderPublicFixturesResults() {
       const mapsUrl=String(groundRecord.venue_maps_url||"").trim();
       const safeMapsUrl=/^https:\/\/[^\s]+$/i.test(mapsUrl) ? mapsUrl : "";
       const locationMarkup=(groundLocation || safeMapsUrl)
-        ? '<p class="schedule-ground-location"><span>' + escapeHtml(t("groundLocationLabel")) + ':</span>' +
-          (groundLocation ? ' ' + escapeHtml(groundLocation) : '') +
-          (safeMapsUrl ? ' · <a href="' + escapeHtml(safeMapsUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        ? '<p class="schedule-ground-location">' +
+          (groundLocation ? '<span>' + escapeHtml(t("groundLocationLabel")) + ':</span> ' + escapeHtml(groundLocation) : '') +
+          (safeMapsUrl ? (groundLocation ? ' · ' : '') + '<a href="' + escapeHtml(safeMapsUrl) + '" target="_blank" rel="noopener noreferrer">' +
             escapeHtml(t("openGroundMap")) + '</a>' : '') + '</p>'
         : '';
       return '<section class="schedule-ground-group"><h3>🏟 ' +
