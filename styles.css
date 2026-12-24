@@ -3349,3 +3349,22 @@ body.printing-admin-brackets .tournament-bracket-four-groups>.bracket-progressio
   min-height:0!important;
   height:auto!important;
 }
+
+
+/* Ground address and map link in the public match schedule. */
+.schedule-ground-location{
+  margin:6px 0 12px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.55;
+}
+.schedule-ground-location span{
+  color:var(--ink);
+  font-weight:800;
+}
+.schedule-ground-location a{
+  color:var(--blue);
+  font-weight:800;
+  text-decoration:none;
+}
+.schedule-ground-location a:hover{text-decoration:underline}
