@@ -185,6 +185,7 @@ function onOpen() {
     .createMenu("PPL Admin")
     .addItem("Connect organiser account", "connectPplAdmin")
     .addItem("Refresh from portal", "refreshPplData")
+    .addItem("Refresh sport-specific ground dropdowns", "pplRefreshFixtureGroundDropdowns")
     .addSeparator()
     .addItem("Apply changes to portal", "applyPplChanges")
     .addSeparator()
@@ -816,22 +817,87 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
 }
 
 
-function pplApplyFixtureGroundValidations_(sh,startRow=2,rowCount=null) {
+function pplNormalizeGroundSport_(value) {
+  return String(value||"").trim().toLowerCase().replace(/[\\s_-]+/g,"");
+}
+
+function pplGroundChoicesForSport_(sport,directory=null) {
+  const source=directory||pplGroundDirectory_();
+  const sportKey=pplNormalizeGroundSport_(sport);
+  if(!sportKey) return [];
+  return [...new Set([...source.values()]
+    .filter(item=>pplNormalizeGroundSport_(item.sport)===sportKey && item.englishName)
+    .map(item=>String(item.englishName).trim())
+    .filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+}
+
+function pplApplyFixtureGroundValidations_(sh,startRow=2,rowCount=null,clearInvalid=false) {
+  if(!sh) return;
   const last=sh.getLastRow();
   const start=Math.max(2,startRow||2);
   const count=rowCount==null?Math.max(0,last-start+1):rowCount;
   if(!count) return;
+
   const directory=pplGroundDirectory_();
   const sports=sh.getRange(start,4,count,1).getValues();
   for(let i=0;i<count;i++) {
     const sport=String(sports[i][0]||"").trim();
     const cell=sh.getRange(start+i,13);
-    const grounds=[...new Set([...directory.values()]
-      .filter(item=>item.sport===sport && item.englishName)
-      .map(item=>item.englishName))];
+    const grounds=pplGroundChoicesForSport_(sport,directory);
     if(grounds.length) {
-      cell.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(grounds,true).setAllowInvalid(true).build());
-    } else cell.clearDataValidations();
+      cell.setDataValidation(
+        SpreadsheetApp.newDataValidation()
+          .requireValueInList(grounds,true)
+          .setAllowInvalid(false)
+          .setHelpText("Select a ground registered for " + sport + " only.")
+          .build()
+      );
+      if(clearInvalid) {
+        const selected=String(cell.getValue()||"").trim().toLowerCase();
+        if(selected && !grounds.some(name=>name.toLowerCase()===selected)) cell.clearContent();
+      }
+    } else {
+      cell.clearDataValidations();
+      if(clearInvalid && String(cell.getValue()||"").trim()) cell.clearContent();
+    }
+  }
+}
+
+function pplRefreshFixtureGroundDropdowns() {
+  const ss=SpreadsheetApp.getActive();
+  const fixtures=ss.getSheetByName("Fixtures");
+  if(!fixtures) {
+    SpreadsheetApp.getUi().alert("Fixtures sheet was not found.");
+    return;
+  }
+  pplEnsureGroundsSheet_();
+  pplApplyFixtureGroundValidations_(fixtures);
+  SpreadsheetApp.flush();
+  SpreadsheetApp.getUi().alert(
+    "Ground dropdowns refreshed. Each Fixtures row now offers only grounds assigned to its Sport."
+  );
+}
+
+function onEdit(e) {
+  if(!e || !e.range) return;
+  const sh=e.range.getSheet();
+  const sheetName=sh.getName();
+  const firstRow=Math.max(2,e.range.getRow());
+  const lastRow=e.range.getLastRow();
+  const firstColumn=e.range.getColumn();
+  const lastColumn=e.range.getLastColumn();
+
+  if(sheetName==="Fixtures" && firstColumn<=4 && lastColumn>=4 && lastRow>=2) {
+    // Changing Sport refreshes that row's Ground dropdown and removes an old
+    // selection only when it is not valid for the newly selected sport.
+    pplApplyFixtureGroundValidations_(sh,firstRow,lastRow-firstRow+1,true);
+    return;
+  }
+
+  if(sheetName==="Grounds" && lastRow>=2 && firstColumn<=6 && lastColumn>=1) {
+    // Keep fixture dropdowns synchronised when organiser edits the ground master.
+    const fixtures=SpreadsheetApp.getActive().getSheetByName("Fixtures");
+    if(fixtures) pplApplyFixtureGroundValidations_(fixtures);
   }
 }
 
