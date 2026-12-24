@@ -44,8 +44,74 @@ const PPL_PLAYER_SHEETS = {
 };
 const PPL_FIXTURE_HEADERS = [
   "Action","Fixture ID","Match Key (do not edit)","Sport","Group","Round","Round Order","Match No",
-  "Team A","Team B","Match Date","Match Time","Ground","BYE","Next Match Key","Winner Slot","Published"
+  "Team A","Team B","Match Date","Match Time","Ground","Ground Location (auto)","Google Maps URL (auto)",
+  "BYE","Next Match Key","Winner Slot","Published"
 ];
+const PPL_GROUNDS_HEADERS = ["Sport","Ground Name (English)","Ground Name (Hindi)","Location / Full Address","Google Maps URL","Active"];
+const PPL_DEFAULT_GROUNDS = [
+  ["Cricket","Maa Sukhdevi Khel Stadium Bedla","माँ सुखदेवी खेल स्टेडियम, बेदला","","",true],
+  ["Cricket","Maharana Pratap Khelgaon Stadium - A","महाराणा प्रताप खेलगाँव स्टेडियम - A","","",true],
+  ["Cricket","Maharana Pratap Khelgaon Stadium - B","महाराणा प्रताप खेलगाँव स्टेडियम - B","","",true],
+  ["Cricket","Royal Kheda Stadium","रॉयल खेड़ा स्टेडियम","","",true],
+  ["Cricket","Royal Kheda Stadium - B","रॉयल खेड़ा स्टेडियम - B","","",true],
+  ["Volleyball","Ground A - Mehro Ka Guda","ग्राउंड A - मेहरों का गुड़ा","","",true],
+  ["Volleyball","Ground B - Mehro Ka Guda","ग्राउंड B - मेहरों का गुड़ा","","",true],
+  ["Shooting Ball","Shootingball Ground Mehro ka Guda","शूटिंगबॉल ग्राउंड मेहरों का गुड़ा","","",true]
+];
+
+function pplEnsureGroundsSheet_() {
+  const ss=SpreadsheetApp.getActive();
+  let sh=ss.getSheetByName("Grounds");
+  if(!sh) {
+    sh=ss.insertSheet("Grounds");
+    sh.getRange(1,1,1,PPL_GROUNDS_HEADERS.length).setValues([PPL_GROUNDS_HEADERS]);
+  } else {
+    const header=sh.getRange(1,1,1,PPL_GROUNDS_HEADERS.length).getValues()[0];
+    if(header[0]!=="Sport" || header[1]!=="Ground Name (English)") {
+      sh.insertRows(1,1);
+      sh.getRange(1,1,1,PPL_GROUNDS_HEADERS.length).setValues([PPL_GROUNDS_HEADERS]);
+    }
+  }
+  sh.setFrozenRows(1);
+  const existing=new Set(pplRows_(sh).map(row=>
+    String(row[0]||"").trim()+"::"+String(row[1]||"").trim().toLowerCase()
+  ));
+  const missing=PPL_DEFAULT_GROUNDS.filter(row=>
+    !existing.has(String(row[0]).trim()+"::"+String(row[1]).trim().toLowerCase())
+  );
+  if(missing.length) {
+    sh.getRange(Math.max(2,sh.getLastRow()+1),1,missing.length,PPL_GROUNDS_HEADERS.length).setValues(missing);
+  }
+  sh.getRange(1,1,1,PPL_GROUNDS_HEADERS.length)
+    .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
+  [125,280,280,320,300,80].forEach((width,index)=>sh.setColumnWidth(index+1,width));
+  const bodyRows=Math.max(1,sh.getMaxRows()-1);
+  sh.getRange(2,6,bodyRows,1).insertCheckboxes();
+  sh.getRange(2,4,bodyRows,2).setWrap(true);
+}
+
+function pplGroundDirectory_() {
+  const sh=SpreadsheetApp.getActive().getSheetByName("Grounds");
+  if(!sh || sh.getLastRow()<2) return new Map();
+  const map=new Map();
+  pplRows_(sh).forEach(row=>{
+    const sport=String(row[0]||"").trim();
+    const englishName=String(row[1]||"").trim();
+    const hindiName=String(row[2]||"").trim();
+    const active=row[5]===false || String(row[5]).toUpperCase()==="FALSE" ? false : true;
+    if(!active || (!englishName && !hindiName)) return;
+    const info={sport,englishName,hindiName,location:String(row[3]||"").trim(),mapsUrl:String(row[4]||"").trim()};
+    [englishName,hindiName].filter(Boolean).forEach(name=>map.set(name.toLowerCase(),info));
+  });
+  return map;
+}
+
+function pplGroundInfo_(venue) {
+  const key=String(venue||"").trim().toLowerCase();
+  return key ? (pplGroundDirectory_().get(key)||null) : null;
+}
+
+
 const PPL_RESULT_HEADERS = [
   "Action","Result ID","Match Key (do not edit)","Sport","Group","Round","Team A","Score A","Team B",
   "Score B","Winner","Result Text","Match Date","Ground","Published"
@@ -120,6 +186,7 @@ function setupPplManagementSheets() {
     {name:"Captains",headers:PPL_CAPTAIN_HEADERS},
     ...PPL_SPORTS.map(s => ({name:PPL_TOURNAMENT_SETUP_SHEETS[s],headers:pplTournamentSetupHeaders_(s),sport:s})),
     {name:"Fixtures",headers:PPL_FIXTURE_HEADERS},
+    {name:"Grounds",headers:PPL_GROUNDS_HEADERS},
     {name:"Results",headers:PPL_RESULT_HEADERS},
     {name:"Announcements",headers:PPL_ANNOUNCEMENT_HEADERS},
     {name:"Entry Register",headers:PPL_ENTRY_HEADERS},
@@ -143,7 +210,7 @@ function setupPplManagementSheets() {
           '=COUNTIF('+ts+'!I2:I1000,"Pending")',
           '=COUNTIF('+ts+'!I2:I1000,"Rejected")',
           '=COUNTIF('+ps+'!F2:F1000,"<>")',
-          '=COUNTIFS(Fixtures!D2:D1000,"'+sport+'",Fixtures!N2:N1000,FALSE)',
+          '=COUNTIFS(Fixtures!D2:D1000,"'+sport+'",Fixtures!P2:P1000,FALSE)',
           '=COUNTIF(Results!D2:D1000,"'+sport+'")'
         ]]);
       });
@@ -344,7 +411,7 @@ function refreshPplData() {
   pplReplaceData_("Fixtures",PPL_FIXTURE_HEADERS,fixtures.map(x=>[
     "",String(x.id),x.match_key||"",x.sport,x.group_name||"",x.round_name||"",x.round_order||"",x.match_number||"",
     x.team_a||"",x.team_b||"",x.match_date?new Date(x.match_date):"",x.match_time||"",x.venue||"",
-    Boolean(x.is_bye),x.next_match_key||"",x.next_slot||"",Boolean(x.published)
+    x.venue_location||"",x.venue_maps_url||"",Boolean(x.is_bye),x.next_match_key||"",x.next_slot||"",Boolean(x.published)
   ]),true);
   pplReplaceData_("Results",PPL_RESULT_HEADERS,results.map(x=>[
     "",String(x.id),x.match_key||"",x.sport,x.group_name||"",x.round_name||"",x.team_a||"",x.score_a||"",
@@ -408,10 +475,20 @@ function applyPplChanges() {
     });
   });
 
+  const groundDirectory=pplGroundDirectory_();
   pplRows_(SpreadsheetApp.getActive().getSheetByName("Fixtures")).forEach(row=>{
-    const action=String(row[0]||"").trim().toUpperCase(); if(!action) return;
+    let action=String(row[0]||"").trim().toUpperCase();
     const id=String(row[1]||"").trim();
     const sport=String(row[3]||"").trim();
+    const venue=String(row[12]||"").trim();
+    const groundInfo=groundDirectory.get(venue.toLowerCase())||null;
+    const groundLocation=groundInfo && groundInfo.location ? groundInfo.location : String(row[13]||"").trim();
+    const groundMapsUrl=groundInfo && groundInfo.mapsUrl ? groundInfo.mapsUrl : String(row[14]||"").trim();
+    const groundLocationChanged=Boolean(id && groundInfo &&
+      ((groundInfo.location && String(row[13]||"").trim()!==groundInfo.location) ||
+       (groundInfo.mapsUrl && String(row[14]||"").trim()!==groundInfo.mapsUrl)));
+    if(!action && groundLocationChanged) action="UPDATE";
+    if(!action) return;
     const matchKey=String(row[2]||"").trim() || (action==="ADD" ? pplNewManualFixtureMatchKey_(sport) : "");
     if(!["ADD","UPDATE","DELETE"].includes(action)) throw new Error("Invalid Fixture Action.");
     if(action!=="ADD"&&!id) throw new Error("Fixture ID required.");
@@ -420,10 +497,11 @@ function applyPplChanges() {
       group_name:String(row[4]||"").trim(),round_name:String(row[5]||"").trim(),
       round_order:row[6]===""?null:Number(row[6]),match_number:row[7]===""?null:Number(row[7]),
       team_a:String(row[8]||"").trim(),team_b:String(row[9]||"").trim(),
-      match_date:pplDateValue_(row[10]),match_time:pplTimeValue_(row[11]),venue:String(row[12]||"").trim(),
-      is_bye:row[13]===true||String(row[13]).toUpperCase()==="TRUE",
-      next_match_key:String(row[14]||"").trim(),next_slot:String(row[15]||"").trim(),
-      published:row[16]===true||String(row[16]).toUpperCase()==="TRUE"
+      match_date:pplDateValue_(row[10]),match_time:pplTimeValue_(row[11]),venue:venue,
+      venue_location:groundLocation,venue_maps_url:groundMapsUrl,
+      is_bye:row[15]===true||String(row[15]).toUpperCase()==="TRUE",
+      next_match_key:String(row[16]||"").trim(),next_slot:String(row[17]||"").trim(),
+      published:row[18]===true||String(row[18]).toUpperCase()==="TRUE"
     });
   });
   pplRows_(SpreadsheetApp.getActive().getSheetByName("Results")).forEach(row=>{
@@ -489,6 +567,7 @@ function setupPplSheetsIfMissing_() {
     setupPplManagementSheets();
   }
   setupPplCaptainsSheetIfMissing_();
+  pplEnsureGroundsSheet_();
   pplEnsureSportDataSheets_();
   pplEnsureTournamentSetupSheets_();
   pplEnsureEntryPaymentSheets_();
@@ -678,14 +757,14 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
     );
   }
   if(sheetName==="Fixtures") {
-    sh.getRange(2,14,bodyRows,1).insertCheckboxes();
-    sh.getRange(2,17,bodyRows,1).insertCheckboxes();
+    sh.getRange(2,16,bodyRows,1).insertCheckboxes();
+    sh.getRange(2,19,bodyRows,1).insertCheckboxes();
     sh.getRange(2,11,bodyRows,1).setNumberFormat("dd-mmm-yyyy");
     sh.getRange(2,12,bodyRows,1).setNumberFormat("hh:mm");
     sh.getRange(2,3,bodyRows,1).setNumberFormat("@");
     sh.getRange(2,5,bodyRows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B","C","D","Knockout","Final"],true).setAllowInvalid(false).build());
-    sh.getRange(2,16,bodyRows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
-    [100,250,180,130,90,190,100,90,220,220,130,110,230,80,230,90,100].forEach((w,i)=>sh.setColumnWidth(i+1,w));
+    sh.getRange(2,18,bodyRows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
+    [100,250,180,130,90,190,100,90,220,220,130,110,270,300,300,80,230,90,100].forEach((w,i)=>sh.setColumnWidth(i+1,w));
     pplApplyFixtureGroundValidations_(sh);
   }
   if(sheetName==="Results") {
@@ -697,42 +776,22 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
 }
 
 
-const PPL_CRICKET_GROUNDS = [
-  "Maa Sukhdevi Khel Stadium Bedla - A",
-  "Maa Sukhdevi Khel Stadium Bedla - B",
-  "Maharana Pratap Khelgaon Stadium - A",
-  "Maharana Pratap Khelgaon Stadium - B"
-];
-const PPL_VOLLEYBALL_GROUNDS = [
-  "Ground A - Mehro Ka Guda",
-  "Ground B - Mehro Ka Guda"
-];
-const PPL_SHOOTING_BALL_GROUNDS = ["Shootingball Ground Mehro ka Guda"];
-
 function pplApplyFixtureGroundValidations_(sh,startRow=2,rowCount=null) {
   const last=sh.getLastRow();
   const start=Math.max(2,startRow||2);
   const count=rowCount==null?Math.max(0,last-start+1):rowCount;
   if(!count) return;
+  const directory=pplGroundDirectory_();
   const sports=sh.getRange(start,4,count,1).getValues();
   for(let i=0;i<count;i++) {
     const sport=String(sports[i][0]||"").trim();
     const cell=sh.getRange(start+i,13);
-    let grounds=null;
-    if(sport==="Cricket") grounds=PPL_CRICKET_GROUNDS;
-    else if(sport==="Volleyball" || sport==="Volleyball-Girls") grounds=PPL_VOLLEYBALL_GROUNDS;
-    else if(sport==="Shooting Ball") grounds=PPL_SHOOTING_BALL_GROUNDS;
-
-    if(grounds) {
-      cell.setDataValidation(
-        SpreadsheetApp.newDataValidation()
-          .requireValueInList(grounds,true)
-          .setAllowInvalid(false)
-          .build()
-      );
-    } else {
-      cell.clearDataValidations();
-    }
+    const grounds=[...new Set([...directory.values()]
+      .filter(item=>item.sport===sport && item.englishName)
+      .map(item=>item.englishName))];
+    if(grounds.length) {
+      cell.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(grounds,true).setAllowInvalid(true).build());
+    } else cell.clearDataValidations();
   }
 }
 
@@ -752,7 +811,7 @@ function pplUpdateDashboardFormulas_() {
       '=COUNTIF('+teamSheet+'!I2:I1000,"Pending")',
       '=COUNTIF('+teamSheet+'!I2:I1000,"Rejected")',
       '=COUNTIF('+playerSheet+'!F2:F1000,"<>")',
-      '=COUNTIFS(Fixtures!D2:D1000,"'+sport+'",Fixtures!N2:N1000,FALSE)',
+      '=COUNTIFS(Fixtures!D2:D1000,"'+sport+'",Fixtures!P2:P1000,FALSE)',
       '=COUNTIF(Results!D2:D1000,"'+sport+'")'
     ]]);
   });
@@ -1440,7 +1499,7 @@ function pplSyncTournamentBracketsToFixtures_() {
     if(!existing) {
       appendRows.push([
         "ADD","",item.match_key,item.sport,item.group_name,item.round_name,item.round_order,item.match_number,
-        item.team_a,item.team_b,"","","",item.is_bye,item.next_match_key,item.next_slot,true
+        item.team_a,item.team_b,"","","","","",item.is_bye,item.next_match_key,item.next_slot,true
       ]);
       return;
     }
@@ -1467,8 +1526,8 @@ function pplSyncTournamentBracketsToFixtures_() {
     const oldGenerated=[
       String(row[3]||"").trim(),String(row[4]||"").trim(),String(row[5]||"").trim(),
       String(row[6]||"").trim(),String(row[7]||"").trim(),String(row[8]||"").trim(),
-      String(row[9]||"").trim(),String(row[13]===true||String(row[13]).toUpperCase()==="TRUE"),
-      String(row[14]||"").trim(),String(row[15]||"").trim()
+      String(row[9]||"").trim(),String(row[15]===true||String(row[15]).toUpperCase()==="TRUE"),
+      String(row[16]||"").trim(),String(row[17]||"").trim()
     ];
     const nextGenerated=[
       item.sport,item.group_name,item.round_name,String(item.round_order),String(item.match_number),
@@ -1481,9 +1540,9 @@ function pplSyncTournamentBracketsToFixtures_() {
       (changed || oldAction==="DELETE" ? "UPDATE" : oldAction);
     const updated=[
       action,id,item.match_key,item.sport,item.group_name,item.round_name,item.round_order,item.match_number,
-      teamA,teamB,row[10]||"",row[11]||"",row[12]||"",Boolean(item.is_bye),
+      teamA,teamB,row[10]||"",row[11]||"",row[12]||"",row[13]||"",row[14]||"",Boolean(item.is_bye),
       item.next_match_key,item.next_slot,
-      row[16]===false || String(row[16]).toUpperCase()==="FALSE" ? false : true
+      row[18]===false || String(row[18]).toUpperCase()==="FALSE" ? false : true
     ];
     fixtureSheet.getRange(existing.rowNumber,1,1,PPL_FIXTURE_HEADERS.length).setValues([updated]);
   });
@@ -1506,8 +1565,8 @@ function pplSyncTournamentBracketsToFixtures_() {
     fixtureSheet.getRange(start,1,appendRows.length,1).setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(["ADD","UPDATE","DELETE"],true).setAllowInvalid(false).build()
     );
-    fixtureSheet.getRange(start,14,appendRows.length,1).insertCheckboxes();
-    fixtureSheet.getRange(start,17,appendRows.length,1).insertCheckboxes();
+    fixtureSheet.getRange(start,16,appendRows.length,1).insertCheckboxes();
+    fixtureSheet.getRange(start,19,appendRows.length,1).insertCheckboxes();
     fixtureSheet.getRange(start,11,appendRows.length,1).setNumberFormat("dd-mmm-yyyy");
     fixtureSheet.getRange(start,12,appendRows.length,1).setNumberFormat("hh:mm");
     pplApplyFixtureGroundValidations_(fixtureSheet,start,appendRows.length);
