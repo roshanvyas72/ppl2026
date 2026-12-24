@@ -86,7 +86,14 @@ function pplEnsureGroundsSheet_() {
     .setBackground("#10253f").setFontColor("#ffffff").setFontWeight("bold").setWrap(true);
   [125,280,280,320,300,80].forEach((width,index)=>sh.setColumnWidth(index+1,width));
   const bodyRows=Math.max(1,sh.getMaxRows()-1);
-  sh.getRange(2,6,bodyRows,1).insertCheckboxes();
+  const activeRange=sh.getRange(2,6,bodyRows,1);
+  const activeValues=sh.getRange(2,1,bodyRows,6).getValues().map(row=>{
+    const hasGround=String(row[0]||"").trim() && String(row[1]||"").trim();
+    const value=row[5];
+    return [hasGround ? (value==="" || value===null ? true : value===true || String(value).toUpperCase()==="TRUE") : false];
+  });
+  activeRange.insertCheckboxes();
+  activeRange.setValues(activeValues);
   sh.getRange(2,4,bodyRows,2).setWrap(true);
 }
 
@@ -301,10 +308,11 @@ function setupPplManagementSheets() {
         ["24. After at least 4 Girls’ Volleyball teams are selected and their Sequence/BYE positions are complete, choose PPL Admin → Apply changes to portal to generate one knockout bracket: semi-finals and final for 4 teams, or quarter-finals, semi-finals and final for 5–8 teams. The Girls’ Volleyball Fixture Group is Knockout, not Group A/B."],
         ["25. Cricket and regular Volleyball use four independent knockout group brackets (A, B, C and D). The Group A winner plays the Group B winner in Semi-final 1; the Group C winner plays the Group D winner in Semi-final 2; the two semi-final winners meet in the Final. Shooting Ball remains one direct 16-team knockout. Girls’ Volleyball remains one direct knockout bracket with no groups."],
         ["26. Winners and BYE teams do NOT move automatically. After each match, organisers manually enter the qualified team name in the next-round Team A or Team B slot on Fixtures, then enter the result."],
-        ["27. Match Date, Match Time and Ground remain organiser-controlled. Enter these in Fixtures. The public Schedule shows a match after its date and ground are entered, grouped by date and then ground."],
-        ["28. Tournament dates are 1, 2 and 3 January 2027. Cricket ground dropdown: Maa Sukhdevi Khel Stadium Bedla - A, Maa Sukhdevi Khel Stadium Bedla - B, Maharana Pratap Khelgaon Stadium - A, Maharana Pratap Khelgaon Stadium - B. Regular Volleyball and Volleyball-Girls both use Ground A - Mehro Ka Guda and Ground B - Mehro Ka Guda. Shooting Ball ground: Shootingball Ground Mehro ka Guda."],
-        ["29. For any additional manual fixture, leave Match Key blank and the connector will generate a unique key. Use the exact key from Fixtures when entering its result."]
-        ,["29. For any additional manual fixture, leave Match Key blank and the connector will generate a unique key. Use the exact key from Fixtures when entering its result."]
+        ["27. Match Date, Match Time and Ground remain organiser-controlled. Set Action to UPDATE for an existing fixture, then enter its Match Date (K), Match Time (L) and Ground (M). Set Published (S) to TRUE when that match should appear on the public schedule. Schedule each match independently for Cricket, Volleyball and Shooting Ball."],
+        ["28. The Grounds tab is the master ground directory. It contains five Cricket grounds and the existing Volleyball/Shooting Ball grounds. Fill Location / Full Address (D) and Google Maps URL (E) there. Fixtures columns N and O are auto-filled from Grounds for the selected Ground (M). The public schedule displays the ground name in Hindi or English according to the portal language, its saved location and a map link when one is supplied."],
+        ["29. Cricket grounds: Maa Sukhdevi Khel Stadium Bedla; Maharana Pratap Khelgaon Stadium - A; Maharana Pratap Khelgaon Stadium - B; Royal Kheda Stadium; Royal Kheda Stadium - B. Hindi names are maintained in Grounds column C. Keep A and B location pins separate and enter only verified addresses/Google Maps URLs."],
+        ["30. Before changing match dates/times/grounds, use Refresh from portal. After editing, use Apply changes to portal. Refresh again only after pending changes have been applied; it replaces the Fixtures data with the current database records."],
+        ["31. For any additional manual fixture, leave Match Key blank and the connector will generate a unique key. Use the exact key from Fixtures when entering its result."]
       ];
       sh.getRange(1,1,rows.length,1).setValues(rows);
       sh.setColumnWidth(1,1050);
@@ -324,7 +332,7 @@ function setupPplManagementSheets() {
       sh.setRowHeight(1,34);
       const widths=spec.name.endsWith("Teams")?[100,250,140,210,130,220,160,190,110,120,170,100,200]
         :spec.name.endsWith("Players")?[100,260,260,220,130,220,220,170,150,170]
-        :spec.name==="Fixtures"?[100,250,180,130,90,190,100,90,220,220,130,110,230,80,230,90,100]
+        :spec.name==="Fixtures"?[100,250,180,130,90,190,100,90,220,220,130,110,270,300,300,80,230,90,100]
         :spec.name==="Results"?[100,250,180,130,90,190,220,110,220,110,220,280,190,180,100]
         :spec.name==="Announcements"?[100,260,260,500,100,190]:[];
       widths.forEach((w,i)=>sh.setColumnWidth(i+1,w));
@@ -336,11 +344,11 @@ function setupPplManagementSheets() {
       }
       if(spec.name.endsWith("Players")) sh.getRange(2,2,999,2).setNumberFormat("@");
       if(spec.name==="Fixtures") {
-        sh.getRange("N2:N1000").insertCheckboxes();
-        sh.getRange("Q2:Q1000").insertCheckboxes();
+        sh.getRange("P2:P1000").insertCheckboxes();
+        sh.getRange("S2:S1000").insertCheckboxes();
         sh.getRange("K2:K1000").setNumberFormat("dd-mmm-yyyy");
         sh.getRange("L2:L1000").setNumberFormat("hh:mm");
-        sh.getRange("P2:P1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
+        sh.getRange("R2:R1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B"],true).setAllowInvalid(false).build());
         sh.getRange("E2:E1000").setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(["A","B","C","D","Knockout","Final"],true).setAllowInvalid(false).build());
         sh.getRange("C2:C1000").setNumberFormat("@");
       }
@@ -352,6 +360,8 @@ function setupPplManagementSheets() {
       if(spec.name==="Announcements") sh.getRange("E2:E1000").insertCheckboxes();
     }
   });
+  pplEnsureGroundsSheet_();
+  pplApplyFixtureGroundValidations_(ss.getSheetByName("Fixtures"));
   ss.setActiveSheet(ss.getSheetByName("Dashboard"));
   ui.alert("Workbook tabs are ready. Next choose PPL Admin → Connect organiser account.");
 }
