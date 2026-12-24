@@ -564,8 +564,8 @@ const LANGUAGE_TEXT = {
     adminPlayerDeleteSuccess:"खिलाड़ी हटा दिया गया।", adminMobileError:"वैध भारतीय मोबाइल नंबर दर्ज करें।", adminPlayerMobileError:"मोबाइल नंबर 10 से 15 अंकों का होना चाहिए।",
     matchDay:"टूर्नामेंट कार्यक्रम", fixturesTitle:"मैच समय-सारणी", fixturesIntro:"मैचों को तारीख और ग्राउंड के अनुसार देखें। प्रत्येक मैच का समय और राउंड यहाँ दिखेगा; जहाँ लागू हो, समूह भी दिखेगा।", fixturesFallback:"मैचों की समय-सारणी जल्द प्रकाशित की जाएगी।",
     fixtureDateLabel:"टूर्नामेंट की तारीखें", fixtureDateValue:"1–3 जनवरी 2027", fixtureDateNote:"चारों प्रतियोगिता श्रेणियों के मैच इन्हीं तारीखों के दौरान होंगे।",
-    groundsLabel:"ग्राउंड", matchesLabel:"अनुमानित मैच",
-    cricketGroundsInfo:"Maa Sukhdevi Khel Stadium Bedla - A|Maa Sukhdevi Khel Stadium Bedla - B|Maharana Pratap Khelgaon Stadium - A|Maharana Pratap Khelgaon Stadium - B", cricketMatchesInfo:"49 मैच (50 टीमें)",
+    groundsLabel:"ग्राउंड", groundLocationLabel:"स्थान", openGroundMap:"मानचित्र खोलें", matchesLabel:"अनुमानित मैच",
+    cricketGroundsInfo:"माँ सुखदेवी खेल स्टेडियम, बेदला|महाराणा प्रताप खेलगाँव स्टेडियम - A|महाराणा प्रताप खेलगाँव स्टेडियम - B|रॉयल खेड़ा स्टेडियम|रॉयल खेड़ा स्टेडियम - B", cricketMatchesInfo:"49 मैच (50 टीमें)",
     volleyballGroundsInfo:"Ground A - Mehro Ka Guda|Ground B - Mehro Ka Guda", volleyballMatchesInfo:"34 मैच (35 टीमें)", volleyballGirlsMatchesInfo:"4 टीमों का नॉकआउट • 3 मैच" ,
     shootingGroundsInfo:"Shootingball Ground Mehro ka Guda", shootingMatchesInfo:"15 मैच (16 टीमें)",
     bracketTitle:"टूर्नामेंट ब्रैकेट", bracketPending:"ब्रैकेट अभी प्रकाशित नहीं हुआ है। आयोजक संबंधित Tournament Setup टैब में टीमों का क्रम और BYE पोज़िशन तय करके Apply changes to portal करें।", girlsBracketPending:"बालिका वॉलीबॉल का नॉकआउट ड्रॉ टीमों की पुष्टि और मैच शेड्यूल तैयार होने के बाद यहाँ प्रकाशित किया जाएगा।",
@@ -923,8 +923,8 @@ slotLabel:"स्लॉट",
     adminPlayerDeleteSuccess:"Player removed.", adminMobileError:"Enter a valid Indian mobile number.", adminPlayerMobileError:"Mobile number must contain 10 to 15 digits.",
     matchDay:"TOURNAMENT SCHEDULE", fixturesTitle:"Match Schedule", fixturesIntro:"Browse matches by date and ground, with their times and rounds; groups are shown where applicable.", fixturesFallback:"The match schedule will be published here.",
     fixtureDateLabel:"Tournament dates", fixtureDateValue:"1–3 January 2027", fixtureDateNote:"Matches across all four competition categories will be held during these dates.",
-    groundsLabel:"Grounds", matchesLabel:"Planned matches",
-    cricketGroundsInfo:"Maa Sukhdevi Khel Stadium Bedla - A|Maa Sukhdevi Khel Stadium Bedla - B|Maharana Pratap Khelgaon Stadium - A|Maharana Pratap Khelgaon Stadium - B", cricketMatchesInfo:"49 matches (50 teams)",
+    groundsLabel:"Grounds", groundLocationLabel:"Location", openGroundMap:"Open map", matchesLabel:"Planned matches",
+    cricketGroundsInfo:"Maa Sukhdevi Khel Stadium Bedla|Maharana Pratap Khelgaon Stadium - A|Maharana Pratap Khelgaon Stadium - B|Royal Kheda Stadium|Royal Kheda Stadium - B", cricketMatchesInfo:"49 matches (50 teams)",
     volleyballGroundsInfo:"Ground A - Mehro Ka Guda|Ground B - Mehro Ka Guda", volleyballMatchesInfo:"34 matches (35 teams)", volleyballGirlsMatchesInfo:"4-team knockout • 3 matches",
     shootingGroundsInfo:"Shootingball Ground Mehro ka Guda", shootingMatchesInfo:"15 matches (16 teams)",
     bracketTitle:"Tournament bracket", bracketPending:"The bracket has not been published yet. Organisers should set team order and BYE positions in the relevant Tournament Setup tab, then choose Apply changes to portal.", girlsBracketPending:"The Girls’ Volleyball knockout draw will be published here once team entries are confirmed and the match schedule is finalised.",
@@ -1072,7 +1072,8 @@ slotLabel:"Slot",
   }
 };
 
-let currentLanguage = "hi";
+const DEFAULT_LANGUAGE = "hi";
+let currentLanguage = DEFAULT_LANGUAGE;
 
 function t(key, values = {}) {
   let value = LANGUAGE_TEXT[currentLanguage]?.[key] ?? LANGUAGE_TEXT.en[key] ?? key;
@@ -2537,7 +2538,7 @@ async function loadPublicData() {
 
   const fixturesPromise = supabaseClient
     .from("ppl_fixtures")
-    .select("sport,group_name,round_name,round_order,match_number,match_key,team_a,team_b,match_date,match_time,venue,published,is_bye,next_match_key,next_slot")
+    .select("sport,group_name,round_name,round_order,match_number,match_key,team_a,team_b,match_date,match_time,venue,venue_location,venue_maps_url,published,is_bye,next_match_key,next_slot")
     .eq("published", true)
     .order("match_date");
 
@@ -3148,27 +3149,38 @@ function renderPublicFixturesResults() {
   $("#fixtureList").innerHTML = sortedDateGroups.length ? sortedDateGroups.map(([key,group]) =>
     '<section class="schedule-date-group"><h2>' +
     escapeHtml(key === "undated" ? t("dateToBeAnnounced") : formatScheduleDate(group.date)) + '</h2>' +
-    [...group.grounds.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(([ground,matches]) =>
-      '<section class="schedule-ground-group"><h3>🏟 ' +
-      escapeHtml(ground === t("groundToBeAnnounced") ? ground : directoryText(ground)) + '</h3>' +
-      '<div class="schedule-match-list">' + matches.sort((a,b) =>
-        String(a.match_time || "99:99").localeCompare(String(b.match_time || "99:99")) ||
-        Number(a.match_number || 0) - Number(b.match_number || 0)
-      ).map(item => {
-        const time = formatScheduleTime(item.match_time);
-        const groupLabel = item.group_name && !(activeFixtureSport === "Volleyball-Girls" && item.group_name === "Knockout")
-          ? displayBracketGroup(item.group_name) : "";
-        const round = displayScheduleRound(item.round_name || t("match"));
-        const matchCode = bracketMatchDisplayTitle(item);
-        const roundLabel = matchCode ? round + " · " + matchCode : round;
-        return '<article class="schedule-match-card"><div class="schedule-match-meta"><strong>' +
-          escapeHtml(displaySport(item.sport)) + (groupLabel ? " · " + escapeHtml(groupLabel) : "") +
-          '</strong><span>' + escapeHtml(roundLabel) + '</span></div><p>' +
-          escapeHtml(displayBracketParticipant(item.team_a)) + ' <b>' + escapeHtml(t("vs")) + '</b> ' +
-          escapeHtml(displayBracketParticipant(item.team_b)) + '</p>' +
-          (time ? '<small>' + escapeHtml(time) + '</small>' : '') + '</article>';
-      }).join("") + '</div></section>'
-    ).join("") + '</section>'
+    [...group.grounds.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(([ground,matches]) => {
+      const groundRecord=matches.find(item=>String(item.venue_location||"").trim() || String(item.venue_maps_url||"").trim()) || {};
+      const groundLocation=String(groundRecord.venue_location||"").trim();
+      const mapsUrl=String(groundRecord.venue_maps_url||"").trim();
+      const safeMapsUrl=/^https:\/\/[^\s]+$/i.test(mapsUrl) ? mapsUrl : "";
+      const locationMarkup=(groundLocation || safeMapsUrl)
+        ? '<p class="schedule-ground-location"><span>' + escapeHtml(t("groundLocationLabel")) + ':</span>' +
+          (groundLocation ? ' ' + escapeHtml(groundLocation) : '') +
+          (safeMapsUrl ? ' · <a href="' + escapeHtml(safeMapsUrl) + '" target="_blank" rel="noopener noreferrer">' +
+            escapeHtml(t("openGroundMap")) + '</a>' : '') + '</p>'
+        : '';
+      return '<section class="schedule-ground-group"><h3>🏟 ' +
+        escapeHtml(ground === t("groundToBeAnnounced") ? ground : displayGround(ground)) + '</h3>' +
+        locationMarkup +
+        '<div class="schedule-match-list">' + matches.sort((a,b) =>
+          String(a.match_time || "99:99").localeCompare(String(b.match_time || "99:99")) ||
+          Number(a.match_number || 0) - Number(b.match_number || 0)
+        ).map(item => {
+          const time = formatScheduleTime(item.match_time);
+          const groupLabel = item.group_name && !(activeFixtureSport === "Volleyball-Girls" && item.group_name === "Knockout")
+            ? displayBracketGroup(item.group_name) : "";
+          const round = displayScheduleRound(item.round_name || t("match"));
+          const matchCode = bracketMatchDisplayTitle(item);
+          const roundLabel = matchCode ? round + " · " + matchCode : round;
+          return '<article class="schedule-match-card"><div class="schedule-match-meta"><strong>' +
+            escapeHtml(displaySport(item.sport)) + (groupLabel ? " · " + escapeHtml(groupLabel) : "") +
+            '</strong><span>' + escapeHtml(roundLabel) + '</span></div><p>' +
+            escapeHtml(displayBracketParticipant(item.team_a)) + ' <b>' + escapeHtml(t("vs")) + '</b> ' +
+            escapeHtml(displayBracketParticipant(item.team_b)) + '</p>' +
+            (time ? '<small>' + escapeHtml(time) + '</small>' : '') + '</article>';
+        }).join("") + '</div></section>';
+    }).join("") + '</section>'
   ).join("") : '<p class="muted">' + escapeHtml(t("schedulePending")) + '</p>';
 
   $("#fixtureBracket").innerHTML = renderSportBracket(activeFixtureSport);
@@ -3360,6 +3372,23 @@ function directoryTextForLanguage(value, language = currentLanguage, translation
 
 function directoryText(value) {
   return directoryTextForLanguage(value,currentLanguage);
+}
+
+const GROUND_DISPLAY_NAMES = {
+  "Maa Sukhdevi Khel Stadium Bedla":{hi:"माँ सुखदेवी खेल स्टेडियम, बेदला",en:"Maa Sukhdevi Khel Stadium Bedla"},
+  "Maharana Pratap Khelgaon Stadium - A":{hi:"महाराणा प्रताप खेलगाँव स्टेडियम - A",en:"Maharana Pratap Khelgaon Stadium - A"},
+  "Maharana Pratap Khelgaon Stadium - B":{hi:"महाराणा प्रताप खेलगाँव स्टेडियम - B",en:"Maharana Pratap Khelgaon Stadium - B"},
+  "Royal Kheda Stadium":{hi:"रॉयल खेड़ा स्टेडियम",en:"Royal Kheda Stadium"},
+  "Royal Kheda Stadium - B":{hi:"रॉयल खेड़ा स्टेडियम - B",en:"Royal Kheda Stadium - B"},
+  "Ground A - Mehro Ka Guda":{hi:"ग्राउंड A - मेहरों का गुड़ा",en:"Ground A - Mehro Ka Guda"},
+  "Ground B - Mehro Ka Guda":{hi:"ग्राउंड B - मेहरों का गुड़ा",en:"Ground B - Mehro Ka Guda"},
+  "Shootingball Ground Mehro ka Guda":{hi:"शूटिंगबॉल ग्राउंड मेहरों का गुड़ा",en:"Shootingball Ground Mehro ka Guda"}
+};
+
+function displayGround(value) {
+  const raw=String(value||"").trim();
+  const names=GROUND_DISPLAY_NAMES[raw];
+  return names ? names[currentLanguage] : directoryText(raw);
 }
 
 function scheduleText(value) {
