@@ -54,9 +54,9 @@ const PPL_DEFAULT_GROUNDS = [
   ["Cricket","Maharana Pratap Khelgaon Stadium - B","महाराणा प्रताप खेलगाँव स्टेडियम - B","","https://maps.app.goo.gl/uDWYvdnjtRLbwNki9",true],
   ["Cricket","Royal Kheda Stadium","रॉयल खेड़ा स्टेडियम","","https://maps.app.goo.gl/Tkeg6F1yg4iiVwgD7",true],
   ["Cricket","Royal Kheda Stadium - B","रॉयल खेड़ा स्टेडियम - B","","https://maps.app.goo.gl/DgqXVTbZLtThJ1Kg7",true],
-  ["Volleyball","Ground A - Mehro Ka Guda","ग्राउंड A - मेहरों का गुड़ा","","",true],
-  ["Volleyball","Ground B - Mehro Ka Guda","ग्राउंड B - मेहरों का गुड़ा","","",true],
-  ["Shooting Ball","Shootingball Ground Mehro ka Guda","शूटिंगबॉल ग्राउंड मेहरों का गुड़ा","","",true]
+  ["Volleyball","Ground A - Mehro Ka Guda","ग्राउंड A - मेहरों का गुड़ा","","https://maps.app.goo.gl/hy8y1paXHbm2f4jt6",true],
+  ["Volleyball","Ground B - Mehro Ka Guda","ग्राउंड B - मेहरों का गुड़ा","","https://maps.app.goo.gl/hy8y1paXHbm2f4jt6",true],
+  ["Shooting Ball","Shootingball Ground Mehro ka Guda","शूटिंगबॉल ग्राउंड मेहरों का गुड़ा","","https://maps.app.goo.gl/qE6Uxras5R5YBw7e6",true]
 ];
 
 function pplEnsureGroundsSheet_() {
