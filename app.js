@@ -2592,6 +2592,36 @@ function displayBracketGroup(group) {
   return currentLanguage === "hi" ? "अन्य मैच" : "Other matches";
 }
 
+function shootingBallRoundOf16ScheduleNumber(item) {
+  if (!item || item.sport !== "Shooting Ball" ||
+      !/^round of 16$/i.test(String(item.round_name || ""))) return 0;
+
+  const fixtures = publicFixtures
+    .filter(candidate => candidate.sport === "Shooting Ball" &&
+      /^round of 16$/i.test(String(candidate.round_name || "")) &&
+      !candidate.is_bye)
+    .slice()
+    .sort((a,b) => {
+      const dateA = String(a.match_date || "9999-99-99").trim().slice(0,10);
+      const dateB = String(b.match_date || "9999-99-99").trim().slice(0,10);
+      const dateOrder = dateA.localeCompare(dateB);
+      if (dateOrder) return dateOrder;
+
+      const timeA = formatScheduleTime(a.match_time) || "99:99";
+      const timeB = formatScheduleTime(b.match_time) || "99:99";
+      const timeOrder = timeA.localeCompare(timeB);
+      if (timeOrder) return timeOrder;
+
+      return Number(a.match_number || 0) - Number(b.match_number || 0) ||
+        String(a.match_key || "").localeCompare(String(b.match_key || ""));
+    });
+
+  const index = fixtures.findIndex(candidate =>
+    candidate === item || (item.match_key && candidate.match_key === item.match_key)
+  );
+  return index >= 0 ? index + 1 : 0;
+}
+
 function bracketMatchDisplayTitle(item) {
   if (!item) return "";
   const round = String(item.round_name || "").trim().toLowerCase();
@@ -2606,8 +2636,10 @@ function bracketMatchDisplayTitle(item) {
     }
     return number ? "SF" + number : "SF";
   }
-  return number
-    ? (currentLanguage === "hi" ? "मैच " + number : "Match " + number)
+  const scheduleNumber = shootingBallRoundOf16ScheduleNumber(item);
+  const displayNumber = scheduleNumber || number;
+  return displayNumber
+    ? (currentLanguage === "hi" ? "मैच " + displayNumber : "Match " + displayNumber)
     : (currentLanguage === "hi" ? "मैच" : "Match");
 }
 
@@ -2633,10 +2665,11 @@ function findBracketSourceFixture(fallbackKey, fixtureByKey = new Map()) {
 
   const normalize = (value) => String(value || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
   const target = normalize(key);
-  const matches = [];
+  const fixtures = [...fixtureByKey.values()];
 
-  fixtureByKey.forEach((fixture) => {
-    const aliases = [fixture.match_key, bracketMatchDisplayTitle(fixture)];
+  // Prefer stable stored match keys / original fixture numbers before display aliases.
+  const stableMatches = fixtures.filter(fixture => {
+    const aliases = [fixture.match_key];
     const round = String(fixture.round_name || "").trim().toLowerCase();
     const number = Number(fixture.match_number || 0);
 
@@ -2648,12 +2681,15 @@ function findBracketSourceFixture(fallbackKey, fixtureByKey = new Map()) {
         aliases.push("Match " + number, "M" + number, "मैच " + number);
       }
     }
-
-    if (aliases.some(alias => normalize(alias) === target)) matches.push(fixture);
+    return aliases.some(alias => normalize(alias) === target);
   });
+  if (stableMatches.length === 1) return stableMatches[0];
+  if (stableMatches.length > 1) return null;
 
-  // Do not guess when a short display reference could point to more than one fixture.
-  return matches.length === 1 ? matches[0] : null;
+  const displayMatches = fixtures.filter(fixture =>
+    normalize(bracketMatchDisplayTitle(fixture)) === target
+  );
+  return displayMatches.length === 1 ? displayMatches[0] : null;
 }
 
 function bracketWinnerDisplayText(source, fallbackKey = "") {
