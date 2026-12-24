@@ -49,6 +49,38 @@ Girls' Volleyball bracket generation is deferred until at least four teams have 
 4. Use PPL Admin → Connect organiser account if the organiser session is not already connected.
 5. Use PPL Admin → Refresh from portal. The current connector ensures the Girls' data/setup tabs and writes all four sport rows (including Girls' Volleyball) to Dashboard, with totals recalculated.
 
+## Match scheduling and grounds
+
+The **Fixtures** tab is the match-by-match schedule for Cricket, Volleyball and Shooting Ball. The bracket setup tabs control team seeding and BYE positions; they do not decide when or where a match is played.
+
+To set the schedule to your preference:
+
+1. Choose **PPL Admin → Refresh from portal** first so the Fixtures tab has the latest match rows.
+2. In **Fixtures**, filter the Sport column (D) to Cricket, Volleyball or Shooting Ball. Use the Group, Round and Match No columns to find the exact match.
+3. For each match you want to schedule, set Action (A) to **UPDATE**, then enter the date in Match Date (K), start time in Match Time (L), and select the venue in Ground (M). You can assign different matches to different grounds and time slots.
+4. Set Published (S) to TRUE to display that match in the public Match Schedule. Keep it FALSE while the schedule is still being prepared.
+5. Choose **PPL Admin → Apply changes to portal**. The website groups the published schedule by date and ground.
+
+Do this separately for Cricket, Volleyball and Shooting Ball. You can schedule in any order and choose any match/date/time/ground combination; no automatic timetable is imposed. Do not change Match Key, Next Match Key, Winner Slot, BYE or generated bracket team fields when only scheduling a match.
+
+**Important:** use Apply changes before Refresh from portal. Refresh replaces the Fixtures sheet with the live database data and will discard unapplied spreadsheet edits.
+
+## Ground directory and locations
+
+The **Grounds** tab is the master list of venues. It is created automatically when the connector is refreshed and contains these five Cricket grounds:
+
+| Ground (English) | Ground name shown in Hindi |
+|---|---|
+| Maa Sukhdevi Khel Stadium Bedla | माँ सुखदेवी खेल स्टेडियम, बेदला |
+| Maharana Pratap Khelgaon Stadium - A | महाराणा प्रताप खेलगाँव स्टेडियम - A |
+| Maharana Pratap Khelgaon Stadium - B | महाराणा प्रताप खेलगाँव स्टेडियम - B |
+| Royal Kheda Stadium | रॉयल खेड़ा स्टेडियम |
+| Royal Kheda Stadium - B | रॉयल खेड़ा स्टेडियम - B |
+
+In Grounds, fill **Location / Full Address** (column D) and **Google Maps URL** (column E) for each ground. To obtain the map URL, open the exact ground in Google Maps and use Share → Copy link. Keep A and B as separate entries; do not reuse a location pin unless it is the correct ground. The location fields are intentionally blank until an organiser enters the verified address/pin.
+
+On Fixtures, choose the ground in column M. Ground Location and Google Maps URL (columns N–O) are populated from the Grounds master. When a location or map URL is changed in Grounds, the connector detects those changes for scheduled matches using that venue and sends them on the next **Apply changes to portal**. The public Match Schedule shows the Hindi or English ground name according to the selected portal language, plus the saved location and a Google Maps link when supplied.
+
 ## Apply changes
 
 - Teams and Players: select UPDATE or DELETE in the Action column for an existing row.
