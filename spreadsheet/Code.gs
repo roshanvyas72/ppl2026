@@ -49,11 +49,11 @@ const PPL_FIXTURE_HEADERS = [
 ];
 const PPL_GROUNDS_HEADERS = ["Sport","Ground Name (English)","Ground Name (Hindi)","Location / Full Address","Google Maps URL","Active"];
 const PPL_DEFAULT_GROUNDS = [
-  ["Cricket","Maa Sukhdevi Khel Stadium Bedla","माँ सुखदेवी खेल स्टेडियम, बेदला","","",true],
-  ["Cricket","Maharana Pratap Khelgaon Stadium - A","महाराणा प्रताप खेलगाँव स्टेडियम - A","","",true],
-  ["Cricket","Maharana Pratap Khelgaon Stadium - B","महाराणा प्रताप खेलगाँव स्टेडियम - B","","",true],
-  ["Cricket","Royal Kheda Stadium","रॉयल खेड़ा स्टेडियम","","",true],
-  ["Cricket","Royal Kheda Stadium - B","रॉयल खेड़ा स्टेडियम - B","","",true],
+  ["Cricket","Maa Sukhdevi Khel Stadium Bedla","माँ सुखदेवी खेल स्टेडियम, बेदला","","https://maps.app.goo.gl/oKxSf12eJeD7vL7bA",true],
+  ["Cricket","Maharana Pratap Khelgaon Stadium - A","महाराणा प्रताप खेलगाँव स्टेडियम - A","","https://maps.app.goo.gl/y28w4JFezBBiFuBm6",true],
+  ["Cricket","Maharana Pratap Khelgaon Stadium - B","महाराणा प्रताप खेलगाँव स्टेडियम - B","","https://maps.app.goo.gl/uDWYvdnjtRLbwNki9",true],
+  ["Cricket","Royal Kheda Stadium","रॉयल खेड़ा स्टेडियम","","https://maps.app.goo.gl/Tkeg6F1yg4iiVwgD7",true],
+  ["Cricket","Royal Kheda Stadium - B","रॉयल खेड़ा स्टेडियम - B","","https://maps.app.goo.gl/DgqXVTbZLtThJ1Kg7",true],
   ["Volleyball","Ground A - Mehro Ka Guda","ग्राउंड A - मेहरों का गुड़ा","","",true],
   ["Volleyball","Ground B - Mehro Ka Guda","ग्राउंड B - मेहरों का गुड़ा","","",true],
   ["Shooting Ball","Shootingball Ground Mehro ka Guda","शूटिंगबॉल ग्राउंड मेहरों का गुड़ा","","",true]
@@ -73,12 +73,27 @@ function pplEnsureGroundsSheet_() {
     }
   }
   sh.setFrozenRows(1);
-  const existing=new Set(pplRows_(sh).map(row=>
-    String(row[0]||"").trim()+"::"+String(row[1]||"").trim().toLowerCase()
-  ));
-  const missing=PPL_DEFAULT_GROUNDS.filter(row=>
-    !existing.has(String(row[0]).trim()+"::"+String(row[1]).trim().toLowerCase())
-  );
+  const existingRows=pplRows_(sh);
+  const existing=new Map();
+  existingRows.forEach((row,index)=>{
+    const key=String(row[0]||"").trim()+"::"+String(row[1]||"").trim().toLowerCase();
+    if(key!=="::") existing.set(key,{rowNumber:index+2,row});
+  });
+  const missing=[];
+  PPL_DEFAULT_GROUNDS.forEach(defaultRow=>{
+    const key=String(defaultRow[0]).trim()+"::"+String(defaultRow[1]).trim().toLowerCase();
+    const current=existing.get(key);
+    if(!current) {
+      missing.push(defaultRow);
+      return;
+    }
+    // Backfill organiser-provided defaults only into blank cells. Preserve
+    // any custom address, Maps URL, Hindi spelling or Active setting.
+    if(!String(current.row[2]||"").trim() && defaultRow[2])
+      sh.getRange(current.rowNumber,3).setValue(defaultRow[2]);
+    if(!String(current.row[4]||"").trim() && defaultRow[4])
+      sh.getRange(current.rowNumber,5).setValue(defaultRow[4]);
+  });
   if(missing.length) {
     sh.getRange(Math.max(2,sh.getLastRow()+1),1,missing.length,PPL_GROUNDS_HEADERS.length).setValues(missing);
   }
