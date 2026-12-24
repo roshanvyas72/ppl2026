@@ -501,7 +501,7 @@ function applyPplChanges() {
   });
 
   const groundDirectory=pplGroundDirectory_();
-  pplRows_(SpreadsheetApp.getActive().getSheetByName("Fixtures")).forEach(row=>{
+  pplRows_(SpreadsheetApp.getActive().getSheetByName("Fixtures")).forEach((row,index)=>{
     let action=String(row[0]||"").trim().toUpperCase();
     const id=String(row[1]||"").trim();
     const sport=String(row[3]||"").trim();
@@ -518,7 +518,7 @@ function applyPplChanges() {
     if(!["ADD","UPDATE","DELETE"].includes(action)) throw new Error("Invalid Fixture Action.");
     if(action!=="ADD"&&!id) throw new Error("Fixture ID required.");
     fixtureChanges.push({
-      id:id||null,action:action,match_key:matchKey,sport:sport,
+      id:id||null,action:action,match_key:matchKey,sport:sport,sheet_row:index+2,
       group_name:String(row[4]||"").trim(),round_name:String(row[5]||"").trim(),
       round_order:row[6]===""?null:Number(row[6]),match_number:row[7]===""?null:Number(row[7]),
       team_a:String(row[8]||"").trim(),team_b:String(row[9]||"").trim(),
@@ -528,6 +528,21 @@ function applyPplChanges() {
       next_match_key:String(row[16]||"").trim(),next_slot:String(row[17]||"").trim(),
       published:row[18]===true||String(row[18]).toUpperCase()==="TRUE"
     });
+  });
+
+  const seenFixtureKeys=new Map();
+  fixtureChanges.forEach(change=>{
+    if(change.action==="DELETE" || !change.match_key) return;
+    const key=String(change.sport||"").trim().toLowerCase()+"::"+String(change.match_key||"").trim().toLowerCase();
+    const prior=seenFixtureKeys.get(key);
+    if(prior) {
+      throw new Error(
+        "Duplicate fixture key in Fixtures sheet: "+change.sport+" / "+change.match_key+
+        ". Check rows "+prior+" and "+change.sheet_row+
+        ". Keep only one ADD/UPDATE row for this match, then Apply changes again."
+      );
+    }
+    seenFixtureKeys.set(key,change.sheet_row);
   });
   pplRows_(SpreadsheetApp.getActive().getSheetByName("Results")).forEach(row=>{
     const action=String(row[0]||"").trim().toUpperCase(); if(!action) return;
