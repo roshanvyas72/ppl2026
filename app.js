@@ -1931,7 +1931,6 @@ async function restoreAdminSession(session, openAdminPanel = true) {
   // Avoid duplicate organiser checks when Supabase emits INITIAL_SESSION
   // while getSession() is also completing during page startup.
   if (isAdmin && currentSession?.user?.id === session.user?.id) {
-    applyLanguage("en");
     if (openAdminPanel) setView("admin");
     return true;
   }
@@ -1945,8 +1944,7 @@ async function restoreAdminSession(session, openAdminPanel = true) {
   try {
     const authorised = await adminSessionRestorePromise;
     if (authorised) {
-      applyLanguage("en");
-      if (openAdminPanel) setView("admin");
+        if (openAdminPanel) setView("admin");
     }
     return authorised;
   } finally {
