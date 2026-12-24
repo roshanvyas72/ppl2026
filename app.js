@@ -2592,13 +2592,22 @@ function displayBracketGroup(group) {
   return currentLanguage === "hi" ? "अन्य मैच" : "Other matches";
 }
 
-function shootingBallRoundOf16ScheduleNumber(item) {
-  if (!item || item.sport !== "Shooting Ball" ||
-      !/^round of 16$/i.test(String(item.round_name || ""))) return 0;
+function shootingBallScheduledRoundNumber(item) {
+  if (!item || item.sport !== "Shooting Ball") return 0;
+
+  const round = String(item.round_name || "").trim().toLowerCase();
+  const roundPattern = /^round of 16$/.test(round)
+    ? /^round of 16$/i
+    : /quarter/.test(round)
+      ? /quarter/i
+      : /semi/.test(round)
+        ? /semi/i
+        : null;
+  if (!roundPattern) return 0;
 
   const fixtures = publicFixtures
     .filter(candidate => candidate.sport === "Shooting Ball" &&
-      /^round of 16$/i.test(String(candidate.round_name || "")) &&
+      roundPattern.test(String(candidate.round_name || "")) &&
       !candidate.is_bye)
     .slice()
     .sort((a,b) => {
@@ -2629,14 +2638,20 @@ function bracketMatchDisplayTitle(item) {
   if (round === "final") return "";
   if (round === "group final") return "GF";
   if (round.includes("pre-quarter")) return number ? "PQF" + number : "PQF";
-  if (round.includes("quarter")) return number ? "QF" + number : "QF";
+  if (round.includes("quarter")) {
+    const scheduleNumber = shootingBallScheduledRoundNumber(item);
+    const displayNumber = scheduleNumber || number;
+    return displayNumber ? "QF" + displayNumber : "QF";
+  }
   if (round.includes("semi")) {
     if (round.includes("group")) {
       return currentLanguage === "hi" ? "फाइनलिस्ट" : "Finalist";
     }
-    return number ? "SF" + number : "SF";
+    const scheduleNumber = shootingBallScheduledRoundNumber(item);
+    const displayNumber = scheduleNumber || number;
+    return displayNumber ? "SF" + displayNumber : "SF";
   }
-  const scheduleNumber = shootingBallRoundOf16ScheduleNumber(item);
+  const scheduleNumber = shootingBallScheduledRoundNumber(item);
   const displayNumber = scheduleNumber || number;
   return displayNumber
     ? (currentLanguage === "hi" ? "मैच " + displayNumber : "Match " + displayNumber)
