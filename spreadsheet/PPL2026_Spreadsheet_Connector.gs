@@ -136,7 +136,7 @@ function pplGroundInfo_(venue) {
 
 const PPL_RESULT_HEADERS = [
   "Action","Result ID","Match Key (do not edit)","Sport","Group","Round","Team A","Score A","Team B",
-  "Score B","Winner","Result Text","Match Date","Ground","Published"
+  "Score B","Winner","Result Text","Match Date","Ground","Published","Match Time"
 ];
 const PPL_TOURNAMENT_SETUP_SHEETS = {
   "Cricket": "Tournament Setup (Cricket)",
@@ -328,7 +328,8 @@ function setupPplManagementSheets() {
         ["28. The Grounds tab is the master ground directory. It contains five Cricket grounds and the existing Volleyball/Shooting Ball grounds. Fill Location / Full Address (D) and Google Maps URL (E) there. Fixtures columns N and O are auto-filled from Grounds for the selected Ground (M). The public schedule displays the ground name in Hindi or English according to the portal language, its saved location and a map link when one is supplied."],
         ["29. Cricket grounds: Maa Sukhdevi Khel Stadium Bedla; Maharana Pratap Khelgaon Stadium - A; Maharana Pratap Khelgaon Stadium - B; Royal Kheda Stadium; Royal Kheda Stadium - B. Hindi names are maintained in Grounds column C. Keep A and B location pins separate and enter only verified addresses/Google Maps URLs."],
         ["30. Before changing match dates/times/grounds, use Refresh from portal. After editing, use Apply changes to portal. Refresh again only after pending changes have been applied; it replaces the Fixtures data with the current database records."],
-        ["31. For any additional manual fixture, leave Match Key blank and the connector will generate a unique key. Use the exact key from Fixtures when entering its result."]
+        ["31. For any additional manual fixture, leave Match Key blank and the connector will generate a unique key. Use the exact key from Fixtures when entering its result."],
+        ["32. The Results tab is prefilled from every non-BYE fixture. Enter Score A (H) and Score B (J), choose the Winner (K), and add Result Text (L) if needed. Action automatically becomes ADD for a new result or UPDATE for an existing result when you edit result fields. Set Published (O) to TRUE only when the result is ready for public display, then choose PPL Admin → Apply changes to portal. Match Key (C), teams and match details are linked to Fixtures; do not change the Match Key."]
       ];
       sh.getRange(1,1,rows.length,1).setValues(rows);
       sh.setColumnWidth(1,1050);
@@ -371,6 +372,7 @@ function setupPplManagementSheets() {
       if(spec.name==="Results") {
         sh.getRange("O2:O1000").insertCheckboxes();
         sh.getRange("M2:M1000").setNumberFormat("dd-mmm-yyyy");
+        sh.getRange("P2:P1000").setNumberFormat("hh:mm");
         sh.getRange("C2:C1000").setNumberFormat("@");
       }
       if(spec.name==="Announcements") sh.getRange("E2:E1000").insertCheckboxes();
@@ -410,6 +412,94 @@ function connectPplAdminFromDialog(email, password) {
   return "Connected successfully. You can close this window and choose PPL Admin → Refresh from portal.";
 }
 
+function pplBuildResultRows_(fixtures,results) {
+  const fixtureList=(fixtures||[]).filter(item =>
+    item && !item.is_bye && String(item.match_key||"").trim()
+  );
+  const resultsList=results||[];
+  const resultByKey=new Map(resultsList
+    .filter(item=>String(item.match_key||"").trim())
+    .map(item=>[String(item.match_key).trim(),item]));
+  const fixtureKeys=new Set(fixtureList.map(item=>String(item.match_key).trim()));
+
+  const toRow=(fixture,result=null)=> {
+    const matchDate=result?.match_date || fixture?.match_date || "";
+    return [
+      "",
+      result?.id ? String(result.id) : "",
+      String(fixture?.match_key || result?.match_key || ""),
+      fixture?.sport || result?.sport || "",
+      fixture?.group_name || result?.group_name || "",
+      fixture?.round_name || result?.round_name || "",
+      fixture?.team_a || result?.team_a || "",
+      result?.score_a ?? "",
+      fixture?.team_b || result?.team_b || "",
+      result?.score_b ?? "",
+      result?.winner_team || "",
+      result?.result_text || "",
+      matchDate ? new Date(matchDate) : "",
+      fixture?.venue || result?.venue || "",
+      Boolean(result?.published),
+      fixture?.match_time || result?.match_time || ""
+    ];
+  };
+
+  const rows=fixtureList.map(fixture =>
+    toRow(fixture,resultByKey.get(String(fixture.match_key).trim()) || null)
+  );
+
+  // Preserve older/manual result records that are not linked to a current fixture.
+  resultsList.filter(result =>
+    !String(result.match_key||"").trim() ||
+    !fixtureKeys.has(String(result.match_key).trim())
+  ).forEach(result=>rows.push(toRow(null,result)));
+
+  const sortDate=value=>{
+    if(!value) return Number.POSITIVE_INFINITY;
+    const parsed=value instanceof Date ? value.getTime() : new Date(value).getTime();
+    return Number.isFinite(parsed) ? parsed : Number.POSITIVE_INFINITY;
+  };
+  rows.sort((a,b)=>{
+    const dateOrder=sortDate(a[12])-sortDate(b[12]);
+    if(dateOrder) return dateOrder;
+    const timeA=String(a[15]||"99:99").slice(0,5);
+    const timeB=String(b[15]||"99:99").slice(0,5);
+    return timeA.localeCompare(timeB) ||
+      String(a[3]||"").localeCompare(String(b[3]||"")) ||
+      String(a[5]||"").localeCompare(String(b[5]||""));
+  });
+  return rows;
+}
+
+function pplApplyResultWinnerValidations_(sh,startRow=2,rowCount=null) {
+  if(!sh) return;
+  const last=sh.getLastRow();
+  const start=Math.max(2,startRow||2);
+  const count=rowCount==null?Math.max(0,last-start+1):rowCount;
+  if(!count) return;
+  const participants=sh.getRange(start,7,count,5).getValues();
+  for(let i=0;i<count;i++) {
+    const teamA=String(participants[i][0]||"").trim();
+    const teamB=String(participants[i][2]||"").trim();
+    const cell=sh.getRange(start+i,11);
+    const isPlaceholder=value=>/^Winner of /i.test(value);
+    const choices=[teamA,teamB].filter((value,index,array)=>
+      value && !isPlaceholder(value) && array.indexOf(value)===index
+    );
+    if(choices.length===2) {
+      cell.setDataValidation(
+        SpreadsheetApp.newDataValidation()
+          .requireValueInList(choices,true)
+          .setAllowInvalid(false)
+          .setHelpText("Choose the winner from Team A or Team B.")
+          .build()
+      );
+    } else {
+      cell.clearDataValidations();
+    }
+  }
+}
+
 function refreshPplData() {
   setupPplSheetsIfMissing_();
   const data=pplRpc_("ppl_admin_sheet_export",{});
@@ -439,11 +529,8 @@ function refreshPplData() {
     x.team_a||"",x.team_b||"",x.match_date?new Date(x.match_date):"",x.match_time||"",x.venue||"",
     x.venue_location||"",x.venue_maps_url||"",Boolean(x.is_bye),x.next_match_key||"",x.next_slot||"",Boolean(x.published)
   ]),true);
-  pplReplaceData_("Results",PPL_RESULT_HEADERS,results.map(x=>[
-    "",String(x.id),x.match_key||"",x.sport,x.group_name||"",x.round_name||"",x.team_a||"",x.score_a||"",
-    x.team_b||"",x.score_b||"",x.winner_team||"",x.result_text||"",
-    x.match_date?new Date(x.match_date):"",x.venue||"",Boolean(x.published)
-  ]),true);
+  const resultRows=pplBuildResultRows_(fixtures,results);
+  pplReplaceData_("Results",PPL_RESULT_HEADERS,resultRows,true);
   pplReplaceData_("Announcements",PPL_ANNOUNCEMENT_HEADERS,announcements.map(x=>[
     "",String(x.id),x.title,x.body,Boolean(x.published),x.created_at?new Date(x.created_at):""
   ]),true);
@@ -545,17 +632,33 @@ function applyPplChanges() {
     }
     seenFixtureKeys.set(key,change.sheet_row);
   });
-  pplRows_(SpreadsheetApp.getActive().getSheetByName("Results")).forEach(row=>{
+  pplRows_(SpreadsheetApp.getActive().getSheetByName("Results")).forEach((row,resultIndex)=>{
     const action=String(row[0]||"").trim().toUpperCase(); if(!action) return;
     const id=String(row[1]||"").trim();
     if(!["ADD","UPDATE","DELETE"].includes(action)) throw new Error("Invalid Result Action.");
     if(action!=="ADD"&&!id) throw new Error("Result ID required.");
+
+    const matchKey=String(row[2]||"").trim();
+    const sport=String(row[3]||"").trim();
+    const teamA=String(row[6]||"").trim();
+    const teamB=String(row[8]||"").trim();
+    const winner=String(row[10]||"").trim();
+    const published=row[14]===true||String(row[14]).toUpperCase()==="TRUE";
+    if(action!=="DELETE") {
+      if(!matchKey) throw new Error("Results row "+(resultIndex+2)+" is not linked to a Fixture. Refresh from portal and use a fixture row.");
+      if(winner && winner!==teamA && winner!==teamB) {
+        throw new Error("Winner must be exactly Team A or Team B for match "+matchKey+".");
+      }
+      if(published && !winner) {
+        throw new Error("Select the Winner before publishing result for match "+matchKey+".");
+      }
+    }
     resultChanges.push({
-      id:id||null,action:action,match_key:String(row[2]||"").trim(),sport:String(row[3]||"").trim(),
-      team_a:String(row[6]||"").trim(),score_a:String(row[7]||"").trim(),
-      team_b:String(row[8]||"").trim(),score_b:String(row[9]||"").trim(),
-      winner_team:String(row[10]||"").trim(),result_text:String(row[11]||"").trim(),
-      match_date:pplDateValue_(row[12]),published:row[14]===true||String(row[14]).toUpperCase()==="TRUE"
+      id:id||null,action:action,match_key:matchKey,sport:sport,
+      team_a:teamA,score_a:String(row[7]||"").trim(),
+      team_b:teamB,score_b:String(row[9]||"").trim(),
+      winner_team:winner,result_text:String(row[11]||"").trim(),
+      match_date:pplDateValue_(row[12]),published:published
     });
   });
   pplRows_(SpreadsheetApp.getActive().getSheetByName("Announcements")).forEach(row=>{
@@ -811,8 +914,10 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
   if(sheetName==="Results") {
     sh.getRange(2,15,bodyRows,1).insertCheckboxes();
     sh.getRange(2,13,bodyRows,1).setNumberFormat("dd-mmm-yyyy");
+    sh.getRange(2,16,bodyRows,1).setNumberFormat("hh:mm");
     sh.getRange(2,3,bodyRows,1).setNumberFormat("@");
-    [100,250,180,130,90,190,220,110,220,110,220,280,190,180,100].forEach((w,i)=>sh.setColumnWidth(i+1,w));
+    [100,250,180,130,90,190,220,110,220,110,220,280,190,180,100,110].forEach((w,i)=>sh.setColumnWidth(i+1,w));
+    pplApplyResultWinnerValidations_(sh);
   }
 }
 
@@ -886,6 +991,19 @@ function onEdit(e) {
   const lastRow=e.range.getLastRow();
   const firstColumn=e.range.getColumn();
   const lastColumn=e.range.getLastColumn();
+
+  if(sheetName==="Results" && lastRow>=2 &&
+     ((firstColumn<=13 && lastColumn>=8) || (firstColumn<=15 && lastColumn>=15))) {
+    // Mark a result ADD/UPDATE automatically when a score, winner, result text,
+    // match date or Published status is edited.
+    for(let row=firstRow;row<=lastRow;row++) {
+      const actionCell=sh.getRange(row,1);
+      if(String(actionCell.getValue()||"").trim()) continue;
+      const resultId=String(sh.getRange(row,2).getValue()||"").trim();
+      actionCell.setValue(resultId ? "UPDATE" : "ADD");
+    }
+    return;
+  }
 
   if(sheetName==="Fixtures" && firstColumn<=4 && lastColumn>=4 && lastRow>=2) {
     // Changing Sport refreshes that row's Ground dropdown and removes an old
