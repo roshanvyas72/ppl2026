@@ -4,7 +4,7 @@ The PPL 2026 workbook template is supplied as a separate XLSX download. Convert 
 
 ## Required Supabase migration
 
-Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Supabase SQL Editor first. After the other PPL migrations, also run `supabase/migrations/20261129_spreadsheet_captain_details.sql` to include captain father's name in admin spreadsheet exports and updates. Run `supabase/migrations/20261209_add_volleyball_girls_category.sql` to enable the separate fee-free Girls’ Volleyball category in registration, admin updates and spreadsheet imports. Also run `supabase/migrations/20261209_allow_volleyball_girls_fixtures_results.sql` so fixture and result records accept this category. Run `supabase/migrations/20261220141143_support_four_tournament_groups.sql` to allow Cricket and Volleyball groups A–D plus Knockout and Final stages. All four later migrations have already been applied to the current PPL Supabase project.
+Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Supabase SQL Editor first. After the other PPL migrations, also run `supabase/migrations/20261129_spreadsheet_captain_details.sql` to include captain father's name in admin spreadsheet exports and updates. Run `supabase/migrations/20261209_add_volleyball_girls_category.sql` to enable the separate fee-free Girls’ Volleyball category in registration, admin updates and spreadsheet imports. Also run `supabase/migrations/20261209_allow_volleyball_girls_fixtures_results.sql` so fixture and result records accept this category. Run `supabase/migrations/20261220141143_support_four_tournament_groups.sql` to allow Cricket and Volleyball groups A–D plus Knockout and Final stages. All listed migrations have already been applied to the current PPL Supabase project. Run `supabase/migrations/20261224103000_fixture_ground_locations.sql` on a fresh setup to add venue addresses and map links to fixture exports/updates.
 
 ## Workbook tabs
 
@@ -12,7 +12,8 @@ Run `supabase/migrations/20261128_management_transparency_spreadsheet.sql` in Su
 - Volleyball Teams / Volleyball Players
 - Shooting Ball Teams / Shooting Ball Players
 - Volleyball Girls Teams / Volleyball Girls Players (separate, free-entry category)
-- Fixtures
+- Fixtures (match-by-match date, start time, ground and publication)
+- Grounds (venue names in Hindi/English, address and Google Maps link)
 - Results
 - Announcements
 - Captains (auto-generated unique captain contacts across all sports)
@@ -44,7 +45,7 @@ Girls' Volleyball bracket generation is deferred until at least four teams have 
 ## Connect and sync
 
 1. Open Extensions → Apps Script in the Google Sheet.
-2. Back up the existing `Code.gs` if you need a copy, then replace the **entire contents** of `Code.gs` with the latest `PPL2026_Spreadsheet_Connector.gs`. Do not append the new connector to the old script; constants such as `PPL_SPORTS` must be updated together.
+2. Back up the existing `Code.gs` if you need a copy, then replace the **entire contents** of `Code.gs` with the ready-to-paste [`Code.gs`](Code.gs) in this folder. It is kept identical to `PPL2026_Spreadsheet_Connector.gs`; do not append it to the old script.
 3. Save and reload the spreadsheet.
 4. Use PPL Admin → Connect organiser account if the organiser session is not already connected.
 5. Use PPL Admin → Refresh from portal. The current connector ensures the Girls' data/setup tabs and writes all four sport rows (including Girls' Volleyball) to Dashboard, with totals recalculated.
