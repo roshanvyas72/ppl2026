@@ -2624,6 +2624,38 @@ function bracketMatchHeadingHtml(item) {
     '</div>';
 }
 
+function findBracketSourceFixture(fallbackKey, fixtureByKey = new Map()) {
+  const key = String(fallbackKey || "").trim();
+  if (!key || !(fixtureByKey instanceof Map)) return null;
+
+  const direct = fixtureByKey.get(key);
+  if (direct) return direct;
+
+  const normalize = (value) => String(value || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+  const target = normalize(key);
+  const matches = [];
+
+  fixtureByKey.forEach((fixture) => {
+    const aliases = [fixture.match_key, bracketMatchDisplayTitle(fixture)];
+    const round = String(fixture.round_name || "").trim().toLowerCase();
+    const number = Number(fixture.match_number || 0);
+
+    if (number > 0) {
+      if (round.includes("pre-quarter")) aliases.push("PQF" + number);
+      else if (round.includes("quarter")) aliases.push("QF" + number);
+      else if (round.includes("semi")) aliases.push("SF" + number);
+      else if (!/^final$/.test(round)) {
+        aliases.push("Match " + number, "M" + number, "मैच " + number);
+      }
+    }
+
+    if (aliases.some(alias => normalize(alias) === target)) matches.push(fixture);
+  });
+
+  // Do not guess when a short display reference could point to more than one fixture.
+  return matches.length === 1 ? matches[0] : null;
+}
+
 function bracketWinnerDisplayText(source, fallbackKey = "") {
   if (source && ["A","B","C","D"].includes(source.group_name) &&
       (/group final/i.test(String(source.round_name || "")) ||
@@ -2631,27 +2663,44 @@ function bracketWinnerDisplayText(source, fallbackKey = "") {
     return displayBracketGroup(source.group_name) +
       (currentLanguage === "hi" ? " विजेता" : " Winner");
   }
-  const title = bracketMatchDisplayTitle(source) ||
-    (fallbackKey.match(/M(\\d+)/i)?.[1] ? "Match " + Number(fallbackKey.match(/M(\\d+)/i)[1]) : "");
+
+  const fallback = String(fallbackKey || "").trim();
+  const matchNumber = fallback.match(/(?:^|[^a-z])match[\s_-]*(\d+)\b/i) ||
+    fallback.match(/(?:^|[^a-z])m[\s_-]*(\d+)\b/i);
+  const roundNumber = fallback.match(/(?:^|[^a-z])(pqf|qf|sf)[\s_-]*(\d+)\b/i);
+  const fallbackTitle = roundNumber
+    ? roundNumber[1].toUpperCase() + Number(roundNumber[2])
+    : matchNumber
+      ? (currentLanguage === "hi" ? "मैच " : "Match ") + Number(matchNumber[1])
+      : (/^final$/i.test(fallback) ? "" : fallback);
+
+  const title = bracketMatchDisplayTitle(source) || fallbackTitle;
   if (!title) return currentLanguage === "hi" ? "विजेता" : "Winner";
   return currentLanguage === "hi" ? title + " का विजेता" : "Winner of " + title;
 }
 
-function displayBracketParticipant(value, fixtureByKey = new Map()) {
+function displayBracketParticipant(value, fixtureByKey = new Map(), resultByKey = new Map()) {
   const raw = String(value || "").trim();
   if (/^Winner of /i.test(raw)) {
     const key = raw.replace(/^Winner of /i, "");
-    const source = fixtureByKey.get(key);
+    const source = findBracketSourceFixture(key, fixtureByKey);
+
+    // Once the feeder match has a published result, show the actual advancing team.
+    const result = source?.match_key && resultByKey instanceof Map
+      ? resultByKey.get(source.match_key)
+      : null;
+    const winningTeam = String(result?.winner_team || "").trim();
+    if (winningTeam) return directoryText(winningTeam);
+
     // A BYE is an automatic advance: show its team in the next-round slot.
     if (source?.is_bye) {
       const byeTeam = String(source.team_a || source.team_b || "").trim();
       if (byeTeam) return directoryText(byeTeam);
     }
-    return bracketWinnerDisplayText(source,key);
+    return bracketWinnerDisplayText(source, key);
   }
   return directoryText(raw || t("toBeAnnounced"));
 }
-
 function formatScheduleDate(value) {
   if (!value) return t("dateToBeAnnounced");
   const date = new Date(value);
@@ -2735,15 +2784,15 @@ function renderSportBracket(sport) {
     const result = resultByKey.get(item.match_key);
     const winner = String(result?.winner_team || "").trim();
     if (item.is_bye) {
-      const advancing = displayBracketParticipant(item.team_a || item.team_b, fixtureByKey);
+      const advancing = displayBracketParticipant(item.team_a || item.team_b, fixtureByKey, resultByKey);
       return '<article class="bracket-match-card bye" data-match-key="' + escapeHtml(item.match_key || "") +
         '" data-next-match-key="' + escapeHtml(item.next_match_key || "") +
         '" data-next-slot="' + escapeHtml(item.next_slot || "") + '"><div class="bracket-team-slot bye-team"><span>' +
         escapeHtml(advancing) + '</span><b>BYE</b></div></article>';
     }
 
-    const teamA = displayBracketParticipant(item.team_a, fixtureByKey);
-    const teamB = displayBracketParticipant(item.team_b, fixtureByKey);
+    const teamA = displayBracketParticipant(item.team_a, fixtureByKey, resultByKey);
+    const teamB = displayBracketParticipant(item.team_b, fixtureByKey, resultByKey);
     const scoreA = String(result?.score_a || "");
     const scoreB = String(result?.score_b || "");
     const winnerA = winner && winner === String(item.team_a || "").trim();
@@ -3126,6 +3175,12 @@ function renderPublicFixturesResults() {
   const scheduled = publicFixtures.filter(item =>
     item.sport === activeFixtureSport && !item.is_bye && item.match_date && String(item.venue || "").trim()
   );
+  const scheduleFixtureByKey = new Map(publicFixtures
+    .filter(item => item.sport === activeFixtureSport && item.match_key)
+    .map(item => [item.match_key,item]));
+  const scheduleResultByKey = new Map(publicResults
+    .filter(item => item.sport === activeFixtureSport && item.match_key)
+    .map(item => [item.match_key,item]));
   const dateGroups = new Map();
   scheduled.forEach(item => {
     const date = item.match_date ? new Date(item.match_date) : null;
@@ -3174,8 +3229,8 @@ function renderPublicFixturesResults() {
           return '<article class="schedule-match-card"><div class="schedule-match-meta"><strong>' +
             escapeHtml(displaySport(item.sport)) + (groupLabel ? " · " + escapeHtml(groupLabel) : "") +
             '</strong><span>' + escapeHtml(roundLabel) + '</span></div><p>' +
-            escapeHtml(displayBracketParticipant(item.team_a)) + ' <b>' + escapeHtml(t("vs")) + '</b> ' +
-            escapeHtml(displayBracketParticipant(item.team_b)) + '</p>' +
+            escapeHtml(displayBracketParticipant(item.team_a, scheduleFixtureByKey, scheduleResultByKey)) + ' <b>' + escapeHtml(t("vs")) + '</b> ' +
+            escapeHtml(displayBracketParticipant(item.team_b, scheduleFixtureByKey, scheduleResultByKey)) + '</p>' +
             (time ? '<small>' + escapeHtml(time) + '</small>' : '') + '</article>';
         }).join("") + '</div></section>';
     }).join("") + '</section>'
@@ -3188,14 +3243,17 @@ function renderPublicFixturesResults() {
     .filter(item => item.sport === activeResultSport && item.match_key)
     .map(item => [item.match_key,item]));
   const selectedResults = publicResults.filter(item => item.sport === activeResultSport);
+  const resultByKey = new Map(selectedResults
+    .filter(item => item.match_key)
+    .map(item => [item.match_key,item]));
   $("#resultList").innerHTML = selectedResults.length
     ? '<div class="schedule-match-list">' + selectedResults.map(item => {
         const fixture = item.match_key ? resultFixtures.get(item.match_key) : null;
         const teamAValue = item.team_a || fixture?.team_a || t("teamA");
         const teamBValue = item.team_b || fixture?.team_b || t("teamB");
         const dateValue = item.match_date || fixture?.match_date;
-        const teamA = displayBracketParticipant(teamAValue, resultFixtures);
-        const teamB = displayBracketParticipant(teamBValue, resultFixtures);
+        const teamA = displayBracketParticipant(teamAValue, resultFixtures, resultByKey);
+        const teamB = displayBracketParticipant(teamBValue, resultFixtures, resultByKey);
         const scoreA = String(item.score_a || "");
         const scoreB = String(item.score_b || "");
         const winner = String(item.winner_team || "").trim();
