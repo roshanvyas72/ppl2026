@@ -64,7 +64,7 @@ To set the schedule to your preference:
 
 Do this separately for Cricket, Volleyball and Shooting Ball. You can schedule in any order and choose any match/date/time/ground combination; no automatic timetable is imposed.
 
-**Important:** do not use Refresh from portal to save spreadsheet additions. Refresh is a download from Supabase, not an upload. The updated connector blocks Refresh when it detects unapplied Action rows or an unlinked draft fixture, so it will warn you instead of silently deleting those edits. Apply changes first; to intentionally discard drafts, clear the relevant row/action before refreshing.
+**Important:** do not use Refresh from portal to save spreadsheet additions. Refresh is a download from Supabase, not an upload. The updated connector blocks Refresh when it detects unapplied Action rows or an unlinked draft fixture, so it will warn you instead of silently deleting those edits. Apply changes first; to intentionally discard drafts, clear the relevant row/action before refreshing. When the Fixtures tab is refreshed, the connector also clears any existing basic filter and unhides rows before loading the portal snapshot, so old filter settings cannot hide newly synced fixtures.
 
 ## Ground directory and locations
 
