@@ -58,13 +58,13 @@ To set the schedule to your preference:
 
 1. Choose **PPL Admin → Refresh from portal** first so the Fixtures tab has the latest match rows.
 2. In **Fixtures**, filter the Sport column (D) to Cricket, Volleyball or Shooting Ball. Use the Group, Round and Match No columns to find the exact match.
-3. For each match you want to schedule, set Action (A) to **UPDATE**, then enter the date in Match Date (K), start time in Match Time (L), and select the venue in Ground (M). You can assign different matches to different grounds and time slots.
-4. Set Published (S) to TRUE to display that match in the public Match Schedule. Keep it FALSE while the schedule is still being prepared.
-5. Choose **PPL Admin → Apply changes to portal**. The website groups the published schedule by date and ground.
+3. To **add a completely new/manual fixture**, insert a new row in Fixtures and enter its Sport, Round, teams and any schedule details. The current Apps Script automatically sets Action (A) to **ADD** for a new row. For an existing fixture, editing a fixture field automatically sets Action (A) to **UPDATE**. Check that Action displays the expected value before applying.
+4. Enter Match Date (K), Match Time (L) and select the sport-specific Ground (M). Set Published (S) to TRUE only when the match should appear publicly. Do not change Match Key (C), Fixture ID (B), Next Match Key (Q), Winner Slot (R), BYE (P) or generated bracket team fields when only scheduling a match.
+5. Choose **PPL Admin → Apply changes to portal**. This saves the marked fixture rows to Supabase; after a successful save, the script refreshes the sheet from the portal automatically.
 
-Do this separately for Cricket, Volleyball and Shooting Ball. You can schedule in any order and choose any match/date/time/ground combination; no automatic timetable is imposed. Do not change Match Key, Next Match Key, Winner Slot, BYE or generated bracket team fields when only scheduling a match.
+Do this separately for Cricket, Volleyball and Shooting Ball. You can schedule in any order and choose any match/date/time/ground combination; no automatic timetable is imposed.
 
-**Important:** use Apply changes before Refresh from portal. Refresh replaces the Fixtures sheet with the live database data and will discard unapplied spreadsheet edits.
+**Important:** do not use Refresh from portal to save spreadsheet additions. Refresh is a download from Supabase, not an upload. The updated connector blocks Refresh when it detects unapplied Action rows or an unlinked draft fixture, so it will warn you instead of silently deleting those edits. Apply changes first; to intentionally discard drafts, clear the relevant row/action before refreshing.
 
 ## Ground directory and locations
 
@@ -85,11 +85,11 @@ On Fixtures, choose the ground in column M. Ground Location and Google Maps URL 
 ## Apply changes
 
 - Teams and Players: select UPDATE or DELETE in the Action column for an existing row.
-- Fixtures, Results and Announcements: select ADD, UPDATE or DELETE.
+- Fixtures: new rows are automatically marked ADD when you enter fixture details; edited existing rows are automatically marked UPDATE. Confirm the Action column before applying. Results and Announcements use ADD, UPDATE or DELETE.
 - For fixtures, results and announcements, set Published to TRUE to make the row visible on the public website.
-- Choose PPL Admin → Apply changes to portal. The script confirms before applying permanent deletions and then refreshes the workbook from Supabase.
+- Choose PPL Admin → Apply changes to portal. The script confirms before applying permanent deletions and then refreshes the workbook from Supabase. A normal Refresh is blocked while unapplied edits are present.
 
-Changes are written to the same Supabase tables read by the public portal. Do not refresh before applying pending edits, because refresh replaces local sheet contents with the current database state.
+Changes are written to the same Supabase tables read by the public portal. Refresh from portal is download-only. If there are pending spreadsheet actions or an unlinked fixture draft, the connector stops and lists them; run Apply changes to portal first. After a successful apply, the connector performs the refresh automatically.
 
 The Captains tab groups entries by mobile number across all four competition categories. Use its WhatsApp Copy Text cell when preparing the single captains group. The tab is generated on refresh and is not edited manually.
 
