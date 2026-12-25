@@ -500,7 +500,58 @@ function pplApplyResultWinnerValidations_(sh,startRow=2,rowCount=null) {
   }
 }
 
-function refreshPplData() {
+function pplGetPendingSpreadsheetChanges_() {
+  const ss=SpreadsheetApp.getActive();
+  const sheetNames=[
+    ...PPL_SPORTS.flatMap(sport=>[PPL_TEAM_SHEETS[sport],PPL_PLAYER_SHEETS[sport]]),
+    "Fixtures","Results","Announcements"
+  ];
+  const pending=[];
+  sheetNames.forEach(sheetName=>{
+    const sh=ss.getSheetByName(sheetName);
+    if(!sh || sh.getLastRow()<2) return;
+    pplRows_(sh).forEach((row,index)=>{
+      const action=String(row[0]||"").trim().toUpperCase();
+      if(action) {
+        pending.push({sheet:sheetName,row:index+2,action});
+        return;
+      }
+      if(sheetName==="Fixtures") {
+        const id=String(row[1]||"").trim();
+        const hasFixtureData=row.slice(2,19).some(value=>
+          value!=="" && value!==null && value!==false
+        );
+        if(!id && hasFixtureData) {
+          pending.push({sheet:sheetName,row:index+2,action:"UNAPPLIED DRAFT"});
+        }
+      }
+    });
+  });
+  return pending;
+}
+
+function pplPendingChangesMessage_(pending) {
+  const counts=new Map();
+  pending.forEach(item=>counts.set(item.sheet,(counts.get(item.sheet)||0)+1));
+  const summary=[...counts.entries()].map(([name,count])=>name+": "+count+" row(s)");
+  const examples=pending.slice(0,8).map(item=>
+    item.sheet+" row "+item.row+" ("+item.action+")"
+  );
+  return "Refresh was cancelled to protect spreadsheet edits.\n\n"+
+    "Unapplied changes found:\n"+summary.join("\n")+
+    "\n\n"+(pending.length>8?"Examples: "+examples.join("; ")+"\n\n":"")+
+    "First choose PPL Admin → Apply changes to portal. After the portal confirms the changes, Refresh will run automatically. "+
+    "To intentionally discard a draft, clear its row/action before refreshing.";
+}
+
+function refreshPplData(allowPendingChanges=false) {
+  if(!allowPendingChanges) {
+    const pending=pplGetPendingSpreadsheetChanges_();
+    if(pending.length) {
+      SpreadsheetApp.getUi().alert(pplPendingChangesMessage_(pending));
+      return false;
+    }
+  }
   setupPplSheetsIfMissing_();
   const data=pplRpc_("ppl_admin_sheet_export",{});
   const entryData=pplRpc_("ppl_admin_entry_register_export",{});
@@ -695,7 +746,7 @@ function applyPplChanges() {
     p_team_changes:teamChanges,p_player_changes:playerChanges,p_fixture_changes:fixtureChanges,
     p_result_changes:resultChanges,p_announcement_changes:announcementChanges
   });
-  refreshPplData();
+  refreshPplData(true);
   ui.alert("Changes applied to the live portal.\nTeams: "+Number(result.teams_changed||0)+
     "\nPlayers: "+Number(result.players_changed||0)+"\nFixtures: "+Number(result.fixtures_changed||0)+
     "\nResults: "+Number(result.results_changed||0)+"\nAnnouncements: "+Number(result.announcements_changed||0)+bracketNote);
@@ -1009,8 +1060,6 @@ function onEdit(e) {
 
   if(sheetName==="Results" && lastRow>=2 &&
      ((firstColumn<=13 && lastColumn>=8) || (firstColumn<=15 && lastColumn>=15))) {
-    // Mark a result ADD/UPDATE automatically when a score, winner, result text,
-    // match date or Published status is edited.
     for(let row=firstRow;row<=lastRow;row++) {
       const actionCell=sh.getRange(row,1);
       if(String(actionCell.getValue()||"").trim()) continue;
@@ -1020,15 +1069,32 @@ function onEdit(e) {
     return;
   }
 
-  if(sheetName==="Fixtures" && firstColumn<=4 && lastColumn>=4 && lastRow>=2) {
-    // Changing Sport refreshes that row's Ground dropdown and removes an old
-    // selection only when it is not valid for the newly selected sport.
-    pplApplyFixtureGroundValidations_(sh,firstRow,lastRow-firstRow+1,true);
+  if(sheetName==="Fixtures" && lastRow>=2) {
+    const sportWasEdited=firstColumn<=4 && lastColumn>=4;
+    const fixtureFieldsWereEdited=
+      (firstColumn<=13 && lastColumn>=4) ||
+      (firstColumn<=19 && lastColumn>=16);
+
+    if(fixtureFieldsWereEdited) {
+      for(let row=firstRow;row<=lastRow;row++) {
+        const actionCell=sh.getRange(row,1);
+        if(String(actionCell.getValue()||"").trim()) continue;
+        const rowValues=sh.getRange(row,2,1,18).getValues()[0];
+        const fixtureId=String(rowValues[0]||"").trim();
+        const hasFixtureData=rowValues.slice(1).some(value=>
+          value!=="" && value!==null && value!==false
+        );
+        if(hasFixtureData) actionCell.setValue(fixtureId ? "UPDATE" : "ADD");
+      }
+    }
+
+    if(sportWasEdited) {
+      pplApplyFixtureGroundValidations_(sh,firstRow,lastRow-firstRow+1,true);
+    }
     return;
   }
 
   if(sheetName==="Grounds" && lastRow>=2 && firstColumn<=6 && lastColumn>=1) {
-    // Keep fixture dropdowns synchronised when organiser edits the ground master.
     const fixtures=SpreadsheetApp.getActive().getSheetByName("Fixtures");
     if(fixtures) pplApplyFixtureGroundValidations_(fixtures);
   }
