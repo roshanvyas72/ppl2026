@@ -923,7 +923,11 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
 
 
 function pplNormalizeGroundSport_(value) {
-  return String(value||"").trim().toLowerCase().replace(/[\\s_-]+/g,"");
+  return String(value||"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+
+function pplNormalizeGroundName_(value) {
+  return String(value||"").trim().toLowerCase().replace(/\s+/g," ");
 }
 
 function pplGroundChoicesForSport_(sport,directory=null) {
@@ -939,15 +943,15 @@ function pplGroundChoicesForSport_(sport,directory=null) {
 function pplApplyFixtureGroundValidations_(sh,startRow=2,rowCount=null,clearInvalid=false) {
   if(!sh) return;
   const last=sh.getLastRow();
-  const start=Math.max(2,startRow||2);
-  const count=rowCount==null?Math.max(0,last-start+1):rowCount;
+  const startRowNumber=Math.max(2,startRow||2);
+  const count=rowCount==null?Math.max(0,last-startRowNumber+1):rowCount;
   if(!count) return;
 
   const directory=pplGroundDirectory_();
-  const sports=sh.getRange(start,4,count,1).getValues();
+  const sports=sh.getRange(startRowNumber,4,count,1).getValues();
   for(let i=0;i<count;i++) {
     const sport=String(sports[i][0]||"").trim();
-    const cell=sh.getRange(start+i,13);
+    const cell=sh.getRange(startRowNumber+i,13);
     const grounds=pplGroundChoicesForSport_(sport,directory);
     if(grounds.length) {
       cell.setDataValidation(
@@ -957,9 +961,21 @@ function pplApplyFixtureGroundValidations_(sh,startRow=2,rowCount=null,clearInva
           .setHelpText("Select a ground registered for " + sport + " only.")
           .build()
       );
-      if(clearInvalid) {
-        const selected=String(cell.getValue()||"").trim().toLowerCase();
-        if(selected && !grounds.some(name=>name.toLowerCase()===selected)) cell.clearContent();
+
+      const current=String(cell.getValue()||"").trim();
+      if(current) {
+        const exact=grounds.find(name=>name===current);
+        if(!exact) {
+          const equivalent=grounds.find(name=>
+            pplNormalizeGroundName_(name)===pplNormalizeGroundName_(current)
+          );
+          if(equivalent) {
+            // Repair minor case/spacing differences to the canonical Grounds entry.
+            cell.setValue(equivalent);
+          } else if(clearInvalid) {
+            cell.clearContent();
+          }
+        }
       }
     } else {
       cell.clearDataValidations();
@@ -967,7 +983,6 @@ function pplApplyFixtureGroundValidations_(sh,startRow=2,rowCount=null,clearInva
     }
   }
 }
-
 function pplRefreshFixtureGroundDropdowns() {
   const ss=SpreadsheetApp.getActive();
   const fixtures=ss.getSheetByName("Fixtures");
@@ -976,7 +991,7 @@ function pplRefreshFixtureGroundDropdowns() {
     return;
   }
   pplEnsureGroundsSheet_();
-  pplApplyFixtureGroundValidations_(fixtures);
+  pplApplyFixtureGroundValidations_(fixtures,2,null,true);
   SpreadsheetApp.flush();
   SpreadsheetApp.getUi().alert(
     "Ground dropdowns refreshed. Each Fixtures row now offers only grounds assigned to its Sport."
