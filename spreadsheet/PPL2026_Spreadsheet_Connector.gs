@@ -935,6 +935,14 @@ function pplReplaceReportData_(sheetName,headers,rows,widths) {
 
 function pplReplaceData_(sheetName, headers, rows, allowAdd) {
   const sh = SpreadsheetApp.getActive().getSheetByName(sheetName);
+  // A previously filtered or manually hidden Fixtures tab can make newly
+  // downloaded portal records appear to be missing. Reset its display state
+  // before replacing the full server snapshot.
+  if(sheetName==="Fixtures") {
+    const existingFilter=sh.getFilter();
+    if(existingFilter) existingFilter.remove();
+    sh.showRows(1,sh.getMaxRows());
+  }
   sh.clearContents();
   sh.getRange(2,1,Math.max(1,sh.getMaxRows()-1),Math.max(headers.length,sh.getLastColumn())).clearDataValidations();
   sh.getRange(1,1,1,headers.length).setValues([headers]);
@@ -952,6 +960,7 @@ function pplReplaceData_(sheetName, headers, rows, allowAdd) {
     );
   }
   if(sheetName==="Fixtures") {
+    if(rows.length) sh.getRange(1,1,rows.length+1,headers.length).createFilter();
     sh.getRange(2,16,bodyRows,1).insertCheckboxes();
     sh.getRange(2,19,bodyRows,1).insertCheckboxes();
     sh.getRange(2,11,bodyRows,1).setNumberFormat("dd-mmm-yyyy");
