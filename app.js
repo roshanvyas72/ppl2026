@@ -9834,7 +9834,10 @@ async function downloadAdminGroundSchedulePdf(scope, language, dateFilter = "") 
     const fileName = "PPL-2026-" + sportPart + "-Ground-wise-Schedule" + datePart + "-" +
       (language === "hi" ? "Hindi" : "English") + ".pdf";
     pdf.save(fileName);
-    return { fixtureCount: fixtures.filter(item => selectedSports.includes(item.sport) && !item.is_bye).length, pageCount: built.pages.length };
+    const fixtureCount = built.pages.reduce((total, page) =>
+      total + page.groundCards.reduce((groundTotal, card) =>
+        groundTotal + card.fixtures.length, 0), 0);
+    return {fixtureCount, pageCount: built.pages.length};
   } finally {
     currentLanguage = previousLanguage;
     publicFixtures = previousFixtures;
