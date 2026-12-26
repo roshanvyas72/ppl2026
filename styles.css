@@ -3394,7 +3394,7 @@ body.printing-admin-brackets .tournament-bracket-four-groups>.bracket-progressio
   visibility:hidden;pointer-events:none;z-index:0
 }
 .ppl-ground-schedule-poster{
-  width:1080px;min-height:1180px;box-sizing:border-box;padding:30px 32px 26px;
+  width:1080px;min-height:1356px;box-sizing:border-box;padding:30px 32px 26px;
   overflow:hidden;color:#f7fafc;background:
     radial-gradient(ellipse at 8% 5%,rgba(90,150,215,.34),transparent 30%),
     radial-gradient(ellipse at 95% 18%,rgba(38,102,143,.32),transparent 28%),
