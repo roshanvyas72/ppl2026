@@ -9469,9 +9469,14 @@ function adminScheduleTimeLabel(value, language) {
   });
 }
 
-function splitAdminScheduleFixtures(items) {
+function splitAdminScheduleFixtures(items, forceTwoColumns = true) {
   const list = Array.isArray(items) ? items : [];
   if (list.length <= 1) return list.length ? [list] : [];
+  // When two different grounds are already represented by the two poster
+  // columns, keep small schedules together instead of splitting 2/3 matches
+  // into separate one-match pages. A single-ground poster still needs two
+  // balanced columns even for a small number of matches.
+  if (!forceTwoColumns && list.length <= 7) return [list];
   let partCount = Math.max(2, Math.ceil(list.length / 7));
   if (partCount % 2) partCount += 1;
   partCount = Math.min(partCount, list.length);
@@ -9577,7 +9582,11 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language, date
 
         for (let venueOffset = 0; venueOffset < venueEntries.length; venueOffset += 2) {
           const venuePair = venueEntries.slice(venueOffset, venueOffset + 2).map(([venue, items]) => ({
-            venue, parts: splitAdminScheduleFixtures(items)
+            venue,
+            // Two different grounds already occupy the left/right columns.
+            // Split small schedules only when one ground is being displayed
+            // across both columns on its own.
+            parts: splitAdminScheduleFixtures(items, venueEntries.length === 1 || venueEntries.slice(venueOffset, venueOffset + 2).length === 1)
           }));
           const maxParts = Math.max(1, ...venuePair.map(item => item.parts.length));
 
