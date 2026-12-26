@@ -3368,3 +3368,151 @@ body.printing-admin-brackets .tournament-bracket-four-groups>.bracket-progressio
   text-decoration:none;
 }
 .schedule-ground-location a:hover{text-decoration:underline}
+
+
+/* Admin ground-wise schedule poster PDF controls and poster artwork. */
+.admin-ground-schedule-pdf{
+  display:grid;gap:12px;margin:0 0 18px;padding:16px;
+  border:1px solid var(--line);border-radius:14px;background:var(--surface,#fff)
+}
+.admin-ground-schedule-pdf-heading h3{margin:0 0 5px;color:var(--navy);font-size:16px}
+.admin-ground-schedule-pdf-heading p{margin:0}
+.admin-ground-schedule-pdf-options{
+  display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) auto;
+  align-items:end;gap:12px
+}
+.admin-ground-schedule-pdf-options label{display:grid;gap:6px;min-width:0}
+.admin-ground-schedule-pdf-options label span{font-size:12px;font-weight:800;color:var(--ink)}
+.admin-ground-schedule-pdf-options select{
+  width:100%;min-width:0;min-height:42px;padding:9px 11px;
+  border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px
+}
+.admin-ground-schedule-pdf-options button{min-height:44px;white-space:nowrap}
+.admin-ground-schedule-pdf>small{font-size:11px;line-height:1.55;color:var(--muted)}
+.ppl-ground-schedule-pdf-root{
+  position:absolute;left:-24000px;top:0;width:1080px;display:block;
+  visibility:hidden;pointer-events:none;z-index:0
+}
+.ppl-ground-schedule-poster{
+  width:1080px;min-height:1180px;box-sizing:border-box;padding:30px 32px 26px;
+  overflow:hidden;color:#f7fafc;background:
+    radial-gradient(ellipse at 8% 5%,rgba(90,150,215,.34),transparent 30%),
+    radial-gradient(ellipse at 95% 18%,rgba(38,102,143,.32),transparent 28%),
+    linear-gradient(145deg,#07172c 0%,#0d2a4b 55%,#071c2d 100%);
+  font-family:'Noto Sans Devanagari','DM Sans','Nirmala UI',sans-serif;
+  position:relative
+}
+.ppl-ground-schedule-poster:before{
+  content:"";position:absolute;inset:13px;border:2px solid rgba(226,190,105,.34);
+  border-radius:22px;pointer-events:none
+}
+.ppl-ground-schedule-header{
+  position:relative;z-index:1;display:grid;grid-template-columns:132px 1fr 110px;
+  align-items:center;gap:20px;min-height:146px;padding:8px 12px 18px
+}
+.ppl-ground-schedule-emblem{
+  width:122px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:4px solid #d6b56a;border-radius:23px 23px 34px 34px;
+  background:linear-gradient(145deg,#173f67,#0a203b);color:#fff2c8;
+  box-shadow:inset 0 0 0 4px rgba(255,255,255,.09),0 5px 15px rgba(0,0,0,.28);
+  transform:perspective(180px) rotateX(-3deg)
+}
+.ppl-ground-schedule-emblem span{font:900 26px/1 'Manrope',sans-serif;letter-spacing:2px}
+.ppl-ground-schedule-emblem strong{font:900 33px/1.1 'Manrope',sans-serif;color:#f3d58e}
+.ppl-ground-schedule-title-block{text-align:center;min-width:0}
+.ppl-ground-schedule-society-title{
+  color:#f5dfaa;font-size:26px;font-weight:900;letter-spacing:.2px;
+  text-shadow:0 2px 5px rgba(0,0,0,.5)
+}
+.ppl-ground-schedule-title-block h1{
+  margin:5px 0 4px;color:#fff;font:900 30px/1.15 'Manrope','Noto Sans Devanagari',sans-serif;
+  letter-spacing:1px;text-shadow:0 3px 8px rgba(0,0,0,.38)
+}
+.ppl-ground-schedule-title-block p{margin:0;color:#d9e7f4;font-size:15px;font-weight:700}
+.ppl-ground-schedule-title-block small{display:inline-block;margin-top:5px;color:#f5d993;font-size:14px;font-weight:800}
+.ppl-ground-schedule-ball{font-size:72px;text-align:center;filter:drop-shadow(0 5px 8px rgba(0,0,0,.4))}
+.ppl-ground-schedule-date-ribbon{
+  position:relative;z-index:1;width:max-content;max-width:90%;margin:0 auto 22px;
+  padding:10px 58px;border:3px solid #f3d18b;border-radius:8px 8px 18px 18px;
+  color:#fff8e8;background:linear-gradient(180deg,#b77824,#81400d);
+  box-shadow:0 5px 13px rgba(0,0,0,.32);text-align:center;
+  font-size:31px;line-height:1.2;font-weight:900
+}
+.ppl-ground-schedule-grid{
+  position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;gap:20px
+}
+.ppl-ground-schedule-grid.single{grid-template-columns:minmax(0,1fr)}
+.ppl-ground-schedule-card{
+  min-width:0;overflow:hidden;border:3px solid rgba(231,239,245,.92);
+  border-radius:18px;background:#f2f8f8;color:#14283e;
+  box-shadow:0 8px 18px rgba(0,0,0,.28)
+}
+.ppl-ground-schedule-card-head{
+  min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:12px 16px;color:#fff;background:linear-gradient(110deg,#15528b,#247eb0)
+}
+.ppl-ground-schedule-card-green .ppl-ground-schedule-card-head{background:linear-gradient(110deg,#147144,#24955b)}
+.ppl-ground-schedule-card-head small{
+  display:block;margin-bottom:3px;font-size:11px;letter-spacing:1.5px;font-weight:900;opacity:.9
+}
+.ppl-ground-schedule-card-head h2{margin:0;font-size:21px;line-height:1.25;font-weight:900}
+.ppl-ground-schedule-count{
+  flex:0 0 auto;padding:6px 8px;border-radius:9px;background:rgba(0,0,0,.18);
+  font-size:11px;font-weight:900;white-space:nowrap
+}
+.ppl-ground-schedule-location{
+  padding:7px 14px 4px;color:#4c6174;font-size:12px;font-weight:700
+}
+.ppl-ground-schedule-match-list{padding:7px 11px 11px;display:grid;gap:8px}
+.ppl-ground-schedule-match{
+  min-width:0;padding:10px 11px 9px;border-radius:11px;
+  background:#fff;border:1px solid #cfdae2;box-shadow:0 2px 5px rgba(17,43,66,.10)
+}
+.ppl-ground-schedule-match:nth-child(even){background:#edf5fa}
+.ppl-ground-schedule-match-top{
+  display:flex;align-items:center;gap:8px;margin-bottom:7px;min-width:0
+}
+.ppl-ground-schedule-time{
+  display:inline-flex;align-items:center;justify-content:center;min-width:116px;
+  padding:5px 9px;border-radius:7px;background:#112f50;color:#fff;
+  font:800 15px/1.2 'DM Sans','Noto Sans Devanagari',sans-serif
+}
+.ppl-ground-schedule-match-number{color:#73521b;font-size:13px;font-weight:900}
+.ppl-ground-schedule-draft{
+  margin-left:auto;padding:3px 6px;border-radius:5px;background:#fff0d9;color:#8b4c0c;
+  font:900 9px/1.2 'DM Sans','Noto Sans Devanagari',sans-serif
+}
+.ppl-ground-schedule-matchup{
+  display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);
+  align-items:stretch;gap:5px
+}
+.ppl-ground-schedule-team{
+  display:flex;align-items:center;justify-content:center;min-height:45px;padding:7px 8px;
+  border-radius:8px;background:linear-gradient(135deg,#154c78,#0d3156);
+  color:#fff;text-align:center;font-size:16px;line-height:1.3;font-weight:900;
+  overflow-wrap:anywhere;word-break:normal
+}
+.ppl-ground-schedule-team-b{background:linear-gradient(135deg,#16734d,#0f5338)}
+.ppl-ground-schedule-vs{
+  align-self:center;color:#a12c33;text-align:center;font:900 12px 'Manrope',sans-serif
+}
+.ppl-ground-schedule-match-meta{
+  margin-top:6px;color:#617286;text-align:center;font-size:11px;font-weight:800
+}
+.ppl-ground-schedule-empty{
+  margin:14px;padding:24px;border:1px dashed #9aabba;border-radius:10px;
+  color:#617286;background:#fff;text-align:center;font-size:16px;font-weight:800
+}
+.ppl-ground-schedule-footer{
+  position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-top:20px;padding:15px 18px;border-radius:10px;
+  background:linear-gradient(90deg,#a51f23,#c93432);color:#fff3c7;
+  box-shadow:0 4px 10px rgba(0,0,0,.24)
+}
+.ppl-ground-schedule-footer strong{font-size:17px;line-height:1.35}
+.ppl-ground-schedule-footer span{flex:0 0 auto;font:800 11px 'DM Sans',sans-serif;color:#ffe3ab}
+@media(max-width:760px){
+  .admin-ground-schedule-pdf-options{grid-template-columns:1fr}
+  .admin-ground-schedule-pdf-options button{grid-column:1;width:100%;white-space:normal}
+}
