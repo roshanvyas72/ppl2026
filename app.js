@@ -9742,13 +9742,8 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamCo
   } else {
     cardsMarkup = cards.map((card, cardIndex) => {
       const venueName = card.venue ? displayGround(card.venue) : noGround;
-      const continuation = card.continuationTotal > 1
-        ? (language === "hi"
-          ? " · भाग " + (card.continuation + 1) + "/" + card.continuationTotal
-          : " · PART " + (card.continuation + 1) + "/" + card.continuationTotal)
-        : "";
       return '<section class="ppl-ground-schedule-card ppl-ground-schedule-card-' + (cardIndex % 2 ? "green" : "blue") + '">' +
-        renderGroundHeader(card, venueName + continuation, card.fixtures.length) +
+        renderGroundHeader(card, venueName, card.fixtures.length) +
         renderGroundLocation(card) +
         renderMatchList(card) +
       '</section>';
