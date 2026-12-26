@@ -3536,3 +3536,16 @@ body.printing-admin-brackets .tournament-bracket-four-groups>.bracket-progressio
 .ppl-ground-schedule-team.ppl-team-color-charcoal{background:linear-gradient(135deg,#555b61,#30383f)!important}
 .ppl-ground-schedule-team.ppl-team-color-gold{background:linear-gradient(135deg,#a9792e,#79501d)!important}
 .ppl-ground-schedule-team.ppl-team-color-purple{background:linear-gradient(135deg,#785a9c,#50376f)!important}
+
+
+/* A single physical ground is shown once, spanning both balanced match columns. */
+.ppl-ground-schedule-card-single-ground{grid-column:1/-1}
+.ppl-ground-schedule-ground-columns{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+  padding:10px 12px 12px;align-items:start
+}
+.ppl-ground-schedule-ground-column{min-width:0}
+.ppl-ground-schedule-ground-column+.ppl-ground-schedule-ground-column{
+  border-left:1px solid #c8d5df;padding-left:13px
+}
+.ppl-ground-schedule-ground-column .ppl-ground-schedule-match-list{padding:0}
