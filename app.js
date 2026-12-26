@@ -9784,7 +9784,7 @@ async function captureAdminGroundSchedulePage(page, fixtureByKey, resultByKey, l
   }
 }
 
-async function downloadAdminGroundSchedulePdf(scope, language) {
+async function downloadAdminGroundSchedulePdf(scope, language, dateFilter = "") {
   if (!isAdmin || !supabaseClient) throw new Error("Administrator sign-in is required.");
   const sports = ["Cricket", "Volleyball", "Shooting Ball", "Volleyball-Girls"];
   const selectedSports = scope === "all" ? sports : sports.filter(sport => sport === scope);
@@ -9809,7 +9809,7 @@ async function downloadAdminGroundSchedulePdf(scope, language) {
   publicResults = results;
 
   try {
-    const built = buildAdminGroundSchedulePages(selectedSports, fixtures, results, language);
+    const built = buildAdminGroundSchedulePages(selectedSports, fixtures, results, language, dateFilter);
     if (!built.pages.length) throw new Error("No schedule pages could be prepared.");
     const tools = await getPplBracketPdfTools();
     let pdf = null;
@@ -9830,7 +9830,8 @@ async function downloadAdminGroundSchedulePdf(scope, language) {
     const sportPart = scope === "all"
       ? "All-Sports"
       : String(scope).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
-    const fileName = "PPL-2026-" + sportPart + "-Ground-wise-Schedule-" +
+    const datePart = dateFilter ? "-" + dateFilter.replace(/-/g, "") : "-All-Dates";
+    const fileName = "PPL-2026-" + sportPart + "-Ground-wise-Schedule" + datePart + "-" +
       (language === "hi" ? "Hindi" : "English") + ".pdf";
     pdf.save(fileName);
     return { fixtureCount: fixtures.filter(item => selectedSports.includes(item.sport) && !item.is_bye).length, pageCount: built.pages.length };
@@ -9859,11 +9860,12 @@ $("#adminDownloadGroundSchedulePdf")?.addEventListener("click", async () => {
     }
     const scope = $("#adminGroundScheduleScope")?.value || "all";
     const language = $("#adminGroundScheduleLanguage")?.value || "hi";
-    const result = await downloadAdminGroundSchedulePdf(scope, language);
+    const dateFilter = $("#adminGroundScheduleDate")?.value || "";
+    const result = await downloadAdminGroundSchedulePdf(scope, language, dateFilter);
     showMessage("#adminGroundSchedulePdfFeedback",
       language === "hi"
-        ? result.fixtureCount + " मैचों का PDF (" + result.pageCount + " पेज) डाउनलोड हो गया।"
-        : "Downloaded a " + result.pageCount + "-page PDF covering " + result.fixtureCount + " fixtures."
+        ? result.fixtureCount + " मैचों का " + (dateFilter ? "दैनिक" : "सभी तारीख़ों का") + " PDF (" + result.pageCount + " पेज) डाउनलोड हो गया।"
+        : "Downloaded the " + (dateFilter ? "single-day" : "all-dates") + " schedule: " + result.fixtureCount + " fixtures across " + result.pageCount + " pages."
     );
   } catch (error) {
     console.error("PPL ground-wise schedule PDF generation failed:", error);
