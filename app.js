@@ -9436,6 +9436,395 @@ $("#adminPrintTournamentBrackets").addEventListener("click", async () => {
     setBusy(button,false);
   }
 });
+
+function adminScheduleDateKey(value) {
+  if (!value) return "__unscheduled__";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "__unscheduled__";
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")
+  ].join("-");
+}
+
+function adminScheduleDateLabel(key, language) {
+  if (key === "__unscheduled__") {
+    return language === "hi" ? "दिनांक तय होना शेष" : "Date to be confirmed";
+  }
+  const parts = key.split("-").map(Number);
+  const date = new Date(parts[0], parts[1] - 1, parts[2], 12);
+  return date.toLocaleDateString(language === "hi" ? "hi-IN" : "en-IN", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric"
+  });
+}
+
+function adminScheduleTimeLabel(value, language) {
+  const raw = String(value || "").trim();
+  const match = raw.match(/^([01]?\d|2[0-3]):([0-5]\d)/);
+  if (!match) return language === "hi" ? "समय तय होना शेष" : "Time to be confirmed";
+  const date = new Date(2000, 0, 1, Number(match[1]), Number(match[2]));
+  return date.toLocaleTimeString(language === "hi" ? "hi-IN" : "en-IN", {
+    hour: "numeric", minute: "2-digit", hour12: true
+  });
+}
+
+function buildAdminGroundSchedulePages(sports, fixtures, results, language) {
+  const previousLanguage = currentLanguage;
+  const previousFixtures = publicFixtures;
+  const previousResults = publicResults;
+  currentLanguage = language;
+  publicFixtures = fixtures;
+  publicResults = results;
+
+  try {
+    const cleanFixtures = (fixtures || []).filter(item =>
+      item && sports.includes(item.sport) &&
+      !(item.is_bye === true || String(item.is_bye).toLowerCase() === "true")
+    );
+    const fixtureByKey = new Map(
+      cleanFixtures
+        .filter(item => String(item.match_key || "").trim())
+        .map(item => [String(item.match_key).trim(), item])
+    );
+    const resultByKey = new Map(
+      (results || [])
+        .filter(item => String(item.match_key || "").trim())
+        .map(item => [String(item.match_key).trim(), item])
+    );
+    const pages = [];
+    const matchesPerGroundPage = 7;
+
+    sports.forEach(sport => {
+      const sportFixtures = cleanFixtures.filter(item => item.sport === sport);
+      if (!sportFixtures.length) {
+        pages.push({
+          sport,
+          dateKey: "__unscheduled__",
+          groundCards: [{
+            venue: "",
+            location: "",
+            continuation: 0,
+            continuationTotal: 1,
+            fixtures: []
+          }]
+        });
+        return;
+      }
+
+      const byDate = new Map();
+      sportFixtures.forEach(fixture => {
+        const dateKey = adminScheduleDateKey(fixture.match_date);
+        if (!byDate.has(dateKey)) byDate.set(dateKey, new Map());
+        const venueKey = String(fixture.venue || "").trim() || "__unassigned_ground__";
+        const byGround = byDate.get(dateKey);
+        if (!byGround.has(venueKey)) byGround.set(venueKey, []);
+        byGround.get(venueKey).push(fixture);
+      });
+
+      const dateKeys = [...byDate.keys()].sort((a, b) => {
+        if (a === "__unscheduled__") return 1;
+        if (b === "__unscheduled__") return -1;
+        return a.localeCompare(b);
+      });
+
+      dateKeys.forEach(dateKey => {
+        const venueEntries = [...byDate.get(dateKey).entries()];
+        venueEntries.forEach(([, items]) => {
+          items.sort((a, b) =>
+            String(a.match_time || "99:99").localeCompare(String(b.match_time || "99:99")) ||
+            Number(a.round_order || 0) - Number(b.round_order || 0) ||
+            Number(a.match_number || 0) - Number(b.match_number || 0) ||
+            String(a.match_key || "").localeCompare(String(b.match_key || ""))
+          );
+        });
+        venueEntries.sort((a, b) => {
+          if (a[0] === "__unassigned_ground__") return 1;
+          if (b[0] === "__unassigned_ground__") return -1;
+          const firstA = String(a[1][0]?.match_time || "99:99");
+          const firstB = String(b[1][0]?.match_time || "99:99");
+          return firstA.localeCompare(firstB) || a[0].localeCompare(b[0]);
+        });
+
+        const groundCards = [];
+        venueEntries.forEach(([venue, items]) => {
+          const chunks = [];
+          for (let offset = 0; offset < items.length; offset += matchesPerGroundPage) {
+            chunks.push(items.slice(offset, offset + matchesPerGroundPage));
+          }
+          chunks.forEach((chunk, index) => {
+            groundCards.push({
+              venue: venue === "__unassigned_ground__" ? "" : venue,
+              location: String(chunk[0]?.venue_location || "").trim(),
+              continuation: index,
+              continuationTotal: chunks.length,
+              fixtures: chunk
+            });
+          });
+        });
+
+        for (let offset = 0; offset < groundCards.length; offset += 2) {
+          pages.push({
+            sport,
+            dateKey,
+            groundCards: groundCards.slice(offset, offset + 2)
+          });
+        }
+      });
+    });
+
+    return { pages, fixtureByKey, resultByKey };
+  } finally {
+    currentLanguage = previousLanguage;
+    publicFixtures = previousFixtures;
+    publicResults = previousResults;
+  }
+}
+
+function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, language, pageNumber, pageCount) {
+  const sportLabel = displaySport(page.sport);
+  const dateLabel = adminScheduleDateLabel(page.dateKey, language);
+  const heading = language === "hi" ? "आधिकारिक मैच कार्यक्रम" : "OFFICIAL MATCH SCHEDULE";
+  const memorial = language === "hi"
+    ? "स्वर्गीय श्री लक्ष्मीलाल जी पुष्करना की स्मृति में"
+    : "In memory of Late Shri Lakshmilal Ji Pushkarna";
+  const organiser = language === "hi" ? "आयोजक: मेहरों का गुड़ा" : "Organiser: Mehro Ka Guda";
+  const footer = language === "hi"
+    ? "कृपया सभी टीमें अपने निर्धारित मैच से कम से कम 45 मिनट पूर्व मैदान पर उपस्थित हों।"
+    : "All teams must report to the ground at least 45 minutes before their scheduled match.";
+  const groundsHeading = language === "hi" ? "मैदान" : "GROUND";
+  const noGround = language === "hi" ? "मैदान तय होना शेष" : "Ground to be confirmed";
+  const noMatches = language === "hi" ? "इस खेल के मैच अभी उपलब्ध नहीं हैं।" : "No fixtures are available for this sport yet.";
+  const draftLabel = language === "hi" ? "अप्रकाशित" : "UNPUBLISHED";
+  const mapLabel = language === "hi" ? "मैप उपलब्ध" : "MAP AVAILABLE";
+  const cards = page.groundCards.map((card, cardIndex) => {
+    const venueName = card.venue ? displayGround(card.venue) : noGround;
+    const continuation = card.continuationTotal > 1
+      ? (language === "hi"
+        ? " · भाग " + (card.continuation + 1) + "/" + card.continuationTotal
+        : " · PART " + (card.continuation + 1) + "/" + card.continuationTotal)
+      : "";
+    const locationMarkup = card.location
+      ? '<div class="ppl-ground-schedule-location">📍 ' + escapeHtml(card.location) + '</div>'
+      : "";
+    const rows = card.fixtures.length
+      ? card.fixtures.map((fixture, index) => {
+          const matchTitle = bracketMatchDisplayTitle(fixture) ||
+            (language === "hi" ? "फाइनल" : "FINAL");
+          const roundLabel = displayScheduleRound(fixture.round_name || (language === "hi" ? "मैच" : "Match"));
+          const groupLabel = fixture.group_name ? displayBracketGroup(fixture.group_name) : "";
+          const meta = [matchTitle, roundLabel, groupLabel].filter(Boolean).join(" · ");
+          const teamA = displayBracketParticipant(fixture.team_a, fixtureByKey, resultByKey);
+          const teamB = displayBracketParticipant(fixture.team_b, fixtureByKey, resultByKey);
+          const timeLabel = adminScheduleTimeLabel(fixture.match_time, language);
+          const draft = fixture.published === false || String(fixture.published).toLowerCase() === "false";
+          return '<article class="ppl-ground-schedule-match">' +
+            '<div class="ppl-ground-schedule-match-top">' +
+              '<span class="ppl-ground-schedule-time">' + escapeHtml(timeLabel) + '</span>' +
+              '<span class="ppl-ground-schedule-match-number">' + escapeHtml(matchTitle) + '</span>' +
+              (draft ? '<span class="ppl-ground-schedule-draft">' + escapeHtml(draftLabel) + '</span>' : '') +
+            '</div>' +
+            '<div class="ppl-ground-schedule-matchup">' +
+              '<span class="ppl-ground-schedule-team ppl-ground-schedule-team-a">' + escapeHtml(teamA) + '</span>' +
+              '<b class="ppl-ground-schedule-vs">VS</b>' +
+              '<span class="ppl-ground-schedule-team ppl-ground-schedule-team-b">' + escapeHtml(teamB) + '</span>' +
+            '</div>' +
+            '<div class="ppl-ground-schedule-match-meta">' + escapeHtml(meta) + '</div>' +
+          '</article>';
+        }).join("")
+      : '<div class="ppl-ground-schedule-empty">' + escapeHtml(noMatches) + '</div>';
+    return '<section class="ppl-ground-schedule-card ppl-ground-schedule-card-' + (cardIndex % 2 ? "green" : "blue") + '">' +
+      '<header class="ppl-ground-schedule-card-head"><div><small>' + escapeHtml(groundsHeading) + '</small><h2>' +
+        escapeHtml(venueName + continuation) + '</h2></div><span class="ppl-ground-schedule-count">' +
+        card.fixtures.length + ' ' + (language === "hi" ? "मैच" : "MATCHES") + '</span></header>' +
+      locationMarkup + '<div class="ppl-ground-schedule-match-list">' + rows + '</div>' +
+    '</section>';
+  }).join("");
+
+  return '<div class="ppl-ground-schedule-poster">' +
+    '<header class="ppl-ground-schedule-header">' +
+      '<div class="ppl-ground-schedule-emblem"><span>PPL</span><strong>2026</strong></div>' +
+      '<div class="ppl-ground-schedule-title-block">' +
+        '<div class="ppl-ground-schedule-society-title">पुष्करणा प्रीमियर लीग 2026</div>' +
+        '<h1>' + escapeHtml(heading) + '</h1>' +
+        '<p>' + escapeHtml(sportLabel) + ' · ' + escapeHtml(memorial) + '</p>' +
+        '<small>' + escapeHtml(organiser) + '</small>' +
+      '</div>' +
+      '<div class="ppl-ground-schedule-ball" aria-hidden="true">🏏</div>' +
+    '</header>' +
+    '<div class="ppl-ground-schedule-date-ribbon"><span>' + escapeHtml(dateLabel) + '</span></div>' +
+    '<div class="ppl-ground-schedule-grid ' + (page.groundCards.length === 1 ? "single" : "") + '">' + cards + '</div>' +
+    '<footer class="ppl-ground-schedule-footer"><strong>' + escapeHtml(footer) + '</strong>' +
+      '<span>PPL 2026 · ' + pageNumber + ' / ' + pageCount + '</span></footer>' +
+  '</div>';
+}
+
+async function captureAdminGroundSchedulePage(page, fixtureByKey, resultByKey, language, html2canvas, jsPDF, existingPdf, pageNumber, pageCount) {
+  const root = document.createElement("div");
+  root.className = "ppl-ground-schedule-pdf-root";
+  root.innerHTML = renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, language, pageNumber, pageCount);
+  document.body.append(root);
+
+  try {
+    if (document.fonts?.ready) await document.fonts.ready;
+    await waitForBracketLayoutFrames(4);
+    const canvas = await html2canvas(root, {
+      scale: 2,
+      backgroundColor: "#071a32",
+      useCORS: true,
+      logging: false,
+      width: 1080,
+      windowWidth: 1080,
+      scrollX: 0,
+      scrollY: 0,
+      onclone: clonedDocument => {
+        const clonedRoot = clonedDocument.querySelector(".ppl-ground-schedule-pdf-root");
+        if (!clonedRoot) return;
+        Object.assign(clonedRoot.style, {
+          position: "static",
+          left: "0",
+          top: "0",
+          display: "block",
+          visibility: "visible",
+          width: "1080px",
+          maxWidth: "none",
+          height: "auto",
+          margin: "0",
+          padding: "0",
+          overflow: "visible"
+        });
+        clonedDocument.body.style.background = "#071a32";
+        clonedDocument.body.style.margin = "0";
+      }
+    });
+
+    if (!canvas.width || !canvas.height) throw new Error("The schedule poster image was empty.");
+    const pdf = existingPdf || new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+      compress: true
+    });
+    if (existingPdf) pdf.addPage("a4", "portrait");
+
+    const pageWidth = 210;
+    const pageHeight = 297;
+    const margin = 4;
+    const availableWidth = pageWidth - margin * 2;
+    const availableHeight = pageHeight - margin * 2;
+    const scale = Math.min(availableWidth / canvas.width, availableHeight / canvas.height);
+    const imageWidth = canvas.width * scale;
+    const imageHeight = canvas.height * scale;
+    pdf.addImage(
+      canvas.toDataURL("image/jpeg", 0.94),
+      "JPEG",
+      (pageWidth - imageWidth) / 2,
+      (pageHeight - imageHeight) / 2,
+      imageWidth,
+      imageHeight,
+      undefined,
+      "FAST"
+    );
+    return pdf;
+  } finally {
+    root.remove();
+  }
+}
+
+async function downloadAdminGroundSchedulePdf(scope, language) {
+  if (!isAdmin || !supabaseClient) throw new Error("Administrator sign-in is required.");
+  const sports = ["Cricket", "Volleyball", "Shooting Ball", "Volleyball-Girls"];
+  const selectedSports = scope === "all" ? sports : sports.filter(sport => sport === scope);
+  if (!selectedSports.length) throw new Error("Select a valid sport.");
+
+  const { data, error } = await supabaseClient.rpc("ppl_admin_sheet_export");
+  if (error) throw error;
+  let payload = data;
+  if (typeof payload === "string") {
+    try { payload = JSON.parse(payload); } catch (_) { payload = {}; }
+  }
+  if (Array.isArray(payload)) payload = payload[0] || {};
+  const fixtures = Array.isArray(payload?.fixtures) ? payload.fixtures : [];
+  const results = Array.isArray(payload?.results) ? payload.results : [];
+  if (!fixtures.length) throw new Error(language === "hi" ? "पोर्टल में कोई मैच उपलब्ध नहीं है।" : "No fixtures were returned by the portal.");
+
+  const previousLanguage = currentLanguage;
+  const previousFixtures = publicFixtures;
+  const previousResults = publicResults;
+  currentLanguage = language;
+  publicFixtures = fixtures;
+  publicResults = results;
+
+  try {
+    const built = buildAdminGroundSchedulePages(selectedSports, fixtures, results, language);
+    if (!built.pages.length) throw new Error("No schedule pages could be prepared.");
+    const tools = await getPplBracketPdfTools();
+    let pdf = null;
+    for (let index = 0; index < built.pages.length; index += 1) {
+      pdf = await captureAdminGroundSchedulePage(
+        built.pages[index],
+        built.fixtureByKey,
+        built.resultByKey,
+        language,
+        tools.html2canvas,
+        tools.jsPDF,
+        pdf,
+        index + 1,
+        built.pages.length
+      );
+    }
+
+    const sportPart = scope === "all"
+      ? "All-Sports"
+      : String(scope).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+    const fileName = "PPL-2026-" + sportPart + "-Ground-wise-Schedule-" +
+      (language === "hi" ? "Hindi" : "English") + ".pdf";
+    pdf.save(fileName);
+    return { fixtureCount: fixtures.filter(item => selectedSports.includes(item.sport) && !item.is_bye).length, pageCount: built.pages.length };
+  } finally {
+    currentLanguage = previousLanguage;
+    publicFixtures = previousFixtures;
+    publicResults = previousResults;
+  }
+}
+
+
+$("#adminDownloadGroundSchedulePdf")?.addEventListener("click", async () => {
+  if (!isAdmin) return;
+  const button = $("#adminDownloadGroundSchedulePdf");
+  setBusy(button, true, currentLanguage === "hi" ? "मैच शेड्यूल PDF बन रहा है…" : "Creating schedule PDF…");
+  try {
+    const translationsLoaded = await loadAdminTranslations();
+    if (!translationsLoaded) {
+      showMessage("#adminGroundSchedulePdfFeedback",
+        currentLanguage === "hi"
+          ? "मैन्युअल हिंदी नाम लोड नहीं हो सके। कृपया फिर प्रयास करें।"
+          : "Saved manual team-name translations could not be loaded. Please try again.",
+        true
+      );
+      return;
+    }
+    const scope = $("#adminGroundScheduleScope")?.value || "all";
+    const language = $("#adminGroundScheduleLanguage")?.value || "hi";
+    const result = await downloadAdminGroundSchedulePdf(scope, language);
+    showMessage("#adminGroundSchedulePdfFeedback",
+      language === "hi"
+        ? result.fixtureCount + " मैचों का PDF (" + result.pageCount + " पेज) डाउनलोड हो गया।"
+        : "Downloaded a " + result.pageCount + "-page PDF covering " + result.fixtureCount + " fixtures."
+    );
+  } catch (error) {
+    console.error("PPL ground-wise schedule PDF generation failed:", error);
+    showMessage("#adminGroundSchedulePdfFeedback",
+      (currentLanguage === "hi"
+        ? "PDF नहीं बन सका। कृपया इंटरनेट कनेक्शन जाँचें: "
+        : "Could not generate the PDF. Check the internet connection: ") +
+      String(error?.message || error),
+      true
+    );
+  } finally {
+    setBusy(button, false);
+  }
+});
 $("#fixtureSportTabs").addEventListener("click", (event) => {
   const button = event.target.closest("[data-fixture-sport]");
   if (!button) return;
