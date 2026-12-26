@@ -9650,7 +9650,7 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamCo
   const dateLabel = adminScheduleDateLabel(page.dateKey, language);
   const heading = language === "hi" ? "आधिकारिक मैच कार्यक्रम" : "OFFICIAL MATCH SCHEDULE";
   const memorial = language === "hi"
-    ? "स्वर्गीय श्री लक्ष्मीलाल जी पुष्करना की स्मृति में"
+    ? "स्वर्गीय श्री लक्ष्मीलाल जी पुष्करणा की स्मृति में"
     : "In memory of Late Shri Lakshmilal Ji Pushkarna";
   const organiser = language === "hi" ? "आयोजक: मेहरों का गुड़ा" : "Organiser: Mehro Ka Guda";
   const footer = language === "hi"
