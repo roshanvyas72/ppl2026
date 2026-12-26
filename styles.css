@@ -3516,3 +3516,10 @@ body.printing-admin-brackets .tournament-bracket-four-groups>.bracket-progressio
   .admin-ground-schedule-pdf-options{grid-template-columns:1fr}
   .admin-ground-schedule-pdf-options button{grid-column:1;width:100%;white-space:normal}
 }
+
+
+.ppl-ground-schedule-location{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ppl-ground-schedule-map-link{
+  flex:0 0 auto;padding:4px 8px;border-radius:6px;background:#dcebe7;color:#126043;
+  font-size:11px;font-weight:900;text-decoration:underline;text-underline-offset:2px
+}
