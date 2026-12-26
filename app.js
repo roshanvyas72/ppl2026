@@ -9662,24 +9662,22 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamCo
   const noMatches = language === "hi" ? "इस खेल के मैच अभी उपलब्ध नहीं हैं।" : "No fixtures are available for this sport yet.";
   const draftLabel = language === "hi" ? "अप्रकाशित" : "UNPUBLISHED";
   const mapLabel = language === "hi" ? "मैप उपलब्ध" : "MAP AVAILABLE";
-  const cards = page.groundCards.map((card, cardIndex) => {
-    const venueName = card.venue ? displayGround(card.venue) : noGround;
-    const continuation = card.continuationTotal > 1
-      ? (language === "hi"
-        ? " · भाग " + (card.continuation + 1) + "/" + card.continuationTotal
-        : " · PART " + (card.continuation + 1) + "/" + card.continuationTotal)
-      : "";
+
+  const renderGroundLocation = card => {
     const mapMarkup = card.mapsUrl
       ? '<a class="ppl-ground-schedule-map-link" href="' + escapeHtml(card.mapsUrl) +
         '" data-schedule-map="' + escapeHtml(card.mapsUrl) + '">' + escapeHtml(mapLabel) + ' ↗</a>'
       : "";
-    const locationMarkup = card.location || mapMarkup
+    return card.location || mapMarkup
       ? '<div class="ppl-ground-schedule-location">' +
         (card.location ? '<span>📍 ' + escapeHtml(card.location) + '</span>' : '') +
         mapMarkup + '</div>'
       : "";
+  };
+
+  const renderMatchList = card => {
     const rows = card.fixtures.length
-      ? card.fixtures.map((fixture, index) => {
+      ? card.fixtures.map(fixture => {
           const matchTitle = bracketMatchDisplayTitle(fixture) ||
             (language === "hi" ? "फाइनल" : "FINAL");
           const roundLabel = displayScheduleRound(fixture.round_name || (language === "hi" ? "मैच" : "Match"));
@@ -9706,13 +9704,56 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamCo
           '</article>';
         }).join("")
       : '<div class="ppl-ground-schedule-empty">' + escapeHtml(noMatches) + '</div>';
-    return '<section class="ppl-ground-schedule-card ppl-ground-schedule-card-' + (cardIndex % 2 ? "green" : "blue") + '">' +
-      '<header class="ppl-ground-schedule-card-head"><div><small>' + escapeHtml(groundsHeading) + '</small><h2>' +
-        escapeHtml(venueName + continuation) + '</h2></div><span class="ppl-ground-schedule-count">' +
-        card.fixtures.length + ' ' + (language === "hi" ? "मैच" : "MATCHES") + '</span></header>' +
-      locationMarkup + '<div class="ppl-ground-schedule-match-list">' + rows + '</div>' +
-    '</section>';
-  }).join("");
+    return '<div class="ppl-ground-schedule-match-list">' + rows + '</div>';
+  };
+
+  const renderGroundHeader = (card, title, matchCount) =>
+    '<header class="ppl-ground-schedule-card-head"><div><small>' + escapeHtml(groundsHeading) + '</small><h2>' +
+      escapeHtml(title) + '</h2></div><span class="ppl-ground-schedule-count">' +
+      matchCount + ' ' + (language === "hi" ? "मैच" : "MATCHES") + '</span></header>';
+
+  // When the page represents two balanced columns for the same physical ground,
+  // render one shared ground heading and keep the two match lists underneath.
+  const cards = page.groundCards || [];
+  const oneGroundTwoColumns = cards.length === 2 &&
+    normalizeDirectoryText(cards[0].venue || "") === normalizeDirectoryText(cards[1].venue || "") &&
+    Number(cards[0].continuationTotal || 1) === Number(cards[1].continuationTotal || 1) &&
+    Math.abs(Number(cards[0].continuation || 0) - Number(cards[1].continuation || 0)) === 1;
+
+  let cardsMarkup = "";
+  if (oneGroundTwoColumns) {
+    const first = cards[0];
+    const second = cards[1];
+    const groundTitle = first.venue ? displayGround(first.venue) : noGround;
+    const totalMatches = first.fixtures.length + second.fixtures.length;
+    const locationMarkup = renderGroundLocation({
+      location:first.location || second.location,
+      mapsUrl:first.mapsUrl || second.mapsUrl
+    });
+    cardsMarkup =
+      '<section class="ppl-ground-schedule-card ppl-ground-schedule-card-single-ground">' +
+        renderGroundHeader(first, groundTitle, totalMatches) +
+        locationMarkup +
+        '<div class="ppl-ground-schedule-ground-columns">' +
+          '<div class="ppl-ground-schedule-ground-column">' + renderMatchList(first) + '</div>' +
+          '<div class="ppl-ground-schedule-ground-column">' + renderMatchList(second) + '</div>' +
+        '</div>' +
+      '</section>';
+  } else {
+    cardsMarkup = cards.map((card, cardIndex) => {
+      const venueName = card.venue ? displayGround(card.venue) : noGround;
+      const continuation = card.continuationTotal > 1
+        ? (language === "hi"
+          ? " · भाग " + (card.continuation + 1) + "/" + card.continuationTotal
+          : " · PART " + (card.continuation + 1) + "/" + card.continuationTotal)
+        : "";
+      return '<section class="ppl-ground-schedule-card ppl-ground-schedule-card-' + (cardIndex % 2 ? "green" : "blue") + '">' +
+        renderGroundHeader(card, venueName + continuation, card.fixtures.length) +
+        renderGroundLocation(card) +
+        renderMatchList(card) +
+      '</section>';
+    }).join("");
+  }
 
   return '<div class="ppl-ground-schedule-poster">' +
     '<header class="ppl-ground-schedule-header">' +
@@ -9726,7 +9767,7 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamCo
       '<div class="ppl-ground-schedule-ball" aria-hidden="true">' + sportIcon + '</div>' +
     '</header>' +
     '<div class="ppl-ground-schedule-date-ribbon"><span>' + escapeHtml(dateLabel) + '</span></div>' +
-    '<div class="ppl-ground-schedule-grid ' + (page.groundCards.length === 1 ? "single" : "") + '">' + cards + '</div>' +
+    '<div class="ppl-ground-schedule-grid ' + (cards.length === 1 ? "single" : "") + '">' + cardsMarkup + '</div>' +
     '<footer class="ppl-ground-schedule-footer"><strong>' + escapeHtml(footer) + '</strong>' +
       '<span>PPL 2026 · ' + pageNumber + ' / ' + pageCount + '</span></footer>' +
   '</div>';
