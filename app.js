@@ -9469,7 +9469,25 @@ function adminScheduleTimeLabel(value, language) {
   });
 }
 
-function buildAdminGroundSchedulePages(sports, fixtures, results, language) {
+function splitAdminScheduleFixtures(items) {
+  const list = Array.isArray(items) ? items : [];
+  if (list.length <= 1) return list.length ? [list] : [];
+  let partCount = Math.max(2, Math.ceil(list.length / 7));
+  if (partCount % 2) partCount += 1;
+  partCount = Math.min(partCount, list.length);
+  const parts = [];
+  const baseSize = Math.floor(list.length / partCount);
+  const remainder = list.length % partCount;
+  let offset = 0;
+  for (let index = 0; index < partCount; index += 1) {
+    const size = baseSize + (index < remainder ? 1 : 0);
+    if (size > 0) parts.push(list.slice(offset, offset + size));
+    offset += size;
+  }
+  return parts;
+}
+
+function buildAdminGroundSchedulePages(sports, fixtures, results, language, dateFilter = "") {
   const previousLanguage = currentLanguage;
   const previousFixtures = publicFixtures;
   const previousResults = publicResults;
@@ -9478,12 +9496,15 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language) {
   publicResults = results;
 
   try {
-    const cleanFixtures = (fixtures || []).filter(item =>
-      item && sports.includes(item.sport) &&
-      !(item.is_bye === true || String(item.is_bye).toLowerCase() === "true")
+    const allSportFixtures = (fixtures || []).filter(item =>
+      item && sports.includes(item.sport)
+    );
+    const cleanFixtures = allSportFixtures.filter(item =>
+      !(item.is_bye === true || String(item.is_bye).toLowerCase() === "true") &&
+      (!dateFilter || adminScheduleDateKey(item.match_date) === dateFilter)
     );
     const fixtureByKey = new Map(
-      cleanFixtures
+      allSportFixtures
         .filter(item => String(item.match_key || "").trim())
         .map(item => [String(item.match_key).trim(), item])
     );
@@ -9493,22 +9514,20 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language) {
         .map(item => [String(item.match_key).trim(), item])
     );
     const pages = [];
-    const matchesPerGroundPage = 7;
 
     sports.forEach(sport => {
       const sportFixtures = cleanFixtures.filter(item => item.sport === sport);
       if (!sportFixtures.length) {
-        pages.push({
-          sport,
-          dateKey: "__unscheduled__",
-          groundCards: [{
-            venue: "",
-            location: "",
-            continuation: 0,
-            continuationTotal: 1,
-            fixtures: []
-          }]
-        });
+        if (!dateFilter) {
+          pages.push({
+            sport,
+            dateKey: "__unscheduled__",
+            groundCards: [{
+              venue: "", location: "", mapsUrl: "",
+              continuation: 0, continuationTotal: 1, fixtures: []
+            }]
+          });
+        }
         return;
       }
 
@@ -9546,35 +9565,48 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language) {
           return firstA.localeCompare(firstB) || a[0].localeCompare(b[0]);
         });
 
-        const groundCards = [];
-        venueEntries.forEach(([venue, items]) => {
-          const chunks = [];
-          for (let offset = 0; offset < items.length; offset += matchesPerGroundPage) {
-            chunks.push(items.slice(offset, offset + matchesPerGroundPage));
-          }
-          chunks.forEach((chunk, index) => {
-            groundCards.push({
-              venue: venue === "__unassigned_ground__" ? "" : venue,
-              location: String(chunk[0]?.venue_location || "").trim(),
-              mapsUrl: String(chunk[0]?.venue_maps_url || "").trim(),
-              continuation: index,
-              continuationTotal: chunks.length,
-              fixtures: chunk
-            });
-          });
-        });
+        for (let venueOffset = 0; venueOffset < venueEntries.length; venueOffset += 2) {
+          const venuePair = venueEntries.slice(venueOffset, venueOffset + 2).map(([venue, items]) => ({
+            venue, parts: splitAdminScheduleFixtures(items)
+          }));
+          const maxParts = Math.max(1, ...venuePair.map(item => item.parts.length));
 
-        for (let offset = 0; offset < groundCards.length; offset += 2) {
-          pages.push({
-            sport,
-            dateKey,
-            groundCards: groundCards.slice(offset, offset + 2)
-          });
+          if (venuePair.length === 1) {
+            const item = venuePair[0];
+            for (let partOffset = 0; partOffset < item.parts.length; partOffset += 2) {
+              const groundCards = item.parts.slice(partOffset, partOffset + 2).map((chunk, cardIndex) => ({
+                venue: item.venue === "__unassigned_ground__" ? "" : item.venue,
+                location: String(chunk[0]?.venue_location || "").trim(),
+                mapsUrl: String(chunk[0]?.venue_maps_url || "").trim(),
+                continuation: partOffset + cardIndex,
+                continuationTotal: item.parts.length,
+                fixtures: chunk
+              }));
+              pages.push({sport, dateKey, groundCards});
+            }
+          } else {
+            for (let partIndex = 0; partIndex < maxParts; partIndex += 1) {
+              const groundCards = venuePair
+                .filter(item => item.parts[partIndex]?.length)
+                .map(item => {
+                  const chunk = item.parts[partIndex];
+                  return {
+                    venue: item.venue === "__unassigned_ground__" ? "" : item.venue,
+                    location: String(chunk[0]?.venue_location || "").trim(),
+                    mapsUrl: String(chunk[0]?.venue_maps_url || "").trim(),
+                    continuation: partIndex,
+                    continuationTotal: item.parts.length,
+                    fixtures: chunk
+                  };
+                });
+              if (groundCards.length) pages.push({sport, dateKey, groundCards});
+            }
+          }
         }
       });
     });
 
-    return { pages, fixtureByKey, resultByKey };
+    return {pages, fixtureByKey, resultByKey};
   } finally {
     currentLanguage = previousLanguage;
     publicFixtures = previousFixtures;
