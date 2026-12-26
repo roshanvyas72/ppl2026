@@ -3378,15 +3378,17 @@ body.printing-admin-brackets .tournament-bracket-four-groups>.bracket-progressio
 .admin-ground-schedule-pdf-heading h3{margin:0 0 5px;color:var(--navy);font-size:16px}
 .admin-ground-schedule-pdf-heading p{margin:0}
 .admin-ground-schedule-pdf-options{
-  display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) auto;
+  display:grid;grid-template-columns:repeat(3,minmax(145px,1fr)) auto;
   align-items:end;gap:12px
 }
 .admin-ground-schedule-pdf-options label{display:grid;gap:6px;min-width:0}
 .admin-ground-schedule-pdf-options label span{font-size:12px;font-weight:800;color:var(--ink)}
-.admin-ground-schedule-pdf-options select{
+.admin-ground-schedule-pdf-options select,
+.admin-ground-schedule-pdf-options input[type="date"]{
   width:100%;min-width:0;min-height:42px;padding:9px 11px;
   border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px
 }
+.admin-ground-schedule-pdf-options label small{font-size:10px;line-height:1.4;color:var(--muted)}
 .admin-ground-schedule-pdf-options button{min-height:44px;white-space:nowrap}
 .admin-ground-schedule-pdf>small{font-size:11px;line-height:1.55;color:var(--muted)}
 .ppl-ground-schedule-pdf-root{
