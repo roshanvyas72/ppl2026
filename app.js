@@ -9614,6 +9614,23 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language, date
   }
 }
 
+function adminGroundScheduleTeamColorClass(teamName, avoidClass = "") {
+  const palette = ["blue", "red", "navy", "green", "teal", "charcoal", "gold", "purple"];
+  const raw = normalizeDirectoryText(teamName || "");
+  let hash = 2166136261;
+  for (let index = 0; index < raw.length; index += 1) {
+    hash ^= raw.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  let paletteIndex = (hash >>> 0) % palette.length;
+  let className = "ppl-team-color-" + palette[paletteIndex];
+  if (className === avoidClass) {
+    paletteIndex = (paletteIndex + 1) % palette.length;
+    className = "ppl-team-color-" + palette[paletteIndex];
+  }
+  return className;
+}
+
 function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, language, pageNumber, pageCount) {
   const sportLabel = displaySport(page.sport);
   const dateLabel = adminScheduleDateLabel(page.dateKey, language);
@@ -9656,6 +9673,8 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, langua
           const meta = [matchTitle, roundLabel, groupLabel].filter(Boolean).join(" · ");
           const teamA = displayBracketParticipant(fixture.team_a, fixtureByKey, resultByKey);
           const teamB = displayBracketParticipant(fixture.team_b, fixtureByKey, resultByKey);
+          const teamAColor = adminGroundScheduleTeamColorClass(fixture.team_a);
+          const teamBColor = adminGroundScheduleTeamColorClass(fixture.team_b, teamAColor);
           const timeLabel = adminScheduleTimeLabel(fixture.match_time, language);
           const draft = fixture.published === false || String(fixture.published).toLowerCase() === "false";
           return '<article class="ppl-ground-schedule-match">' +
@@ -9665,9 +9684,9 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, langua
               (draft ? '<span class="ppl-ground-schedule-draft">' + escapeHtml(draftLabel) + '</span>' : '') +
             '</div>' +
             '<div class="ppl-ground-schedule-matchup">' +
-              '<span class="ppl-ground-schedule-team ppl-ground-schedule-team-a">' + escapeHtml(teamA) + '</span>' +
+              '<span class="ppl-ground-schedule-team ppl-ground-schedule-team-a ' + teamAColor + '">' + escapeHtml(teamA) + '</span>' +
               '<b class="ppl-ground-schedule-vs">VS</b>' +
-              '<span class="ppl-ground-schedule-team ppl-ground-schedule-team-b">' + escapeHtml(teamB) + '</span>' +
+              '<span class="ppl-ground-schedule-team ppl-ground-schedule-team-b ' + teamBColor + '">' + escapeHtml(teamB) + '</span>' +
             '</div>' +
             '<div class="ppl-ground-schedule-match-meta">' + escapeHtml(meta) + '</div>' +
           '</article>';
@@ -9845,6 +9864,192 @@ async function downloadAdminGroundSchedulePdf(scope, language, dateFilter = "") 
   }
 }
 
+
+async function getPplScheduleJpegTools() {
+  await loadPplPdfLibrary(
+    "html2canvas",
+    "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+    () => typeof window.html2canvas === "function"
+  );
+  await loadPplPdfLibrary(
+    "jszip",
+    "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
+    () => typeof window.JSZip === "function"
+  );
+  return {html2canvas:window.html2canvas, JSZip:window.JSZip};
+}
+
+async function captureAdminGroundScheduleJpeg(page, fixtureByKey, resultByKey, language, html2canvas, pageNumber, pageCount) {
+  const root = document.createElement("div");
+  root.className = "ppl-ground-schedule-pdf-root";
+  root.innerHTML = renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, language, pageNumber, pageCount);
+  document.body.append(root);
+
+  try {
+    if (document.fonts?.ready) await document.fonts.ready;
+    await waitForBracketLayoutFrames(4);
+    const canvas = await html2canvas(root, {
+      scale: 2,
+      backgroundColor: "#071a32",
+      useCORS: true,
+      logging: false,
+      width: 1080,
+      windowWidth: 1080,
+      scrollX: 0,
+      scrollY: 0,
+      onclone: clonedDocument => {
+        const clonedRoot = clonedDocument.querySelector(".ppl-ground-schedule-pdf-root");
+        if (!clonedRoot) return;
+        Object.assign(clonedRoot.style, {
+          position: "static", left: "0", top: "0",
+          display: "block", visibility: "visible",
+          width: "1080px", maxWidth: "none", height: "auto",
+          margin: "0", padding: "0", overflow: "visible"
+        });
+        clonedDocument.body.style.background = "#071a32";
+        clonedDocument.body.style.margin = "0";
+      }
+    });
+    if (!canvas.width || !canvas.height) throw new Error("The schedule JPEG image was empty.");
+    return canvas.toDataURL("image/jpeg", 0.96);
+  } finally {
+    root.remove();
+  }
+}
+
+function adminScheduleDataUrlToBlob(dataUrl) {
+  const parts = String(dataUrl).split(",");
+  const mime = (parts[0].match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+  const binary = atob(parts[1] || "");
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return new Blob([bytes], {type:mime});
+}
+
+function triggerAdminScheduleBlobDownload(blob, fileName) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.style.display = "none";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+async function downloadAdminGroundScheduleJpegs(scope, language, dateFilter = "") {
+  if (!isAdmin || !supabaseClient) throw new Error("Administrator sign-in is required.");
+  const sports = ["Cricket", "Volleyball", "Shooting Ball", "Volleyball-Girls"];
+  const selectedSports = scope === "all" ? sports : sports.filter(sport => sport === scope);
+  if (!selectedSports.length) throw new Error("Select a valid sport.");
+
+  const {data, error} = await supabaseClient.rpc("ppl_admin_sheet_export");
+  if (error) throw error;
+  let payload = data;
+  if (typeof payload === "string") {
+    try { payload = JSON.parse(payload); } catch (_) { payload = {}; }
+  }
+  if (Array.isArray(payload)) payload = payload[0] || {};
+  const fixtures = Array.isArray(payload?.fixtures) ? payload.fixtures : [];
+  const results = Array.isArray(payload?.results) ? payload.results : [];
+  if (!fixtures.length) throw new Error(language === "hi" ? "पोर्टल में कोई मैच उपलब्ध नहीं है।" : "No fixtures were returned by the portal.");
+
+  const previousLanguage = currentLanguage;
+  const previousFixtures = publicFixtures;
+  const previousResults = publicResults;
+  currentLanguage = language;
+  publicFixtures = fixtures;
+  publicResults = results;
+
+  try {
+    const built = buildAdminGroundSchedulePages(selectedSports, fixtures, results, language, dateFilter);
+    if (!built.pages.length) throw new Error(language === "hi" ? "चुनी हुई तारीख़ के लिए कोई मैच नहीं मिला।" : "No fixtures found for the selected date.");
+    const tools = await getPplScheduleJpegTools();
+    const sportPart = scope === "all"
+      ? "All-Sports"
+      : String(scope).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+    const datePart = dateFilter ? "-" + dateFilter.replace(/-/g, "") : "-All-Dates";
+    const languagePart = language === "hi" ? "Hindi" : "English";
+    const images = [];
+
+    for (let index = 0; index < built.pages.length; index += 1) {
+      const dataUrl = await captureAdminGroundScheduleJpeg(
+        built.pages[index], built.fixtureByKey, built.resultByKey,
+        language, tools.html2canvas, index + 1, built.pages.length
+      );
+      images.push({
+        name: "PPL-2026-" + sportPart + "-Ground-wise-Schedule" + datePart + "-" +
+          languagePart + "-Page-" + String(index + 1).padStart(2, "0") + ".jpg",
+        dataUrl
+      });
+    }
+
+    if (images.length === 1) {
+      triggerAdminScheduleBlobDownload(adminScheduleDataUrlToBlob(images[0].dataUrl), images[0].name);
+    } else {
+      const zip = new tools.JSZip();
+      images.forEach(image => zip.file(image.name, image.dataUrl.split(",")[1], {base64:true}));
+      const blob = await zip.generateAsync({
+        type:"blob", compression:"DEFLATE", compressionOptions:{level:6}
+      });
+      triggerAdminScheduleBlobDownload(
+        blob,
+        "PPL-2026-" + sportPart + "-Ground-wise-Schedule" + datePart + "-" + languagePart + "-JPEGs.zip"
+      );
+    }
+
+    const fixtureCount = built.pages.reduce((total, page) =>
+      total + page.groundCards.reduce((groundTotal, card) =>
+        groundTotal + card.fixtures.length, 0), 0);
+    return {fixtureCount, pageCount:built.pages.length, imageCount:images.length, zipped:images.length > 1};
+  } finally {
+    currentLanguage = previousLanguage;
+    publicFixtures = previousFixtures;
+    publicResults = previousResults;
+  }
+}
+
+
+$("#adminDownloadGroundScheduleJpeg")?.addEventListener("click", async () => {
+  if (!isAdmin) return;
+  const button = $("#adminDownloadGroundScheduleJpeg");
+  setBusy(button, true, currentLanguage === "hi" ? "JPEG इमेज बन रही हैं…" : "Creating JPEG images…");
+  try {
+    const translationsLoaded = await loadAdminTranslations();
+    if (!translationsLoaded) {
+      showMessage("#adminGroundSchedulePdfFeedback",
+        currentLanguage === "hi"
+          ? "मैन्युअल हिंदी नाम लोड नहीं हो सके। कृपया फिर प्रयास करें।"
+          : "Saved manual team-name translations could not be loaded. Please try again.",
+        true
+      );
+      return;
+    }
+    const scope = $("#adminGroundScheduleScope")?.value || "all";
+    const language = $("#adminGroundScheduleLanguage")?.value || "hi";
+    const dateFilter = $("#adminGroundScheduleDate")?.value || "";
+    const result = await downloadAdminGroundScheduleJpegs(scope, language, dateFilter);
+    showMessage("#adminGroundSchedulePdfFeedback",
+      language === "hi"
+        ? result.imageCount + " JPEG इमेज डाउनलोड हो गईं" +
+          (result.zipped ? " (ZIP फ़ाइल में अलग-अलग इमेज)।" : "।")
+        : result.imageCount + " JPEG image(s) downloaded" +
+          (result.zipped ? " in one ZIP archive." : ".")
+    );
+  } catch (error) {
+    console.error("PPL ground-wise schedule JPEG generation failed:", error);
+    showMessage("#adminGroundSchedulePdfFeedback",
+      (currentLanguage === "hi"
+        ? "JPEG इमेज नहीं बन सकीं। कृपया इंटरनेट कनेक्शन जाँचें: "
+        : "Could not generate schedule JPEG images. Check the internet connection: ") +
+      String(error?.message || error),
+      true
+    );
+  } finally {
+    setBusy(button, false);
+  }
+});
 
 $("#adminDownloadGroundSchedulePdf")?.addEventListener("click", async () => {
   if (!isAdmin) return;
