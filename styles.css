@@ -3378,7 +3378,7 @@ body.printing-admin-brackets .tournament-bracket-four-groups>.bracket-progressio
 .admin-ground-schedule-pdf-heading h3{margin:0 0 5px;color:var(--navy);font-size:16px}
 .admin-ground-schedule-pdf-heading p{margin:0}
 .admin-ground-schedule-pdf-options{
-  display:grid;grid-template-columns:repeat(3,minmax(145px,1fr)) auto;
+  display:grid;grid-template-columns:repeat(3,minmax(130px,1fr)) repeat(2,minmax(170px,auto));
   align-items:end;gap:12px
 }
 .admin-ground-schedule-pdf-options label{display:grid;gap:6px;min-width:0}
@@ -3389,7 +3389,7 @@ body.printing-admin-brackets .tournament-bracket-four-groups>.bracket-progressio
   border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px
 }
 .admin-ground-schedule-pdf-options label small{font-size:10px;line-height:1.4;color:var(--muted)}
-.admin-ground-schedule-pdf-options button{min-height:44px;white-space:nowrap}
+.admin-ground-schedule-pdf-options button{min-height:44px;white-space:normal;width:100%;line-height:1.25}
 .admin-ground-schedule-pdf>small{font-size:11px;line-height:1.55;color:var(--muted)}
 .ppl-ground-schedule-pdf-root{
   position:absolute;left:-24000px;top:0;width:1080px;display:block;
@@ -3525,3 +3525,14 @@ body.printing-admin-brackets .tournament-bracket-four-groups>.bracket-progressio
   flex:0 0 auto;padding:4px 8px;border-radius:6px;background:#dcebe7;color:#126043;
   font-size:11px;font-weight:900;text-decoration:underline;text-underline-offset:2px
 }
+
+
+/* Individual team colours, stable by team name and inspired by the MPL poster palette. */
+.ppl-ground-schedule-team.ppl-team-color-blue{background:linear-gradient(135deg,#236c9d,#12456f)!important}
+.ppl-ground-schedule-team.ppl-team-color-red{background:linear-gradient(135deg,#bf3c3c,#85232a)!important}
+.ppl-ground-schedule-team.ppl-team-color-navy{background:linear-gradient(135deg,#273e63,#172a47)!important}
+.ppl-ground-schedule-team.ppl-team-color-green{background:linear-gradient(135deg,#288456,#145a3a)!important}
+.ppl-ground-schedule-team.ppl-team-color-teal{background:linear-gradient(135deg,#16847f,#0d5d62)!important}
+.ppl-ground-schedule-team.ppl-team-color-charcoal{background:linear-gradient(135deg,#555b61,#30383f)!important}
+.ppl-ground-schedule-team.ppl-team-color-gold{background:linear-gradient(135deg,#a9792e,#79501d)!important}
+.ppl-ground-schedule-team.ppl-team-color-purple{background:linear-gradient(135deg,#785a9c,#50376f)!important}
