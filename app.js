@@ -9556,6 +9556,7 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language) {
             groundCards.push({
               venue: venue === "__unassigned_ground__" ? "" : venue,
               location: String(chunk[0]?.venue_location || "").trim(),
+              mapsUrl: String(chunk[0]?.venue_maps_url || "").trim(),
               continuation: index,
               continuationTotal: chunks.length,
               fixtures: chunk
@@ -9592,6 +9593,7 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, langua
   const footer = language === "hi"
     ? "कृपया सभी टीमें अपने निर्धारित मैच से कम से कम 45 मिनट पूर्व मैदान पर उपस्थित हों।"
     : "All teams must report to the ground at least 45 minutes before their scheduled match.";
+  const sportIcon = page.sport === "Cricket" ? "🏏" : "🏐";
   const groundsHeading = language === "hi" ? "मैदान" : "GROUND";
   const noGround = language === "hi" ? "मैदान तय होना शेष" : "Ground to be confirmed";
   const noMatches = language === "hi" ? "इस खेल के मैच अभी उपलब्ध नहीं हैं।" : "No fixtures are available for this sport yet.";
@@ -9604,8 +9606,14 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, langua
         ? " · भाग " + (card.continuation + 1) + "/" + card.continuationTotal
         : " · PART " + (card.continuation + 1) + "/" + card.continuationTotal)
       : "";
-    const locationMarkup = card.location
-      ? '<div class="ppl-ground-schedule-location">📍 ' + escapeHtml(card.location) + '</div>'
+    const mapMarkup = card.mapsUrl
+      ? '<a class="ppl-ground-schedule-map-link" href="' + escapeHtml(card.mapsUrl) +
+        '" data-schedule-map="' + escapeHtml(card.mapsUrl) + '">' + escapeHtml(mapLabel) + ' ↗</a>'
+      : "";
+    const locationMarkup = card.location || mapMarkup
+      ? '<div class="ppl-ground-schedule-location">' +
+        (card.location ? '<span>📍 ' + escapeHtml(card.location) + '</span>' : '') +
+        mapMarkup + '</div>'
       : "";
     const rows = card.fixtures.length
       ? card.fixtures.map((fixture, index) => {
@@ -9650,7 +9658,7 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, langua
         '<p>' + escapeHtml(sportLabel) + ' · ' + escapeHtml(memorial) + '</p>' +
         '<small>' + escapeHtml(organiser) + '</small>' +
       '</div>' +
-      '<div class="ppl-ground-schedule-ball" aria-hidden="true">🏏</div>' +
+      '<div class="ppl-ground-schedule-ball" aria-hidden="true">' + sportIcon + '</div>' +
     '</header>' +
     '<div class="ppl-ground-schedule-date-ribbon"><span>' + escapeHtml(dateLabel) + '</span></div>' +
     '<div class="ppl-ground-schedule-grid ' + (page.groundCards.length === 1 ? "single" : "") + '">' + cards + '</div>' +
@@ -9715,16 +9723,29 @@ async function captureAdminGroundSchedulePage(page, fixtureByKey, resultByKey, l
     const scale = Math.min(availableWidth / canvas.width, availableHeight / canvas.height);
     const imageWidth = canvas.width * scale;
     const imageHeight = canvas.height * scale;
+    const imageX = (pageWidth - imageWidth) / 2;
+    const imageY = (pageHeight - imageHeight) / 2;
     pdf.addImage(
       canvas.toDataURL("image/jpeg", 0.94),
       "JPEG",
-      (pageWidth - imageWidth) / 2,
-      (pageHeight - imageHeight) / 2,
+      imageX,
+      imageY,
       imageWidth,
       imageHeight,
       undefined,
       "FAST"
     );
+    // Preserve the Grounds-tab Google Maps URLs as clickable PDF links.
+    const rootRect = root.getBoundingClientRect();
+    root.querySelectorAll("[data-schedule-map]").forEach(link => {
+      const rect = link.getBoundingClientRect();
+      const x = (rect.left - rootRect.left) / rootRect.width * imageWidth + imageX;
+      const y = (rect.top - rootRect.top) / rootRect.height * imageHeight + imageY;
+      const width = rect.width / rootRect.width * imageWidth;
+      const height = rect.height / rootRect.height * imageHeight;
+      const url = link.getAttribute("data-schedule-map");
+      if (url) pdf.link(x, y, width, height, {url});
+    });
     return pdf;
   } finally {
     root.remove();
