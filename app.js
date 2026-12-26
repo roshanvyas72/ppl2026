@@ -9513,6 +9513,16 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language, date
         .filter(item => String(item.match_key || "").trim())
         .map(item => [String(item.match_key).trim(), item])
     );
+    const teamColorPalette = ["blue", "red", "navy", "green", "teal", "charcoal", "gold", "purple"];
+    const teamColorMap = new Map();
+    allSportFixtures.forEach(fixture => {
+      [fixture.team_a, fixture.team_b].forEach(teamName => {
+        const key = normalizeDirectoryText(teamName || "");
+        if (key && !teamColorMap.has(key)) {
+          teamColorMap.set(key, "ppl-team-color-" + teamColorPalette[teamColorMap.size % teamColorPalette.length]);
+        }
+      });
+    });
     const pages = [];
 
     sports.forEach(sport => {
@@ -9606,7 +9616,7 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language, date
       });
     });
 
-    return {pages, fixtureByKey, resultByKey};
+    return {pages, fixtureByKey, resultByKey, teamColorMap};
   } finally {
     currentLanguage = previousLanguage;
     publicFixtures = previousFixtures;
@@ -9614,24 +9624,28 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language, date
   }
 }
 
-function adminGroundScheduleTeamColorClass(teamName, avoidClass = "") {
+function adminGroundScheduleTeamColorClass(teamName, avoidClass = "", assignedColors = null) {
   const palette = ["blue", "red", "navy", "green", "teal", "charcoal", "gold", "purple"];
-  const raw = normalizeDirectoryText(teamName || "");
-  let hash = 2166136261;
-  for (let index = 0; index < raw.length; index += 1) {
-    hash ^= raw.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
+  const key = normalizeDirectoryText(teamName || "");
+  const assigned = assignedColors instanceof Map ? assignedColors.get(key) : "";
+  let className = assigned || "ppl-team-color-" + palette[0];
+  if (!assigned) {
+    let hash = 2166136261;
+    for (let index = 0; index < key.length; index += 1) {
+      hash ^= key.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    className = "ppl-team-color-" + palette[(hash >>> 0) % palette.length];
   }
-  let paletteIndex = (hash >>> 0) % palette.length;
-  let className = "ppl-team-color-" + palette[paletteIndex];
   if (className === avoidClass) {
-    paletteIndex = (paletteIndex + 1) % palette.length;
-    className = "ppl-team-color-" + palette[paletteIndex];
+    const currentName = className.replace("ppl-team-color-", "");
+    let nextIndex = (palette.indexOf(currentName) + 1) % palette.length;
+    className = "ppl-team-color-" + palette[nextIndex];
   }
   return className;
 }
 
-function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, language, pageNumber, pageCount) {
+function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamColorMap, language, pageNumber, pageCount) {
   const sportLabel = displaySport(page.sport);
   const dateLabel = adminScheduleDateLabel(page.dateKey, language);
   const heading = language === "hi" ? "आधिकारिक मैच कार्यक्रम" : "OFFICIAL MATCH SCHEDULE";
@@ -9673,8 +9687,8 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, langua
           const meta = [matchTitle, roundLabel, groupLabel].filter(Boolean).join(" · ");
           const teamA = displayBracketParticipant(fixture.team_a, fixtureByKey, resultByKey);
           const teamB = displayBracketParticipant(fixture.team_b, fixtureByKey, resultByKey);
-          const teamAColor = adminGroundScheduleTeamColorClass(fixture.team_a);
-          const teamBColor = adminGroundScheduleTeamColorClass(fixture.team_b, teamAColor);
+          const teamAColor = adminGroundScheduleTeamColorClass(fixture.team_a, "", teamColorMap);
+          const teamBColor = adminGroundScheduleTeamColorClass(fixture.team_b, teamAColor, teamColorMap);
           const timeLabel = adminScheduleTimeLabel(fixture.match_time, language);
           const draft = fixture.published === false || String(fixture.published).toLowerCase() === "false";
           return '<article class="ppl-ground-schedule-match">' +
@@ -9718,10 +9732,10 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, langua
   '</div>';
 }
 
-async function captureAdminGroundSchedulePage(page, fixtureByKey, resultByKey, language, html2canvas, jsPDF, existingPdf, pageNumber, pageCount) {
+async function captureAdminGroundSchedulePage(page, fixtureByKey, resultByKey, teamColorMap, language, html2canvas, jsPDF, existingPdf, pageNumber, pageCount) {
   const root = document.createElement("div");
   root.className = "ppl-ground-schedule-pdf-root";
-  root.innerHTML = renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, language, pageNumber, pageCount);
+  root.innerHTML = renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamColorMap, language, pageNumber, pageCount);
   document.body.append(root);
 
   try {
@@ -9837,6 +9851,7 @@ async function downloadAdminGroundSchedulePdf(scope, language, dateFilter = "") 
         built.pages[index],
         built.fixtureByKey,
         built.resultByKey,
+        built.teamColorMap,
         language,
         tools.html2canvas,
         tools.jsPDF,
@@ -9879,10 +9894,10 @@ async function getPplScheduleJpegTools() {
   return {html2canvas:window.html2canvas, JSZip:window.JSZip};
 }
 
-async function captureAdminGroundScheduleJpeg(page, fixtureByKey, resultByKey, language, html2canvas, pageNumber, pageCount) {
+async function captureAdminGroundScheduleJpeg(page, fixtureByKey, resultByKey, teamColorMap, language, html2canvas, pageNumber, pageCount) {
   const root = document.createElement("div");
   root.className = "ppl-ground-schedule-pdf-root";
-  root.innerHTML = renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, language, pageNumber, pageCount);
+  root.innerHTML = renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamColorMap, language, pageNumber, pageCount);
   document.body.append(root);
 
   try {
@@ -9975,7 +9990,7 @@ async function downloadAdminGroundScheduleJpegs(scope, language, dateFilter = ""
 
     for (let index = 0; index < built.pages.length; index += 1) {
       const dataUrl = await captureAdminGroundScheduleJpeg(
-        built.pages[index], built.fixtureByKey, built.resultByKey,
+        built.pages[index], built.fixtureByKey, built.resultByKey, built.teamColorMap,
         language, tools.html2canvas, index + 1, built.pages.length
       );
       images.push({
