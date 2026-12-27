@@ -9508,6 +9508,31 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language, date
       !(item.is_bye === true || String(item.is_bye).toLowerCase() === "true") &&
       (!dateFilter || adminScheduleDateKey(item.match_date) === dateFilter)
     );
+
+    // Cricket and Volleyball schedules use one continuous match sequence per
+    // date across all grounds. This is display-only and does not alter bracket
+    // match_number values or fixture keys.
+    const sequentialScheduleSports = new Set(["Cricket", "Volleyball", "Volleyball-Girls"]);
+    const scheduleFixturesByDate = new Map();
+    cleanFixtures.forEach(fixture => {
+      if (!sequentialScheduleSports.has(fixture.sport)) return;
+      const sequenceKey = fixture.sport + "::" + adminScheduleDateKey(fixture.match_date);
+      if (!scheduleFixturesByDate.has(sequenceKey)) scheduleFixturesByDate.set(sequenceKey, []);
+      scheduleFixturesByDate.get(sequenceKey).push(fixture);
+    });
+    scheduleFixturesByDate.forEach(items => {
+      items.sort((a, b) =>
+        String(a.match_time || "99:99").localeCompare(String(b.match_time || "99:99")) ||
+        String(a.venue || "").localeCompare(String(b.venue || "")) ||
+        Number(a.round_order || 0) - Number(b.round_order || 0) ||
+        Number(a.match_number || 0) - Number(b.match_number || 0) ||
+        String(a.match_key || "").localeCompare(String(b.match_key || ""))
+      );
+      items.forEach((fixture, index) => {
+        fixture.admin_schedule_match_number = index + 1;
+      });
+    });
+
     const fixtureByKey = new Map(
       allSportFixtures
         .filter(item => String(item.match_key || "").trim())
@@ -9687,8 +9712,10 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamCo
   const renderMatchList = card => {
     const rows = card.fixtures.length
       ? card.fixtures.map(fixture => {
-          const matchTitle = bracketMatchDisplayTitle(fixture) ||
-            (language === "hi" ? "फाइनल" : "FINAL");
+          const scheduleMatchNumber = Number(fixture.admin_schedule_match_number || 0);
+          const matchTitle = scheduleMatchNumber
+            ? (language === "hi" ? "मैच " : "Match ") + scheduleMatchNumber
+            : (bracketMatchDisplayTitle(fixture) || (language === "hi" ? "फाइनल" : "FINAL"));
           const roundLabel = displayScheduleRound(fixture.round_name || (language === "hi" ? "मैच" : "Match"));
           const groupLabel = fixture.group_name ? displayBracketGroup(fixture.group_name) : "";
           const meta = [matchTitle, roundLabel, groupLabel].filter(Boolean).join(" · ");
