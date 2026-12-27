@@ -2730,6 +2730,46 @@ function bracketWinnerDisplayText(source, fallbackKey = "") {
   return currentLanguage === "hi" ? title + " का विजेता" : "Winner of " + title;
 }
 
+function displayAdminScheduleBracketParticipant(value, fixtureByKey = new Map(), resultByKey = new Map()) {
+  const raw = String(value || "").trim();
+  if (!/^Winner of /i.test(raw)) return directoryText(raw || t("toBeAnnounced"));
+
+  const key = raw.replace(/^Winner of /i, "");
+  const source = findBracketSourceFixture(key, fixtureByKey);
+
+  // A recorded winner takes precedence over any placeholder label.
+  const result = source?.match_key && resultByKey instanceof Map
+    ? resultByKey.get(source.match_key)
+    : null;
+  const winningTeam = String(result?.winner_team || "").trim();
+  if (winningTeam) return directoryText(winningTeam);
+
+  // A BYE is an automatic advance.
+  if (source?.is_bye) {
+    const byeTeam = String(source.team_a || source.team_b || "").trim();
+    if (byeTeam) return directoryText(byeTeam);
+  }
+
+  // In the poster, Cricket/Volleyball match cards use the priority-based
+  // schedule sequence, so feeder references must use that same number.
+  // Preserve the group-winner wording for group finals/quarterfinals.
+  const isGroupWinner = source &&
+    ["A", "B", "C", "D"].includes(String(source.group_name || "").trim()) &&
+    (/group final/i.test(String(source.round_name || "")) ||
+      (["Cricket", "Volleyball"].includes(source.sport) &&
+       /^quarterfinal$/i.test(String(source.round_name || ""))));
+  const scheduleNumber = Number(source?.admin_schedule_match_number || 0);
+  if (!isGroupWinner && scheduleNumber > 0 &&
+      ["Cricket", "Volleyball", "Volleyball-Girls"].includes(source?.sport)) {
+    const title = (currentLanguage === "hi" ? "मैच " : "Match ") + scheduleNumber;
+    return currentLanguage === "hi" ? title + " का विजेता" : "Winner of " + title;
+  }
+
+  // Shooting Ball keeps its round-specific Match/QF/SF numbering. Its labels
+  // are derived from the same source fixture as the poster match cards.
+  return bracketWinnerDisplayText(source, key);
+}
+
 function displayBracketParticipant(value, fixtureByKey = new Map(), resultByKey = new Map()) {
   const raw = String(value || "").trim();
   if (/^Winner of /i.test(raw)) {
@@ -9510,12 +9550,14 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language, date
     );
 
     // Cricket and Volleyball schedules use one continuous match sequence per
-    // date across all grounds. This is display-only and does not alter bracket
-    // match_number values or fixture keys.
+    // date across all grounds. Number all fixtures (not only the selected
+    // download date) so feeder labels can reference matches from earlier days.
+    // This is display-only and does not alter bracket match_number values.
     const sequentialScheduleSports = new Set(["Cricket", "Volleyball", "Volleyball-Girls"]);
     const scheduleFixturesByDate = new Map();
-    cleanFixtures.forEach(fixture => {
-      if (!sequentialScheduleSports.has(fixture.sport)) return;
+    allSportFixtures.forEach(fixture => {
+      if (!sequentialScheduleSports.has(fixture.sport) ||
+          fixture.is_bye === true || String(fixture.is_bye).toLowerCase() === "true") return;
       const sequenceKey = fixture.sport + "::" + adminScheduleDateKey(fixture.match_date);
       if (!scheduleFixturesByDate.has(sequenceKey)) scheduleFixturesByDate.set(sequenceKey, []);
       scheduleFixturesByDate.get(sequenceKey).push(fixture);
@@ -9745,8 +9787,8 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamCo
           const roundLabel = displayScheduleRound(fixture.round_name || (language === "hi" ? "मैच" : "Match"));
           const groupLabel = fixture.group_name ? displayBracketGroup(fixture.group_name) : "";
           const meta = [matchTitle, roundLabel, groupLabel].filter(Boolean).join(" · ");
-          const teamA = displayBracketParticipant(fixture.team_a, fixtureByKey, resultByKey);
-          const teamB = displayBracketParticipant(fixture.team_b, fixtureByKey, resultByKey);
+          const teamA = displayAdminScheduleBracketParticipant(fixture.team_a, fixtureByKey, resultByKey);
+          const teamB = displayAdminScheduleBracketParticipant(fixture.team_b, fixtureByKey, resultByKey);
           const teamAColor = adminGroundScheduleTeamColorClass(fixture.team_a, "", teamColorMap);
           const teamBColor = adminGroundScheduleTeamColorClass(fixture.team_b, teamAColor, teamColorMap);
           const timeLabel = adminScheduleTimeLabel(fixture.match_time, language);
