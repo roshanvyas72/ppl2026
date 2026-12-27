@@ -9605,6 +9605,32 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language, date
           return firstA.localeCompare(firstB) || a[0].localeCompare(b[0]);
         });
 
+        // Volleyball is displayed one physical ground per page. Keep the
+        // complete ground schedule together, balanced into two columns on
+        // that page instead of splitting the same ground across pages.
+        if (sport === "Volleyball") {
+          venueEntries.forEach(([venue, items]) => {
+            const splitAt = Math.ceil(items.length / 2);
+            const matchColumns = items.length > 1
+              ? [items.slice(0, splitAt), items.slice(splitAt)]
+              : null;
+            pages.push({
+              sport,
+              dateKey,
+              groundCards: [{
+                venue: venue === "__unassigned_ground__" ? "" : venue,
+                location: String(items[0]?.venue_location || "").trim(),
+                mapsUrl: String(items[0]?.venue_maps_url || "").trim(),
+                continuation: 0,
+                continuationTotal: 1,
+                fixtures: items,
+                matchColumns
+              }]
+            });
+          });
+          return;
+        }
+
         for (let venueOffset = 0; venueOffset < venueEntries.length; venueOffset += 2) {
           const venuePair = venueEntries.slice(venueOffset, venueOffset + 2).map(([venue, items]) => ({
             venue,
@@ -9751,17 +9777,21 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamCo
   // When the page represents two balanced columns for the same physical ground,
   // render one shared ground heading and keep the two match lists underneath.
   const cards = page.groundCards || [];
-  const oneGroundTwoColumns = cards.length === 2 &&
+  const oneGroundTwoColumns = (cards.length === 2 &&
     normalizeDirectoryText(cards[0].venue || "") === normalizeDirectoryText(cards[1].venue || "") &&
     Number(cards[0].continuationTotal || 1) === Number(cards[1].continuationTotal || 1) &&
-    Math.abs(Number(cards[0].continuation || 0) - Number(cards[1].continuation || 0)) === 1;
+    Math.abs(Number(cards[0].continuation || 0) - Number(cards[1].continuation || 0)) === 1) ||
+    (page.sport === "Volleyball" && cards.length === 1 &&
+      Array.isArray(cards[0].matchColumns) && cards[0].matchColumns.length === 2);
 
   let cardsMarkup = "";
   if (oneGroundTwoColumns) {
     const first = cards[0];
-    const second = cards[1];
+    const second = cards[1] || first;
+    const firstFixtures = Array.isArray(first.matchColumns) ? first.matchColumns[0] : first.fixtures;
+    const secondFixtures = Array.isArray(first.matchColumns) ? first.matchColumns[1] : second.fixtures;
     const groundTitle = first.venue ? displayGround(first.venue) : noGround;
-    const totalMatches = first.fixtures.length + second.fixtures.length;
+    const totalMatches = first.fixtures.length + (cards.length === 2 ? second.fixtures.length : 0);
     const locationMarkup = renderGroundLocation({
       location:first.location || second.location,
       mapsUrl:first.mapsUrl || second.mapsUrl
@@ -9771,8 +9801,8 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamCo
         renderGroundHeader(first, groundTitle, totalMatches) +
         locationMarkup +
         '<div class="ppl-ground-schedule-ground-columns">' +
-          '<div class="ppl-ground-schedule-ground-column">' + renderMatchList(first) + '</div>' +
-          '<div class="ppl-ground-schedule-ground-column">' + renderMatchList(second) + '</div>' +
+          '<div class="ppl-ground-schedule-ground-column">' + renderMatchList({...first, fixtures:firstFixtures}) + '</div>' +
+          '<div class="ppl-ground-schedule-ground-column">' + renderMatchList({...second, fixtures:secondFixtures}) + '</div>' +
         '</div>' +
       '</section>';
   } else {
