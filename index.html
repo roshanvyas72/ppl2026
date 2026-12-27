@@ -320,9 +320,14 @@
         <option value="Volleyball-Girls">बालिका वॉलीबॉल / Girls Volleyball</option>
       </select>
     </label>
-    <label for="adminGroundScheduleDate"><span>मैच की तारीख़ / Match date (blank = all dates)</span>
-      <input id="adminGroundScheduleDate" type="date" aria-describedby="adminGroundScheduleDateHelp">
-      <small id="adminGroundScheduleDateHelp">एक दिन का शेड्यूल चाहिए तो तारीख़ चुनें। / Select a date for a single-day schedule.</small>
+    <label for="adminGroundScheduleDate"><span>मैच की तारीख़ / Match date</span>
+      <select id="adminGroundScheduleDate" aria-describedby="adminGroundScheduleDateHelp">
+        <option value="">सभी तारीख़ें / All dates</option>
+        <option value="2027-01-01">1 जनवरी 2027 / 1 January 2027</option>
+        <option value="2027-01-02">2 जनवरी 2027 / 2 January 2027</option>
+        <option value="2027-01-03">3 जनवरी 2027 / 3 January 2027</option>
+      </select>
+      <small id="adminGroundScheduleDateHelp">केवल 1, 2 या 3 जनवरी 2027 चुनें। / Choose 1, 2 or 3 January 2027 only.</small>
     </label>
     <label for="adminGroundScheduleLanguage"><span>PDF की भाषा / PDF language</span>
       <select id="adminGroundScheduleLanguage">
@@ -713,5 +718,5 @@
   </section>
 </div>
 <div id="modal" class="modal" hidden><div class="modalbox"><button type="button" id="closeModal" class="close" aria-label="Close">×</button><h2>Potential duplicate players</h2><p>These entries may match existing player records. An organiser should review them before approval.</p><div id="duplicateContent"></div><button type="button" id="submitAnyway" class="primary full">Submit for organiser review</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261226-ground-wise-schedule-pdf-v8"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261227-ground-wise-schedule-pdf-v9"></script>
 </body></html>
