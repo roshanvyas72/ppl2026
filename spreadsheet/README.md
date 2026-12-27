@@ -32,7 +32,7 @@ Refresh from portal lists every confirmed team in the sport's Tournament Setup t
 
 A team that receives a BYE is inserted directly into its assigned slot in the next round. Its next-round position shows the actual team name, not a "Winner of Match" placeholder. Winners of played matches remain as winner placeholders until organisers enter the team/result. BYE advances are also carried forward by the spreadsheet connector when brackets are generated again.
 
-Group assignments, bracket slots and BYE positions remain organiser-controlled. Winners are entered manually in Fixtures and are not automatically advanced after played matches. The four-group format does not alter the Shooting Ball or Girls’ Volleyball knockout formats.
+Group assignments, bracket slots and BYE positions remain organiser-controlled. Enter each played match's score and winner in the Results tab and apply the changes. Saving a winner automatically writes that team into its linked next-round slot in the Fixtures data for Cricket, Volleyball, Shooting Ball and Girls’ Volleyball. Correcting or clearing a winner, or deleting the result, resynchronizes the linked slot and restores the original Winner of <match key> placeholder when no winner remains. Use PPL Admin → Refresh from portal to reload the latest fixture values into Google Sheets. The four-group format does not alter the Shooting Ball or Girls’ Volleyball knockout formats.
 
 ## Girls’ Volleyball category
 
