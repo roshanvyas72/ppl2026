@@ -2864,10 +2864,10 @@ function renderFixtureSportInfo(sport) {
     '</div>';
 }
 
-function renderSportBracket(sport) {
-  const bracketFixtures = publicFixtures.filter(item => item.sport === sport && item.group_name);
+function renderSportBracket(sport, fixtureSource = publicFixtures, resultSource = publicResults) {
+  const bracketFixtures = fixtureSource.filter(item => item.sport === sport && item.group_name);
   const fixtureByKey = new Map(bracketFixtures.filter(item => item.match_key).map(item => [item.match_key,item]));
-  const resultByKey = new Map(publicResults
+  const resultByKey = new Map(resultSource
     .filter(item => item.sport === sport && item.match_key)
     .map(item => [item.match_key,item]));
 
@@ -5506,8 +5506,8 @@ function printAdminSportRoster(scope, language) {
 }
 
 
-function getBracketPrintReadiness(sport) {
-  const items=publicFixtures.filter(item=>item.sport===sport && item.group_name);
+function getBracketPrintReadiness(sport, fixtureSource = publicFixtures) {
+  const items=fixtureSource.filter(item=>item.sport===sport && item.group_name);
   if (sport==="Volleyball-Girls") {
     const confirmed=getSportTeamCount(sport);
     if (confirmed<4) return {
@@ -5639,14 +5639,14 @@ function waitForBracketLayoutFrames(count = 4) {
   });
 }
 
-async function captureAdminBracketPage(sport,language,html2canvas,jsPDF,existingPdf,sectionMode="all") {
+async function captureAdminBracketPage(sport,language,html2canvas,jsPDF,existingPdf,sectionMode="all",fixtureSource=publicFixtures,resultSource=publicResults) {
   const root = document.createElement("div");
   root.id = "pplTournamentBracketPdfCaptureRoot";
   root.className = "ppl-tournament-bracket-print-root ppl-bracket-print-layout";
   root.style.width = "1060px";
 
   const sportLabel = displaySport(sport);
-  let bracketMarkup = renderSportBracket(sport);
+  let bracketMarkup = renderSportBracket(sport,fixtureSource,resultSource);
   let pageLabel = sportLabel;
 
   if (["Cricket","Volleyball"].includes(sport) && sectionMode !== "all") {
@@ -5760,29 +5760,54 @@ async function printAdminTournamentBrackets(scope,language) {
   const requested=scope==="all"?allSports:allSports.filter(sport=>sport===scope);
   if(!requested.length) return;
 
-  const readiness=new Map(requested.map(sport=>[sport,getBracketPrintReadiness(sport)]));
-  const notReady=requested.filter(sport=>
-    !readiness.get(sport)?.ready &&
-    !(scope==="all" && sport==="Volleyball-Girls")
-  );
-  if(notReady.length) {
-    const lines=notReady.map(sport=>readiness.get(sport).message);
-    const intro=language==="hi"
-      ? "पूरा ब्रैकेट PDF नहीं बनाया गया, क्योंकि ये खेल अभी पूरी तरह सेट नहीं हैं:"
-      : "The bracket PDF was not generated because these sports are not fully configured:";
-    showMessage("#adminBracketPrintFeedback",intro+" "+lines.join(" "),true);
-    return;
-  }
-
-  const selected=requested.filter(sport=>readiness.get(sport)?.ready);
-  if(!selected.length) {
-    showMessage("#adminBracketPrintFeedback",
-      language==="hi"?"अभी PDF बनाने के लिए कोई पूरा ब्रैकेट तैयार नहीं है.":"No complete bracket is ready to export yet.",true);
-    return;
-  }
-
   const previousLanguage=currentLanguage;
   try {
+    showMessage("#adminBracketPrintFeedback",
+      language==="hi"?"ब्रैकेट का पूरा डेटा लोड किया जा रहा है…":"Loading complete bracket data…");
+
+    // Admin printouts must include unpublished fixtures (including BYEs and
+    // future rounds). The public fixtures list intentionally remains published-only.
+    const [fixtureResponse,resultResponse]=await Promise.all([
+      supabaseClient
+        .from("ppl_fixtures")
+        .select("sport,group_name,round_name,round_order,match_number,match_key,team_a,team_b,match_date,match_time,venue,venue_location,venue_maps_url,published,is_bye,next_match_key,next_slot")
+        .in("sport",requested)
+        .order("sport")
+        .order("round_order")
+        .order("match_number"),
+      supabaseClient
+        .from("ppl_results")
+        .select("sport,match_key,winner_team,team_a,team_b,score_a,score_b,result_text,match_date,published")
+        .in("sport",requested)
+    ]);
+    if(fixtureResponse.error) throw fixtureResponse.error;
+    if(resultResponse.error) throw resultResponse.error;
+    const bracketFixtures=fixtureResponse.data||[];
+    const bracketResults=resultResponse.data||[];
+
+    const readiness=new Map(requested.map(sport=>[
+      sport,getBracketPrintReadiness(sport,bracketFixtures)
+    ]));
+    const notReady=requested.filter(sport=>
+      !readiness.get(sport)?.ready &&
+      !(scope==="all" && sport==="Volleyball-Girls")
+    );
+    if(notReady.length) {
+      const lines=notReady.map(sport=>readiness.get(sport).message);
+      const intro=language==="hi"
+        ? "पूरा ब्रैकेट PDF नहीं बनाया गया, क्योंकि ये खेल अभी पूरी तरह सेट नहीं हैं:"
+        : "The bracket PDF was not generated because these sports are not fully configured:";
+      showMessage("#adminBracketPrintFeedback",intro+" "+lines.join(" "),true);
+      return;
+    }
+
+    const selected=requested.filter(sport=>readiness.get(sport)?.ready);
+    if(!selected.length) {
+      showMessage("#adminBracketPrintFeedback",
+        language==="hi"?"अभी PDF बनाने के लिए कोई पूरा ब्रैकेट तैयार नहीं है.":"No complete bracket is ready to export yet.",true);
+      return;
+    }
+
     showMessage("#adminBracketPrintFeedback",
       language==="hi"?"A4 PDF तैयार किया जा रहा है…":"Generating A4 PDF…");
     const {html2canvas,jsPDF}=await getPplBracketPdfTools();
@@ -5792,14 +5817,16 @@ async function printAdminTournamentBrackets(scope,language) {
       if (["Cricket","Volleyball"].includes(sport)) {
         for (const groupName of ["A","B","C","D"]) {
           pdf=await captureAdminBracketPage(
-            sport,language,html2canvas,jsPDF,pdf,"group:"+groupName
+            sport,language,html2canvas,jsPDF,pdf,"group:"+groupName,bracketFixtures,bracketResults
           );
         }
         pdf=await captureAdminBracketPage(
-          sport,language,html2canvas,jsPDF,pdf,"playoffs"
+          sport,language,html2canvas,jsPDF,pdf,"playoffs",bracketFixtures,bracketResults
         );
       } else {
-        pdf=await captureAdminBracketPage(sport,language,html2canvas,jsPDF,pdf);
+        pdf=await captureAdminBracketPage(
+          sport,language,html2canvas,jsPDF,pdf,"all",bracketFixtures,bracketResults
+        );
       }
     }
 
@@ -5816,15 +5843,14 @@ async function printAdminTournamentBrackets(scope,language) {
     showMessage("#adminBracketPrintFeedback",
       (language==="hi"
         ? "PDF नहीं बन सका। कृपया इंटरनेट कनेक्शन जाँचकर फिर प्रयास करें: "
-        : "Could not generate the PDF. Check the internet connection and try again: ") +
-      String(error?.message || error),
+        : "Could not generate the PDF. Check the internet connection and try again: ")+
+      String(error?.message||error),
       true
     );
   } finally {
     currentLanguage=previousLanguage;
   }
 }
-
 function setAdminTab(tab) {
   const allowed = ["management", "captainUpdates", "entries", "translations", "duplicates", "parganaObjections", "whatsapp", "announcements"];
   activeAdminTab = allowed.includes(tab) ? tab : "management";
