@@ -9558,6 +9558,44 @@ function splitAdminScheduleFixtures(items, forceTwoColumns = true) {
   return parts;
 }
 
+function groupAdminScheduleVenueEntries(venueEntries) {
+  const remaining = Array.isArray(venueEntries) ? venueEntries.slice() : [];
+  const grouped = [];
+  const normaliseVenue = value => String(value || "")
+    .toLocaleLowerCase("en-IN")
+    .replace(/[–—]/g, "-")
+    .replace(/\\s+/g, " ")
+    .trim();
+
+  const takePair = (matchesA, matchesB) => {
+    const indexA = remaining.findIndex(entry => matchesA(normaliseVenue(entry[0])));
+    const indexB = remaining.findIndex(entry => matchesB(normaliseVenue(entry[0])));
+    if (indexA < 0 || indexB < 0 || indexA === indexB) return;
+
+    const groundA = remaining[indexA];
+    const groundB = remaining[indexB];
+    remaining.splice(Math.max(indexA, indexB), 1);
+    remaining.splice(Math.min(indexA, indexB), 1);
+    grouped.push([groundA, groundB]);
+  };
+
+  // Keep adjacent grounds on the same poster page, in A/B order.
+  takePair(
+    venue => /maharana pratap khelgaon stadium\\s*-\\s*a$/.test(venue),
+    venue => /maharana pratap khelgaon stadium\\s*-\\s*b$/.test(venue)
+  );
+  takePair(
+    venue => /^royal kheda stadium(?:\\s*-\\s*a)?$/.test(venue),
+    venue => /^royal kheda stadium\\s*-\\s*b$/.test(venue)
+  );
+
+  // Keep any other grounds in their original time-based order.
+  for (let offset = 0; offset < remaining.length; offset += 2) {
+    grouped.push(remaining.slice(offset, offset + 2));
+  }
+  return grouped;
+}
+
 function buildAdminGroundSchedulePages(sports, fixtures, results, language, dateFilter = "") {
   const previousLanguage = currentLanguage;
   const previousFixtures = publicFixtures;
@@ -9699,13 +9737,13 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language, date
           return;
         }
 
-        for (let venueOffset = 0; venueOffset < venueEntries.length; venueOffset += 2) {
-          const venuePair = venueEntries.slice(venueOffset, venueOffset + 2).map(([venue, items]) => ({
+        const venueGroups = groupAdminScheduleVenueEntries(venueEntries);
+        for (const venueGroup of venueGroups) {
+          const venuePair = venueGroup.map(([venue, items]) => ({
             venue,
-            // Two different grounds already occupy the left/right columns.
-            // Split small schedules only when one ground is being displayed
-            // across both columns on its own.
-            parts: splitAdminScheduleFixtures(items, venueEntries.length === 1 || venueEntries.slice(venueOffset, venueOffset + 2).length === 1)
+            // Paired adjacent grounds always occupy the left/right columns.
+            // Split small schedules only when one ground is displayed alone.
+            parts: splitAdminScheduleFixtures(items, venueGroup.length === 1)
           }));
           const maxParts = Math.max(1, ...venuePair.map(item => item.parts.length));
 
