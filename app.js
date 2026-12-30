@@ -2750,8 +2750,9 @@ function displayAdminScheduleBracketParticipant(value, fixtureByKey = new Map(),
     if (byeTeam) return directoryText(byeTeam);
   }
 
-  // In the poster, Cricket/Volleyball match cards use the priority-based
-  // schedule sequence, so feeder references must use that same number.
+  // Poster match numbers restart independently for every ground and date.
+  // Include the feeder's ground and date so repeated "Match 1" labels remain
+  // unambiguous when a later-round match points to an earlier day or venue.
   // Preserve the group-winner wording for group finals/quarterfinals.
   const isGroupWinner = source &&
     ["A", "B", "C", "D"].includes(String(source.group_name || "").trim()) &&
@@ -2760,13 +2761,22 @@ function displayAdminScheduleBracketParticipant(value, fixtureByKey = new Map(),
        /^quarterfinal$/i.test(String(source.round_name || ""))));
   const scheduleNumber = Number(source?.admin_schedule_match_number || 0);
   if (!isGroupWinner && scheduleNumber > 0 &&
-      ["Cricket", "Volleyball", "Volleyball-Girls"].includes(source?.sport)) {
+      ["Cricket", "Volleyball", "Volleyball-Girls", "Shooting Ball"].includes(source?.sport)) {
     const title = (currentLanguage === "hi" ? "मैच " : "Match ") + scheduleNumber;
-    return currentLanguage === "hi" ? title + " का विजेता" : "Winner of " + title;
+    const groundLabel = source?.venue ? displayGround(source.venue) : "";
+    const sourceDate = source?.match_date ? new Date(source.match_date) : null;
+    const dateLabel = sourceDate && !Number.isNaN(sourceDate.getTime())
+      ? sourceDate.toLocaleDateString(currentLanguage === "hi" ? "hi-IN" : "en-IN", {
+          day:"numeric", month:"short", timeZone:"Asia/Kolkata"
+        })
+      : "";
+    const referenceContext = [groundLabel, dateLabel].filter(Boolean).join(" · ");
+    const contextSuffix = referenceContext ? " (" + referenceContext + ")" : "";
+    return currentLanguage === "hi"
+      ? title + " का विजेता" + contextSuffix
+      : "Winner of " + title + contextSuffix;
   }
 
-  // Shooting Ball keeps its round-specific Match/QF/SF numbering. Its labels
-  // are derived from the same source fixture as the poster match cards.
   return bracketWinnerDisplayText(source, key);
 }
 
@@ -9614,23 +9624,24 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language, date
       (!dateFilter || adminScheduleDateKey(item.match_date) === dateFilter)
     );
 
-    // Cricket and Volleyball schedules use one continuous match sequence per
-    // date across all grounds. Number all fixtures (not only the selected
-    // download date) so feeder labels can reference matches from earlier days.
-    // This is display-only and does not alter bracket match_number values.
-    const sequentialScheduleSports = new Set(["Cricket", "Volleyball", "Volleyball-Girls"]);
-    const scheduleFixturesByDate = new Map();
+    // Number matches independently for each physical ground and date.
+    // This applies to Cricket, Boys Volleyball and Shooting Ball schedules,
+    // and also works when a single ground continues across multiple poster pages.
+    // Number all dates (not only the selected download date) so feeder labels
+    // can reference earlier matches. This does not alter bracket match_number.
+    const numberedScheduleSports = new Set(["Cricket", "Volleyball", "Volleyball-Girls", "Shooting Ball"]);
+    const scheduleFixturesByGroundDate = new Map();
     allSportFixtures.forEach(fixture => {
-      if (!sequentialScheduleSports.has(fixture.sport) ||
+      if (!numberedScheduleSports.has(fixture.sport) ||
           fixture.is_bye === true || String(fixture.is_bye).toLowerCase() === "true") return;
-      const sequenceKey = fixture.sport + "::" + adminScheduleDateKey(fixture.match_date);
-      if (!scheduleFixturesByDate.has(sequenceKey)) scheduleFixturesByDate.set(sequenceKey, []);
-      scheduleFixturesByDate.get(sequenceKey).push(fixture);
+      const groundKey = String(fixture.venue || "").trim() || "__unassigned_ground__";
+      const sequenceKey = fixture.sport + "::" + adminScheduleDateKey(fixture.match_date) + "::" + groundKey;
+      if (!scheduleFixturesByGroundDate.has(sequenceKey)) scheduleFixturesByGroundDate.set(sequenceKey, []);
+      scheduleFixturesByGroundDate.get(sequenceKey).push(fixture);
     });
-    scheduleFixturesByDate.forEach(items => {
+    scheduleFixturesByGroundDate.forEach(items => {
       items.sort((a, b) =>
         String(a.match_time || "99:99").localeCompare(String(b.match_time || "99:99")) ||
-        String(a.venue || "").localeCompare(String(b.venue || "")) ||
         Number(a.round_order || 0) - Number(b.round_order || 0) ||
         Number(a.match_number || 0) - Number(b.match_number || 0) ||
         String(a.match_key || "").localeCompare(String(b.match_key || ""))
