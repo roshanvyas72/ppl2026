@@ -2730,7 +2730,7 @@ function bracketWinnerDisplayText(source, fallbackKey = "") {
   return currentLanguage === "hi" ? title + " का विजेता" : "Winner of " + title;
 }
 
-function displayAdminScheduleBracketParticipant(value, fixtureByKey = new Map(), resultByKey = new Map()) {
+function displayAdminScheduleBracketParticipant(value, fixtureByKey = new Map(), resultByKey = new Map(), currentFixture = null) {
   const raw = String(value || "").trim();
   if (!/^Winner of /i.test(raw)) return directoryText(raw || t("toBeAnnounced"));
 
@@ -2751,8 +2751,9 @@ function displayAdminScheduleBracketParticipant(value, fixtureByKey = new Map(),
   }
 
   // Poster match numbers restart independently for every ground and date.
-  // Include the feeder's ground and date so repeated "Match 1" labels remain
-  // unambiguous when a later-round match points to an earlier day or venue.
+  // Always identify the feeder ground. For a single-day download, omit any
+  // day suffix because the selected schedule already identifies the date.
+  // In an all-days download, add Day-N only when the feeder is on another day.
   // Preserve the group-winner wording for group finals/quarterfinals.
   const isGroupWinner = source &&
     ["A", "B", "C", "D"].includes(String(source.group_name || "").trim()) &&
@@ -2764,13 +2765,12 @@ function displayAdminScheduleBracketParticipant(value, fixtureByKey = new Map(),
       ["Cricket", "Volleyball", "Volleyball-Girls", "Shooting Ball"].includes(source?.sport)) {
     const title = (currentLanguage === "hi" ? "मैच " : "Match ") + scheduleNumber;
     const groundLabel = source?.venue ? displayGround(source.venue) : "";
-    const sourceDate = source?.match_date ? new Date(source.match_date) : null;
-    const dateLabel = sourceDate && !Number.isNaN(sourceDate.getTime())
-      ? sourceDate.toLocaleDateString(currentLanguage === "hi" ? "hi-IN" : "en-IN", {
-          day:"numeric", month:"short", timeZone:"Asia/Kolkata"
-        })
-      : "";
-    const referenceContext = [groundLabel, dateLabel].filter(Boolean).join(" · ");
+    const sourceDay = Number(source?.admin_schedule_day_number || 0);
+    const currentDay = Number(currentFixture?.admin_schedule_day_number || 0);
+    const showDayContext = currentFixture?.admin_schedule_show_day_context === true &&
+      sourceDay > 0 && currentDay > 0 && sourceDay !== currentDay;
+    const dayLabel = showDayContext ? "Day-" + sourceDay : "";
+    const referenceContext = [groundLabel, dayLabel].filter(Boolean).join(" · ");
     const contextSuffix = referenceContext ? " (" + referenceContext + ")" : "";
     return currentLanguage === "hi"
       ? title + " का विजेता" + contextSuffix
@@ -9624,6 +9624,19 @@ function buildAdminGroundSchedulePages(sports, fixtures, results, language, date
       (!dateFilter || adminScheduleDateKey(item.match_date) === dateFilter)
     );
 
+    // Mark export context and map tournament dates to Day-1, Day-2, etc.
+    // A filtered single-day export suppresses day suffixes on feeder references.
+    const tournamentDateKeys = [...new Set(allSportFixtures
+      .map(fixture => adminScheduleDateKey(fixture.match_date))
+      .filter(key => key !== "__unscheduled__"))].sort();
+    const tournamentDayByDate = new Map(
+      tournamentDateKeys.map((key, index) => [key, index + 1])
+    );
+    allSportFixtures.forEach(fixture => {
+      fixture.admin_schedule_day_number = tournamentDayByDate.get(adminScheduleDateKey(fixture.match_date)) || 0;
+      fixture.admin_schedule_show_day_context = !dateFilter;
+    });
+
     // Number matches independently for each physical ground and date.
     // This applies to Cricket, Boys Volleyball and Shooting Ball schedules,
     // and also works when a single ground continues across multiple poster pages.
@@ -9863,8 +9876,8 @@ function renderAdminGroundSchedulePoster(page, fixtureByKey, resultByKey, teamCo
           const roundLabel = displayScheduleRound(fixture.round_name || (language === "hi" ? "मैच" : "Match"));
           const groupLabel = fixture.group_name ? displayBracketGroup(fixture.group_name) : "";
           const meta = [matchTitle, roundLabel, groupLabel].filter(Boolean).join(" · ");
-          const teamA = displayAdminScheduleBracketParticipant(fixture.team_a, fixtureByKey, resultByKey);
-          const teamB = displayAdminScheduleBracketParticipant(fixture.team_b, fixtureByKey, resultByKey);
+          const teamA = displayAdminScheduleBracketParticipant(fixture.team_a, fixtureByKey, resultByKey, fixture);
+          const teamB = displayAdminScheduleBracketParticipant(fixture.team_b, fixtureByKey, resultByKey, fixture);
           const teamAColor = adminGroundScheduleTeamColorClass(fixture.team_a, "", teamColorMap);
           const teamBColor = adminGroundScheduleTeamColorClass(fixture.team_b, teamAColor, teamColorMap);
           const timeLabel = adminScheduleTimeLabel(fixture.match_time, language);
