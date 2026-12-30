@@ -9564,7 +9564,7 @@ function groupAdminScheduleVenueEntries(venueEntries) {
   const normaliseVenue = value => String(value || "")
     .toLocaleLowerCase("en-IN")
     .replace(/[–—]/g, "-")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 
   const takePair = (matchesA, matchesB) => {
@@ -9581,12 +9581,12 @@ function groupAdminScheduleVenueEntries(venueEntries) {
 
   // Keep adjacent grounds on the same poster page, in A/B order.
   takePair(
-    venue => /maharana pratap khelgaon stadium\\s*-\\s*a$/.test(venue),
-    venue => /maharana pratap khelgaon stadium\\s*-\\s*b$/.test(venue)
+    venue => /maharana pratap khelgaon stadium\s*-\s*a$/.test(venue),
+    venue => /maharana pratap khelgaon stadium\s*-\s*b$/.test(venue)
   );
   takePair(
-    venue => /^royal kheda stadium(?:\\s*-\\s*a)?$/.test(venue),
-    venue => /^royal kheda stadium\\s*-\\s*b$/.test(venue)
+    venue => /^royal kheda stadium(?:\s*-\s*a)?$/.test(venue),
+    venue => /^royal kheda stadium\s*-\s*b$/.test(venue)
   );
 
   // Keep any other grounds in their original time-based order.
@@ -9595,6 +9595,7 @@ function groupAdminScheduleVenueEntries(venueEntries) {
   }
   return grouped;
 }
+
 
 function buildAdminGroundSchedulePages(sports, fixtures, results, language, dateFilter = "") {
   const previousLanguage = currentLanguage;
